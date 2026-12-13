@@ -1,6 +1,6 @@
 {
-  "turn_id": "trn_f27fe1d0a51f",
-  "at": "2026-12-13T19:27:11+00:00",
+  "turn_id": "trn_0c3fa34dc5ff",
+  "at": "2026-12-13T19:52:54+00:00",
   "user_message": "show me the plan",
   "state": {
     "milestone": "Kickoff & Reconciliation",
@@ -71,7 +71,7 @@
       "Lock with YES",
       "Edit the plan"
     ],
-    "ref": "plan_88d56fbaa251"
+    "ref": "plan_f266204a71c5"
   },
   "reply": null,
   "brain_error": null

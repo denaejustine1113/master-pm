@@ -7,9 +7,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from sqlmodel import Session, select
+from sqlmodel import Session, func, select
 
-from ..db.tables import Action, Connector, Finding, Job, PlanStep, Project, Turn
+from ..db.tables import Action, Connector, Document, Finding, Job, PlanStep, Project, Turn
 from . import context, effort as effort_policy, gates as gates_svc
 from .connectors import overlap_warnings
 from .context import latest_plan
@@ -64,11 +64,32 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
     if current_gate:
         pending.append(f"{current_gate['key']} is {current_gate['status']}")
 
-    title = nxt.title if nxt else ("Run the kickoff" if not plan else "All plan steps complete")
+    # Before a plan exists, follow the real sequence: upload -> kickoff -> settle findings -> draft the plan.
+    doc_count = s.exec(select(func.count()).select_from(Document).where(Document.project_id == project.id)).one()
+    ko = project.settings.get("kickoff") or {}
+    pre = None
+    if not plan:
+        if not doc_count:
+            pre = ("upload", "Upload the project documents",
+                   "Upload the brief, specs and tool notes; the kickoff inventories and reconciles them before any plan.")
+        elif not ko or int(ko.get("documents", 0)) < doc_count:
+            pre = ("kickoff", "Run the kickoff",
+                   f"{doc_count} document{'s' if doc_count != 1 else ''} uploaded"
+                   f"{' since the last kickoff' if ko else ''}. Run the kickoff (inventory, map, reconcile), "
+                   "then draft the plan.")
+        elif kinds["contradiction"] or kinds["missing_input"]:
+            pre = ("settle", "Settle the kickoff findings",
+                   f"The kickoff left {kinds['contradiction']} contradiction(s) and {kinds['missing_input']} missing "
+                   "input(s) open. G1 needs each one resolved or dismissed; then draft the plan.")
+        else:
+            pre = ("draft", "Draft the Master Execution Plan",
+                   "The kickoff is reconciled with nothing open. Draft the plan, then co-author and lock it with YES.")
+
+    title = nxt.title if nxt else (pre[1] if pre else "All plan steps complete")
     owner = {"me": "you", "pm_agent": "the PM agent", "tool": "an automated tool"}.get(nxt.owner, "") if nxt else ""
     body = (f"{title} - owner: {owner}." if nxt else "") + (f" {nxt.description}" if nxt and nxt.description else "")
-    if not plan:
-        body = "Upload the project documents, run the kickoff (inventory, map, reconcile), then draft the plan."
+    if pre:
+        body = pre[2]
 
     gate_fails = [r for r in (current_gate or {}).get("rule_results", []) if r["status"] == "fail"]
     risks = [f"Contradiction: {f.text}" for f in findings if f.kind == "contradiction"][:5]
@@ -106,9 +127,18 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
     elif current_gate and current_gate["status"] == "READY":
         decision = {"question": f"{current_gate['key']} ({current_gate['title']}) is ready. Type YES to pass it.",
                     "kind": "approval_gate", "options": ["YES", "Not yet"], "ref": current_gate["key"]}
-    elif not plan:
-        decision = {"question": "Upload the project documents and run the kickoff?", "kind": "choice",
-                    "options": ["Run kickoff", "Upload more first"], "ref": ""}
+    elif pre and pre[0] == "upload":
+        decision = {"question": "Upload the project documents to start the kickoff?", "kind": "choice",
+                    "options": ["Upload documents", "Not yet"], "ref": ""}
+    elif pre and pre[0] == "kickoff":
+        decision = {"question": f"Run the kickoff on the {doc_count} uploaded document{'s' if doc_count != 1 else ''}?",
+                    "kind": "choice", "options": ["Run kickoff", "Upload more first"], "ref": ""}
+    elif pre and pre[0] == "settle":
+        f = next(f for f in findings if f.kind in ("contradiction", "missing_input"))
+        decision = {"question": f"How should we settle: {f.text}?", "kind": "input", "options": [], "ref": f.id}
+    elif pre:
+        decision = {"question": "Draft the Master Execution Plan now?", "kind": "choice",
+                    "options": ["Draft plan", "Upload more first"], "ref": ""}
     elif plan.status == "draft":
         decision = {"question": "What should I adjust, cut or prioritize in the draft plan before we lock "
                                 "Milestone 1 (type YES to lock as-is)?", "kind": "choice",

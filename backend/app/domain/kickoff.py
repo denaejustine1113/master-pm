@@ -110,7 +110,9 @@ def run(s: Session, project: Project, spec: PackSpec, actor: str = "pm_agent", l
         "ultracode_recommended": long_count >= ULTRACODE_DOC_THRESHOLD,
         "effort": effort.model_dump(),
     }
-    project.settings = {**project.settings, "kickoff": summary}
+    # Store a copy: `summary` is extended below, and an in-place edit of the stored dict would make the
+    # JSON column compare equal to itself and silently skip the write (expire_on_commit=False).
+    project.settings = {**project.settings, "kickoff": dict(summary)}
     s.add(project)
     audit.record(s, project.id, actor, "kickoff.reconciled", {"counts": summary["counts"], "mode": summary["mode"]})
     s.commit()

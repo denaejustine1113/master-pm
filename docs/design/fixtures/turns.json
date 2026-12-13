@@ -1,7 +1,7 @@
 [
   {
-    "turn_id": "trn_d45f64098b73",
-    "at": "2026-12-13T19:27:13+00:00",
+    "turn_id": "trn_91a49040bbc5",
+    "at": "2026-12-13T19:52:56+00:00",
     "user_message": "what's next?",
     "state": {
       "milestone": "Specification, References & Connectors",
@@ -53,14 +53,14 @@
         "YES",
         "Reject"
       ],
-      "ref": "act_659934561220"
+      "ref": "act_31010c221e62"
     },
     "reply": null,
     "brain_error": null
   },
   {
-    "turn_id": "trn_f27fe1d0a51f",
-    "at": "2026-12-13T19:27:11+00:00",
+    "turn_id": "trn_0c3fa34dc5ff",
+    "at": "2026-12-13T19:52:54+00:00",
     "user_message": "show me the plan",
     "state": {
       "milestone": "Kickoff & Reconciliation",
@@ -131,14 +131,14 @@
         "Lock with YES",
         "Edit the plan"
       ],
-      "ref": "plan_88d56fbaa251"
+      "ref": "plan_f266204a71c5"
     },
     "reply": null,
     "brain_error": null
   },
   {
-    "turn_id": "trn_ad0d3a1bc96e",
-    "at": "2026-12-13T19:27:11+00:00",
+    "turn_id": "trn_cb66e2009107",
+    "at": "2026-12-13T19:52:54+00:00",
     "user_message": "Let's start",
     "state": {
       "milestone": "Scope & Requirements Lock",
@@ -150,9 +150,9 @@
       ]
     },
     "action": {
-      "title": "Run the kickoff",
+      "title": "Upload the project documents",
       "deliverable": "",
-      "body": "Upload the project documents, run the kickoff (inventory, map, reconcile), then draft the plan.",
+      "body": "Upload the brief, specs and tool notes; the kickoff inventories and reconciles them before any plan.",
       "step_key": "",
       "reasoning": null
     },
@@ -185,11 +185,11 @@
       }
     },
     "next_decision": {
-      "question": "Upload the project documents and run the kickoff?",
+      "question": "Upload the project documents to start the kickoff?",
       "kind": "choice",
       "options": [
-        "Run kickoff",
-        "Upload more first"
+        "Upload documents",
+        "Not yet"
       ],
       "ref": ""
     },

@@ -51,3 +51,13 @@ describe("connector credentials are environment-variable names only", () => {
     expect(parseEnvLines("Authorization: Bearer abc").bad).toHaveLength(1);
   });
 });
+
+describe("LLM amounts never round a real spend to zero", () => {
+  it("shows sub-cent spend exactly", async () => {
+    const { llmUsd } = await import("../lib/format");
+    expect(llmUsd(0)).toBe("0.00");
+    expect(llmUsd(0.001085)).toBe("0.001085");
+    expect(llmUsd(0.498915)).toBe("0.4989");
+    expect(llmUsd(12.5)).toBe("12.50");
+  });
+});

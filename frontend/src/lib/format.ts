@@ -34,3 +34,11 @@ export function shortHash(h?: string | null): string {
 export function paramValue(v: unknown): string {
   return typeof v === "string" ? `"${v}"` : JSON.stringify(v);
 }
+
+/** LLM spend is often fractions of a cent: never round it to 0.00. */
+export function llmUsd(n: number | null | undefined): string {
+  const v = Number(n ?? 0);
+  if (v === 0) return "0.00";
+  const a = Math.abs(v);
+  return v.toFixed(a < 0.01 ? 6 : a < 1 ? 4 : 2);
+}

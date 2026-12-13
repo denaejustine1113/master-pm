@@ -1,10 +1,10 @@
 {
   "plan": {
-    "id": "plan_88d56fbaa251",
+    "id": "plan_f266204a71c5",
     "project_id": "aurora-launch",
     "version": 1,
     "status": "locked",
-    "locked_at": "2026-12-13T19:27:11Z",
+    "locked_at": "2026-12-13T19:52:54Z",
     "amendments": [],
     "source": {
       "packs": [
@@ -15,13 +15,13 @@
         "kickoff_mode": null
       }
     },
-    "created_at": "2026-12-13T19:27:11Z",
-    "updated_at": "2026-12-13T19:27:11Z"
+    "created_at": "2026-12-13T19:52:54Z",
+    "updated_at": "2026-12-13T19:52:54Z"
   },
   "steps": [
     {
-      "id": "stp_81b68a8d229d",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_7b7d1188dfee",
+      "plan_id": "plan_f266204a71c5",
       "key": "M1",
       "parent_key": null,
       "kind": "milestone",
@@ -42,8 +42,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_927beab5ce11",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_516070910ee1",
+      "plan_id": "plan_f266204a71c5",
       "key": "M1.1",
       "parent_key": "M1",
       "kind": "step",
@@ -66,8 +66,8 @@
       "completes_on": "documents_present"
     },
     {
-      "id": "stp_968695e2eb41",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_0b9b1e13ae35",
+      "plan_id": "plan_f266204a71c5",
       "key": "M1.2",
       "parent_key": "M1",
       "kind": "step",
@@ -92,8 +92,8 @@
       "completes_on": "kickoff_run"
     },
     {
-      "id": "stp_2347f52af152",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_4a5ff6e99410",
+      "plan_id": "plan_f266204a71c5",
       "key": "M1.3",
       "parent_key": "M1",
       "kind": "step",
@@ -118,8 +118,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_d9ea9dd4d01c",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_0dc0d68b5731",
+      "plan_id": "plan_f266204a71c5",
       "key": "M1.4",
       "parent_key": "M1",
       "kind": "step",
@@ -144,8 +144,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_9c663ec02226",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_448c9052b04f",
+      "plan_id": "plan_f266204a71c5",
       "key": "M1.P1",
       "parent_key": "M1",
       "kind": "step",
@@ -164,12 +164,12 @@
       "priority": "high",
       "mandatory": false,
       "order_index": 6,
-      "notes": "finding fnd_b8b826b9e55a",
+      "notes": "finding fnd_16abd81e5e5e",
       "completes_on": ""
     },
     {
-      "id": "stp_d4263864eed2",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_2a8932c410b9",
+      "plan_id": "plan_f266204a71c5",
       "key": "M1.P2",
       "parent_key": "M1",
       "kind": "step",
@@ -188,12 +188,12 @@
       "priority": "high",
       "mandatory": false,
       "order_index": 7,
-      "notes": "finding fnd_37471e84073d",
+      "notes": "finding fnd_d002d06bbb79",
       "completes_on": ""
     },
     {
-      "id": "stp_479679cd0681",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_c5dca8915b23",
+      "plan_id": "plan_f266204a71c5",
       "key": "M1.R1",
       "parent_key": "M1",
       "kind": "step",
@@ -212,12 +212,12 @@
       "priority": "high",
       "mandatory": false,
       "order_index": 8,
-      "notes": "finding fnd_78d0f31ae2ad",
+      "notes": "finding fnd_95e508269a81",
       "completes_on": ""
     },
     {
-      "id": "stp_5beb2bc678a7",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_bcd5241908b5",
+      "plan_id": "plan_f266204a71c5",
       "key": "M2",
       "parent_key": null,
       "kind": "milestone",
@@ -238,8 +238,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_20d193d9ee21",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_ecbc1a4b2be7",
+      "plan_id": "plan_f266204a71c5",
       "key": "M2.1",
       "parent_key": "M2",
       "kind": "step",
@@ -262,8 +262,8 @@
       "completes_on": "plan_drafted"
     },
     {
-      "id": "stp_0e0a0318bf7e",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_39599b6d5767",
+      "plan_id": "plan_f266204a71c5",
       "key": "M2.2",
       "parent_key": "M2",
       "kind": "step",
@@ -288,8 +288,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_7a8eb9e66c8b",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_1267b1f43fae",
+      "plan_id": "plan_f266204a71c5",
       "key": "M2.3",
       "parent_key": "M2",
       "kind": "step",
@@ -314,8 +314,8 @@
       "completes_on": "plan_locked"
     },
     {
-      "id": "stp_7607fd625ab8",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_2e4b07d6ce91",
+      "plan_id": "plan_f266204a71c5",
       "key": "G1",
       "parent_key": "M2",
       "kind": "gate",
@@ -340,8 +340,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_2f142e8c975c",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_81c5c0dc21de",
+      "plan_id": "plan_f266204a71c5",
       "key": "M3",
       "parent_key": null,
       "kind": "milestone",
@@ -364,8 +364,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_a2898b4410c2",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_69c3e250ed1d",
+      "plan_id": "plan_f266204a71c5",
       "key": "M3.1",
       "parent_key": "M3",
       "kind": "step",
@@ -390,8 +390,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_95a9b59e5bfd",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_75c9248984e4",
+      "plan_id": "plan_f266204a71c5",
       "key": "M3.2",
       "parent_key": "M3",
       "kind": "step",
@@ -416,8 +416,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_060be584eeb8",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_e196af782134",
+      "plan_id": "plan_f266204a71c5",
       "key": "M3.3",
       "parent_key": "M3",
       "kind": "step",
@@ -442,8 +442,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_9be88a379fa8",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_539fe86279ce",
+      "plan_id": "plan_f266204a71c5",
       "key": "G2",
       "parent_key": "M3",
       "kind": "gate",
@@ -468,8 +468,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_837194f75513",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_40fc13e4a5a3",
+      "plan_id": "plan_f266204a71c5",
       "key": "M4",
       "parent_key": null,
       "kind": "milestone",
@@ -492,8 +492,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_24d9f488a365",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_dadee7168208",
+      "plan_id": "plan_f266204a71c5",
       "key": "M4.1",
       "parent_key": "M4",
       "kind": "step",
@@ -518,8 +518,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_0dea9b13b434",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_607ff3ced851",
+      "plan_id": "plan_f266204a71c5",
       "key": "M4.2",
       "parent_key": "M4",
       "kind": "step",
@@ -544,8 +544,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_59de3d97db25",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_6959dd807997",
+      "plan_id": "plan_f266204a71c5",
       "key": "M4.3",
       "parent_key": "M4",
       "kind": "step",
@@ -570,8 +570,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_5837fd6ef582",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_56242c3b046a",
+      "plan_id": "plan_f266204a71c5",
       "key": "G3",
       "parent_key": "M4",
       "kind": "gate",
@@ -596,8 +596,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_add63040c271",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_c9f6a455b166",
+      "plan_id": "plan_f266204a71c5",
       "key": "M5",
       "parent_key": null,
       "kind": "milestone",
@@ -620,8 +620,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_484f02dc2a09",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_4d1aee11c127",
+      "plan_id": "plan_f266204a71c5",
       "key": "M5.1",
       "parent_key": "M5",
       "kind": "step",
@@ -646,8 +646,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_e02c112f027b",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_58c469dc4589",
+      "plan_id": "plan_f266204a71c5",
       "key": "G4",
       "parent_key": "M5",
       "kind": "gate",
@@ -670,8 +670,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_b36d2525f96e",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_48d533d6080d",
+      "plan_id": "plan_f266204a71c5",
       "key": "M6",
       "parent_key": null,
       "kind": "milestone",
@@ -694,8 +694,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_14c7e819ab7a",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_f38776a73870",
+      "plan_id": "plan_f266204a71c5",
       "key": "M6.1",
       "parent_key": "M6",
       "kind": "step",
@@ -720,8 +720,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_21efe45a3ddd",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_50e0aa63166d",
+      "plan_id": "plan_f266204a71c5",
       "key": "M6.2",
       "parent_key": "M6",
       "kind": "step",
@@ -746,8 +746,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_60466819a5c4",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_951687e204fe",
+      "plan_id": "plan_f266204a71c5",
       "key": "M7",
       "parent_key": null,
       "kind": "milestone",
@@ -770,8 +770,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_84e6f9212c4d",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_7c5a3ed91bd3",
+      "plan_id": "plan_f266204a71c5",
       "key": "M7.1",
       "parent_key": "M7",
       "kind": "step",
@@ -796,8 +796,8 @@
       "completes_on": ""
     },
     {
-      "id": "stp_590fb87751e2",
-      "plan_id": "plan_88d56fbaa251",
+      "id": "stp_07fd01108992",
+      "plan_id": "plan_f266204a71c5",
       "key": "M7.2",
       "parent_key": "M7",
       "kind": "step",

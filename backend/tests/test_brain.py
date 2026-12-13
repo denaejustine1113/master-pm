@@ -81,6 +81,8 @@ def test_kickoff_brain_pass_validates_and_meters(client, kicked_off, fake):
     enable(client, pid)
     k = client.post(P(pid, "/kickoff")).json()
     assert k["brain"]["status"] == "ok" and k["brain"]["added"]["contradiction"] == 1
+    saved = client.get(P(pid)).json()["settings"]["kickoff"]                 # persisted, not just returned
+    assert saved["brain"]["status"] == "ok" and saved["counts"].get("risk", 0) >= 1
     f = client.get(P(pid, "/findings")).json()
     brain_f = [x for x in f if x["detail"].get("source") == "brain"]
     kinds = {x["kind"] for x in brain_f}

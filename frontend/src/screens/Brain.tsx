@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { useBrain, useDocuments, useFindings, useProject, useTurns } from "../api/hooks";
 import type { Finding } from "../api/types";
 import { BrainPanel, FromClaude, LlmLine } from "../components/Brain";
+import { llmUsd } from "../lib/format";
 import { AppShell } from "../components/Shell";
 import { TurnCard } from "../components/TurnCard";
 import { Empty, PageHead, StatusChip } from "../components/ui";
@@ -70,7 +71,7 @@ export function Brain() {
         <div className="row"><h2 style={{ fontSize: 17 }}>Findings the brain adds at kickoff</h2>
           {pass && <span className="faint" style={{ fontSize: 12 }}>brain pass · {pass.status}
             {pass.added && Object.keys(pass.added).length > 0 && <> · added {Object.entries(pass.added).map(([k, n]) => `${n} ${k.replace("_", " ")}`).join(", ")}</>}
-            {pass.cost_usd != null && <> · USD {pass.cost_usd.toFixed(4)}</>}{pass.model && <> · <span className="mono">{pass.model}</span></>}</span>}</div>
+            {pass.cost_usd != null && <> · USD {llmUsd(pass.cost_usd)}</>}{pass.model && <> · <span className="mono">{pass.model}</span></>}</span>}</div>
         {pass?.summary && <p className="muted">{pass.summary}</p>}
         {pass && pass.status !== "ok" && <p className="faint">{pass.message || pass.reason}</p>}
         {fromBrain.length === 0

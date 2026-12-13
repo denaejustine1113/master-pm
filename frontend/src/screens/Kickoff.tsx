@@ -4,6 +4,7 @@ import { AlertTriangle, Check, Search as SearchIcon, Sparkles, Upload } from "lu
 import { useDocuments, useFindings, useProject, useProjectMutations, usePacks, useSearch } from "../api/hooks";
 import type { DocumentRow, Finding, Kickoff as KickoffT, UploadResult } from "../api/types";
 import { FromClaude } from "../components/Brain";
+import { llmUsd } from "../lib/format";
 import { AppShell } from "../components/Shell";
 import { Chip, Empty, ErrorCallout, Label, Loading, PageHead, StatusChip } from "../components/ui";
 
@@ -60,7 +61,7 @@ function KickoffSummary({ k }: { k: KickoffT }) {
       {k.brain && <div className="card" style={{ gridColumn: "1 / -1", borderColor: "rgba(184,155,255,.45)" }}>
         <div className="row"><Label>Brain pass</Label><FromClaude /><span className="faint" style={{ fontSize: 12 }}>{k.brain.status}
           {k.brain.added && Object.keys(k.brain.added).length > 0 && <> · added {Object.entries(k.brain.added).map(([kind, n]) => `${n} ${kind.replace("_", " ")}`).join(", ")}</>}
-          {k.brain.cost_usd != null && <> · USD {k.brain.cost_usd.toFixed(4)}</>}{k.brain.model && <> · <span className="mono">{k.brain.model}</span></>}</span></div>
+          {k.brain.cost_usd != null && <> · USD {llmUsd(k.brain.cost_usd)}</>}{k.brain.model && <> · <span className="mono">{k.brain.model}</span></>}</span></div>
         <p style={{ marginTop: 6 }}>{k.brain.status === "ok" ? k.brain.summary : k.brain.message || k.brain.status}</p></div>}
     </div>
   );

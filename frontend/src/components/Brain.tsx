@@ -3,7 +3,7 @@ import { useState } from "react";
 import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, CircleDollarSign, FileText, Power, ShieldCheck, Sparkles } from "lucide-react";
 import { useBrain, useProjectMutations } from "../api/hooks";
 import type { BrainStatus } from "../api/types";
-import { num2 } from "../lib/format";
+import { llmUsd } from "../lib/format";
 import { Chip, ErrorCallout, StatusChip } from "./ui";
 import { YesField } from "./YesField";
 
@@ -51,7 +51,7 @@ export function LlmLine({ b }: { b: BrainStatus }) {
   return (
     <div className="llm-line" aria-label="LLM budget">
       <div className="row between"><span className="row" style={{ gap: 4 }}><Sparkles size={12} aria-hidden style={{ color: "var(--violet)" }} /> LLM</span>
-        <span className="figs">USD {num2(b.llm_spent)} / {num2(b.llm_budget)}</span></div>
+        <span className="figs">USD {llmUsd(b.llm_spent)} / {llmUsd(b.llm_budget)}</span></div>
       <div className="bar" aria-hidden><span style={{ width: `${pct}%`, background: "var(--violet)" }} /></div>
     </div>
   );
@@ -109,8 +109,8 @@ export function BrainPanel({ projectId }: { projectId: string }) {
       ) : (
         <div className="card stack tight">
           <div className="grid3">
-            <div><div className="muted" style={{ fontSize: 12 }}>Remaining</div><div className="mono" style={{ fontSize: 18 }}>USD {num2(b.llm_remaining)}</div></div>
-            <div><div className="muted" style={{ fontSize: 12 }}>Spent</div><div className="mono" style={{ fontSize: 18 }}>USD {num2(b.llm_spent)} / {num2(b.llm_budget)}</div></div>
+            <div><div className="muted" style={{ fontSize: 12 }}>Remaining</div><div className="mono" style={{ fontSize: 18 }}>USD {llmUsd(b.llm_remaining)}</div></div>
+            <div><div className="muted" style={{ fontSize: 12 }}>Spent</div><div className="mono" style={{ fontSize: 18 }}>USD {llmUsd(b.llm_spent)} / {llmUsd(b.llm_budget)}</div></div>
             <div><div className="muted" style={{ fontSize: 12 }}>Calls</div><div className="mono" style={{ fontSize: 18 }}>{b.calls}</div></div>
           </div>
           <div className="bar" aria-hidden style={{ height: 6 }}><span style={{ width: `${pct}%`, background: "var(--violet)" }} /></div>

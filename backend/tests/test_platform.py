@@ -352,3 +352,21 @@ def test_derived_step_status_and_latest_turn(client, kicked_off):
     assert client.get(P(pid, "/overview")).json()["last_turn"]["next_decision"]
     turns = client.get(P(pid, "/turns")).json()
     assert [t["user_message"] for t in turns[:3]] == ["m2", "m1", "m0"]
+
+
+def test_turn_before_plan_follows_upload_kickoff_settle_draft(client, project):
+    from conftest import BRIEF, SPEC
+    t = client.post(P(project, "/turn"), json={}).json()
+    assert t["action"]["title"] == "Upload the project documents"
+    upload(client, project, {"brief.md": BRIEF.encode(), "spec.md": SPEC.encode()})
+    t = client.post(P(project, "/turn"), json={}).json()
+    assert t["action"]["title"] == "Run the kickoff" and "2 uploaded documents" in t["next_decision"]["question"]
+    client.post(P(project, "/kickoff"))
+    t = client.post(P(project, "/turn"), json={}).json()                      # the budget figures disagree
+    assert t["action"]["title"] == "Settle the kickoff findings" and t["next_decision"]["kind"] == "input"
+    for f in client.get(P(project, "/findings"), params={"status": "open"}).json():
+        if f["kind"] in ("contradiction", "missing_input"):
+            client.patch(P(project, f"/findings/{f['id']}"), json={"status": "resolved", "resolution": "decided"})
+    t = client.post(P(project, "/turn"), json={}).json()
+    assert t["action"]["title"] == "Draft the Master Execution Plan"
+    assert t["next_decision"]["question"] == "Draft the Master Execution Plan now?"
