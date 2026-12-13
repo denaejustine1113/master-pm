@@ -1,0 +1,163 @@
+{
+ "source": "BlueHourNocturnewav.mp4 (draft v0), audio dropped",
+ "lipsync_classification": "provisional, by eye from frames; director to confirm",
+ "clips": [
+  {
+   "clip_id": "D01",
+   "file": "footage/draft_v0/D01.mp4",
+   "draft_start_s": 0.66,
+   "draft_end_s": 5.07,
+   "master_start_s": 0.497,
+   "master_end_s": 4.838,
+   "shift_s": -0.163,
+   "internal_drift_s": -0.069,
+   "placement": "free",
+   "description": "walking left past neon diner storefront, echo trail, 3/4 view",
+   "overlaps_word_windows": [],
+   "overlaps_no_word": true
+  },
+  {
+   "clip_id": "D02",
+   "file": "footage/draft_v0/D02.mp4",
+   "draft_start_s": 5.07,
+   "draft_end_s": 10.57,
+   "master_start_s": 4.838,
+   "master_end_s": 10.239,
+   "shift_s": -0.232,
+   "internal_drift_s": -0.099,
+   "placement": "free",
+   "description": "wide: echo-trail walk past diner windows, legs/boots, wet reflections",
+   "overlaps_word_windows": [],
+   "overlaps_no_word": true
+  },
+  {
+   "clip_id": "D03",
+   "file": "footage/draft_v0/D03.mp4",
+   "draft_start_s": 10.57,
+   "draft_end_s": 16.77,
+   "master_start_s": 10.239,
+   "master_end_s": 16.306,
+   "shift_s": -0.331,
+   "internal_drift_s": -0.133,
+   "placement": "free",
+   "description": "close-up profile, hood up, looking off right, mouth closed",
+   "overlaps_word_windows": [],
+   "overlaps_no_word": true
+  },
+  {
+   "clip_id": "D04",
+   "file": "footage/draft_v0/D04.mp4",
+   "draft_start_s": 16.87,
+   "draft_end_s": 20.6,
+   "master_start_s": 16.406,
+   "master_end_s": 20.089,
+   "shift_s": -0.464,
+   "internal_drift_s": -0.047,
+   "placement": "locked (lip-sync)",
+   "description": "medium: walking toward camera down neon street, echo trail, singing",
+   "overlaps_word_windows": [
+    "floatin\u2019 past the bus stop, / hoodie got"
+   ],
+   "overlaps_no_word": true
+  },
+  {
+   "clip_id": "D05",
+   "file": "footage/draft_v0/D05.mp4",
+   "draft_start_s": 20.6,
+   "draft_end_s": 25.43,
+   "master_start_s": 20.089,
+   "master_end_s": 24.896,
+   "shift_s": -0.511,
+   "internal_drift_s": -0.023,
+   "placement": "free",
+   "description": "wide: echo-trail crossing of wet blue-hour street, faces not readable",
+   "overlaps_word_windows": [
+    "floatin\u2019 past the bus stop, / hoodie got"
+   ],
+   "overlaps_no_word": false
+  },
+  {
+   "clip_id": "D06",
+   "file": "footage/draft_v0/D06.mp4",
+   "draft_start_s": 25.43,
+   "draft_end_s": 30.43,
+   "master_start_s": 24.896,
+   "master_end_s": 29.896,
+   "shift_s": -0.534,
+   "internal_drift_s": 0.0,
+   "placement": "locked (lip-sync)",
+   "description": "close-up singing, hood up, ghost double behind, light flash at ~28.4",
+   "overlaps_word_windows": [
+    "floatin\u2019 past the bus stop, / hoodie got",
+    "I still let the day talk / gone in the b"
+   ],
+   "overlaps_no_word": false
+  },
+  {
+   "clip_id": "D07",
+   "file": "footage/draft_v0/D07.mp4",
+   "draft_start_s": 30.43,
+   "draft_end_s": 34.97,
+   "master_start_s": 29.896,
+   "master_end_s": 34.413,
+   "shift_s": -0.534,
+   "internal_drift_s": -0.023,
+   "placement": "locked (lip-sync)",
+   "description": "medium: rooftop/lot by neon sign, singing",
+   "overlaps_word_windows": [
+    "I still let the day talk / gone in the b",
+    "half a tank, same beat, / let it loop ti"
+   ],
+   "overlaps_no_word": false
+  },
+  {
+   "clip_id": "D08",
+   "file": "footage/draft_v0/D08.mp4",
+   "draft_start_s": 34.97,
+   "draft_end_s": 39.5,
+   "master_start_s": 34.413,
+   "master_end_s": 38.943,
+   "shift_s": -0.557,
+   "internal_drift_s": 0.0,
+   "placement": "free",
+   "description": "wide: rooftop walk with echo trail, dumpsters, neon sign",
+   "overlaps_word_windows": [
+    "half a tank, same beat, / let it loop ti"
+   ],
+   "overlaps_no_word": false
+  },
+  {
+   "clip_id": "D09",
+   "file": "footage/draft_v0/D09.mp4",
+   "draft_start_s": 39.5,
+   "draft_end_s": 45.23,
+   "master_start_s": 38.943,
+   "master_end_s": 44.696,
+   "shift_s": -0.557,
+   "internal_drift_s": 0.023,
+   "placement": "locked (lip-sync)",
+   "description": "close-up on rooftop, hood up, singing then looking up",
+   "overlaps_word_windows": [
+    "half a tank, same beat, / let it loop ti",
+    "it loop till the crew go / till the crew"
+   ],
+   "overlaps_no_word": false
+  },
+  {
+   "clip_id": "D10",
+   "file": "footage/draft_v0/D10.mp4",
+   "draft_start_s": 45.23,
+   "draft_end_s": 49.65,
+   "master_start_s": 44.696,
+   "master_end_s": 49.116,
+   "shift_s": -0.534,
+   "internal_drift_s": 0.0,
+   "placement": "locked (lip-sync)",
+   "description": "medium: walking toward camera in brick alley, echo trail, singing",
+   "overlaps_word_windows": [
+    "it loop till the crew go / till the crew"
+   ],
+   "overlaps_no_word": true
+  }
+ ]
+}
