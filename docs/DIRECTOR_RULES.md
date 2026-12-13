@@ -20,6 +20,7 @@ Collected from the director's decisions during the Blue Hour Nocturne test run. 
 11. **Give reviews in plain words in chat.** The director reads the full content in the conversation; files are the record, not the delivery.
 12. Ask before investing in side work the director didn't request.
 13. Don't guess what an ambiguous answer refers to; confirm it first.
+14. **Spend generation credits sparingly.** State the planned number of paid calls before running them; run one, check it, then decide; no side-by-side model comparisons unless asked; do anything fixable locally (recolor, crop, cleanup) for free first.
 
 ## SCERENA identity (see the project Visual Bible)
 - AI persona. Silver earrings and hoops covering both ears fully (lobe to upper cartilage), silver only.
