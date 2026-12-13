@@ -1,0 +1,131 @@
+{
+  "action": {
+    "project_id": "aurora-launch",
+    "connector_id": "con_02f2ba693df8",
+    "connector_name": "fal.ai MCP",
+    "tool": "generate_video",
+    "params": {
+      "seconds": 8,
+      "tier": "final"
+    },
+    "digest": "97cf185af6515c7d934e9b6c9c5dc485aad6ea416bdebf5fad3cc3d1da2304bf",
+    "asset_key": "SH02",
+    "requested_by": "pm_agent",
+    "note": "",
+    "revised_from": null,
+    "id": "act_63d633fa3729",
+    "side_effect": "paid",
+    "estimated_cost": 1.92,
+    "cost_basis": "8.0 x 0.24 per seconds (manifest)",
+    "status": "blocked",
+    "blocked_reasons": [
+      "Final-tier actions need Gate 3 (pilot proof) and Gate 4 (budget approval)."
+    ],
+    "rule_results": [
+      {
+        "rule": "R-ACT-BUDGET-SET",
+        "name": "Budget ceiling set before spending",
+        "severity": "block",
+        "status": "pass",
+        "message": ""
+      },
+      {
+        "rule": "R-ACT-COST-KNOWN",
+        "name": "Paid action has a cost estimate",
+        "severity": "block",
+        "status": "pass",
+        "message": ""
+      },
+      {
+        "rule": "R-ACT-BUDGET-FITS",
+        "name": "Estimate fits the remaining budget",
+        "severity": "block",
+        "status": "pass",
+        "message": ""
+      },
+      {
+        "rule": "R-ACT-SCOPE-LOCKED",
+        "name": "Scope locked before external spend or dispatch",
+        "severity": "block",
+        "status": "pass",
+        "message": ""
+      },
+      {
+        "rule": "R-ACT-FINAL-AFTER-PILOT",
+        "name": "Final-quality work only after the pilot and budget gates",
+        "severity": "block",
+        "status": "fail",
+        "message": "Final-tier actions need Gate 3 (pilot proof) and Gate 4 (budget approval)."
+      }
+    ],
+    "result": {},
+    "created_at": "2026-12-13T11:25:39Z",
+    "updated_at": "2026-12-13T11:25:39Z",
+    "executed_at": null
+  },
+  "connector": {
+    "name": "fal.ai MCP",
+    "kind": "mcp",
+    "purpose": "generation"
+  },
+  "tool": {
+    "name": "generate_video",
+    "description": "Text/image to video",
+    "side_effect": "paid"
+  },
+  "params": {
+    "seconds": 8,
+    "tier": "final"
+  },
+  "cost": {
+    "estimate": 1.92,
+    "basis": "8.0 x 0.24 per seconds (manifest)",
+    "currency": "USD",
+    "budget_remaining_before": 2500.0,
+    "budget_remaining_after": 2498.08
+  },
+  "rule_results": [
+    {
+      "rule": "R-ACT-BUDGET-SET",
+      "name": "Budget ceiling set before spending",
+      "severity": "block",
+      "status": "pass",
+      "message": ""
+    },
+    {
+      "rule": "R-ACT-COST-KNOWN",
+      "name": "Paid action has a cost estimate",
+      "severity": "block",
+      "status": "pass",
+      "message": ""
+    },
+    {
+      "rule": "R-ACT-BUDGET-FITS",
+      "name": "Estimate fits the remaining budget",
+      "severity": "block",
+      "status": "pass",
+      "message": ""
+    },
+    {
+      "rule": "R-ACT-SCOPE-LOCKED",
+      "name": "Scope locked before external spend or dispatch",
+      "severity": "block",
+      "status": "pass",
+      "message": ""
+    },
+    {
+      "rule": "R-ACT-FINAL-AFTER-PILOT",
+      "name": "Final-quality work only after the pilot and budget gates",
+      "severity": "block",
+      "status": "fail",
+      "message": "Final-tier actions need Gate 3 (pilot proof) and Gate 4 (budget approval)."
+    }
+  ],
+  "blocked_reasons": [
+    "Final-tier actions need Gate 3 (pilot proof) and Gate 4 (budget approval)."
+  ],
+  "needs_confirmation": false,
+  "confirm_phrase": "YES",
+  "approval": null,
+  "dry_run": false
+}

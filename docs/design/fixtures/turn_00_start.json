@@ -1,0 +1,54 @@
+{
+  "turn_id": "trn_8f280618c275",
+  "at": "2026-12-13T11:25:39+00:00",
+  "user_message": "Let's start",
+  "state": {
+    "milestone": "Scope & Requirements Lock",
+    "summary": "Plan not drafted; 0/4 gates passed; 0 findings need a decision.",
+    "locked": [],
+    "pending": [
+      "No Master Execution Plan yet",
+      "G1 is NOT_READY"
+    ]
+  },
+  "action": {
+    "title": "Run the kickoff",
+    "deliverable": "",
+    "body": "Upload the project documents, run the kickoff (inventory, map, reconcile), then draft the plan.",
+    "step_key": ""
+  },
+  "checks": {
+    "cost": "No budget ceiling set: every paid action stays blocked.",
+    "risks": [],
+    "rules": [
+      {
+        "rule": "R-G1-BRIEF",
+        "name": "Project brief complete",
+        "severity": "block",
+        "status": "fail",
+        "message": "The brief state document is missing required fields."
+      },
+      {
+        "rule": "R-G1-PLAN-LOCKED",
+        "name": "Master Execution Plan locked",
+        "severity": "block",
+        "status": "fail",
+        "message": "Lock the Master Execution Plan (Milestone 1) first."
+      }
+    ],
+    "effort": {
+      "mode": "standard_high",
+      "requires_confirmation": false,
+      "note": "Standard interactive mode at high effort."
+    }
+  },
+  "next_decision": {
+    "question": "Upload the project documents and run the kickoff?",
+    "kind": "choice",
+    "options": [
+      "Run kickoff",
+      "Upload more first"
+    ],
+    "ref": ""
+  }
+}

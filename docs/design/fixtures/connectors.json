@@ -1,0 +1,117 @@
+{
+  "connectors": [
+    {
+      "name": "dry-run",
+      "purpose": "other",
+      "project_id": "aurora-launch",
+      "config": {},
+      "status": "connected",
+      "kind": "dryrun",
+      "id": "con_cfc250154e3e",
+      "manifest": {
+        "tools": [
+          {
+            "name": "echo",
+            "side_effect": "read_only",
+            "description": "Returns its parameters (connectivity check).",
+            "cost": {
+              "type": "fixed",
+              "amount": 0
+            }
+          },
+          {
+            "name": "simulate_paid_job",
+            "side_effect": "paid",
+            "description": "Simulates a paid generation job. Nothing leaves the machine.",
+            "cost": {
+              "type": "per_unit",
+              "amount": 0.1,
+              "unit_param": "units"
+            }
+          },
+          {
+            "name": "simulate_dispatch",
+            "side_effect": "dispatch",
+            "description": "Simulates an external write.",
+            "cost": {
+              "type": "fixed",
+              "amount": 0
+            }
+          },
+          {
+            "name": "simulate_delete",
+            "side_effect": "destructive",
+            "description": "Simulates a destructive write.",
+            "cost": {
+              "type": "fixed",
+              "amount": 0
+            }
+          }
+        ]
+      },
+      "approval_policy": "manual",
+      "created_at": "2026-12-13T11:25:39Z"
+    },
+    {
+      "name": "fal.ai MCP",
+      "purpose": "generation",
+      "project_id": "aurora-launch",
+      "config": {},
+      "status": "connected",
+      "kind": "mcp",
+      "id": "con_02f2ba693df8",
+      "manifest": {
+        "tools": [
+          {
+            "name": "generate_video",
+            "side_effect": "paid",
+            "description": "Text/image to video",
+            "cost": {
+              "type": "per_unit",
+              "amount": 0.24,
+              "unit_param": "seconds"
+            }
+          },
+          {
+            "name": "list_models",
+            "side_effect": "read_only",
+            "description": "",
+            "cost": {
+              "type": "fixed",
+              "amount": 0.0,
+              "unit_param": ""
+            }
+          }
+        ]
+      },
+      "approval_policy": "manual",
+      "created_at": "2026-12-13T11:25:39Z"
+    },
+    {
+      "name": "Linear",
+      "purpose": "tracking",
+      "project_id": "aurora-launch",
+      "config": {},
+      "status": "connected",
+      "kind": "mcp",
+      "id": "con_e924a1c0d49d",
+      "manifest": {
+        "tools": [
+          {
+            "name": "update_issue",
+            "side_effect": "dispatch",
+            "description": "",
+            "cost": {
+              "type": "manual",
+              "amount": 0.0,
+              "unit_param": ""
+            }
+          }
+        ]
+      },
+      "approval_policy": "manual",
+      "created_at": "2026-12-13T11:25:39Z"
+    }
+  ],
+  "overlap_warnings": []
+}

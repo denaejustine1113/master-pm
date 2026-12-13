@@ -1,0 +1,266 @@
+"""Database tables (SQLite via SQLModel). Schema changes go through Alembic.
+
+JSON columns hold structured, pack-defined data. Always reassign a JSON field
+(never mutate it in place) so SQLAlchemy records the change.
+"""
+from __future__ import annotations
+
+import uuid
+from datetime import datetime, timezone
+from typing import Any, Optional
+
+from sqlalchemy import JSON, Column, Text
+from sqlmodel import Field, SQLModel
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(microsecond=0)
+
+
+def new_id(prefix: str) -> str:
+    return f"{prefix}_{uuid.uuid4().hex[:12]}"
+
+
+def J(default=dict):  # noqa: N802 - JSON column helper
+    return Field(default_factory=default, sa_column=Column(JSON, nullable=False))
+
+
+class Project(SQLModel, table=True):
+    id: str = Field(primary_key=True)
+    name: str
+    description: str = ""
+    status: str = "active"                       # active | archived
+    packs: list = J(list)                        # active pack ids, in priority order
+    settings: dict = J(dict)                     # currency, budget_ceiling, retry_cap, approval_ttl_minutes
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class Pack(SQLModel, table=True):
+    id: str = Field(primary_key=True)
+    name: str
+    version: str = "1"
+    description: str = ""
+    builtin: bool = False
+    spec: dict = J(dict)
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class Document(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: new_id("doc"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    filename: str
+    rel_path: str
+    sha256: str = Field(index=True)
+    mime: str = ""
+    ext: str = ""
+    size_bytes: int = 0
+    role: str = "Other"
+    role_confidence: float = 0.0
+    role_reason: str = ""
+    word_count: int = 0
+    status: str = "uploaded"                     # uploaded | indexed | unsupported | failed
+    error: str = ""
+    meta: dict = J(dict)
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class Chunk(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    document_id: str = Field(index=True, foreign_key="document.id")
+    project_id: str = Field(index=True)
+    ordinal: int
+    text: str = Field(sa_column=Column(Text, nullable=False))
+
+
+class Finding(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: new_id("fnd"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    kind: str                                    # goal | constraint | tool | contradiction | deprecated | missing_input
+    text: str
+    detail: dict = J(dict)
+    source_doc_ids: list = J(list)
+    status: str = "open"                         # open | resolved | dismissed
+    resolution: str = ""
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class Plan(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: new_id("plan"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    version: int = 1
+    status: str = "draft"                        # draft | locked
+    locked_at: Optional[datetime] = None
+    amendments: list = J(list)
+    source: dict = J(dict)                       # template pack id, tailoring notes
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class PlanStep(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: new_id("stp"), primary_key=True)
+    plan_id: str = Field(index=True, foreign_key="plan.id")
+    key: str                                     # M1, M1.2, G1, X3
+    parent_key: Optional[str] = None             # milestone key for steps / gates
+    kind: str = "step"                           # milestone | step | gate
+    title: str
+    description: str = ""
+    deliverables: list = J(list)
+    owner: str = "pm_agent"                      # me | pm_agent | tool
+    effort: str = "standard_high"                # standard_high | ultrathink | ultracode_single_task
+    gate_key: Optional[str] = None               # the gate this step feeds (or the gate itself)
+    approval: str = ""                           # "" | "YES per paid action" | "gate"
+    depends_on: list = J(list)
+    status: str = "todo"                         # todo | in_progress | blocked | done | cut
+    priority: str = "normal"                     # high | normal | low
+    mandatory: bool = False
+    order_index: int = 0
+    notes: str = ""
+
+
+class Gate(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: new_id("gate"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    key: str                                     # G1..Gn
+    title: str
+    description: str = ""
+    order_index: int = 0
+    criteria: dict = J(dict)                     # {rules: [...], checklist: [{id, item}], locks: [state doc names]}
+    checklist_state: dict = J(dict)              # checklist id -> bool (ticked by the director)
+    passed_at: Optional[datetime] = None
+    approved_by: str = ""
+    approval_note: str = ""
+    history: list = J(list)
+
+
+class StateDoc(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: new_id("st"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    name: str
+    version: int = 1
+    data: dict = J(dict)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class StateDocVersion(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    state_doc_id: str = Field(index=True, foreign_key="statedoc.id")
+    version: int
+    data: dict = J(dict)
+    changed_by: str = ""
+    reason: str = ""
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class Asset(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: new_id("ast"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    key: str                                     # user-facing id, unique per project
+    kind: str = "item"
+    title: str = ""
+    uri: str = ""
+    lifecycle: str = "default"
+    status: str = ""
+    tags: list = J(list)
+    attributes: dict = J(dict)
+    version: int = 1
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class AssetEvent(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    asset_id: str = Field(index=True, foreign_key="asset.id")
+    from_status: str = ""
+    to_status: str
+    actor: str = ""
+    note: str = ""
+    data: dict = J(dict)
+    at: datetime = Field(default_factory=utcnow)
+
+
+class Connector(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: new_id("con"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    name: str
+    kind: str = "dryrun"                         # dryrun | mcp | http
+    purpose: str = "other"                       # generation | assembly | tracking | storage | knowledge | other
+    manifest: dict = J(dict)                     # {tools: [{name, side_effect, cost, description}]}
+    config: dict = J(dict)                       # non-secret settings (endpoint, server name)
+    approval_policy: str = "manual"              # manual (always for side effects) | auto (read-only only)
+    status: str = "connected"                    # connected | disconnected | disabled
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class Action(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: new_id("act"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    connector_id: str = Field(index=True)
+    connector_name: str = ""
+    tool: str
+    params: dict = J(dict)
+    digest: str = ""
+    side_effect: str = "read_only"               # read_only | llm | paid | dispatch | destructive
+    estimated_cost: float = 0.0
+    cost_basis: str = ""
+    asset_key: Optional[str] = None
+    requested_by: str = "pm_agent"               # director | pm_agent | subagent | background
+    note: str = ""
+    status: str = "proposed"                     # see domain/guard.py STATUS
+    blocked_reasons: list = J(list)
+    rule_results: list = J(list)
+    result: dict = J(dict)
+    revised_from: Optional[str] = None
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
+    executed_at: Optional[datetime] = None
+
+
+class Approval(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: new_id("apr"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    target_type: str                             # action | gate | plan
+    target_id: str = Field(index=True)
+    decision: str                                # approve | reject
+    confirmation: str = ""
+    digest: str = ""
+    decided_by: str = "director"
+    note: str = ""
+    decided_at: datetime = Field(default_factory=utcnow)
+    expires_at: Optional[datetime] = None
+    consumed: bool = False
+
+
+class BudgetEntry(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    action_id: str = Field(index=True)
+    kind: str                                    # committed | actual | simulated
+    amount: float = 0.0
+    currency: str = "USD"
+    note: str = ""
+    at: datetime = Field(default_factory=utcnow)
+
+
+class AuditEvent(SQLModel, table=True):
+    seq: Optional[int] = Field(default=None, primary_key=True)
+    project_id: Optional[str] = Field(default=None, index=True)
+    at: datetime = Field(default_factory=utcnow)
+    actor: str = "system"
+    event: str
+    data: dict = J(dict)
+    prev_hash: str = ""
+    hash: str = ""
+
+
+class Turn(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: new_id("trn"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    user_message: str = ""
+    response: dict = J(dict)
+    at: datetime = Field(default_factory=utcnow)
+
+
+def as_dict(row: SQLModel) -> dict[str, Any]:
+    return row.model_dump(mode="json")

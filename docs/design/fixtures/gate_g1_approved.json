@@ -1,0 +1,57 @@
+{
+  "key": "G1",
+  "title": "Scope & Requirements Lock",
+  "description": "Brief complete, contradictions resolved, required inputs supplied, Master Execution Plan locked.",
+  "status": "PASSED",
+  "rule_results": [
+    {
+      "rule": "R-G1-NO-CONTRADICTIONS",
+      "name": "No open contradictions",
+      "severity": "block",
+      "status": "pass",
+      "message": ""
+    },
+    {
+      "rule": "R-G1-INPUTS",
+      "name": "Required inputs supplied",
+      "severity": "block",
+      "status": "pass",
+      "message": ""
+    },
+    {
+      "rule": "R-G1-BRIEF",
+      "name": "Project brief complete",
+      "severity": "block",
+      "status": "pass",
+      "message": ""
+    },
+    {
+      "rule": "R-G1-PLAN-LOCKED",
+      "name": "Master Execution Plan locked",
+      "severity": "block",
+      "status": "pass",
+      "message": ""
+    }
+  ],
+  "checklist": [
+    {
+      "id": "scope_reviewed",
+      "item": "I have read the reconciled scope and agree with it",
+      "checked": true
+    }
+  ],
+  "locks": [
+    "brief"
+  ],
+  "passed_at": "2026-12-13T11:25:39+00:00",
+  "approved_by": "director",
+  "approval_note": "scope agreed",
+  "history": [
+    {
+      "at": "2026-12-13T11:25:39+00:00",
+      "event": "passed",
+      "by": "director",
+      "note": "scope agreed"
+    }
+  ]
+}

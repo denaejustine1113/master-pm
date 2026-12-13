@@ -1,0 +1,140 @@
+[
+  {
+    "key": "G1",
+    "title": "Scope & Requirements Lock",
+    "description": "Brief complete, contradictions resolved, required inputs supplied, Master Execution Plan locked.",
+    "status": "READY",
+    "rule_results": [
+      {
+        "rule": "R-G1-NO-CONTRADICTIONS",
+        "name": "No open contradictions",
+        "severity": "block",
+        "status": "pass",
+        "message": ""
+      },
+      {
+        "rule": "R-G1-INPUTS",
+        "name": "Required inputs supplied",
+        "severity": "block",
+        "status": "pass",
+        "message": ""
+      },
+      {
+        "rule": "R-G1-BRIEF",
+        "name": "Project brief complete",
+        "severity": "block",
+        "status": "pass",
+        "message": ""
+      },
+      {
+        "rule": "R-G1-PLAN-LOCKED",
+        "name": "Master Execution Plan locked",
+        "severity": "block",
+        "status": "pass",
+        "message": ""
+      }
+    ],
+    "checklist": [
+      {
+        "id": "scope_reviewed",
+        "item": "I have read the reconciled scope and agree with it",
+        "checked": true
+      }
+    ],
+    "locks": [
+      "brief"
+    ],
+    "passed_at": null,
+    "approved_by": "",
+    "approval_note": "",
+    "history": []
+  },
+  {
+    "key": "G2",
+    "title": "Specification & Reference Lock",
+    "description": "Specification complete and reference assets reviewed; connectors registered.",
+    "status": "BLOCKED",
+    "rule_results": [
+      {
+        "rule": "R-G2-SPEC",
+        "name": "Specification complete",
+        "severity": "block",
+        "status": "fail",
+        "message": "The spec state document is missing required fields."
+      }
+    ],
+    "checklist": [
+      {
+        "id": "references_reviewed",
+        "item": "Reference assets reviewed at full size",
+        "checked": false
+      },
+      {
+        "id": "connectors_reviewed",
+        "item": "Connector list reviewed (no overlapping purposes, paid = manual)",
+        "checked": false
+      }
+    ],
+    "locks": [
+      "spec"
+    ],
+    "passed_at": null,
+    "approved_by": "",
+    "approval_note": "",
+    "history": []
+  },
+  {
+    "key": "G3",
+    "title": "Pilot Slice Proof",
+    "description": "A small pilot slice (assets tagged 'pilot') produced at draft quality and approved after full-size review.",
+    "status": "BLOCKED",
+    "rule_results": [
+      {
+        "rule": "R-G3-PILOT",
+        "name": "Pilot slice approved",
+        "severity": "block",
+        "status": "fail",
+        "message": "Tag at least one asset 'pilot' and approve every pilot asset after full-size review."
+      }
+    ],
+    "checklist": [
+      {
+        "id": "pilot_signoff",
+        "item": "Pilot output signed off (quality, pacing, consistency)",
+        "checked": false
+      }
+    ],
+    "locks": [],
+    "passed_at": null,
+    "approved_by": "",
+    "approval_note": "",
+    "history": []
+  },
+  {
+    "key": "G4",
+    "title": "Full Execution Budget Approval",
+    "description": "Budget ceiling set and the full-execution estimate reviewed before any final-quality batch.",
+    "status": "BLOCKED",
+    "rule_results": [
+      {
+        "rule": "R-G4-BUDGET",
+        "name": "Budget ceiling set",
+        "severity": "block",
+        "status": "pass",
+        "message": ""
+      }
+    ],
+    "checklist": [
+      {
+        "id": "estimate_reviewed",
+        "item": "Full-execution estimate reviewed against the remaining budget",
+        "checked": false
+      }
+    ],
+    "locks": [],
+    "passed_at": null,
+    "approved_by": "",
+    "approval_note": "",
+    "history": []
+  }
+]

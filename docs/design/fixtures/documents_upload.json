@@ -1,0 +1,60 @@
+{
+  "added": [
+    {
+      "project_id": "aurora-launch",
+      "filename": "creative_brief.md",
+      "rel_path": "documents/39eba26e_creative_brief.md",
+      "sha256": "39eba26e42d677a90fbeaf8786bf00ffef51db4d5b3a8d820fc15e87b1c2aa9f",
+      "mime": "text/markdown",
+      "ext": ".md",
+      "size_bytes": 245,
+      "role": "Creative Brief",
+      "role_confidence": 0.96,
+      "role_reason": "keywords: brief, audience",
+      "word_count": 41,
+      "status": "indexed",
+      "error": "",
+      "meta": {},
+      "id": "doc_5ae8dcfe6a9c",
+      "created_at": "2026-12-13T11:25:39Z"
+    },
+    {
+      "project_id": "aurora-launch",
+      "filename": "technical_spec.md",
+      "rel_path": "documents/957639e8_technical_spec.md",
+      "sha256": "957639e84b3db25d65cfd2b9f79c2249c482785c9c08d46528532d1ee3d0a8f4",
+      "mime": "text/markdown",
+      "ext": ".md",
+      "size_bytes": 266,
+      "role": "Technical Specification",
+      "role_confidence": 0.64,
+      "role_reason": "keywords: specification, schema, architecture, module",
+      "word_count": 38,
+      "status": "indexed",
+      "error": "",
+      "meta": {},
+      "id": "doc_c8dc0957e446",
+      "created_at": "2026-12-13T11:25:39Z"
+    },
+    {
+      "project_id": "aurora-launch",
+      "filename": "tool_stack.md",
+      "rel_path": "documents/131ac924_tool_stack.md",
+      "sha256": "131ac924ac6d0082ec74c549ec93cd8d01d5b6abbc067a2624a3a861491c08c4",
+      "mime": "text/markdown",
+      "ext": ".md",
+      "size_bytes": 184,
+      "role": "Tool Stack",
+      "role_confidence": 0.96,
+      "role_reason": "keywords: stack, pricing, subscription, connector",
+      "word_count": 26,
+      "status": "indexed",
+      "error": "",
+      "meta": {},
+      "id": "doc_487cbfcf2090",
+      "created_at": "2026-12-13T11:25:39Z"
+    }
+  ],
+  "duplicates": [],
+  "suggest_parallel_reconcile": false
+}

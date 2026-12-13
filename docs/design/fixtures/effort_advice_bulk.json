@@ -1,0 +1,16 @@
+{
+  "mode": "ultracode_single_task",
+  "allowed": true,
+  "keyword": "ultracode: Bulk compilation + adversarial QA (highest ROI) - Shots 1-5 only (slice test)",
+  "requires_confirmation": true,
+  "slice_test_first": true,
+  "reasons": [
+    "Bulk compilation + adversarial QA (highest ROI)",
+    "A slice test must pass before the full run."
+  ],
+  "recommendations": [
+    "Slice-test first (one representative slice) before the full run.",
+    "Use a small workflow size during initial validation (workflowSizeGuideline: small).",
+    "Watch live subagent token burn; save the proven run as a reusable workflow."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "aurora-launch",
+  "name": "Aurora Launch",
+  "description": "45-second product launch film",
+  "packs": [
+    "generic"
+  ],
+  "settings": {
+    "currency": "USD",
+    "budget_ceiling": 0.0,
+    "retry_cap": 3,
+    "approval_ttl_minutes": 30
+  },
+  "status": "active",
+  "created_at": "2026-12-13T11:25:39Z",
+  "updated_at": "2026-12-13T11:25:39Z"
+}

@@ -7,3 +7,10 @@ __pycache__/
 
 # research PDFs stay local until the director approves pushing them
 saved_mv_pipeline_docs/research_docs/*.pdf
+
+# platform runtime data
+workspaces/
+*.db
+*.db-wal
+*.db-shm
+backend/_alembic_dev.db

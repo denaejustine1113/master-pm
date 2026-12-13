@@ -1,0 +1,218 @@
+{
+  "project": {
+    "id": "aurora-launch",
+    "description": "45-second product launch film",
+    "packs": [
+      "generic"
+    ],
+    "created_at": "2026-12-13T11:25:39Z",
+    "status": "active",
+    "name": "Aurora Launch",
+    "settings": {
+      "currency": "USD",
+      "budget_ceiling": 2500.0,
+      "retry_cap": 3,
+      "approval_ttl_minutes": 30,
+      "kickoff": {
+        "at": "2026-12-13T11:25:39+00:00",
+        "documents": 3,
+        "roles": {
+          "Creative Brief": 1,
+          "Technical Specification": 1,
+          "Tool Stack": 1
+        },
+        "counts": {
+          "goal": 1,
+          "constraint": 2,
+          "tool": 3,
+          "contradiction": 1,
+          "deprecated": 0,
+          "missing_input": 2
+        },
+        "mode": null,
+        "ultracode_recommended": false,
+        "effort": {
+          "mode": "standard_high",
+          "allowed": true,
+          "keyword": "",
+          "requires_confirmation": false,
+          "slice_test_first": false,
+          "reasons": [
+            "Below the threshold for a parallel run (doc_count=0 < 10)."
+          ],
+          "recommendations": []
+        }
+      }
+    },
+    "updated_at": "2026-12-13T11:25:39Z"
+  },
+  "budget": {
+    "currency": "USD",
+    "ceiling": 2500.0,
+    "spent": 0.0,
+    "committed": 0.0,
+    "simulated": 6.0,
+    "remaining": 2500.0
+  },
+  "kickoff": {
+    "at": "2026-12-13T11:25:39+00:00",
+    "documents": 3,
+    "roles": {
+      "Creative Brief": 1,
+      "Technical Specification": 1,
+      "Tool Stack": 1
+    },
+    "counts": {
+      "goal": 1,
+      "constraint": 2,
+      "tool": 3,
+      "contradiction": 1,
+      "deprecated": 0,
+      "missing_input": 2
+    },
+    "mode": null,
+    "ultracode_recommended": false,
+    "effort": {
+      "mode": "standard_high",
+      "allowed": true,
+      "keyword": "",
+      "requires_confirmation": false,
+      "slice_test_first": false,
+      "reasons": [
+        "Below the threshold for a parallel run (doc_count=0 < 10)."
+      ],
+      "recommendations": []
+    }
+  },
+  "gates": [
+    {
+      "key": "G1",
+      "title": "Scope & Requirements Lock",
+      "status": "PASSED",
+      "passed_at": "2026-12-13T11:25:39+00:00"
+    },
+    {
+      "key": "G2",
+      "title": "Specification & Reference Lock",
+      "status": "NOT_READY",
+      "passed_at": null
+    },
+    {
+      "key": "G3",
+      "title": "Pilot Slice Proof",
+      "status": "BLOCKED",
+      "passed_at": null
+    },
+    {
+      "key": "G4",
+      "title": "Full Execution Budget Approval",
+      "status": "BLOCKED",
+      "passed_at": null
+    }
+  ],
+  "plan": {
+    "exists": true,
+    "status": "locked",
+    "version": 1,
+    "steps": {
+      "todo": 25
+    },
+    "milestones": [
+      {
+        "key": "M1",
+        "title": "Kickoff & Reconciliation"
+      },
+      {
+        "key": "M2",
+        "title": "Master Execution Plan & Scope Lock"
+      },
+      {
+        "key": "M3",
+        "title": "Specification, References & Connectors"
+      },
+      {
+        "key": "M4",
+        "title": "Pilot Slice"
+      },
+      {
+        "key": "M5",
+        "title": "Full Execution Budget"
+      },
+      {
+        "key": "M6",
+        "title": "Full Execution"
+      },
+      {
+        "key": "M7",
+        "title": "Assembly, Compliance & Delivery"
+      }
+    ]
+  },
+  "findings": {
+    "open": {
+      "goal": 1,
+      "constraint": 2,
+      "tool": 3
+    },
+    "total": 9
+  },
+  "actions": {
+    "succeeded": 1,
+    "blocked": 1
+  },
+  "assets": {
+    "in_progress": 1,
+    "planned": 2
+  },
+  "last_turn": {
+    "state": {
+      "milestone": "Scope & Requirements Lock",
+      "summary": "Plan not drafted; 0/4 gates passed; 0 findings need a decision.",
+      "locked": [],
+      "pending": [
+        "No Master Execution Plan yet",
+        "G1 is NOT_READY"
+      ]
+    },
+    "action": {
+      "title": "Run the kickoff",
+      "deliverable": "",
+      "body": "Upload the project documents, run the kickoff (inventory, map, reconcile), then draft the plan.",
+      "step_key": ""
+    },
+    "checks": {
+      "cost": "No budget ceiling set: every paid action stays blocked.",
+      "risks": [],
+      "rules": [
+        {
+          "rule": "R-G1-BRIEF",
+          "name": "Project brief complete",
+          "severity": "block",
+          "status": "fail",
+          "message": "The brief state document is missing required fields."
+        },
+        {
+          "rule": "R-G1-PLAN-LOCKED",
+          "name": "Master Execution Plan locked",
+          "severity": "block",
+          "status": "fail",
+          "message": "Lock the Master Execution Plan (Milestone 1) first."
+        }
+      ],
+      "effort": {
+        "mode": "standard_high",
+        "requires_confirmation": false,
+        "note": "Standard interactive mode at high effort."
+      }
+    },
+    "next_decision": {
+      "question": "Upload the project documents and run the kickoff?",
+      "kind": "choice",
+      "options": [
+        "Run kickoff",
+        "Upload more first"
+      ],
+      "ref": ""
+    }
+  }
+}

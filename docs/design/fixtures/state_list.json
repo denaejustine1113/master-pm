@@ -1,0 +1,101 @@
+[
+  {
+    "name": "brief",
+    "title": "Project brief",
+    "version": 2,
+    "data": {
+      "objective": "45-second launch film for Aurora headphones",
+      "audience": "commuters 20-35",
+      "success_criteria": [
+        "brand team sign-off",
+        "under budget"
+      ],
+      "constraints": [
+        "brand palette"
+      ],
+      "deadline": "2027-04-15"
+    },
+    "valid": true,
+    "errors": [],
+    "locked_by": null,
+    "schema": {
+      "type": "object",
+      "required": [
+        "objective",
+        "success_criteria"
+      ],
+      "properties": {
+        "objective": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audience": {
+          "type": "string"
+        },
+        "success_criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "deadline": {
+          "type": "string"
+        }
+      }
+    },
+    "updated_at": "2026-12-13T11:25:39+00:00"
+  },
+  {
+    "name": "spec",
+    "title": "Specification",
+    "version": 1,
+    "data": {
+      "summary": "",
+      "requirements": [],
+      "deliverables": []
+    },
+    "valid": false,
+    "errors": [
+      "summary: '' should be non-empty",
+      "requirements: [] should be non-empty",
+      "deliverables: [] should be non-empty"
+    ],
+    "locked_by": null,
+    "schema": {
+      "type": "object",
+      "required": [
+        "summary",
+        "requirements",
+        "deliverables"
+      ],
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requirements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "deliverables": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "updated_at": "2026-12-13T11:25:39+00:00"
+  }
+]

@@ -1,0 +1,258 @@
+"""Master Execution Plan: draft from the pack template, tailor from findings, co-author, lock.
+
+Hierarchy: milestone -> steps -> (optional) gate at the end of the milestone.
+Mandatory steps and gates cannot be cut. After the YES lock (Milestone 1),
+every change is an amendment with a reason and bumps the plan version.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from sqlmodel import Session, select
+
+from ..db.tables import Approval, Finding, Gate, Plan, PlanStep, Project, utcnow
+from . import audit
+from .context import latest_plan
+from .effort import step_effort_allowed
+from .errors import ConfirmationRequired, Conflict, Invalid, NotFound
+from .packs import PackSpec
+
+CONFIRM = "YES"
+EDITABLE = {"title", "description", "deliverables", "owner", "effort", "priority", "notes", "status", "depends_on"}
+OWNERS, EFFORTS = {"me", "pm_agent", "tool"}, {"standard_high", "ultrathink", "ultracode_single_task"}
+STATUSES, PRIORITIES = {"todo", "in_progress", "blocked", "done"}, {"high", "normal", "low"}
+
+
+def steps_of(s: Session, plan: Plan) -> list[PlanStep]:
+    return s.exec(select(PlanStep).where(PlanStep.plan_id == plan.id).order_by(PlanStep.order_index)).all()
+
+
+def require_plan(s: Session, project: Project) -> Plan:
+    p = latest_plan(s, project.id)
+    if p is None:
+        raise NotFound("No plan yet: run the kickoff and draft the plan first.")
+    return p
+
+
+def draft(s: Session, project: Project, spec: PackSpec, actor: str = "pm_agent") -> Plan:
+    old = latest_plan(s, project.id)
+    if old and old.status == "locked":
+        raise Conflict("The plan is locked. Amend it instead of re-drafting.")
+    if not spec.plan_template:
+        raise Invalid("The active packs define no plan template.")
+    version = (old.version + 1) if old else 1
+    if old:
+        for st in steps_of(s, old):
+            s.delete(st)
+        s.delete(old)
+        s.flush()
+    findings = s.exec(select(Finding).where(Finding.project_id == project.id, Finding.status == "open")).all()
+    kickoff = project.settings.get("kickoff") or {}
+    gate_titles = {g.key: g.title for g in spec.gates}
+    plan = Plan(project_id=project.id, version=version,
+                source={"packs": project.packs, "tailored_from": {"open_findings": len(findings),
+                                                                  "kickoff_mode": kickoff.get("mode")}})
+    s.add(plan)
+    s.flush()
+    order, prev_gate = 0, None
+
+    def add(**kw) -> PlanStep:
+        nonlocal order
+        order += 1
+        st = PlanStep(plan_id=plan.id, order_index=order, **kw)
+        s.add(st)
+        return st
+
+    for mi, m in enumerate(spec.plan_template):
+        add(key=m.key, kind="milestone", title=m.title, description=m.description, gate_key=m.gate,
+            depends_on=[prev_gate] if prev_gate else [], owner="pm_agent")
+        keys = []
+        for i, t in enumerate(m.steps, 1):
+            k = f"{m.key}.{i}"
+            keys.append(k)
+            add(key=k, parent_key=m.key, kind="step", title=t.title, description=t.description,
+                deliverables=t.deliverables, owner=t.owner, effort=t.effort, approval=t.approval,
+                mandatory=t.mandatory, priority=t.priority, gate_key=m.gate,
+                depends_on=[prev_gate] if (prev_gate and i == 1) else ([keys[-2]] if i > 1 else []))
+        if mi == 0:                                    # tailoring lands in the first milestone
+            for j, f in enumerate([f for f in findings if f.kind == "missing_input"], 1):
+                k = f"{m.key}.P{j}"
+                keys.append(k)
+                add(key=k, parent_key=m.key, kind="step", title=f"Provide: {f.text}", owner="me", priority="high",
+                    deliverables=[f.text], notes=f"finding {f.id}")
+            for j, f in enumerate([f for f in findings if f.kind == "contradiction"], 1):
+                k = f"{m.key}.R{j}"
+                keys.append(k)
+                add(key=k, parent_key=m.key, kind="step", title=f"Resolve: {f.text}", owner="me", priority="high",
+                    deliverables=["Chosen value recorded on the finding"], notes=f"finding {f.id}")
+            if kickoff.get("ultracode_recommended"):
+                add(key=f"{m.key}.U", parent_key=m.key, kind="step",
+                    title="Optional: single-task parallel read-and-reconcile pass", owner="me",
+                    effort="ultracode_single_task", priority="low",
+                    description=(kickoff.get("effort") or {}).get("keyword", ""),
+                    notes="Runs only after explicit confirmation; text processing only.")
+        if m.gate:
+            add(key=m.gate, parent_key=m.key, kind="gate", title=gate_titles.get(m.gate, m.gate), owner="me",
+                approval="gate", mandatory=True, gate_key=m.gate, depends_on=keys)
+            prev_gate = m.gate
+    audit.record(s, project.id, actor, "plan.drafted", {"plan_id": plan.id, "version": version, "steps": order})
+    s.commit()
+    return plan
+
+
+def _amend(s: Session, project: Project, plan: Plan, reason: str | None, what: str, actor: str) -> None:
+    if plan.status == "locked":
+        if not (reason and reason.strip()):
+            raise Conflict("The plan is locked (Milestone 1). Changes need an amendment reason.")
+        plan.amendments = plan.amendments + [{"at": utcnow().isoformat(), "by": actor, "change": what,
+                                              "reason": reason}]
+        plan.version += 1
+    plan.updated_at = utcnow()
+    s.add(plan)
+    audit.record(s, project.id, actor, "plan.amended" if plan.status == "locked" else "plan.edited",
+                 {"change": what, "reason": reason or ""})
+
+
+def _get_step(s: Session, plan: Plan, key: str) -> PlanStep:
+    st = s.exec(select(PlanStep).where(PlanStep.plan_id == plan.id, PlanStep.key == key)).first()
+    if st is None:
+        raise NotFound(f"No step {key}.")
+    return st
+
+
+def update_step(s: Session, project: Project, key: str, changes: dict[str, Any], reason: str | None = None,
+                actor: str = "director") -> PlanStep:
+    plan = require_plan(s, project)
+    st = _get_step(s, plan, key)
+    bad = set(changes) - EDITABLE
+    if bad:
+        raise Invalid(f"Not editable: {sorted(bad)}")
+    checks = {"owner": OWNERS, "effort": EFFORTS, "status": STATUSES, "priority": PRIORITIES}
+    for f, allowed in checks.items():
+        if f in changes and changes[f] not in allowed:
+            raise Invalid(f"{f} must be one of {sorted(allowed)}" + (" (use cut to cut a step)" if f == "status" else ""))
+    if st.kind == "gate" and "status" in changes:
+        raise Conflict("Gate step status follows the gate itself; approve the gate instead.")
+    if "effort" in changes and (why := step_effort_allowed(changes["effort"], st.kind, st.approval)):
+        raise Invalid(why)
+    if "depends_on" in changes:
+        _check_deps(s, plan, key, changes["depends_on"])
+    _amend(s, project, plan, reason, f"update {key}: {sorted(changes)}", actor)
+    for k, v in changes.items():
+        setattr(st, k, v)
+    s.add(st)
+    s.commit()
+    return st
+
+
+def _check_deps(s: Session, plan: Plan, key: str, deps: list[str]) -> None:
+    pos = {x.key: x.order_index for x in steps_of(s, plan)}
+    for d in deps:
+        if d not in pos:
+            raise Invalid(f"Unknown dependency {d}.")
+        if pos[d] >= pos[key]:
+            raise Invalid(f"{key} cannot depend on {d}, which comes after it.")
+
+
+def cut_step(s: Session, project: Project, key: str, reason: str | None = None, actor: str = "director") -> PlanStep:
+    plan = require_plan(s, project)
+    st = _get_step(s, plan, key)
+    if st.mandatory or st.kind in ("gate", "milestone"):
+        raise Conflict(f"{key} is mandatory (gate, milestone or invariant-required) and cannot be cut.")
+    _amend(s, project, plan, reason, f"cut {key}", actor)
+    st.status = "cut"
+    s.add(st)
+    s.commit()
+    return st
+
+
+def add_step(s: Session, project: Project, parent_key: str, title: str, after_key: str | None = None,
+             fields: dict[str, Any] | None = None, reason: str | None = None, actor: str = "director") -> PlanStep:
+    plan = require_plan(s, project)
+    parent = _get_step(s, plan, parent_key)
+    if parent.kind != "milestone":
+        raise Invalid("Steps are added under a milestone.")
+    fields = fields or {}
+    if set(fields) - (EDITABLE | {"approval"}):
+        raise Invalid(f"Unknown fields: {sorted(set(fields) - EDITABLE)}")
+    if why := step_effort_allowed(fields.get("effort", "standard_high"), "step", fields.get("approval", "")):
+        raise Invalid(why)
+    steps = steps_of(s, plan)
+    n = 1 + sum(1 for x in steps if x.parent_key == parent_key and x.key.startswith(f"{parent_key}.X"))
+    key = f"{parent_key}.X{n}"
+    children = [x for x in steps if x.parent_key == parent_key and x.kind != "gate"]
+    anchor = _get_step(s, plan, after_key) if after_key else (children[-1] if children else parent)
+    _amend(s, project, plan, reason, f"add {key}", actor)
+    for x in steps:
+        if x.order_index > anchor.order_index:
+            x.order_index += 1
+            s.add(x)
+    st = PlanStep(plan_id=plan.id, key=key, parent_key=parent_key, kind="step", title=title,
+                  order_index=anchor.order_index + 1, gate_key=parent.gate_key, **fields)
+    s.add(st)
+    gate = next((x for x in steps if x.parent_key == parent_key and x.kind == "gate"), None)
+    if gate:
+        gate.depends_on = gate.depends_on + [key]
+        s.add(gate)
+    s.commit()
+    return st
+
+
+def reorder(s: Session, project: Project, keys: list[str], reason: str | None = None,
+            actor: str = "director") -> list[PlanStep]:
+    plan = require_plan(s, project)
+    steps = steps_of(s, plan)
+    if sorted(keys) != sorted(x.key for x in steps):
+        raise Invalid("Reorder must list every step key exactly once.")
+    pos = {k: i for i, k in enumerate(keys)}
+    by = {x.key: x for x in steps}
+    for x in steps:
+        for d in x.depends_on:
+            if d in pos and pos[d] > pos[x.key]:
+                raise Invalid(f"{x.key} depends on {d}, which would come after it.")
+        if x.parent_key and pos[x.parent_key] > pos[x.key]:
+            raise Invalid(f"{x.key} cannot move above its milestone {x.parent_key}.")
+    gate_seq = [k for k in keys if by[k].kind == "gate"]
+    if gate_seq != [x.key for x in steps if x.kind == "gate"]:
+        raise Invalid("Gates keep their order.")
+    _amend(s, project, plan, reason, "reorder", actor)
+    for k, i in pos.items():
+        by[k].order_index = i + 1
+        s.add(by[k])
+    s.commit()
+    return steps_of(s, plan)
+
+
+def lock(s: Session, project: Project, confirmation: str, actor: str = "director") -> Plan:
+    plan = require_plan(s, project)
+    if plan.status == "locked":
+        raise Conflict("The plan is already locked.")
+    if confirmation.strip() != CONFIRM:
+        raise ConfirmationRequired('Locking the plan (Milestone 1) needs the exact confirmation "YES".')
+    steps = steps_of(s, plan)
+    gates = [g.key for g in s.exec(select(Gate).where(Gate.project_id == project.id).order_by(Gate.order_index))]
+    in_plan = [x.key for x in steps if x.kind == "gate" and x.status != "cut"]
+    if in_plan != [g for g in gates if g in in_plan] or set(gates) - set(in_plan):
+        raise Conflict("Every project gate must appear in the plan, in order.")
+    for x in steps:
+        if why := step_effort_allowed(x.effort, x.kind, x.approval):
+            raise Conflict(f"{x.key}: {why}")
+    plan.status, plan.locked_at, plan.updated_at = "locked", utcnow(), utcnow()
+    s.add(plan)
+    s.add(Approval(project_id=project.id, target_type="plan", target_id=plan.id, decision="approve",
+                   confirmation=CONFIRM, decided_by=actor))
+    audit.record(s, project.id, actor, "plan.locked", {"plan_id": plan.id, "version": plan.version})
+    s.commit()
+    return plan
+
+
+def view(s: Session, project: Project) -> dict[str, Any]:
+    plan = require_plan(s, project)
+    gates = {g.key: g for g in s.exec(select(Gate).where(Gate.project_id == project.id))}
+    out = []
+    for x in steps_of(s, plan):
+        row = x.model_dump(mode="json")
+        if x.kind == "gate" and x.key in gates:
+            row["status"] = "done" if gates[x.key].passed_at else "todo"
+        out.append(row)
+    return {"plan": plan.model_dump(mode="json"), "steps": out}

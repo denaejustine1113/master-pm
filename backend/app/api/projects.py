@@ -1,0 +1,149 @@
+"""Projects, settings, packs, overview, the 4-part turn, audit log and live events."""
+from __future__ import annotations
+
+import asyncio
+import json
+from collections import Counter
+from typing import Any
+
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+from sqlmodel import Session, select
+
+from ..config import Settings
+from ..db.tables import Action, Asset, AuditEvent, Finding, Project, Turn
+from ..domain import context, gates as gates_svc, projects as svc, turns
+from ..domain.audit import BUS
+from ..domain.context import latest_plan
+from ..domain.plan import steps_of
+from .deps import session, settings
+
+router = APIRouter(prefix="/api/projects", tags=["projects"])
+
+
+class ProjectIn(BaseModel):
+    name: str
+    description: str = ""
+    packs: list[str] = Field(default_factory=lambda: ["generic"])
+    project_id: str | None = None
+
+
+class SettingsIn(BaseModel):
+    currency: str | None = None
+    budget_ceiling: float | None = None
+    retry_cap: int | None = None
+    approval_ttl_minutes: int | None = None
+
+
+class PacksIn(BaseModel):
+    packs: list[str]
+
+
+class TurnIn(BaseModel):
+    message: str = ""
+
+
+def _project_out(p: Project) -> dict[str, Any]:
+    return p.model_dump(mode="json")
+
+
+@router.get("")
+def list_projects(s: Session = Depends(session)) -> list[dict[str, Any]]:
+    return [_project_out(p) for p in s.exec(select(Project).order_by(Project.created_at.desc()))]
+
+
+@router.post("", status_code=201)
+def create_project(body: ProjectIn, s: Session = Depends(session), cfg: Settings = Depends(settings)) -> dict[str, Any]:
+    return _project_out(svc.create(s, cfg.home, body.name, body.description, body.packs, body.project_id))
+
+
+@router.get("/{project_id}")
+def get_project(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
+    return _project_out(svc.get(s, project_id))
+
+
+@router.patch("/{project_id}/settings")
+def update_settings(project_id: str, body: SettingsIn, s: Session = Depends(session)) -> dict[str, Any]:
+    p = svc.get(s, project_id)
+    return _project_out(svc.update_settings(s, p, body.model_dump(exclude_none=True)))
+
+
+@router.put("/{project_id}/packs")
+def set_packs(project_id: str, body: PacksIn, s: Session = Depends(session),
+              cfg: Settings = Depends(settings)) -> dict[str, Any]:
+    p = svc.get(s, project_id)
+    return _project_out(svc.set_packs(s, cfg.home, p, body.packs))
+
+
+@router.get("/{project_id}/overview")
+def overview(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
+    """Everything the cockpit needs in one call."""
+    p = svc.get(s, project_id)
+    spec = svc.spec_for(s, p)
+    plan = latest_plan(s, p.id)
+    steps = steps_of(s, plan) if plan else []
+    finds = s.exec(select(Finding).where(Finding.project_id == p.id)).all()
+    acts = s.exec(select(Action).where(Action.project_id == p.id)).all()
+    assets = s.exec(select(Asset).where(Asset.project_id == p.id)).all()
+    last = s.exec(select(Turn).where(Turn.project_id == p.id).order_by(Turn.at.desc())).first()
+    gates = gates_svc.evaluate(s, p, spec)
+    return {
+        "project": _project_out(p),
+        "budget": context.budget(s, p),
+        "kickoff": p.settings.get("kickoff"),
+        "gates": [{k: g[k] for k in ("key", "title", "status", "passed_at")} for g in gates],
+        "plan": {"exists": plan is not None, "status": plan.status if plan else None,
+                 "version": plan.version if plan else 0,
+                 "steps": dict(Counter(x.status for x in steps if x.kind != "milestone")),
+                 "milestones": [{"key": x.key, "title": x.title} for x in steps if x.kind == "milestone"]},
+        "findings": {"open": dict(Counter(f.kind for f in finds if f.status == "open")),
+                     "total": len(finds)},
+        "actions": dict(Counter(a.status for a in acts)),
+        "assets": dict(Counter(a.status for a in assets)),
+        "last_turn": last.response if last else None,
+    }
+
+
+@router.post("/{project_id}/turn")
+def turn(project_id: str, body: TurnIn, s: Session = Depends(session)) -> dict[str, Any]:
+    """The 4-part co-manager response: state, action, checks, next decision."""
+    p = svc.get(s, project_id)
+    return turns.compose(s, p, svc.spec_for(s, p), body.message)
+
+
+@router.get("/{project_id}/turns")
+def list_turns(project_id: str, limit: int = 20, s: Session = Depends(session)) -> list[dict[str, Any]]:
+    svc.get(s, project_id)
+    rows = s.exec(select(Turn).where(Turn.project_id == project_id).order_by(Turn.at.desc()).limit(limit)).all()
+    return [{"turn_id": t.id, "at": t.at.isoformat(), "user_message": t.user_message, **t.response} for t in rows]
+
+
+@router.get("/{project_id}/audit")
+def audit_log(project_id: str, limit: int = 200, s: Session = Depends(session)) -> list[dict[str, Any]]:
+    svc.get(s, project_id)
+    rows = s.exec(select(AuditEvent).where(AuditEvent.project_id == project_id)
+                  .order_by(AuditEvent.seq.desc()).limit(limit)).all()
+    return [r.model_dump(mode="json") for r in rows]
+
+
+@router.get("/{project_id}/events")
+async def events(project_id: str, request: Request) -> StreamingResponse:
+    """Server-sent events: every audit event for this project, live."""
+    q = BUS.subscribe()
+
+    async def gen():  # noqa: ANN202
+        try:
+            yield "event: ready\ndata: {}\n\n"
+            while not await request.is_disconnected():
+                try:
+                    ev = await asyncio.wait_for(q.get(), timeout=15)
+                except asyncio.TimeoutError:
+                    yield ": keep-alive\n\n"
+                    continue
+                if ev.get("project_id") == project_id:
+                    yield f"event: {ev['event']}\ndata: {json.dumps(ev, default=str)}\n\n"
+        finally:
+            BUS.unsubscribe(q)
+
+    return StreamingResponse(gen(), media_type="text/event-stream")

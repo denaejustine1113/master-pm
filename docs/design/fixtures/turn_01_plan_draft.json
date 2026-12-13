@@ -1,0 +1,72 @@
+{
+  "turn_id": "trn_52ff9dbb550e",
+  "at": "2026-12-13T11:25:39+00:00",
+  "user_message": "show me the plan",
+  "state": {
+    "milestone": "Kickoff & Reconciliation",
+    "summary": "Plan v1 draft; 0/4 gates passed; 3 findings need a decision.",
+    "locked": [],
+    "pending": [
+      "Plan is a draft (co-authoring)",
+      "1 open contradiction",
+      "2 open missing inputs",
+      "G1 is NOT_READY"
+    ]
+  },
+  "action": {
+    "title": "Inventory & map documents",
+    "deliverable": "Document inventory with roles",
+    "body": "Inventory & map documents - owner: the PM agent. Classify every document by role.",
+    "step_key": "M1.1"
+  },
+  "checks": {
+    "cost": "No budget ceiling set: every paid action stays blocked.",
+    "risks": [
+      "Contradiction: Budget amount: documents disagree (2500, 3200)"
+    ],
+    "rules": [
+      {
+        "rule": "R-G1-NO-CONTRADICTIONS",
+        "name": "No open contradictions",
+        "severity": "block",
+        "status": "fail",
+        "message": "Resolve or dismiss every open contradiction found at kickoff."
+      },
+      {
+        "rule": "R-G1-INPUTS",
+        "name": "Required inputs supplied",
+        "severity": "block",
+        "status": "fail",
+        "message": "Supply (or explicitly dismiss) every missing input."
+      },
+      {
+        "rule": "R-G1-BRIEF",
+        "name": "Project brief complete",
+        "severity": "block",
+        "status": "fail",
+        "message": "The brief state document is missing required fields."
+      },
+      {
+        "rule": "R-G1-PLAN-LOCKED",
+        "name": "Master Execution Plan locked",
+        "severity": "block",
+        "status": "fail",
+        "message": "Lock the Master Execution Plan (Milestone 1) first."
+      }
+    ],
+    "effort": {
+      "mode": "standard_high",
+      "requires_confirmation": false,
+      "note": "Standard interactive mode at high effort."
+    }
+  },
+  "next_decision": {
+    "question": "What should I adjust, cut or prioritize in the draft plan before we lock Milestone 1 (type YES to lock as-is)?",
+    "kind": "choice",
+    "options": [
+      "Lock with YES",
+      "Edit the plan"
+    ],
+    "ref": "plan_203f4f23cc93"
+  }
+}

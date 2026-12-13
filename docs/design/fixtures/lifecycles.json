@@ -1,0 +1,74 @@
+{
+  "default": {
+    "initial": "planned",
+    "statuses": [
+      "planned",
+      "in_progress",
+      "review",
+      "rework",
+      "approved",
+      "rejected"
+    ],
+    "transitions": [
+      {
+        "from": "planned",
+        "to": "in_progress",
+        "requires": null,
+        "message": ""
+      },
+      {
+        "from": "in_progress",
+        "to": "review",
+        "requires": null,
+        "message": ""
+      },
+      {
+        "from": "review",
+        "to": "rework",
+        "requires": null,
+        "message": ""
+      },
+      {
+        "from": "rework",
+        "to": "in_progress",
+        "requires": null,
+        "message": ""
+      },
+      {
+        "from": "review",
+        "to": "approved",
+        "requires": {
+          "op": "all",
+          "exprs": [
+            {
+              "op": "eq",
+              "path": "asset.attributes.review.full_size",
+              "value": true
+            },
+            {
+              "op": "eq",
+              "path": "asset.attributes.review.verdict",
+              "value": "pass"
+            }
+          ]
+        },
+        "message": "Approve only after a full-size review recorded with verdict 'pass' (re-work drifted output instead of hiding it)."
+      },
+      {
+        "from": "planned",
+        "to": "rejected",
+        "requires": null,
+        "message": ""
+      },
+      {
+        "from": "review",
+        "to": "rejected",
+        "requires": null,
+        "message": ""
+      }
+    ],
+    "approved_statuses": [
+      "approved"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-13T11:25:39+00:00",
+  "documents": 3,
+  "roles": {
+    "Creative Brief": 1,
+    "Technical Specification": 1,
+    "Tool Stack": 1
+  },
+  "counts": {
+    "goal": 1,
+    "constraint": 2,
+    "tool": 3,
+    "contradiction": 1,
+    "deprecated": 0,
+    "missing_input": 2
+  },
+  "mode": null,
+  "ultracode_recommended": false,
+  "effort": {
+    "mode": "standard_high",
+    "allowed": true,
+    "keyword": "",
+    "requires_confirmation": false,
+    "slice_test_first": false,
+    "reasons": [
+      "Below the threshold for a parallel run (doc_count=0 < 10)."
+    ],
+    "recommendations": []
+  }
+}

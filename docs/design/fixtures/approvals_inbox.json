@@ -1,0 +1,139 @@
+{
+  "budget": {
+    "currency": "USD",
+    "ceiling": 2500.0,
+    "spent": 0.0,
+    "committed": 0.0,
+    "simulated": 0.0,
+    "remaining": 2500.0
+  },
+  "cards": [
+    {
+      "action": {
+        "connector_id": "con_cfc250154e3e",
+        "asset_key": "SH01",
+        "created_at": "2026-12-13T11:25:39Z",
+        "connector_name": "dry-run",
+        "requested_by": "pm_agent",
+        "updated_at": "2026-12-13T11:25:39Z",
+        "tool": "simulate_paid_job",
+        "note": "pilot draft",
+        "executed_at": null,
+        "params": {
+          "units": 60,
+          "prompt": "Pilot shot SH01, draft tier"
+        },
+        "status": "awaiting_approval",
+        "digest": "424546687a2d49646289529299fdd59d80e7dfe1ba67d2ce43a379545bc74d08",
+        "blocked_reasons": [],
+        "side_effect": "paid",
+        "rule_results": [
+          {
+            "rule": "R-ACT-BUDGET-SET",
+            "name": "Budget ceiling set before spending",
+            "severity": "block",
+            "status": "pass",
+            "message": ""
+          },
+          {
+            "rule": "R-ACT-COST-KNOWN",
+            "name": "Paid action has a cost estimate",
+            "severity": "block",
+            "status": "pass",
+            "message": ""
+          },
+          {
+            "rule": "R-ACT-BUDGET-FITS",
+            "name": "Estimate fits the remaining budget",
+            "severity": "block",
+            "status": "pass",
+            "message": ""
+          },
+          {
+            "rule": "R-ACT-SCOPE-LOCKED",
+            "name": "Scope locked before external spend or dispatch",
+            "severity": "block",
+            "status": "pass",
+            "message": ""
+          },
+          {
+            "rule": "R-ACT-FINAL-AFTER-PILOT",
+            "name": "Final-quality work only after the pilot and budget gates",
+            "severity": "block",
+            "status": "n/a",
+            "message": ""
+          }
+        ],
+        "project_id": "aurora-launch",
+        "estimated_cost": 6.0,
+        "result": {},
+        "id": "act_bac471e494bf",
+        "cost_basis": "60.0 x 0.1 per units (manifest)",
+        "revised_from": null
+      },
+      "connector": {
+        "name": "dry-run",
+        "kind": "dryrun",
+        "purpose": "other"
+      },
+      "tool": {
+        "name": "simulate_paid_job",
+        "description": "Simulates a paid generation job. Nothing leaves the machine.",
+        "side_effect": "paid"
+      },
+      "params": {
+        "units": 60,
+        "prompt": "Pilot shot SH01, draft tier"
+      },
+      "cost": {
+        "estimate": 6.0,
+        "basis": "60.0 x 0.1 per units (manifest)",
+        "currency": "USD",
+        "budget_remaining_before": 2500.0,
+        "budget_remaining_after": 2494.0
+      },
+      "rule_results": [
+        {
+          "rule": "R-ACT-BUDGET-SET",
+          "name": "Budget ceiling set before spending",
+          "severity": "block",
+          "status": "pass",
+          "message": ""
+        },
+        {
+          "rule": "R-ACT-COST-KNOWN",
+          "name": "Paid action has a cost estimate",
+          "severity": "block",
+          "status": "pass",
+          "message": ""
+        },
+        {
+          "rule": "R-ACT-BUDGET-FITS",
+          "name": "Estimate fits the remaining budget",
+          "severity": "block",
+          "status": "pass",
+          "message": ""
+        },
+        {
+          "rule": "R-ACT-SCOPE-LOCKED",
+          "name": "Scope locked before external spend or dispatch",
+          "severity": "block",
+          "status": "pass",
+          "message": ""
+        },
+        {
+          "rule": "R-ACT-FINAL-AFTER-PILOT",
+          "name": "Final-quality work only after the pilot and budget gates",
+          "severity": "block",
+          "status": "n/a",
+          "message": ""
+        }
+      ],
+      "blocked_reasons": [],
+      "needs_confirmation": true,
+      "confirm_phrase": "YES",
+      "approval": null,
+      "dry_run": true
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+"""Document ingestion: store, extract, classify (pack roles), chunk and full-text index."""
+from __future__ import annotations
+
+import hashlib
+import mimetypes
+import re
+import struct
+import zipfile
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy import text as sql
+from sqlmodel import Session, select
+
+from ..db.tables import Chunk, Document, Project
+from . import audit
+from .errors import NotFound
+from .packs import PackSpec
+from .projects import project_dir
+
+TEXT_EXT = {".md", ".txt", ".json", ".csv", ".yaml", ".yml", ".html", ".htm"}
+CHUNK_CHARS, OVERLAP = 1200, 150
+
+
+def _safe_name(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", Path(name).name)[:120] or "file"
+
+
+def wav_header(path: Path) -> dict[str, Any]:
+    """Minimal RIFF/WAVE header read (PCM, float, extensible) - media metadata only."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(12)
+            if head[:4] not in (b"RIFF", b"RF64") or head[8:12] != b"WAVE":
+                return {}
+            info: dict[str, Any] = {}
+            while True:
+                h = f.read(8)
+                if len(h) < 8:
+                    break
+                cid, size = h[:4], struct.unpack("<I", h[4:])[0]
+                if cid == b"fmt ":
+                    tag, ch, sr, _br, _al, bits = struct.unpack("<HHIIHH", f.read(size)[:16])
+                    info.update(format_tag=tag, channels=ch, sample_rate=sr, bit_depth=bits)
+                    continue
+                if cid == b"data":
+                    info["data_bytes"] = size
+                f.seek(size + (size & 1), 1)
+            if info.get("sample_rate") and info.get("channels") and info.get("bit_depth") and info.get("data_bytes"):
+                info["duration_s"] = round(info["data_bytes"] / (info["channels"] * info["bit_depth"] // 8)
+                                           / info["sample_rate"], 3)
+            return info
+    except (OSError, struct.error):
+        return {}
+
+
+def extract_text(path: Path) -> tuple[str, str]:
+    """Returns (text, status) where status is indexed | unsupported | failed:<reason>."""
+    ext = path.suffix.lower()
+    try:
+        if ext in TEXT_EXT:
+            t = path.read_text(encoding="utf-8", errors="replace")
+            if ext in (".html", ".htm"):
+                t = re.sub(r"<[^>]+>", " ", t)
+            return t, "indexed"
+        if ext == ".pdf":
+            from pypdf import PdfReader
+            return "\n".join((p.extract_text() or "") for p in PdfReader(str(path)).pages), "indexed"
+        if ext == ".docx":
+            with zipfile.ZipFile(path) as z:
+                xml = z.read("word/document.xml").decode("utf-8", errors="replace")
+            return re.sub(r"<[^>]+>", " ", xml.replace("</w:p>", "\n")), "indexed"
+    except Exception as exc:  # a bad file is reported on its record, never fatal
+        return "", f"failed:{exc.__class__.__name__}: {exc}"[:300]
+    return "", "unsupported"
+
+
+def classify(spec: PackSpec, path: Path, text: str) -> tuple[str, float, str]:
+    ext = path.suffix.lower()
+    for r in spec.document_roles:
+        if ext in r.extensions:
+            return r.role, 0.95, f"file type {ext}"
+    if not text.strip():
+        return "Other", 0.0, "no extractable text"
+    low = (path.name + " " + text[:300_000]).lower()
+    scores = {}
+    for r in spec.document_roles:
+        if not r.keywords:
+            continue
+        sc = sum(low.count(k.lower()) for k in r.keywords) / len(r.keywords)
+        if any(k.lower() in path.name.lower() for k in r.keywords if len(k) > 3):
+            sc += 3.0
+        scores[r.role] = sc
+    total = sum(scores.values())
+    if not scores or total == 0:
+        return "Other", 0.0, "no role keywords found"
+    best = max(scores, key=scores.get)
+    hits = [k for k in next(r for r in spec.document_roles if r.role == best).keywords if k.lower() in low][:4]
+    return best, round(scores[best] / total, 2), "keywords: " + ", ".join(hits)
+
+
+def chunk_text(text: str) -> list[str]:
+    text = re.sub(r"[ \t]+", " ", text)
+    paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+    chunks, cur = [], ""
+    for p in paras:
+        while len(p) > CHUNK_CHARS:                       # hard-wrap very long paragraphs
+            head, p = p[:CHUNK_CHARS], p[CHUNK_CHARS - OVERLAP:]
+            if cur:
+                chunks.append(cur)
+                cur = ""
+            chunks.append(head)
+        if len(cur) + len(p) + 2 > CHUNK_CHARS and cur:
+            chunks.append(cur)
+            cur = cur[-OVERLAP:] + "\n\n" + p
+        else:
+            cur = f"{cur}\n\n{p}" if cur else p
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
+def ingest(s: Session, home: Path, project: Project, spec: PackSpec, filename: str, data: bytes,
+           actor: str = "director") -> tuple[Document, bool]:
+    digest = hashlib.sha256(data).hexdigest()
+    dup = s.exec(select(Document).where(Document.project_id == project.id, Document.sha256 == digest)).first()
+    if dup:
+        return dup, False
+    name = _safe_name(filename)
+    rel = f"documents/{digest[:8]}_{name}"
+    path = project_dir(home, project.id) / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    txt, status = extract_text(path)
+    role, conf, why = classify(spec, path, txt)
+    meta: dict[str, Any] = {}
+    if path.suffix.lower() == ".wav":
+        meta["wav"] = wav_header(path)
+    doc = Document(project_id=project.id, filename=filename, rel_path=rel, sha256=digest,
+                   mime=mimetypes.guess_type(name)[0] or "application/octet-stream", ext=path.suffix.lower(),
+                   size_bytes=len(data), role=role, role_confidence=conf, role_reason=why,
+                   word_count=len(txt.split()), status=status.split(":")[0],
+                   error=status.split(":", 1)[1] if status.startswith("failed") else "", meta=meta)
+    s.add(doc)
+    s.flush()
+    for i, c in enumerate(chunk_text(txt)):
+        ch = Chunk(document_id=doc.id, project_id=project.id, ordinal=i, text=c)
+        s.add(ch)
+        s.flush()
+        s.connection().execute(sql("INSERT INTO chunk_fts(text, chunk_id, project_id, document_id) "
+                                   "VALUES (:t, :c, :p, :d)"), {"t": c, "c": ch.id, "p": project.id, "d": doc.id})
+    audit.record(s, project.id, actor, "document.ingested",
+                 {"document_id": doc.id, "filename": filename, "role": role, "status": doc.status})
+    s.commit()
+    return doc, True
+
+
+def set_role(s: Session, project: Project, doc_id: str, role: str, actor: str = "director") -> Document:
+    doc = s.get(Document, doc_id)
+    if doc is None or doc.project_id != project.id:
+        raise NotFound(f"No document {doc_id}.")
+    old = doc.role
+    doc.role, doc.role_confidence, doc.role_reason = role, 1.0, f"set by {actor}"
+    s.add(doc)
+    audit.record(s, project.id, actor, "document.role_changed", {"document_id": doc_id, "from": old, "to": role})
+    s.commit()
+    return doc
+
+
+def document_text(s: Session, doc_id: str) -> str:
+    """Re-joined chunk text (overlapping tails may repeat; consumers dedupe sentences)."""
+    rows = s.exec(select(Chunk).where(Chunk.document_id == doc_id).order_by(Chunk.ordinal)).all()
+    return "\n\n".join(r.text for r in rows)
+
+
+def search(s: Session, project_id: str, q: str, limit: int = 20) -> list[dict[str, Any]]:
+    terms = re.findall(r"[A-Za-z0-9]+", q)
+    if not terms:
+        return []
+    match = " ".join(f'"{t}"' for t in terms)
+    rows = s.connection().execute(sql(
+        "SELECT chunk_id, document_id, snippet(chunk_fts, 0, '[', ']', ' ... ', 18) AS snip, bm25(chunk_fts) AS score "
+        "FROM chunk_fts WHERE chunk_fts MATCH :m AND project_id = :p ORDER BY score LIMIT :n"),
+        {"m": match, "p": project_id, "n": limit}).all()
+    names = {d.id: d.filename for d in s.exec(select(Document).where(Document.project_id == project_id))}
+    return [{"chunk_id": r.chunk_id, "document_id": r.document_id, "filename": names.get(r.document_id, ""),
+             "snippet": r.snip, "score": round(-r.score, 4)} for r in rows]

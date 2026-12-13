@@ -1,0 +1,103 @@
+"""Run a realistic generic demo through the real API and save every screen's payload as design fixtures.
+
+Domain-neutral on purpose: a product-launch video project. Nothing here is hardcoded in the platform.
+"""
+import io
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.config import load_settings  # noqa: E402
+from app.main import create_app  # noqa: E402
+
+OUT = Path(__file__).resolve().parents[2] / "docs" / "design" / "fixtures"
+DOCS = {
+    "creative_brief.md": "# Creative Brief - Aurora Launch\nThe goal is a 45-second launch film for the Aurora headphones. "
+                         "Audience: commuters aged 20-35. The budget is $2500 for generation work. "
+                         "We must never publish without a human review. Always keep the brand palette.",
+    "technical_spec.md": "# Technical Specification\nArchitecture: storyboard, generation and assembly modules with a JSON "
+                         "schema contract between them. The total budget is $3200 including assembly. Cap automatic "
+                         "retries at 3 attempts per shot. Deliver 1080p H.264. The deadline is 2027-04-15.",
+    "tool_stack.md": "# Tool Stack\nGeneration via fal.ai behind an MCP connector; tracking in Linear; assembly in "
+                     "Shotstack. Pricing: pay-as-you-go credits, subscription tiers compared on G2 and Trustpilot.",
+}
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    saved = {}
+
+    def save(name, data):
+        (OUT / f"{name}.json").write_text(json.dumps(data, indent=2, default=str))
+        saved[name] = True
+
+    with tempfile.TemporaryDirectory() as d:
+        c = TestClient(create_app(load_settings(d)))
+        P = lambda p="": f"/api/projects/aurora-launch{p}"  # noqa: E731
+        save("projects_create", c.post("/api/projects", json={"name": "Aurora Launch",
+                                                              "description": "45-second product launch film"}).json())
+        save("turn_00_start", c.post(P("/turn"), json={"message": "Let's start"}).json())
+        save("documents_upload", c.post(P("/documents"), files=[("files", (n, io.BytesIO(t.encode())))
+                                                                 for n, t in DOCS.items()]).json())
+        save("documents_list", c.get(P("/documents")).json())
+        save("search", c.get(P("/search"), params={"q": "budget retries"}).json())
+        save("kickoff", c.post(P("/kickoff")).json())
+        save("findings", c.get(P("/findings")).json())
+        save("plan_draft", c.post(P("/plan/draft")).json())
+        save("turn_01_plan_draft", c.post(P("/turn"), json={"message": "show me the plan"}).json())
+        save("gates_initial", c.get(P("/gates")).json())
+        for f in c.get(P("/findings"), params={"status": "open"}).json():
+            if f["kind"] in ("contradiction", "missing_input"):
+                c.patch(P(f"/findings/{f['id']}"), json={"status": "resolved", "resolution": "Director: brief value wins"})
+        c.patch(P("/settings"), json={"budget_ceiling": 2500})
+        st = {x["name"]: x for x in c.get(P("/state")).json()}
+        c.put(P("/state/brief"), json={"base_version": st["brief"]["version"], "reason": "kickoff", "data": {
+            "objective": "45-second launch film for Aurora headphones", "audience": "commuters 20-35",
+            "success_criteria": ["brand team sign-off", "under budget"], "constraints": ["brand palette"],
+            "deadline": "2027-04-15"}})
+        save("state_list", c.get(P("/state")).json())
+        c.post(P("/plan/lock"), json={"confirmation": "YES"})
+        save("plan_locked", c.get(P("/plan")).json())
+        c.put(P("/gates/G1/checklist/scope_reviewed"), json={"checked": True})
+        save("gates_g1_ready", c.get(P("/gates")).json())
+        save("gate_g1_approved", c.post(P("/gates/G1/approve"), json={"confirmation": "YES", "note": "scope agreed"}).json())
+        con = c.post(P("/connectors"), json={"name": "fal.ai MCP", "kind": "mcp", "purpose": "generation", "manifest": {
+            "tools": [{"name": "generate_video", "side_effect": "paid", "description": "Text/image to video",
+                       "cost": {"type": "per_unit", "amount": 0.24, "unit_param": "seconds"}},
+                      {"name": "list_models", "side_effect": "read_only", "cost": {"type": "fixed", "amount": 0}}]}}).json()
+        c.post(P("/connectors"), json={"name": "Linear", "kind": "mcp", "purpose": "tracking", "manifest": {
+            "tools": [{"name": "update_issue", "side_effect": "dispatch"}]}})
+        save("connectors", c.get(P("/connectors")).json())
+        dry = next(x for x in c.get(P("/connectors")).json()["connectors"] if x["kind"] == "dryrun")
+        for i in (1, 2, 3):
+            c.post(P("/assets"), json={"key": f"SH{i:02d}", "kind": "shot", "title": f"Shot {i}",
+                                       "tags": ["pilot"] if i == 1 else []})
+        c.post(P("/assets/SH01/transition"), json={"to": "in_progress"})
+        save("assets", c.get(P("/assets")).json())
+        card = c.post(P("/actions"), json={"connector_id": dry["id"], "tool": "simulate_paid_job",
+                                           "params": {"units": 60, "prompt": "Pilot shot SH01, draft tier"},
+                                           "asset_key": "SH01", "note": "pilot draft"}).json()
+        save("action_card_awaiting", card)
+        blocked = c.post(P("/actions"), json={"connector_id": con["id"], "tool": "generate_video",
+                                              "params": {"seconds": 8, "tier": "final"}, "asset_key": "SH02"}).json()
+        save("action_card_blocked", blocked)
+        save("approvals_inbox", c.get(P("/approvals/inbox")).json())
+        save("turn_02_approval", c.post(P("/turn"), json={"message": "what's next?"}).json())
+        aid = card["action"]["id"]
+        save("action_card_approved", c.post(P(f"/actions/{aid}/approve"), json={"confirmation": "YES"}).json())
+        save("action_card_executed", c.post(P(f"/actions/{aid}/execute")).json())
+        save("overview", c.get(P("/overview")).json())
+        save("audit", c.get(P("/audit")).json())
+        save("lifecycles", c.get(P("/lifecycles")).json())
+        save("effort_advice_bulk", c.post("/api/effort/advise", json={"kind": "bulk_compilation", "item_count": 60,
+                                                                      "slice_label": "Shots 1-5"}).json())
+        save("packs", c.get("/api/packs").json())
+    print(f"{len(saved)} fixtures -> {OUT}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,122 @@
+"""Milestone gates: ordered, rule- and checklist-backed, passed only by the director's typed YES.
+
+Status is computed live: BLOCKED (an earlier gate has not passed), NOT_READY
+(open items), READY (all rules pass and every checklist item is ticked), PASSED.
+Reopening a gate resets it and every later gate, and unfreezes their locks.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from sqlmodel import Session, select
+
+from ..db.tables import Approval, Gate, Project, utcnow
+from . import audit, context
+from .errors import ConfirmationRequired, Conflict, Invalid, NotFound
+from .packs import PackSpec
+from .rules import run_rules
+
+CONFIRM = "YES"
+
+
+def _gates(s: Session, project_id: str) -> list[Gate]:
+    return s.exec(select(Gate).where(Gate.project_id == project_id).order_by(Gate.order_index)).all()
+
+
+def evaluate(s: Session, project: Project, spec: PackSpec) -> list[dict[str, Any]]:
+    ctx = context.build(s, project, spec)
+    out, prev_passed = [], True
+    for g in _gates(s, project.id):
+        results = run_rules(spec.rules, "gate", ctx, only=g.criteria.get("rules", []))
+        missing = set(g.criteria.get("rules", [])) - {r["rule"] for r in results}
+        results += [{"rule": k, "name": k, "severity": "block", "status": "fail",
+                     "message": "Rule not defined by the active packs."} for k in sorted(missing)]
+        checklist = [{**c, "checked": bool(g.checklist_state.get(c["id"]))} for c in g.criteria.get("checklist", [])]
+        complete = all(r["status"] != "fail" or r["severity"] != "block" for r in results) and all(
+            c["checked"] for c in checklist)
+        if g.passed_at:
+            status = "PASSED"
+        elif not prev_passed:
+            status = "BLOCKED"
+        else:
+            status = "READY" if complete else "NOT_READY"
+        prev_passed = status == "PASSED"
+        out.append({"key": g.key, "title": g.title, "description": g.description, "status": status,
+                    "rule_results": results, "checklist": checklist, "locks": g.criteria.get("locks", []),
+                    "passed_at": g.passed_at.isoformat() if g.passed_at else None, "approved_by": g.approved_by,
+                    "approval_note": g.approval_note, "history": g.history})
+    return out
+
+
+def _one(s: Session, project: Project, key: str) -> Gate:
+    g = s.exec(select(Gate).where(Gate.project_id == project.id, Gate.key == key)).first()
+    if g is None:
+        raise NotFound(f"No gate {key}.")
+    return g
+
+
+def tick(s: Session, project: Project, key: str, item_id: str, checked: bool, actor: str = "director") -> Gate:
+    g = _one(s, project, key)
+    if g.passed_at:
+        raise Conflict(f"{key} has passed; reopen it to change its checklist.")
+    if item_id not in {c["id"] for c in g.criteria.get("checklist", [])}:
+        raise NotFound(f"{key} has no checklist item {item_id}.")
+    g.checklist_state = {**g.checklist_state, item_id: bool(checked)}
+    s.add(g)
+    audit.record(s, project.id, actor, "gate.checklist", {"gate": key, "item": item_id, "checked": checked})
+    s.commit()
+    return g
+
+
+def approve(s: Session, project: Project, spec: PackSpec, key: str, confirmation: str, note: str = "",
+            actor: str = "director") -> dict[str, Any]:
+    if actor != "director":
+        raise Conflict("Gates are approved by the director in standard interactive mode only.")
+    if confirmation.strip() != CONFIRM:
+        raise ConfirmationRequired('Gate approval needs the exact confirmation "YES".')
+    state = {x["key"]: x for x in evaluate(s, project, spec)}
+    if key not in state:
+        raise NotFound(f"No gate {key}.")
+    if state[key]["status"] != "READY":
+        open_items = [r["name"] for r in state[key]["rule_results"] if r["status"] == "fail" and r["severity"] == "block"]
+        open_items += [c["item"] for c in state[key]["checklist"] if not c["checked"]]
+        raise Conflict(f"{key} is {state[key]['status']}.", open_items=open_items)
+    g = _one(s, project, key)
+    g.passed_at, g.approved_by, g.approval_note = utcnow(), actor, note
+    g.history = g.history + [{"at": g.passed_at.isoformat(), "event": "passed", "by": actor, "note": note}]
+    s.add(g)
+    s.add(Approval(project_id=project.id, target_type="gate", target_id=g.id, decision="approve",
+                   confirmation=CONFIRM, decided_by=actor, note=note))
+    audit.record(s, project.id, actor, "gate.passed", {"gate": key, "note": note})
+    s.commit()
+    return {x["key"]: x for x in evaluate(s, project, spec)}[key]
+
+
+def reopen(s: Session, project: Project, key: str, reason: str, actor: str = "director") -> list[str]:
+    if not reason.strip():
+        raise Invalid("Reopening a gate needs a reason.")
+    gates = _gates(s, project.id)
+    if key not in {g.key for g in gates}:
+        raise NotFound(f"No gate {key}.")
+    reset, hit = [], False
+    for g in gates:
+        hit = hit or g.key == key
+        if hit and g.passed_at:
+            g.passed_at, g.approved_by = None, ""
+            g.history = g.history + [{"at": utcnow().isoformat(), "event": "reopened", "by": actor,
+                                      "reason": reason, "trigger": key}]
+            s.add(g)
+            reset.append(g.key)
+    audit.record(s, project.id, actor, "gate.reopened", {"gate": key, "reset": reset, "reason": reason})
+    s.commit()
+    return reset
+
+
+def locked_state_docs(s: Session, project_id: str) -> dict[str, str]:
+    """state doc name -> gate key that froze it."""
+    out = {}
+    for g in _gates(s, project_id):
+        if g.passed_at:
+            for name in g.criteria.get("locks", []):
+                out.setdefault(name, g.key)
+    return out

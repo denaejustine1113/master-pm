@@ -1,0 +1,185 @@
+{
+  "id": "generic",
+  "name": "Generic Project",
+  "version": "1",
+  "description": "Domain-agnostic default: kickoff, co-authored plan, four milestone gates, budgeted and approval-gated execution. Domain packs (for example a music-video pack) layer on top.",
+  "document_roles": [
+    {"role": "Research Report", "keywords": ["research", "benchmark", "study", "findings", "evaluation", "arxiv", "dataset", "survey"]},
+    {"role": "Technical Specification", "keywords": ["specification", "schema", "architecture", "endpoint", "api", "pipeline", "module", "invariant", "requirements"]},
+    {"role": "Creative Brief", "keywords": ["brief", "concept", "treatment", "mood", "story", "audience", "tone", "visual", "narrative"]},
+    {"role": "Tool Stack", "keywords": ["stack", "pricing", "subscription", "integration", "connector", "mcp", "plan tier", "vendor"]},
+    {"role": "Budget Constraint", "keywords": ["budget", "ceiling", "spend", "credits", "cost cap", "invoice", "max spend"]},
+    {"role": "Asset", "keywords": [], "extensions": [".wav", ".mp3", ".flac", ".aiff", ".png", ".jpg", ".jpeg", ".webp", ".mp4", ".mov", ".webm"]},
+    {"role": "Data", "keywords": [], "extensions": [".json", ".csv", ".yaml", ".yml"]}
+  ],
+  "known_tools": ["GitHub", "Notion", "Linear", "Slack", "Discord", "n8n", "Claude", "fal.ai", "Shotstack", "ComfyUI", "LangGraph", "Mastra"],
+  "deprecated": [],
+  "contradiction_topics": [
+    {"topic": "Budget amount", "pattern": "budget[^.]{0,40}?\\$\\s?([0-9][0-9,]*(?:\\.[0-9]+)?)"},
+    {"topic": "Deadline", "pattern": "deadline[^.]{0,30}?\\b(\\d{4}-\\d{2}-\\d{2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \\d{1,2})"},
+    {"topic": "Retry / attempt cap", "pattern": "(?:cap|limit|max(?:imum)?)[^.]{0,40}?\\b(\\d+)(?:\\s*[-–]\\s*(\\d+))?\\s*(?:automatic\\s+)?(?:retries|attempts)"}
+  ],
+  "required_inputs": [
+    {"key": "objective", "label": "Project objective (brief or specification)",
+     "satisfied_when": {"op": "any", "exprs": [
+       {"op": "exists", "path": "state.brief.objective"},
+       {"op": "gte", "path": "documents.roles.Creative Brief", "value": 1},
+       {"op": "gte", "path": "documents.roles.Technical Specification", "value": 1}]}},
+    {"key": "success_criteria", "label": "Success criteria in the project brief",
+     "satisfied_when": {"op": "len_gte", "path": "state.brief.success_criteria", "value": 1}},
+    {"key": "budget", "label": "Budget ceiling (paid actions stay blocked until it is set)",
+     "satisfied_when": {"op": "any", "exprs": [
+       {"op": "gt", "path": "budget.ceiling", "value": 0},
+       {"op": "gte", "path": "documents.roles.Budget Constraint", "value": 1}]}}
+  ],
+  "modes": [],
+  "state_docs": [
+    {"name": "brief", "title": "Project brief",
+     "schema": {"type": "object", "required": ["objective", "success_criteria"],
+                "properties": {"objective": {"type": "string", "minLength": 1},
+                               "audience": {"type": "string"},
+                               "success_criteria": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+                               "constraints": {"type": "array", "items": {"type": "string"}},
+                               "deadline": {"type": "string"}}},
+     "initial": {"objective": "", "audience": "", "success_criteria": [], "constraints": [], "deadline": ""}},
+    {"name": "spec", "title": "Specification",
+     "schema": {"type": "object", "required": ["summary", "requirements", "deliverables"],
+                "properties": {"summary": {"type": "string", "minLength": 1},
+                               "requirements": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+                               "deliverables": {"type": "array", "minItems": 1, "items": {"type": "string"}}}},
+     "initial": {"summary": "", "requirements": [], "deliverables": []}}
+  ],
+  "lifecycles": {
+    "default": {
+      "initial": "planned",
+      "statuses": ["planned", "in_progress", "review", "rework", "approved", "rejected"],
+      "approved_statuses": ["approved"],
+      "transitions": [
+        {"from": "planned", "to": "in_progress"},
+        {"from": "in_progress", "to": "review"},
+        {"from": "review", "to": "rework"},
+        {"from": "rework", "to": "in_progress"},
+        {"from": "review", "to": "approved",
+         "requires": {"op": "all", "exprs": [
+           {"op": "eq", "path": "asset.attributes.review.full_size", "value": true},
+           {"op": "eq", "path": "asset.attributes.review.verdict", "value": "pass"}]},
+         "message": "Approve only after a full-size review recorded with verdict 'pass' (re-work drifted output instead of hiding it)."},
+        {"from": "planned", "to": "rejected"},
+        {"from": "review", "to": "rejected"}
+      ]
+    }
+  },
+  "gates": [
+    {"key": "G1", "title": "Scope & Requirements Lock",
+     "description": "Brief complete, contradictions resolved, required inputs supplied, Master Execution Plan locked.",
+     "rules": ["R-G1-NO-CONTRADICTIONS", "R-G1-INPUTS", "R-G1-BRIEF", "R-G1-PLAN-LOCKED"],
+     "checklist": [{"id": "scope_reviewed", "item": "I have read the reconciled scope and agree with it"}],
+     "locks": ["brief"]},
+    {"key": "G2", "title": "Specification & Reference Lock",
+     "description": "Specification complete and reference assets reviewed; connectors registered.",
+     "rules": ["R-G2-SPEC"],
+     "checklist": [{"id": "references_reviewed", "item": "Reference assets reviewed at full size"},
+                   {"id": "connectors_reviewed", "item": "Connector list reviewed (no overlapping purposes, paid = manual)"}],
+     "locks": ["spec"]},
+    {"key": "G3", "title": "Pilot Slice Proof",
+     "description": "A small pilot slice (assets tagged 'pilot') produced at draft quality and approved after full-size review.",
+     "rules": ["R-G3-PILOT"],
+     "checklist": [{"id": "pilot_signoff", "item": "Pilot output signed off (quality, pacing, consistency)"}],
+     "locks": []},
+    {"key": "G4", "title": "Full Execution Budget Approval",
+     "description": "Budget ceiling set and the full-execution estimate reviewed before any final-quality batch.",
+     "rules": ["R-G4-BUDGET"],
+     "checklist": [{"id": "estimate_reviewed", "item": "Full-execution estimate reviewed against the remaining budget"}],
+     "locks": []}
+  ],
+  "rules": [
+    {"key": "R-G1-NO-CONTRADICTIONS", "name": "No open contradictions", "scope": "gate",
+     "check": {"op": "eq", "path": "findings.open_contradictions", "value": 0},
+     "message": "Resolve or dismiss every open contradiction found at kickoff."},
+    {"key": "R-G1-INPUTS", "name": "Required inputs supplied", "scope": "gate",
+     "check": {"op": "eq", "path": "findings.open_missing_inputs", "value": 0},
+     "message": "Supply (or explicitly dismiss) every missing input."},
+    {"key": "R-G1-BRIEF", "name": "Project brief complete", "scope": "gate",
+     "check": {"op": "eq", "path": "state_valid.brief", "value": true},
+     "message": "The brief state document is missing required fields."},
+    {"key": "R-G1-PLAN-LOCKED", "name": "Master Execution Plan locked", "scope": "gate",
+     "check": {"op": "eq", "path": "plan.status", "value": "locked"},
+     "message": "Lock the Master Execution Plan (Milestone 1) first."},
+    {"key": "R-G2-SPEC", "name": "Specification complete", "scope": "gate",
+     "check": {"op": "eq", "path": "state_valid.spec", "value": true},
+     "message": "The spec state document is missing required fields."},
+    {"key": "R-G3-PILOT", "name": "Pilot slice approved", "scope": "gate",
+     "check": {"op": "all", "exprs": [
+       {"op": "gte", "path": "assets.tags.pilot.total", "value": 1},
+       {"op": "eq", "path": "assets.tags.pilot.approved", "value_path": "assets.tags.pilot.total"}]},
+     "message": "Tag at least one asset 'pilot' and approve every pilot asset after full-size review."},
+    {"key": "R-G4-BUDGET", "name": "Budget ceiling set", "scope": "gate",
+     "check": {"op": "gt", "path": "budget.ceiling", "value": 0},
+     "message": "Set the project budget ceiling."},
+    {"key": "R-ACT-BUDGET-SET", "name": "Budget ceiling set before spending", "scope": "action",
+     "applies_when": {"op": "eq", "path": "action.side_effect", "value": "paid"},
+     "check": {"op": "gt", "path": "budget.ceiling", "value": 0},
+     "message": "No budget ceiling is set; paid actions stay blocked."},
+    {"key": "R-ACT-COST-KNOWN", "name": "Paid action has a cost estimate", "scope": "action",
+     "applies_when": {"op": "eq", "path": "action.side_effect", "value": "paid"},
+     "check": {"op": "gt", "path": "action.estimated_cost", "value": 0},
+     "message": "No cost estimate: add one (params._estimated_cost) or a cost model to the connector manifest."},
+    {"key": "R-ACT-BUDGET-FITS", "name": "Estimate fits the remaining budget", "scope": "action",
+     "applies_when": {"op": "eq", "path": "action.side_effect", "value": "paid"},
+     "check": {"op": "lte", "path": "action.estimated_cost", "value_path": "budget.remaining"},
+     "message": "The estimate exceeds the remaining budget."},
+    {"key": "R-ACT-SCOPE-LOCKED", "name": "Scope locked before external spend or dispatch", "scope": "action",
+     "applies_when": {"op": "in", "path": "action.side_effect", "values": ["paid", "dispatch"]},
+     "check": {"op": "eq", "path": "gates.G1", "value": "PASSED"},
+     "message": "Gate 1 (scope lock) must pass before paid or dispatching actions."},
+    {"key": "R-ACT-FINAL-AFTER-PILOT", "name": "Final-quality work only after the pilot and budget gates", "scope": "action",
+     "applies_when": {"op": "eq", "path": "action.params.tier", "value": "final"},
+     "check": {"op": "all", "exprs": [
+       {"op": "eq", "path": "gates.G3", "value": "PASSED"},
+       {"op": "eq", "path": "gates.G4", "value": "PASSED"}]},
+     "message": "Final-tier actions need Gate 3 (pilot proof) and Gate 4 (budget approval)."}
+  ],
+  "plan_template": [
+    {"key": "M1", "title": "Kickoff & Reconciliation",
+     "description": "Inventory, map and reconcile every uploaded document before proposing any work.",
+     "steps": [
+       {"title": "Inventory & map documents", "description": "Classify every document by role.", "owner": "pm_agent", "deliverables": ["Document inventory with roles"], "mandatory": true},
+       {"title": "Synthesize & reconcile", "description": "Goals, tools, hard constraints, contradictions, deprecated APIs, missing inputs.", "owner": "pm_agent", "effort": "ultrathink", "deliverables": ["Kickoff findings"], "mandatory": true},
+       {"title": "Resolve contradictions & supply missing inputs", "owner": "me", "priority": "high", "deliverables": ["All findings resolved or dismissed"]},
+       {"title": "Complete the project brief", "owner": "me", "deliverables": ["state: brief"]}
+     ]},
+    {"key": "M2", "title": "Master Execution Plan & Scope Lock", "gate": "G1",
+     "steps": [
+       {"title": "Draft the Master Execution Plan", "owner": "pm_agent", "deliverables": ["Draft plan"]},
+       {"title": "Co-author: adjust, cut, prioritize", "owner": "me", "deliverables": ["Revised plan"]},
+       {"title": "Lock the plan (Milestone 1)", "owner": "me", "approval": "YES", "mandatory": true, "deliverables": ["Locked plan v1"]}
+     ]},
+    {"key": "M3", "title": "Specification, References & Connectors", "gate": "G2",
+     "steps": [
+       {"title": "Write the specification", "owner": "pm_agent", "deliverables": ["state: spec"]},
+       {"title": "Register non-overlapping connectors", "description": "One connector per purpose; anything that can spend stays on manual approval.", "owner": "me", "deliverables": ["Connector registry"]},
+       {"title": "Prepare and review reference assets", "owner": "me", "deliverables": ["Reference assets (approved)"]}
+     ]},
+    {"key": "M4", "title": "Pilot Slice", "gate": "G3",
+     "steps": [
+       {"title": "Define the pilot slice", "description": "Tag a small, representative set of assets 'pilot'.", "owner": "pm_agent", "deliverables": ["Pilot assets tagged"]},
+       {"title": "Run pilot actions at draft quality", "owner": "tool", "approval": "YES per paid action", "mandatory": true, "deliverables": ["Pilot outputs"]},
+       {"title": "Full-size review of pilot outputs", "owner": "me", "mandatory": true, "deliverables": ["Review records"]}
+     ]},
+    {"key": "M5", "title": "Full Execution Budget", "gate": "G4",
+     "steps": [
+       {"title": "Estimate full execution", "owner": "pm_agent", "deliverables": ["Estimate vs remaining budget"]}
+     ]},
+    {"key": "M6", "title": "Full Execution",
+     "steps": [
+       {"title": "Execute remaining work in approved batches", "owner": "tool", "approval": "YES per paid action", "mandatory": true, "deliverables": ["Outputs per asset"]},
+       {"title": "Review & approve outputs at full size", "owner": "me", "mandatory": true, "deliverables": ["Approved assets"]}
+     ]},
+    {"key": "M7", "title": "Assembly, Compliance & Delivery",
+     "steps": [
+       {"title": "Assemble deliverables", "owner": "me", "deliverables": ["Final deliverable"]},
+       {"title": "Compliance & disclosure checklist", "owner": "pm_agent", "deliverables": ["Compliance checklist"]}
+     ]}
+  ],
+  "subagent_task_kinds": ["doc_reconciliation", "competing_options", "bulk_compilation", "codebase_audit"]
+}

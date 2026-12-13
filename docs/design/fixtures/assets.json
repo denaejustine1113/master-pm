@@ -1,0 +1,49 @@
+[
+  {
+    "project_id": "aurora-launch",
+    "kind": "shot",
+    "key": "SH01",
+    "uri": "",
+    "status": "in_progress",
+    "attributes": {},
+    "created_at": "2026-12-13T11:25:39Z",
+    "title": "Shot 1",
+    "id": "ast_ab1e6050afb0",
+    "lifecycle": "default",
+    "tags": [
+      "pilot"
+    ],
+    "version": 1,
+    "updated_at": "2026-12-13T11:25:39Z"
+  },
+  {
+    "project_id": "aurora-launch",
+    "kind": "shot",
+    "key": "SH02",
+    "uri": "",
+    "status": "planned",
+    "attributes": {},
+    "created_at": "2026-12-13T11:25:39Z",
+    "title": "Shot 2",
+    "id": "ast_72afd2f451e2",
+    "lifecycle": "default",
+    "tags": [],
+    "version": 1,
+    "updated_at": "2026-12-13T11:25:39Z"
+  },
+  {
+    "project_id": "aurora-launch",
+    "kind": "shot",
+    "key": "SH03",
+    "uri": "",
+    "status": "planned",
+    "attributes": {},
+    "created_at": "2026-12-13T11:25:39Z",
+    "title": "Shot 3",
+    "id": "ast_75194973210d",
+    "lifecycle": "default",
+    "tags": [],
+    "version": 1,
+    "updated_at": "2026-12-13T11:25:39Z"
+  }
+]

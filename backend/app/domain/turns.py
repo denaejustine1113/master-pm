@@ -1,0 +1,127 @@
+"""The four-part interactive turn, composed from live state (offline; the LLM brain adds prose later).
+
+1. Current milestone & state summary   2. Action / deliverable for this step
+3. Cost, risk, rule & effort check      4. The one decision needed from the director
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from sqlmodel import Session, select
+
+from ..db.tables import Action, Connector, Finding, PlanStep, Project, Turn
+from . import context, gates as gates_svc
+from .connectors import overlap_warnings
+from .context import latest_plan
+from .packs import PackSpec
+from .plan import steps_of
+
+
+def _next_step(steps: list[PlanStep], passed: set[str]) -> PlanStep | None:
+    done = {x.key for x in steps if x.status in ("done", "cut")} | passed
+    horizon = max((x.order_index for x in steps if x.kind == "gate" and x.key in passed), default=0)
+    done |= {x.key for x in steps if x.order_index < horizon}   # everything before a passed gate is settled
+    for x in steps:
+        if x.kind == "milestone" or x.status in ("done", "cut") or (x.kind == "gate" and x.key in passed):
+            continue
+        if x.order_index < horizon:
+            continue
+        if all(d in done for d in x.depends_on):
+            return x
+    return None
+
+
+def compose(s: Session, project: Project, spec: PackSpec, message: str = "") -> dict[str, Any]:
+    plan = latest_plan(s, project.id)
+    steps = steps_of(s, plan) if plan else []
+    gates = gates_svc.evaluate(s, project, spec)
+    passed = {g["key"] for g in gates if g["status"] == "PASSED"}
+    findings = s.exec(select(Finding).where(Finding.project_id == project.id, Finding.status == "open")).all()
+    awaiting = s.exec(select(Action).where(Action.project_id == project.id,
+                                           Action.status == "awaiting_approval")).all()
+    blocked = s.exec(select(Action).where(Action.project_id == project.id, Action.status == "blocked")).all()
+    budget = context.budget(s, project)
+    nxt = _next_step(steps, passed)
+    milestone = next((x for x in steps if x.kind == "milestone" and nxt and x.key == nxt.parent_key), None)
+    current_gate = next((g for g in gates if g["status"] != "PASSED"), None)
+
+    locked = []
+    if plan and plan.status == "locked":
+        locked.append(f"Master Execution Plan v{plan.version} (locked)")
+    locked += [f"{g['key']} {g['title']}" for g in gates if g["status"] == "PASSED"]
+    locked += [f"state '{n}' (frozen by {k})" for n, k in gates_svc.locked_state_docs(s, project.id).items()]
+    pending = []
+    if not plan:
+        pending.append("No Master Execution Plan yet")
+    elif plan.status == "draft":
+        pending.append("Plan is a draft (co-authoring)")
+    kinds = {k: sum(1 for f in findings if f.kind == k) for k in ("contradiction", "missing_input", "deprecated")}
+    pending += [f"{n} open {k.replace('_', ' ')}{'s' if n > 1 else ''}" for k, n in kinds.items() if n]
+    if awaiting:
+        pending.append(f"{len(awaiting)} action{'s' if len(awaiting) > 1 else ''} awaiting your YES")
+    if current_gate:
+        pending.append(f"{current_gate['key']} is {current_gate['status']}")
+
+    title = nxt.title if nxt else ("Run the kickoff" if not plan else "All plan steps complete")
+    owner = {"me": "you", "pm_agent": "the PM agent", "tool": "an automated tool"}.get(nxt.owner, "") if nxt else ""
+    body = (f"{title} - owner: {owner}." if nxt else "") + (f" {nxt.description}" if nxt and nxt.description else "")
+    if not plan:
+        body = "Upload the project documents, run the kickoff (inventory, map, reconcile), then draft the plan."
+
+    gate_fails = [r for r in (current_gate or {}).get("rule_results", []) if r["status"] == "fail"]
+    risks = [f"Contradiction: {f.text}" for f in findings if f.kind == "contradiction"][:5]
+    risks += [f"Deprecated API mentioned: {f.text[:120]}" for f in findings if f.kind == "deprecated"][:3]
+    risks += [f"Blocked action {a.tool}: {'; '.join(a.blocked_reasons)[:160]}" for a in blocked][:3]
+    risks += overlap_warnings(s.exec(select(Connector).where(Connector.project_id == project.id)).all())
+    effort = {"mode": nxt.effort if nxt else "standard_high",
+              "requires_confirmation": bool(nxt and nxt.effort == "ultracode_single_task"),
+              "note": ("Parallel text-only run: confirm explicitly and slice-test first."
+                       if nxt and nxt.effort == "ultracode_single_task" else
+                       "Single deep decision: ultrathink, no subagents." if nxt and nxt.effort == "ultrathink"
+                       else "Standard interactive mode at high effort.")}
+    pending_cost = round(sum(a.estimated_cost for a in awaiting if a.side_effect == "paid"), 2)
+    cost = (f"Budget {budget['currency']} {budget['ceiling']:.2f}; spent {budget['spent']:.2f}, committed "
+            f"{budget['committed']:.2f}, remaining {budget['remaining']:.2f}."
+            + (f" Awaiting approval: {pending_cost:.2f}." if pending_cost else " No spend in this step.")
+            if budget["ceiling"] else "No budget ceiling set: every paid action stays blocked.")
+
+    if awaiting:
+        a = awaiting[0]
+        decision = {"question": f"Approve '{a.tool}' on {a.connector_name} for an estimated {budget['currency']} "
+                                f"{a.estimated_cost:.2f}? Type YES to approve.", "kind": "approve_action",
+                    "options": ["YES", "Reject"], "ref": a.id}
+    elif current_gate and current_gate["status"] == "READY":
+        decision = {"question": f"{current_gate['key']} ({current_gate['title']}) is ready. Type YES to pass it.",
+                    "kind": "approval_gate", "options": ["YES", "Not yet"], "ref": current_gate["key"]}
+    elif not plan:
+        decision = {"question": "Upload the project documents and run the kickoff?", "kind": "choice",
+                    "options": ["Run kickoff", "Upload more first"], "ref": ""}
+    elif plan.status == "draft":
+        decision = {"question": "What should I adjust, cut or prioritize in the draft plan before we lock "
+                                "Milestone 1 (type YES to lock as-is)?", "kind": "choice",
+                    "options": ["Lock with YES", "Edit the plan"], "ref": plan.id}
+    elif kinds["contradiction"] or kinds["missing_input"]:
+        f = next(f for f in findings if f.kind in ("contradiction", "missing_input"))
+        decision = {"question": f"How should we settle: {f.text}?", "kind": "input", "options": [], "ref": f.id}
+    elif nxt:
+        decision = {"question": f"Start '{nxt.title}'?", "kind": "choice", "options": ["Start", "Change the plan"],
+                    "ref": nxt.key}
+    else:
+        decision = {"question": "Everything in the plan is complete. Close the project?", "kind": "choice",
+                    "options": ["Close", "Add steps"], "ref": ""}
+
+    response = {
+        "state": {"milestone": milestone.title if milestone else (current_gate or {}).get("title", "Kickoff"),
+                  "summary": (f"Plan {'v' + str(plan.version) + ' ' + plan.status if plan else 'not drafted'}; "
+                              f"{len(passed)}/{len(gates)} gates passed; "
+                              f"{sum(kinds.values())} findings need a decision."),
+                  "locked": locked, "pending": pending},
+        "action": {"title": title, "deliverable": ", ".join(nxt.deliverables) if nxt else "", "body": body,
+                   "step_key": nxt.key if nxt else ""},
+        "checks": {"cost": cost, "risks": risks, "rules": gate_fails, "effort": effort},
+        "next_decision": decision,
+    }
+    t = Turn(project_id=project.id, user_message=message, response=response)
+    s.add(t)
+    s.commit()
+    return {"turn_id": t.id, "at": t.at.isoformat(), "user_message": message, **response}
