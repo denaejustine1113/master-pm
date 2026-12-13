@@ -24,7 +24,7 @@ Status: **DRAFT.** Once you approve this, it becomes the locked Visual Bible ent
 The QC loop needs one left/right-specific detail to catch mirrored or drifted renders. Her ears are symmetric (full silver on both), so they can't be the marker.
 
 - **Full-body shots:** the **double black buckled thigh harness on her RIGHT thigh only.** The turnaround puts it there, and the neon-street image drifts it to the left.
-- **Close-ups (director chose option b):** **one longer blue-barred strand falling on her LEFT side**, past the others. It's visible in every close-up and breaks the symmetry, so a mirrored render shows it on the wrong side.
+- **Close-ups:** no special left/right detail (director decision). Identity is checked by face match; the harness covers full-body shots.
 
 ## 2. Wardrobe
 
@@ -103,5 +103,5 @@ Fixes going forward:
 ---
 
 ### Decisions needed from you
-1. **Approve or change** the identity lock (§1). Close-up marker: decided, option (b).
+1. **Approve or change** the identity lock (§1). Close-up marker: none (director decision).
 2. **Vocal stem:** if your Suno plan can export stems, send the **vocal stem**, ideally before the vocoder or effects. That skips the rented-GPU separation job and gives lip-sync the cleanest input. If not, we'll separate it.

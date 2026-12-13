@@ -19,8 +19,9 @@ Collected from the director's decisions during the Blue Hour Nocturne test run. 
 10. **The pipeline starts from no footage.** Don't build around pre-existing clips unless the director explicitly asks.
 11. **Give reviews in plain words in chat.** The director reads the full content in the conversation; files are the record, not the delivery.
 12. Ask before investing in side work the director didn't request.
+13. Don't guess what an ambiguous answer refers to; confirm it first.
 
 ## SCERENA identity (see the project Visual Bible)
 - AI persona. Silver earrings and hoops covering both ears fully (lobe to upper cartilage), silver only.
-- Asymmetric checks: double thigh harness on her RIGHT thigh (full-body shots); one longer blue-barred strand on her LEFT side (close-ups).
+- Asymmetric check: double thigh harness on her RIGHT thigh (full-body shots). No special left/right detail on her face or hair.
 - Genres: electro, cloudwave, electropop, vocoder pop, usually slowed.
