@@ -1,0 +1,716 @@
+[
+{
+"word": "floatin\u2019",
+"start_s": 18.229,
+"end_s": 18.679,
+"held": false,
+"snapped": true
+},
+{
+"word": "past",
+"start_s": 18.709,
+"end_s": 19.17,
+"held": false,
+"snapped": true
+},
+{
+"word": "the",
+"start_s": 19.2,
+"end_s": 20.151,
+"held": true,
+"snapped": true
+},
+{
+"word": "bus",
+"start_s": 20.181,
+"end_s": 21.602,
+"held": true,
+"snapped": true
+},
+{
+"word": "stop",
+"start_s": 21.632,
+"end_s": 22.093,
+"held": false,
+"snapped": true
+},
+{
+"word": "hoodie",
+"start_s": 22.123,
+"end_s": 22.243,
+"held": false,
+"snapped": true
+},
+{
+"word": "got",
+"start_s": 22.273,
+"end_s": 22.373,
+"held": false,
+"snapped": false
+},
+{
+"word": "the",
+"start_s": 22.357,
+"end_s": 24.064,
+"held": true,
+"snapped": true
+},
+{
+"word": "rain",
+"start_s": 24.565,
+"end_s": 24.791,
+"held": false,
+"snapped": true
+},
+{
+"word": "off",
+"start_s": 24.821,
+"end_s": 25.164,
+"held": false,
+"snapped": true
+},
+{
+"word": "I",
+"start_s": 25.301,
+"end_s": 25.762,
+"held": false,
+"snapped": true
+},
+{
+"word": "still",
+"start_s": 25.792,
+"end_s": 26.231,
+"held": false,
+"snapped": true
+},
+{
+"word": "let",
+"start_s": 26.261,
+"end_s": 26.466,
+"held": false,
+"snapped": true
+},
+{
+"word": "the",
+"start_s": 26.496,
+"end_s": 26.893,
+"held": false,
+"snapped": true
+},
+{
+"word": "day",
+"start_s": 26.923,
+"end_s": 27.458,
+"held": false,
+"snapped": true
+},
+{
+"word": "talk",
+"start_s": 27.488,
+"end_s": 27.959,
+"held": false,
+"snapped": true
+},
+{
+"word": "gone",
+"start_s": 27.989,
+"end_s": 28.439,
+"held": false,
+"snapped": true
+},
+{
+"word": "in",
+"start_s": 28.469,
+"end_s": 29.389,
+"held": false,
+"snapped": true
+},
+{
+"word": "the",
+"start_s": 29.419,
+"end_s": 30.381,
+"held": true,
+"snapped": true
+},
+{
+"word": "blue",
+"start_s": 30.411,
+"end_s": 30.861,
+"held": false,
+"snapped": true
+},
+{
+"word": "glow",
+"start_s": 30.891,
+"end_s": 32.466,
+"held": true,
+"snapped": true
+},
+{
+"word": "half",
+"start_s": 32.513,
+"end_s": 32.77,
+"held": false,
+"snapped": false
+},
+{
+"word": "a",
+"start_s": 32.8,
+"end_s": 33.218,
+"held": false,
+"snapped": true
+},
+{
+"word": "tank",
+"start_s": 33.248,
+"end_s": 33.634,
+"held": false,
+"snapped": true
+},
+{
+"word": "same",
+"start_s": 33.664,
+"end_s": 34.274,
+"held": false,
+"snapped": true
+},
+{
+"word": "beat",
+"start_s": 34.304,
+"end_s": 34.677,
+"held": false,
+"snapped": true
+},
+{
+"word": "let",
+"start_s": 34.707,
+"end_s": 34.92,
+"held": false,
+"snapped": false
+},
+{
+"word": "it",
+"start_s": 34.95,
+"end_s": 35.286,
+"held": false,
+"snapped": false
+},
+{
+"word": "loop",
+"start_s": 35.316,
+"end_s": 35.682,
+"held": false,
+"snapped": false
+},
+{
+"word": "till",
+"start_s": 35.712,
+"end_s": 36.141,
+"held": false,
+"snapped": true
+},
+{
+"word": "the",
+"start_s": 36.171,
+"end_s": 36.717,
+"held": false,
+"snapped": true
+},
+{
+"word": "crew",
+"start_s": 36.747,
+"end_s": 37.724,
+"held": true,
+"snapped": true
+},
+{
+"word": "go",
+"start_s": 37.754,
+"end_s": 38.637,
+"held": false,
+"snapped": false
+},
+{
+"word": "let",
+"start_s": 38.667,
+"end_s": 38.943,
+"held": false,
+"snapped": true
+},
+{
+"word": "it",
+"start_s": 38.973,
+"end_s": 39.319,
+"held": false,
+"snapped": false
+},
+{
+"word": "loop",
+"start_s": 39.349,
+"end_s": 39.597,
+"held": false,
+"snapped": true
+},
+{
+"word": "till",
+"start_s": 39.627,
+"end_s": 39.727,
+"held": false,
+"snapped": true
+},
+{
+"word": "the",
+"start_s": 39.723,
+"end_s": 40.066,
+"held": false,
+"snapped": true
+},
+{
+"word": "crew",
+"start_s": 40.096,
+"end_s": 40.621,
+"held": false,
+"snapped": true
+},
+{
+"word": "go",
+"start_s": 40.651,
+"end_s": 41.625,
+"held": true,
+"snapped": true
+},
+{
+"word": "let",
+"start_s": 41.655,
+"end_s": 42.116,
+"held": false,
+"snapped": false
+},
+{
+"word": "it",
+"start_s": 42.143,
+"end_s": 42.562,
+"held": false,
+"snapped": false
+},
+{
+"word": "loop",
+"start_s": 42.592,
+"end_s": 43.088,
+"held": false,
+"snapped": true
+},
+{
+"word": "till",
+"start_s": 43.118,
+"end_s": 43.597,
+"held": false,
+"snapped": false
+},
+{
+"word": "the",
+"start_s": 43.627,
+"end_s": 43.981,
+"held": false,
+"snapped": true
+},
+{
+"word": "crew",
+"start_s": 44.011,
+"end_s": 44.525,
+"held": false,
+"snapped": true
+},
+{
+"word": "go",
+"start_s": 44.555,
+"end_s": 45.038,
+"held": false,
+"snapped": true
+},
+{
+"word": "till",
+"start_s": 45.068,
+"end_s": 45.526,
+"held": false,
+"snapped": false
+},
+{
+"word": "the",
+"start_s": 45.556,
+"end_s": 46.013,
+"held": false,
+"snapped": false
+},
+{
+"word": "crew",
+"start_s": 46.043,
+"end_s": 46.501,
+"held": false,
+"snapped": false
+},
+{
+"word": "go",
+"start_s": 46.531,
+"end_s": 46.867,
+"held": false,
+"snapped": false
+},
+{
+"word": "till",
+"start_s": 46.897,
+"end_s": 47.354,
+"held": false,
+"snapped": false
+},
+{
+"word": "the",
+"start_s": 47.384,
+"end_s": 47.885,
+"held": false,
+"snapped": false
+},
+{
+"word": "crew",
+"start_s": 47.915,
+"end_s": 48.429,
+"held": false,
+"snapped": true
+},
+{
+"word": "go",
+"start_s": 48.459,
+"end_s": 49.036,
+"held": false,
+"snapped": true
+},
+{
+"word": "till",
+"start_s": 63.072,
+"end_s": 63.49,
+"held": false,
+"snapped": true
+},
+{
+"word": "the",
+"start_s": 63.52,
+"end_s": 63.811,
+"held": false,
+"snapped": true
+},
+{
+"word": "crew",
+"start_s": 63.841,
+"end_s": 64.045,
+"held": false,
+"snapped": false
+},
+{
+"word": "go",
+"start_s": 64.075,
+"end_s": 64.419,
+"held": false,
+"snapped": true
+},
+{
+"word": "vibes",
+"start_s": 79.688,
+"end_s": 80.145,
+"held": false,
+"snapped": false
+},
+{
+"word": "in",
+"start_s": 80.175,
+"end_s": 80.633,
+"held": false,
+"snapped": false
+},
+{
+"word": "the",
+"start_s": 80.663,
+"end_s": 81.101,
+"held": false,
+"snapped": false
+},
+{
+"word": "backseat",
+"start_s": 81.131,
+"end_s": 82.114,
+"held": true,
+"snapped": true
+},
+{
+"word": "bass",
+"start_s": 82.144,
+"end_s": 82.594,
+"held": false,
+"snapped": true
+},
+{
+"word": "got",
+"start_s": 82.624,
+"end_s": 82.829,
+"held": false,
+"snapped": true
+},
+{
+"word": "the",
+"start_s": 82.859,
+"end_s": 83.031,
+"held": false,
+"snapped": true
+},
+{
+"word": "cup",
+"start_s": 83.061,
+"end_s": 83.341,
+"held": false,
+"snapped": true
+},
+{
+"word": "shakes",
+"start_s": 83.371,
+"end_s": 83.924,
+"held": false,
+"snapped": true
+},
+{
+"word": "tryna",
+"start_s": 83.954,
+"end_s": 84.493,
+"held": false,
+"snapped": false
+},
+{
+"word": "keep",
+"start_s": 84.523,
+"end_s": 84.791,
+"held": false,
+"snapped": true
+},
+{
+"word": "the",
+"start_s": 84.821,
+"end_s": 85.143,
+"held": false,
+"snapped": true
+},
+{
+"word": "rough",
+"start_s": 85.173,
+"end_s": 85.387,
+"held": false,
+"snapped": false
+},
+{
+"word": "made",
+"start_s": 85.417,
+"end_s": 85.631,
+"held": false,
+"snapped": false
+},
+{
+"word": "hum",
+"start_s": 85.661,
+"end_s": 85.986,
+"held": false,
+"snapped": false
+},
+{
+"word": "through",
+"start_s": 86.016,
+"end_s": 86.487,
+"held": false,
+"snapped": true
+},
+{
+"word": "the",
+"start_s": 86.517,
+"end_s": 86.957,
+"held": false,
+"snapped": true
+},
+{
+"word": "static",
+"start_s": 86.987,
+"end_s": 87.689,
+"held": false,
+"snapped": true
+},
+{
+"word": "moon",
+"start_s": 87.733,
+"end_s": 87.947,
+"held": false,
+"snapped": false
+},
+{
+"word": "in",
+"start_s": 87.977,
+"end_s": 88.435,
+"held": false,
+"snapped": false
+},
+{
+"word": "the",
+"start_s": 88.465,
+"end_s": 88.909,
+"held": false,
+"snapped": false
+},
+{
+"word": "sky",
+"start_s": 88.939,
+"end_s": 89.41,
+"held": false,
+"snapped": true
+},
+{
+"word": "view",
+"start_s": 89.44,
+"end_s": 89.57,
+"held": false,
+"snapped": true
+},
+{
+"word": "whole",
+"start_s": 89.6,
+"end_s": 89.89,
+"held": false,
+"snapped": true
+},
+{
+"word": "block",
+"start_s": 89.92,
+"end_s": 90.338,
+"held": false,
+"snapped": true
+},
+{
+"word": "look",
+"start_s": 90.368,
+"end_s": 90.615,
+"held": false,
+"snapped": true
+},
+{
+"word": "elastic",
+"start_s": 90.645,
+"end_s": 91.511,
+"held": false,
+"snapped": true
+},
+{
+"word": "whole",
+"start_s": 91.541,
+"end_s": 91.853,
+"held": false,
+"snapped": true
+},
+{
+"word": "block",
+"start_s": 91.883,
+"end_s": 92.311,
+"held": false,
+"snapped": true
+},
+{
+"word": "look",
+"start_s": 92.341,
+"end_s": 92.578,
+"held": false,
+"snapped": true
+},
+{
+"word": "elastic",
+"start_s": 92.608,
+"end_s": 93.335,
+"held": false,
+"snapped": true
+},
+{
+"word": "whole",
+"start_s": 93.365,
+"end_s": 93.805,
+"held": false,
+"snapped": true
+},
+{
+"word": "block",
+"start_s": 93.835,
+"end_s": 94.253,
+"held": false,
+"snapped": true
+},
+{
+"word": "look",
+"start_s": 94.283,
+"end_s": 94.519,
+"held": false,
+"snapped": true
+},
+{
+"word": "elastic",
+"start_s": 94.549,
+"end_s": 95.786,
+"held": true,
+"snapped": true
+},
+{
+"word": "whole",
+"start_s": 100.898,
+"end_s": 101.602,
+"held": false,
+"snapped": false
+},
+{
+"word": "block",
+"start_s": 101.632,
+"end_s": 102.05,
+"held": false,
+"snapped": true
+},
+{
+"word": "look",
+"start_s": 102.08,
+"end_s": 102.317,
+"held": false,
+"snapped": true
+},
+{
+"word": "elastic",
+"start_s": 102.347,
+"end_s": 103.177,
+"held": false,
+"snapped": true
+},
+{
+"word": "whole",
+"start_s": 108.822,
+"end_s": 109.943,
+"held": true,
+"snapped": false
+},
+{
+"word": "block",
+"start_s": 109.973,
+"end_s": 110.146,
+"held": false,
+"snapped": true
+},
+{
+"word": "look",
+"start_s": 110.176,
+"end_s": 110.391,
+"held": false,
+"snapped": true
+},
+{
+"word": "elastic",
+"start_s": 110.421,
+"end_s": 111.095,
+"held": false,
+"snapped": true
+}
+]

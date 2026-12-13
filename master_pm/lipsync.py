@@ -191,3 +191,29 @@ def mouth_rubric(windows: Sequence[Window], shot_start_s: float, fps: float = 24
         return r.status == "pass", r.note
     return RubricItem("mouth_quiet_outside_words", "Lips move only inside ShotCaller card windows",
                       3.0, False, chk)
+
+
+# --------------------------------------------------------------------------- #
+# Held (drawn-out) words: lip-sync them, but never in a close-up
+# --------------------------------------------------------------------------- #
+HELD_MIN_S = 0.95   # about two beats at 123 BPM
+
+
+def held_words(words: Sequence[dict], min_s: float = HELD_MIN_S) -> list[dict]:
+    """`words` = guide word timings ({word, start_s, end_s}). A word sung for
+    `min_s` or longer is held: the mouth stays open on one vowel, which reads
+    badly in a close-up (director rule)."""
+    return [w for w in words if w["end_s"] - w["start_s"] >= min_s]
+
+
+def closeup_conflicts(shots: Sequence[dict], words: Sequence[dict], min_s: float = HELD_MIN_S) -> list[tuple[str, list[str]]]:
+    """Lip-sync close-ups that contain a held word -> [(shot id, [words])]."""
+    held = held_words(words, min_s)
+    out = []
+    for s in shots:
+        if s.get("coverage") != "lipsync" or s.get("framing") != "close-up":
+            continue
+        hit = [w["word"] for w in held if w["start_s"] < s["end_s"] and w["end_s"] > s["start_s"]]
+        if hit:
+            out.append((s["id"], hit))
+    return out

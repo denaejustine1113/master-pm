@@ -418,3 +418,12 @@ def test_shotcaller_import_with_timemap(tmp_path):
     assert cards[0].flags == [] and any("mid-line" in f for f in cards[1].flags)
     ws = word_windows(cards, (5.0, 20.0))
     assert [w.kind for w in ws] == ["no_word", "word", "no_word", "word", "no_word"]
+
+
+def test_held_words_never_in_closeups():
+    from master_pm.lipsync import held_words, closeup_conflicts
+    words = [{"word": "blue", "start_s": 30.4, "end_s": 30.9}, {"word": "glow", "start_s": 30.9, "end_s": 32.5}]
+    assert [w["word"] for w in held_words(words)] == ["glow"]
+    shots = [{"id": "S07", "coverage": "lipsync", "framing": "close-up", "start_s": 27.5, "end_s": 33.4},
+             {"id": "S08", "coverage": "lipsync", "framing": "medium", "start_s": 27.5, "end_s": 33.4}]
+    assert closeup_conflicts(shots, words) == [("S07", ["glow"])]

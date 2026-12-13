@@ -22,7 +22,8 @@
    "engine": "kling",
    "rain": "drizzle",
    "hood": null,
-   "description": "Rain hitting black asphalt, ripples pulsing on the kick. Drizzle."
+   "description": "Rain hitting black asphalt, ripples pulsing on the kick. Drizzle.",
+   "framing": null
   },
   {
    "id": "S02",
@@ -39,7 +40,8 @@
    "engine": "kling",
    "rain": "drizzle",
    "hood": null,
-   "description": "Empty wet street at blue hour, slow push-in, out-of-focus neon."
+   "description": "Empty wet street at blue hour, slow push-in, out-of-focus neon.",
+   "framing": null
   },
   {
    "id": "S03",
@@ -56,7 +58,8 @@
    "engine": "kling",
    "rain": "drizzle",
    "hood": null,
-   "description": "Neon sign flickering on the beat, unreadable."
+   "description": "Neon sign flickering on the beat, unreadable.",
+   "framing": null
   },
   {
    "id": "S04",
@@ -73,7 +76,8 @@
    "engine": "kling",
    "rain": "drizzle",
    "hood": null,
-   "description": "Empty bus stop shelter in the drizzle, puddle in the foreground."
+   "description": "Empty bus stop shelter in the drizzle, puddle in the foreground.",
+   "framing": null
   },
   {
    "id": "S05",
@@ -91,6 +95,7 @@
    "rain": "drizzle",
    "hood": "up",
    "description": "Opens on her boots stepping through a puddle, tilts up to her face as the singing starts. Hood up, walking.",
+   "framing": "medium",
    "mouth_active": [
     [
      17.253,
@@ -115,6 +120,7 @@
    "rain": "light",
    "hood": "up",
    "description": "Walking medium shot past the storefronts, neon sliding across her.",
+   "framing": "medium",
    "mouth_active": [
     [
      23.615,
@@ -142,7 +148,8 @@
    "engine": "seedance",
    "rain": "light",
    "hood": "up",
-   "description": "First close-up, covering the second half of card 2 (\"gone in the blue glow\").",
+   "description": "Medium shot, waist up, on the wet sidewalk in front of the neon storefronts (keyframe approved look). Covers \"gone in the blue glow\"; \"glow\" is held.",
+   "framing": "medium",
    "mouth_active": [
     [
      27.516,
@@ -171,6 +178,7 @@
    "rain": "light",
    "hood": "up",
    "description": "Wide street crossing. The echo trail appears behind her for the first time.",
+   "framing": "wide",
    "mouth_active": [
     [
      33.367,
@@ -195,6 +203,7 @@
    "rain": "light",
    "hood": "up",
    "description": "Medium walking shot, the echo trail now doubled.",
+   "framing": "medium",
    "mouth_active": [
     [
      41.169,
@@ -223,6 +232,7 @@
    "rain": "light",
    "hood": "up",
    "description": "Close-up for the last \"till the crew go\" of card 4, echoes behind her.",
+   "framing": "close-up",
    "mouth_active": [
     [
      45.071,
@@ -246,7 +256,8 @@
    "engine": "kling",
    "rain": "light",
    "hood": null,
-   "description": "Same bus stop as the intro, now with echo-trailed rain (the city replaying)."
+   "description": "Same bus stop as the intro, now with echo-trailed rain (the city replaying).",
+   "framing": null
   },
   {
    "id": "S12",
@@ -263,7 +274,8 @@
    "engine": "kling",
    "rain": "steady",
    "hood": null,
-   "description": "The neon sign repeats its exact flicker pattern from the intro."
+   "description": "The neon sign repeats its exact flicker pattern from the intro.",
+   "framing": null
   },
   {
    "id": "S13",
@@ -280,7 +292,8 @@
    "engine": "seedance",
    "rain": "steady",
    "hood": "up",
-   "description": "Her walking toward camera, hood up, face visible, lips still, the echo trail behind her."
+   "description": "Her walking toward camera, hood up, face visible, lips still, the echo trail behind her.",
+   "framing": "medium"
   },
   {
    "id": "S14",
@@ -297,7 +310,8 @@
    "engine": "kling",
    "rain": "steady",
    "hood": null,
-   "description": "Puddle insert, ripple on the kick."
+   "description": "Puddle insert, ripple on the kick.",
+   "framing": null
   },
   {
    "id": "S15",
@@ -315,6 +329,7 @@
    "rain": "steady",
    "hood": "up",
    "description": "The single sharp close-up: \"till the crew go\" (card 5). Only face in this stretch.",
+   "framing": "close-up",
    "mouth_active": [
     [
      63.061,
@@ -338,7 +353,8 @@
    "engine": "kling",
    "rain": "steady",
    "hood": null,
-   "description": "Neon reflections shivering in a puddle, energy lifts."
+   "description": "Neon reflections shivering in a puddle, energy lifts.",
+   "framing": null
   },
   {
    "id": "S17",
@@ -355,7 +371,8 @@
    "engine": "seedance",
    "rain": "steady",
    "hood": "up",
-   "description": "Close-up of her under the bus stop light, rain on her face, neon flickering across it on the beat, lips still."
+   "description": "Close-up of her under the bus stop light, rain on her face, neon flickering across it on the beat, lips still.",
+   "framing": "close-up"
   },
   {
    "id": "S18",
@@ -372,7 +389,8 @@
    "engine": "kling",
    "rain": "steady",
    "hood": null,
-   "description": "Bus stop sign flickering on the beat."
+   "description": "Bus stop sign flickering on the beat.",
+   "framing": null
   },
   {
    "id": "S19",
@@ -389,7 +407,8 @@
    "engine": "seedance",
    "rain": "steady",
    "hood": "up",
-   "description": "Her face reflected in the storefront glass, rain running down it, lips still."
+   "description": "Her face reflected in the storefront glass, rain running down it, lips still.",
+   "framing": "medium"
   },
   {
    "id": "S20",
@@ -406,7 +425,8 @@
    "engine": "seedance",
    "rain": "steady",
    "hood": "pulling down",
-   "description": "Her hands pulling the hood down (face out of frame)."
+   "description": "Her hands pulling the hood down (face out of frame).",
+   "framing": "medium"
   },
   {
    "id": "S21",
@@ -424,6 +444,7 @@
    "rain": "heavy",
    "hood": "down",
    "description": "Backseat of a moving car, hood down, rain streaming down the window, neon sliding past.",
+   "framing": "medium",
    "mouth_active": [
     [
      80.18,
@@ -452,6 +473,7 @@
    "rain": "heavy",
    "hood": "down",
    "description": "Rooftop under the moon (\"moon in the sky view\" is in this card).",
+   "framing": "medium",
    "mouth_active": [
     [
      87.981,
@@ -475,7 +497,8 @@
    "engine": "seedance",
    "rain": "heavy",
    "hood": "down",
-   "description": "Back in the car, close-up. The street outside the window bends: the first visible stretch on \"elastic\".",
+   "description": "Back in the car, medium shot. The street outside the window bends: the first visible stretch on \"elastic\".",
+   "framing": "medium",
    "mouth_active": [
     [
      91.882,
@@ -499,7 +522,8 @@
    "engine": "kling",
    "rain": "heavy",
    "hood": null,
-   "description": "Datamosh melt into the rooftop (the only datamosh in the video). Vents, neon through rain, street below starting to stretch."
+   "description": "Datamosh melt into the rooftop (the only datamosh in the video). Vents, neon through rain, street below starting to stretch.",
+   "framing": null
   },
   {
    "id": "S25",
@@ -516,7 +540,8 @@
    "engine": "seedance",
    "rain": "heavy",
    "hood": "down",
-   "description": "Starts on the stretched skyline, pans onto her close-up as \"elastic\" begins (mouth closed until the words).",
+   "description": "Starts on the stretched skyline, pans onto her in a medium shot as \"elastic\" begins (mouth closed until the words).",
+   "framing": "medium",
    "mouth_active": [
     [
      100.852,
@@ -540,7 +565,8 @@
    "engine": "seedance",
    "rain": "heavy",
    "hood": "down",
-   "description": "Her at the rooftop edge in profile, hood down, lips still, the street below stretching."
+   "description": "Her at the rooftop edge in profile, hood down, lips still, the street below stretching.",
+   "framing": "medium"
   },
   {
    "id": "S27",
@@ -557,7 +583,8 @@
    "engine": "seedance",
    "rain": "heavy",
    "hood": "down",
-   "description": "Same framing and pan as the last close-up so it rhymes, stronger stretch behind her.",
+   "description": "Same medium framing and pan as shot 25 so it rhymes, stronger stretch behind her.",
+   "framing": "medium",
    "mouth_active": [
     [
      108.779,
@@ -581,7 +608,8 @@
    "engine": "neural_frames",
    "rain": "downpour",
    "hood": null,
-   "description": "Downpour begins. Street folding in on itself, stem-reactive."
+   "description": "Downpour begins. Street folding in on itself, stem-reactive.",
+   "framing": null
   },
   {
    "id": "S29",
@@ -598,7 +626,8 @@
    "engine": "seedance",
    "rain": "downpour",
    "hood": "up",
-   "description": "Boots splashing through puddles with heavy echo trails."
+   "description": "Boots splashing through puddles with heavy echo trails.",
+   "framing": "medium"
   },
   {
    "id": "S30",
@@ -615,7 +644,8 @@
    "engine": "kling",
    "rain": "downpour",
    "hood": null,
-   "description": "Reflections stretching across wet brick."
+   "description": "Reflections stretching across wet brick.",
+   "framing": null
   },
   {
    "id": "S31",
@@ -632,7 +662,8 @@
    "engine": "seedance",
    "rain": "downpour",
    "hood": "up",
-   "description": "Close-up of her in the downpour, hood up, water streaming off the fur trim, offset echo copies of her face, lips still."
+   "description": "Close-up of her in the downpour, hood up, water streaming off the fur trim, offset echo copies of her face, lips still.",
+   "framing": "close-up"
   },
   {
    "id": "S32",
@@ -649,7 +680,8 @@
    "engine": "neural_frames",
    "rain": "downpour",
    "hood": null,
-   "description": "Neon smearing and elastic, cyan/magenta oscillating, stem-reactive."
+   "description": "Neon smearing and elastic, cyan/magenta oscillating, stem-reactive.",
+   "framing": null
   },
   {
    "id": "S33",
@@ -666,7 +698,8 @@
    "engine": "seedance",
    "rain": "downpour",
    "hood": "up",
-   "description": "Her hands at her sides, rain pouring off the jacket sleeves."
+   "description": "Her hands at her sides, rain pouring off the jacket sleeves.",
+   "framing": "medium"
   },
   {
    "id": "S34",
@@ -683,7 +716,8 @@
    "engine": "kling",
    "rain": "downpour",
    "hood": null,
-   "description": "Gutter overflowing, water rushing in time-stretched slow motion."
+   "description": "Gutter overflowing, water rushing in time-stretched slow motion.",
+   "framing": null
   },
   {
    "id": "S35",
@@ -700,7 +734,8 @@
    "engine": "seedance",
    "rain": "downpour",
    "hood": "up",
-   "description": "Medium shot of her walking face-on through the downpour while the whole street bends around her, lips still."
+   "description": "Medium shot of her walking face-on through the downpour while the whole street bends around her, lips still.",
+   "framing": "medium"
   },
   {
    "id": "S36",
@@ -717,7 +752,8 @@
    "engine": "neural_frames",
    "rain": "downpour",
    "hood": null,
-   "description": "1-bar cut: neon flash on the beat."
+   "description": "1-bar cut: neon flash on the beat.",
+   "framing": null
   },
   {
    "id": "S37",
@@ -734,7 +770,8 @@
    "engine": "seedance",
    "rain": "downpour",
    "hood": "up",
-   "description": "1-bar cut: close-up of her face with echo copies fanning out from it, lips still."
+   "description": "1-bar cut: close-up of her face with echo copies fanning out from it, lips still.",
+   "framing": "close-up"
   },
   {
    "id": "S38",
@@ -751,7 +788,8 @@
    "engine": "neural_frames",
    "rain": "downpour",
    "hood": null,
-   "description": "1-bar cut: the street folding at its peak."
+   "description": "1-bar cut: the street folding at its peak.",
+   "framing": null
   },
   {
    "id": "S39",
@@ -768,7 +806,8 @@
    "engine": "seedance",
    "rain": "downpour",
    "hood": "up",
-   "description": "1-bar cut: boots landing in a puddle, ripples freeze."
+   "description": "1-bar cut: boots landing in a puddle, ripples freeze.",
+   "framing": "medium"
   },
   {
    "id": "S40",
@@ -785,7 +824,8 @@
    "engine": "seedance",
    "rain": "downpour",
    "hood": "up",
-   "description": "Rain stops. She walks away down the wet street from behind, ghost copies still trailing. Drips in the first bar only."
+   "description": "Rain stops. She walks away down the wet street from behind, ghost copies still trailing. Drips in the first bar only.",
+   "framing": "medium"
   },
   {
    "id": "S41",
@@ -802,7 +842,8 @@
    "engine": "seedance",
    "rain": "none",
    "hood": "up",
-   "description": "On the beat, one at a time, the echoes stop following and fade as neon signs switch off."
+   "description": "On the beat, one at a time, the echoes stop following and fade as neon signs switch off.",
+   "framing": "medium"
   },
   {
    "id": "S42",
@@ -819,7 +860,8 @@
    "engine": "seedance",
    "rain": "none",
    "hood": "pushed back",
-   "description": "Only she remains. She pushes the hood back and keeps walking. Final frame: the still puddle in the foreground with her reflection walking away as the last neon clicks off."
+   "description": "Only she remains. She pushes the hood back and keeps walking. Final frame: the still puddle in the foreground with her reflection walking away as the last neon clicks off.",
+   "framing": "medium"
   }
  ]
 }

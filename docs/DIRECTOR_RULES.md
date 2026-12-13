@@ -8,7 +8,8 @@ Collected from the director's decisions during the Blue Hour Nocturne test run. 
 3. **Never infer lyric placement from the lyric sheet's order.** If timing isn't covered by a card, treat it as no-word and ask.
 4. **Her lips move only inside the card windows.** Vocal sound outside the cards (vocoder textures, hums) gets a still, closed mouth.
 5. **She can be on screen during no-word stretches, face and close-ups included.** B-roll is a creative choice, not a requirement. QC flags any lip opening or movement outside the cards for keep or replace.
-6. Lip-sync audio is gated to the card spans before it's sent to an engine.
+6. Lip-sync engines are driven by a **guide vocal**: the card words spoken clearly (not the vocoder), each placed on its real note in the vocal and **drawn out to its full sung length**. The real song goes back on in the edit.
+6a. **Held (drawn-out) words are lip-synced, but never in a close-up.** A lip-sync shot containing a word held ~2 beats or longer is framed medium or wider.
 
 ## Audio and timing
 7. The **master WAV** is the single timeline. Cards, stems and beat grid must all come from that same version. Never use MP3 for timing.
