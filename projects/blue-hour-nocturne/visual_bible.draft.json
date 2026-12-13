@@ -1,0 +1,52 @@
+{
+  "status": "DRAFT - not locked; requires director approval (persona.identity_update)",
+  "project_bible": {
+    "song_title": "Blue Hour Nocturne",
+    "artist": "SCERENA",
+    "mode": "AUDIO_ANCHORED",
+    "bpm": 123.05,
+    "bar_length_s": 1.95,
+    "first_downbeat_s": 0.21,
+    "fps": 24,
+    "aspect_ratio": "16:9 master; 9:16 cutdowns",
+    "global_visual_spine": "TBD at treatment step",
+    "immutable_lighting_token": "blue hour into night after rain, ~10000K deep blue ambient, cyan and magenta neon practicals, wet asphalt reflections, light rain or mist, soft key camera-left, no warm key on face, cloudwave haze with soft bloom and halation on neon, lifted blacks",
+    "negative_global_kill_list": [
+      "readable on-screen text",
+      "subtitles",
+      "watermarks",
+      "extra fingers",
+      "morphing limbs",
+      "umbrella",
+      "daylight",
+      "golden-hour grading",
+      "thigh harness on left leg",
+      "gold jewelry",
+      "bare or sparsely pierced ears"
+    ],
+    "character_bank": [
+      {
+        "char_id": "CHAR_SCERENA",
+        "reference_assets": [
+          "refs/scerena_turnaround_nocturne_look.jpg",
+          "refs/scerena_street_rain_pair.jpg",
+          "refs/cover_blue_hour_nocturne.jpg"
+        ],
+        "identity_lock_method": "SEEDANCE_REF (primary lanes A/B) + KLING_ELEMENT (lane C)",
+        "face_lock": "soft oval face, pale ice-blue eyes, dense freckles across nose and cheeks, full lips, ash-brown brows darker than hair",
+        "hair_lock": "long shaggy platinum silver-white hair with dark shadow root and blue horizontal barred sections on front strands",
+        "asymmetric_qc_marker": "double black buckled thigh harness on RIGHT thigh only (full-body); close-up marker pending director decision",
+        "wardrobe_lock": "oversized black zip hoodie jacket with shaggy grey-brown faux-fur hood trim and gothic embroidery on left front panel, powder-blue ribbed knit top, black distressed micro denim shorts, black shaggy faux-fur leg warmers over chunky black platform boots, black studded choker",
+        "ear_lock": "silver earrings and hoops covering both ears fully, lobe through upper cartilage; silver only"
+      }
+    ],
+    "persona_type": "AI",
+    "genres": [
+      "electro",
+      "cloudwave",
+      "electropop",
+      "vocoder pop",
+      "slowed"
+    ]
+  }
+}
