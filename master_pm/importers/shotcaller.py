@@ -6,9 +6,11 @@ Card times are on whatever audio the app loaded. If that is not the master
 WAV, pass a time map (see projects/*/timemap_*.json) to convert them;
 otherwise lip-sync windows will be off by up to several hundred ms.
 
-Word windows: every Lyrical card -> `word`. Vocal regions not covered by any
-card -> `no_word` (the director only cards real lyrics), unless the lyric
-text marks non-word fragments explicitly.
+Word windows: every Lyrical / Lip sync card -> `word`, judged by its TIME
+SPAN only. The card's `lyrics` text is auto-filled by the app from the lyric
+sheet (w0/w1 word indices) and may include lines the director did not mean
+(e.g. ooh/uh), so it is never used to decide word vs no-word. Vocal regions
+not covered by any card -> `no_word`.
 """
 from __future__ import annotations
 
@@ -69,8 +71,6 @@ def load_cards(path: str, timemap: TimeMap | None = None, export_offset_s: float
         s, e = (timemap(s0), timemap(e0)) if timemap else (s0, e0)
         card = Card(s, e, c.get("kind", ""), c.get("title", "").strip(), c.get("lyrics", ""),
                     c.get("moodNotes", ""), c.get("shotType", ""), c.get("movement", ""), c["start"], c["end"])
-        if any(is_non_word_line(l) for l in card.lyrics.splitlines() if l.strip()):
-            card.flags.append("contains non-word lines (ooh/uh): sub-window timing needed")
         if card.lyrics.rstrip().split()[-1:] and not card.lyrics.rstrip().endswith(("\n",)) \
                 and len(card.lyrics.split("\n")[-1].split()) == 1:
             card.flags.append("ends mid-line: '%s' continues into next card" % card.lyrics.split("\n")[-1])

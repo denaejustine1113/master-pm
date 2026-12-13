@@ -411,6 +411,6 @@ def test_shotcaller_import_with_timemap(tmp_path):
     tm = TimeMap([[0, -0.5], [100, -0.5]])
     cards = load_cards(str(p), tm)
     assert cards[0].start_s == 9.5 and cards[0].source_start_s == 10.0
-    assert any("non-word" in f for f in cards[0].flags) and any("mid-line" in f for f in cards[1].flags)
+    assert cards[0].flags == [] and any("mid-line" in f for f in cards[1].flags)
     ws = word_windows(cards, (5.0, 20.0))
     assert [w.kind for w in ws] == ["no_word", "word", "no_word", "word", "no_word"]

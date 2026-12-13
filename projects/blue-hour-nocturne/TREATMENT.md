@@ -29,7 +29,7 @@ This is a conceptual blend, not a literal one. "let it loop" becomes the **city 
 | 0:00–0:17 | Intro + Hook (`ooh, uh`) | No | **Pure B-roll** | Establish the world: rain on asphalt, empty wet street, a neon sign flickering on the beat, bus stop shelter empty. Last 2 bars: faceless her, boots and leg warmers stepping into frame through a puddle. |
 | 0:17–0:32 | Verse 1a: "floatin' past the bus stop… gone in the blue glow" | Yes | **Her: performance + lip-sync** | Street strip by the diner. Walking performance (Lane A) into the first close-up on "gone in the blue glow" (Lane B). Hood up. |
 | 0:32–0:42 | Verse 1b: "half a tank, same beat, let it loop till the crew go ×2" | Yes | Her + first echo | **The loop starts:** on "let it loop" the echo trail appears behind her for the first time. Wide street crossing. |
-| 0:42–0:49 | Verse 1c: "…till the crew go" + `ooh, uh` lines | Mixed | Her on the lyric lines; **faceless/B-roll on the `ooh, uh` lines** | Close-up on "till the crew go", cut away on the oohs (see decision 2) |
+| 0:42–0:49 | Verse 1c: "…let it loop till the crew go / till the crew go" | Yes | **Her: performance + lip-sync** | Echo trail doubles behind her. Close-up on the last "till the crew go". |
 | 0:49–1:03 | Hook (`ooh, uh`) | No | **B-roll → faceless** | The city replays itself: the same bus stop from the intro, now with echo-trail rain; a neon sign repeats its flicker pattern. Faceless her from behind, hood up, walking away. |
 | 1:03–1:04 | "till the crew go" (lip-sync card) | Yes | **Her: lip-sync close-up** | One sharp 1.4 s close-up, the only face in this stretch, so it lands hard. |
 | 1:04–1:20 | Hook continued | No | **B-roll** | Energy lifts here. Faster B-roll on the beat (2-bar shots), with neon and reflections. Last bar: her hands pulling the hood **down** (faceless). |
@@ -70,6 +70,5 @@ Lip-sync only inside word windows. Close-ups are saved for anchors: "gone in the
 
 ### Decisions needed from you
 1. **Approve or change the spine**: "the city on a loop that stretches until it lets her go."
-2. **`ooh, uh` lines inside the 0:42 card:** I've set them to cut away (faceless or B-roll) and kept her face for "till the crew go". OK?
-3. **Backseat of a car for Verse 2:** this new location comes from the lyric. Keep it, or stay on the streets?
-4. **Hood arc:** hood down at 1:20 as her one character beat. Keep it or skip it?
+2. **Backseat of a car for Verse 2:** this new location comes from the lyric. Keep it, or stay on the streets?
+3. **Hood arc:** hood down at 1:20 as her one character beat. Keep it or skip it?
