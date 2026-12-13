@@ -1,0 +1,74 @@
+/** Plain-words one-liners for audit events (used by the Audit log and by toasts). */
+import type { AuditEvent } from "../api/types";
+
+type D = Record<string, any>;
+
+const RULES: Record<string, (d: D) => string> = {
+  "project.created": (d) => `Project “${d.name}” created with packs ${(d.packs || []).join(", ")}.`,
+  "project.settings_changed": (d) => `Settings changed: ${Object.keys(d.changes || {}).join(", ")}.`,
+  "project.packs_changed": (d) => `Active packs set to ${(d.packs || []).join(", ")}.`,
+  "pack.registered": (d) => `Pack ${d.pack_id} v${d.version} registered.`,
+  "document.ingested": (d) => `Document ${d.filename} added as ${d.role} (${d.status}).`,
+  "document.role_changed": (d) => `Document role changed from ${d.from} to ${d.to}.`,
+  "kickoff.reconciled": (d) => `Kickoff reconciled: ${Object.entries(d.counts || {}).filter(([, n]) => n).map(([k, n]) => `${n} ${k.replace("_", " ")}`).join(", ") || "no findings"}.`,
+  "finding.resolved": (d) => `${label(d.kind)} resolved${d.resolution ? `: ${d.resolution}` : ""}.`,
+  "finding.dismissed": (d) => `${label(d.kind)} dismissed${d.resolution ? `: ${d.resolution}` : ""}.`,
+  "finding.open": (d) => `${label(d.kind)} reopened.`,
+  "plan.drafted": (d) => `Master Execution Plan v${d.version} drafted (${d.steps} rows).`,
+  "plan.edited": (d) => `Plan edited: ${d.change}.`,
+  "plan.amended": (d) => `Plan amended: ${d.change} — reason: ${d.reason}.`,
+  "plan.locked": (d) => `Plan v${d.version} locked with YES (Milestone 1).`,
+  "gate.checklist": (d) => `${d.gate} checklist item ${d.item} ${d.checked ? "ticked" : "unticked"}.`,
+  "gate.passed": (d) => `${d.gate} passed with YES${d.note ? ` — “${d.note}”` : ""}.`,
+  "gate.reopened": (d) => `${d.gate} reopened (${d.reason}); reset ${(d.reset || []).join(", ") || "nothing"}.`,
+  "state.updated": (d) => `State “${d.name}” saved as v${d.version}${d.reason ? ` (${d.reason})` : ""}.`,
+  "asset.created": (d) => `Asset ${d.key} created (${d.status}).`,
+  "asset.updated": (d) => `Asset ${d.key} updated: ${(d.fields || []).join(", ")}.`,
+  "asset.transitioned": (d) => `Asset ${d.key} moved ${d.from} → ${d.to}.`,
+  "connector.registered": (d) => `Connector ${d.name} registered (${d.kind}, ${d.purpose}).`,
+  "connector.status": (d) => `Connector ${d.name} is now ${d.status}.`,
+  "connector.discovered": (d) => `Discovered ${d.name}: ${(d.added || []).length} new, ${(d.drifted || []).length} changed, ${(d.removed || []).length} removed.`,
+  "connector.discovery_failed": (d) => `Could not reach ${d.name}.`,
+  "connector.tool_classified": (d) => `${d.name} · ${d.tool} classified ${d.from} → ${d.to}.`,
+  "actions.invalidated": (d) => `${(d.actions || []).length} pending action(s) for ${d.tool} voided: ${d.reason}`,
+  "action.proposed": (d) => `${d.tool} on ${d.connector} proposed (${d.side_effect}, est. ${num(d.estimated_cost)}) → ${d.status}.`,
+  "action.approved": (d) => `YES given for action ${short(d.action_id)} (est. ${num(d.estimated_cost)}), valid ${d.ttl_minutes} min, single use.`,
+  "action.rejected": (d) => `Action ${short(d.action_id)} rejected${d.reason ? `: ${d.reason}` : ""}.`,
+  "action.executed": (d) => `Action ${short(d.action_id)} ran once → ${d.status}${d.dry_run ? " (dry run, simulated spend)" : ""}.`,
+  "action.expired": (d) => `Approval for ${short(d.action_id)} expired; it needs a new YES.`,
+  "action.superseded": (d) => `Action ${short(d.action_id)} superseded by a revision.`,
+  "action.blocked_at_approval": (d) => `Action ${short(d.action_id)} blocked at approval: ${(d.reasons || []).join("; ")}`,
+  "action.blocked_at_execution": (d) => `Action ${short(d.action_id)} blocked at execution: ${(d.reasons || []).join("; ")}`,
+  "action.interrupted": (d) => `Action ${short(d.action_id)} was interrupted and marked failed (not retried).`,
+  "brain.enabled": (d) => `Brain enabled (${d.model}, LLM budget ${num(d.llm_budget)}).`,
+  "brain.disabled": () => "Brain disabled.",
+  "llm.call": (d) => `LLM ${d.purpose}: ${d.input_tokens}→${d.output_tokens} tokens, ${num(d.cost_usd, 4)}.`,
+  "llm.refused": (d) => `The model declined (${d.purpose}).`,
+  "llm.failed": (d) => `LLM call failed (${d.purpose}).`,
+  "job.proposed": (d) => `Job proposed: ${d.items} items, slice of ${d.slice}.`,
+  "job.slice_started": () => "Job slice test started with YES.",
+  "job.full_started": () => "Job full run started with YES.",
+  "job.item": (d) => `Job item ${d.key} ${d.status} (${num(d.cost_usd, 4)}).`,
+  "job.phase_done": (d) => `Job ${d.phase} phase finished → ${d.status}.`,
+  "job.cancel": () => "Job cancel requested.",
+  "job.resumed": (d) => `Job resumed (${d.phase}).`,
+  "job.interrupted": () => "Job interrupted by a restart; resume needs YES.",
+  "job.failed": () => "Job runner failed.",
+};
+
+function label(kind?: string) { return (kind || "finding").replace("_", " ").replace(/^./, (c) => c.toUpperCase()); }
+function short(id?: string) { return id ? id.slice(0, 12) : "?"; }
+function num(n: unknown, digits = 2) { return typeof n === "number" ? n.toFixed(digits) : "—"; }
+
+export function summarize(ev: Pick<AuditEvent, "event" | "data">): string {
+  const f = RULES[ev.event];
+  try {
+    return f ? f(ev.data || {}) : ev.event.replace(/[._]/g, " ");
+  } catch {
+    return ev.event;
+  }
+}
+
+export const STICKY_EVENTS = (name: string, data: D) =>
+  name.includes(".blocked_") || name === "action.expired" || (name === "action.executed" && data?.status === "failed") ||
+  name === "llm.refused" || name === "job.failed";

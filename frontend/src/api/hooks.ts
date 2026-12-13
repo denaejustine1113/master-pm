@@ -1,0 +1,143 @@
+import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import { api, P } from "./client";
+import type {
+  ActionCard, Asset, AuditEvent, BrainStatus, ChainStatus, ConnectorList, DocumentRow, Finding, Gate, Inbox, JobCard,
+  Kickoff, Lifecycle, Overview, Pack, PlanView, Project, SearchHit, StateDoc, StateVersion, Turn, UploadResult, ActionRow,
+} from "./types";
+
+export const K = {
+  projects: ["projects"] as const,
+  packs: ["packs"] as const,
+  project: (id: string) => ["project", id] as const,
+  overview: (id: string) => ["overview", id] as const,
+  turns: (id: string) => ["turns", id] as const,
+  documents: (id: string) => ["documents", id] as const,
+  findings: (id: string) => ["findings", id] as const,
+  search: (id: string, q: string) => ["search", id, q] as const,
+  plan: (id: string) => ["plan", id] as const,
+  gates: (id: string) => ["gates", id] as const,
+  inbox: (id: string) => ["inbox", id] as const,
+  actions: (id: string) => ["actions", id] as const,
+  action: (id: string, aid: string) => ["actions", id, aid] as const,
+  assets: (id: string) => ["assets", id] as const,
+  asset: (id: string, key: string) => ["assets", id, key] as const,
+  lifecycles: (id: string) => ["lifecycles", id] as const,
+  state: (id: string) => ["state", id] as const,
+  stateHistory: (id: string, name: string) => ["state", id, "history", name] as const,
+  connectors: (id: string) => ["connectors", id] as const,
+  audit: (id: string) => ["audit", id] as const,
+  chain: ["chain"] as const,
+  brain: (id: string) => ["brain", id] as const,
+  jobs: (id: string) => ["jobs", id] as const,
+};
+
+/* ---------------------------------------------------------------- self-caused events (toast suppression) */
+const recent: Array<{ prefix: string; at: number }> = [];
+export function markSelf(prefix: string) { recent.push({ prefix, at: Date.now() }); if (recent.length > 50) recent.shift(); }
+export function isSelfCaused(event: string, actor: string): boolean {
+  if (actor !== "director") return false;
+  const now = Date.now();
+  return recent.some((r) => now - r.at < 4000 && event.startsWith(r.prefix));
+}
+
+/* ---------------------------------------------------------------- queries */
+export const useProjects = () => useQuery({ queryKey: K.projects, queryFn: () => api<Project[]>("/api/projects") });
+export const usePacks = () => useQuery({ queryKey: K.packs, queryFn: () => api<Pack[]>("/api/packs") });
+export const useProject = (id: string) => useQuery({ queryKey: K.project(id), queryFn: () => api<Project>(P(id)) });
+export const useOverview = (id: string) => useQuery({ queryKey: K.overview(id), queryFn: () => api<Overview>(P(id, "/overview")) });
+export const useTurns = (id: string) => useQuery({ queryKey: K.turns(id), queryFn: () => api<Turn[]>(P(id, "/turns?limit=30")) });
+export const useDocuments = (id: string) => useQuery({ queryKey: K.documents(id), queryFn: () => api<DocumentRow[]>(P(id, "/documents")) });
+export const useFindings = (id: string) => useQuery({ queryKey: K.findings(id), queryFn: () => api<Finding[]>(P(id, "/findings")) });
+export const useSearch = (id: string, q: string) =>
+  useQuery({ queryKey: K.search(id, q), queryFn: () => api<SearchHit[]>(P(id, `/search?q=${encodeURIComponent(q)}`)), enabled: q.trim().length > 1 });
+export const usePlan = (id: string) => useQuery({ queryKey: K.plan(id), retry: false,
+  queryFn: () => api<PlanView>(P(id, "/plan")) });
+export const useGates = (id: string) => useQuery({ queryKey: K.gates(id), queryFn: () => api<Gate[]>(P(id, "/gates")) });
+export const useInbox = (id: string) => useQuery({ queryKey: K.inbox(id), queryFn: () => api<Inbox>(P(id, "/approvals/inbox")) });
+export const useActions = (id: string) => useQuery({ queryKey: K.actions(id), queryFn: () => api<ActionRow[]>(P(id, "/actions")) });
+export const useActionCard = (id: string, aid: string | undefined) =>
+  useQuery({ queryKey: K.action(id, aid || ""), queryFn: () => api<ActionCard>(P(id, `/actions/${aid}`)), enabled: !!aid });
+export const useAssets = (id: string) => useQuery({ queryKey: K.assets(id), queryFn: () => api<Asset[]>(P(id, "/assets")) });
+export const useAsset = (id: string, key: string | undefined) =>
+  useQuery({ queryKey: K.asset(id, key || ""), queryFn: () => api<Asset>(P(id, `/assets/${key}`)), enabled: !!key });
+export const useLifecycles = (id: string) => useQuery({ queryKey: K.lifecycles(id), queryFn: () => api<Record<string, Lifecycle>>(P(id, "/lifecycles")) });
+export const useState_ = (id: string) => useQuery({ queryKey: K.state(id), queryFn: () => api<StateDoc[]>(P(id, "/state")) });
+export const useStateHistory = (id: string, name: string, enabled: boolean) =>
+  useQuery({ queryKey: K.stateHistory(id, name), queryFn: () => api<StateVersion[]>(P(id, `/state/${name}/history`)), enabled });
+export const useConnectors = (id: string) => useQuery({ queryKey: K.connectors(id), queryFn: () => api<ConnectorList>(P(id, "/connectors")) });
+export const useAudit = (id: string) => useQuery({ queryKey: K.audit(id), queryFn: () => api<AuditEvent[]>(P(id, "/audit?limit=300")) });
+export const useChain = () => useQuery({ queryKey: K.chain, queryFn: () => api<ChainStatus>("/api/audit/verify") });
+export const useBrain = (id: string) => useQuery({ queryKey: K.brain(id), queryFn: () => api<BrainStatus>(P(id, "/brain")) });
+
+/* ---------------------------------------------------------------- mutations */
+function useMut<TVars, TOut>(fn: (v: TVars) => Promise<TOut>, invalidate: (v: TVars) => QueryKey[], self: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: TVars) => { markSelf(self); return fn(v); },
+    onSuccess: (_d, v) => { for (const k of invalidate(v)) qc.invalidateQueries({ queryKey: k }); },
+  });
+}
+
+export const useCreateProject = () =>
+  useMut((b: { name: string; description: string; packs: string[] }) => api<Project>("/api/projects", { body: b }),
+    () => [K.projects], "project.");
+
+export function useProjectMutations(id: string) {
+  const o = K.overview(id);
+  return {
+    turn: useMut((message: string) => api<Turn>(P(id, "/turn"), { body: { message } }), () => [K.turns(id), o], "turn"),
+    settings: useMut((b: Record<string, unknown>) => api<Project>(P(id, "/settings"), { method: "PATCH", body: b }),
+      () => [K.project(id), o, K.inbox(id)], "project.settings"),
+    upload: useMut((files: File[]) => { const f = new FormData(); files.forEach((x) => f.append("files", x));
+      return api<UploadResult>(P(id, "/documents"), { form: f }); }, () => [K.documents(id), o], "document."),
+    setRole: useMut((v: { docId: string; role: string }) => api<DocumentRow>(P(id, `/documents/${v.docId}`), { method: "PATCH", body: { role: v.role } }),
+      () => [K.documents(id)], "document."),
+    kickoff: useMut(() => api<Kickoff>(P(id, "/kickoff"), { method: "POST" }), () => [K.findings(id), o, K.project(id)], "kickoff."),
+    resolveFinding: useMut((v: { fid: string; status: string; resolution: string }) =>
+      api<Finding>(P(id, `/findings/${v.fid}`), { method: "PATCH", body: { status: v.status, resolution: v.resolution } }),
+      () => [K.findings(id), o, K.gates(id)], "finding."),
+    draftPlan: useMut(() => api<PlanView>(P(id, "/plan/draft"), { method: "POST" }), () => [K.plan(id), o], "plan."),
+    patchStep: useMut((v: { key: string; changes: Record<string, unknown>; reason?: string }) =>
+      api(P(id, `/plan/steps/${v.key}`), { method: "PATCH", body: { changes: v.changes, reason: v.reason } }), () => [K.plan(id), o], "plan."),
+    addStep: useMut((v: { parent_key: string; title: string; reason?: string }) => api(P(id, "/plan/steps"), { body: v }),
+      () => [K.plan(id), o], "plan."),
+    cutStep: useMut((v: { key: string; reason?: string }) => api(P(id, `/plan/steps/${v.key}/cut`), { body: { reason: v.reason } }),
+      () => [K.plan(id), o], "plan."),
+    reorder: useMut((v: { keys: string[]; reason?: string }) => api<PlanView>(P(id, "/plan/reorder"), { body: v }), () => [K.plan(id), o], "plan."),
+    lockPlan: useMut((confirmation: string) => api<PlanView>(P(id, "/plan/lock"), { body: { confirmation } }),
+      () => [K.plan(id), o, K.gates(id)], "plan."),
+    tick: useMut((v: { key: string; item: string; checked: boolean }) =>
+      api<Gate>(P(id, `/gates/${v.key}/checklist/${v.item}`), { method: "PUT", body: { checked: v.checked } }), () => [K.gates(id), o], "gate."),
+    approveGate: useMut((v: { key: string; confirmation: string; note?: string }) =>
+      api<Gate>(P(id, `/gates/${v.key}/approve`), { body: { confirmation: v.confirmation, note: v.note || "" } }),
+      () => [K.gates(id), o, K.state(id), K.plan(id), K.turns(id)], "gate."),
+    reopenGate: useMut((v: { key: string; reason: string }) => api<{ reset: string[] }>(P(id, `/gates/${v.key}/reopen`), { body: { reason: v.reason } }),
+      () => [K.gates(id), o, K.state(id), K.plan(id)], "gate."),
+    approveAction: useMut((v: { aid: string; confirmation: string }) =>
+      api<ActionCard>(P(id, `/actions/${v.aid}/approve`), { body: { confirmation: v.confirmation } }),
+      (v) => [K.inbox(id), K.actions(id), K.action(id, v.aid), o, K.turns(id)], "action."),
+    rejectAction: useMut((v: { aid: string; reason: string }) => api<ActionCard>(P(id, `/actions/${v.aid}/reject`), { body: { reason: v.reason } }),
+      (v) => [K.inbox(id), K.actions(id), K.action(id, v.aid), o], "action."),
+    executeAction: useMut((aid: string) => api<ActionCard>(P(id, `/actions/${aid}/execute`), { method: "POST" }),
+      (aid) => [K.inbox(id), K.actions(id), K.action(id, aid), o, K.assets(id)], "action."),
+    reviseAction: useMut((v: { aid: string; params: Record<string, unknown> }) =>
+      api<ActionCard>(P(id, `/actions/${v.aid}/revise`), { body: { params: v.params } }),
+      (v) => [K.inbox(id), K.actions(id), K.action(id, v.aid), o], "action."),
+    transition: useMut((v: { key: string; to: string; note?: string }) => api<Asset>(P(id, `/assets/${v.key}/transition`), { body: { to: v.to, note: v.note || "" } }),
+      (v) => [K.assets(id), K.asset(id, v.key), o, K.gates(id)], "asset."),
+    patchAsset: useMut((v: { key: string; changes: Record<string, unknown> }) => api<Asset>(P(id, `/assets/${v.key}`), { method: "PATCH", body: { changes: v.changes } }),
+      (v) => [K.assets(id), K.asset(id, v.key)], "asset."),
+    createAsset: useMut((b: Record<string, unknown>) => api<Asset>(P(id, "/assets"), { body: b }), () => [K.assets(id), o], "asset."),
+    putState: useMut((v: { name: string; data: Record<string, unknown>; base_version: number; reason: string }) =>
+      api<StateDoc>(P(id, `/state/${v.name}`), { method: "PUT", body: { data: v.data, base_version: v.base_version, reason: v.reason } }),
+      (v) => [K.state(id), K.stateHistory(id, v.name), K.gates(id)], "state."),
+    registerConnector: useMut((b: Record<string, unknown>) => api(P(id, "/connectors"), { body: b }), () => [K.connectors(id)], "connector."),
+    connectorStatus: useMut((v: { cid: string; status: string }) => api(P(id, `/connectors/${v.cid}/status`), { method: "PUT", body: { status: v.status } }),
+      () => [K.connectors(id)], "connector."),
+    discover: useMut((cid: string) => api(P(id, `/connectors/${cid}/discover`), { method: "POST" }), () => [K.connectors(id)], "connector."),
+    classify: useMut((v: { cid: string; tool: string; body: Record<string, unknown> }) =>
+      api(P(id, `/connectors/${v.cid}/tools/${v.tool}`), { method: "PUT", body: v.body }), () => [K.connectors(id), K.inbox(id)], "connector."),
+  };
+}
+
+export const useJobs = (id: string) => useQuery({ queryKey: K.jobs(id), queryFn: () => api<JobCard[]>(P(id, "/jobs")) });

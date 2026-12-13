@@ -1,0 +1,156 @@
+/**
+ * MSW handlers serving docs/design/fixtures (spec: "every screen renders without the backend").
+ * One consistent moment: after G1, one paid dry-run action awaiting YES. Mutations used by the
+ * typed-YES flows (approve, execute, reject, gate approve, plan lock) keep a small in-memory state
+ * and mirror the server's rules, including 428 for anything but an exact "YES".
+ */
+import { http, HttpResponse } from "msw";
+import projectsCreate from "@fixtures/projects_create.json";
+import packs from "@fixtures/packs.json";
+import overviewFx from "@fixtures/overview.json";
+import turn00 from "@fixtures/turn_00_start.json";
+import turn01 from "@fixtures/turn_01_plan_draft.json";
+import turn02 from "@fixtures/turn_02_approval.json";
+import documentsList from "@fixtures/documents_list.json";
+import findingsResolved from "@fixtures/findings_resolved.json";
+import searchFx from "@fixtures/search.json";
+import kickoffFx from "@fixtures/kickoff.json";
+import planAfterG1 from "@fixtures/plan_after_g1.json";
+import planDraft from "@fixtures/plan_draft.json";
+import gatesReady from "@fixtures/gates_g1_ready.json";
+import inboxFx from "@fixtures/approvals_inbox.json";
+import cardBlocked from "@fixtures/action_card_blocked.json";
+import cardApproved from "@fixtures/action_card_approved.json";
+import cardExecuted from "@fixtures/action_card_executed.json";
+import assetsFx from "@fixtures/assets.json";
+import lifecyclesFx from "@fixtures/lifecycles.json";
+import stateAfterG1 from "@fixtures/state_list_after_g1.json";
+import connectorsFx from "@fixtures/connectors.json";
+import auditFx from "@fixtures/audit.json";
+import brainFx from "@fixtures/brain_status.json";
+
+const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
+const err = (status: number, message: string, detail: Record<string, unknown> = {}) =>
+  HttpResponse.json({ error: status === 428 ? "ConfirmationRequired" : status === 409 ? "Conflict" : "Invalid", message, detail }, { status });
+
+function initial() {
+  const awaiting = clone((inboxFx as any).cards[0]);
+  const gates = clone(gatesReady as any[]);
+  gates[0].status = "PASSED"; gates[0].passed_at = "2026-12-13T11:25:05+00:00"; gates[0].approved_by = "director"; gates[0].approval_note = "scope agreed";
+  gates[0].history = [{ at: gates[0].passed_at, event: "passed", by: "director", note: "scope agreed" }];
+  gates[1].status = "NOT_READY";
+  return {
+    cards: { [awaiting.action.id]: awaiting, [(cardBlocked as any).action.id]: clone(cardBlocked) } as Record<string, any>,
+    gates,
+    plan: clone(planAfterG1 as any),
+    state: clone(stateAfterG1 as any[]),
+    assets: clone(assetsFx as any[]),
+    turns: [clone(turn02), clone(turn01), clone(turn00)] as any[],
+  };
+}
+export let db = initial();
+export function resetMockDb() { db = initial(); }
+
+function overview() {
+  const o = clone(overviewFx as any);
+  const counts: Record<string, number> = {};
+  Object.values(db.cards).forEach((c: any) => { counts[c.action.status] = (counts[c.action.status] ?? 0) + 1; });
+  o.actions = counts;
+  o.gates = db.gates.map((g: any) => ({ key: g.key, title: g.title, status: g.status, passed_at: g.passed_at }));
+  o.last_turn = db.turns[0];
+  const awaitingPaid = Object.values(db.cards).filter((c: any) => c.action.status === "approved");
+  o.budget.committed = awaitingPaid.reduce((s: number, c: any) => s + c.action.estimated_cost, 0);
+  o.budget.simulated = Object.values(db.cards).filter((c: any) => c.action.status === "succeeded").reduce((s: number, c: any) => s + c.action.estimated_cost, 0);
+  return o;
+}
+
+const B = "/api/projects/:id";
+export const handlers = [
+  http.get("/api/projects", () => HttpResponse.json([projectsCreate])),
+  http.get("/api/packs", () => HttpResponse.json(packs)),
+  http.get("/api/audit/verify", () => HttpResponse.json({ ok: true, entries: (auditFx as any[]).length, problem: "" })),
+  http.get(`${B}`, () => HttpResponse.json(projectsCreate)),
+  http.get(`${B}/overview`, () => HttpResponse.json(overview())),
+  http.get(`${B}/turns`, () => HttpResponse.json(db.turns)),
+  http.post(`${B}/turn`, async ({ request }) => {
+    const { message } = (await request.json()) as { message: string };
+    const t = { ...clone(db.turns[0]), turn_id: `trn_mock${db.turns.length}`, at: new Date().toISOString(), user_message: message };
+    db.turns.unshift(t);
+    return HttpResponse.json(t);
+  }),
+  http.get(`${B}/brain`, () => HttpResponse.json(brainFx)),
+  http.get(`${B}/events`, () => {
+    const stream = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode("event: ready\ndata: {}\n\n")); } });
+    return new HttpResponse(stream, { headers: { "Content-Type": "text/event-stream" } });
+  }),
+  http.get(`${B}/documents`, () => HttpResponse.json(documentsList)),
+  http.get(`${B}/findings`, () => HttpResponse.json(findingsResolved)),
+  http.get(`${B}/search`, () => HttpResponse.json(searchFx)),
+  http.post(`${B}/kickoff`, () => HttpResponse.json(kickoffFx)),
+  http.get(`${B}/plan`, () => HttpResponse.json(db.plan)),
+  http.post(`${B}/plan/draft`, () => { db.plan = clone(planDraft as any); return HttpResponse.json(db.plan, { status: 201 }); }),
+  http.post(`${B}/plan/lock`, async ({ request }) => {
+    const { confirmation } = (await request.json()) as { confirmation: string };
+    if (db.plan.plan.status === "locked") return err(409, "The plan is already locked.");
+    if (confirmation !== "YES") return err(428, 'Locking the plan (Milestone 1) needs the exact confirmation "YES".');
+    db.plan.plan.status = "locked"; db.plan.plan.locked_at = new Date().toISOString();
+    return HttpResponse.json(db.plan);
+  }),
+  http.get(`${B}/gates`, () => HttpResponse.json(db.gates)),
+  http.post(`${B}/gates/:key/approve`, async ({ params, request }) => {
+    const { confirmation } = (await request.json()) as { confirmation: string };
+    const g = db.gates.find((x: any) => x.key === params.key);
+    if (!g) return err(404, `No gate ${params.key}.`);
+    if (confirmation !== "YES") return err(428, 'Gate approval needs the exact confirmation "YES".');
+    if (g.status !== "READY") return err(409, `${g.key} is ${g.status}.`, { open_items: g.checklist.filter((c: any) => !c.checked).map((c: any) => c.item) });
+    g.status = "PASSED"; g.passed_at = new Date().toISOString();
+    return HttpResponse.json(g);
+  }),
+  http.get(`${B}/approvals/inbox`, () =>
+    HttpResponse.json({ budget: overview().budget, cards: Object.values(db.cards).filter((c: any) => c.action.status === "awaiting_approval") })),
+  http.get(`${B}/actions`, () => HttpResponse.json(Object.values(db.cards).map((c: any) => c.action))),
+  http.get(`${B}/actions/:aid`, ({ params }) => (db.cards[params.aid as string] ? HttpResponse.json(db.cards[params.aid as string]) : err(404, "No action."))),
+  http.post(`${B}/actions/:aid/approve`, async ({ params, request }) => {
+    const c = db.cards[params.aid as string];
+    const { confirmation } = (await request.json()) as { confirmation: string };
+    if (!c) return err(404, "No action.");
+    if (c.action.status !== "awaiting_approval") return err(409, `Action is ${c.action.status}; only awaiting_approval actions can be approved.`);
+    if (confirmation !== "YES") return err(428, 'Approving a side-effect action needs the exact confirmation "YES".');
+    const next = clone(cardApproved as any);
+    next.action = { ...c.action, status: "approved", updated_at: new Date().toISOString() };
+    next.approval = { ...next.approval, target_id: c.action.id, expires_at: new Date(Date.now() + 30 * 60_000).toISOString() };
+    db.cards[c.action.id] = next;
+    return HttpResponse.json(next);
+  }),
+  http.post(`${B}/actions/:aid/execute`, ({ params }) => {
+    const c = db.cards[params.aid as string];
+    if (!c || c.action.status !== "approved") return err(409, `Action is ${c?.action.status ?? "missing"}; it must be approved to run.`);
+    const next = clone(cardExecuted as any);
+    next.action = { ...c.action, status: "succeeded", result: (cardExecuted as any).action.result, updated_at: new Date().toISOString() };
+    db.cards[c.action.id] = next;
+    return HttpResponse.json(next);
+  }),
+  http.post(`${B}/actions/:aid/reject`, async ({ params }) => {
+    const c = db.cards[params.aid as string];
+    c.action = { ...c.action, status: "rejected", updated_at: new Date().toISOString() };
+    return HttpResponse.json(c);
+  }),
+  http.get(`${B}/assets`, () => HttpResponse.json(db.assets)),
+  http.get(`${B}/assets/:key`, ({ params }) => HttpResponse.json({ ...db.assets.find((a: any) => a.key === params.key), events: [] })),
+  http.get(`${B}/lifecycles`, () => HttpResponse.json(lifecyclesFx)),
+  http.post(`${B}/assets/:key/transition`, async ({ params, request }) => {
+    const { to } = (await request.json()) as { to: string };
+    const a = db.assets.find((x: any) => x.key === params.key);
+    const lc = (lifecyclesFx as any).default;
+    const ok = lc.transitions.find((t: any) => t.from === a.status && t.to === to);
+    if (!ok) return err(409, `${a.status} -> ${to} is not allowed.`);
+    if (to === "approved" && !(a.attributes?.review?.full_size && a.attributes?.review?.verdict === "pass")) {
+      return err(409, `Cannot move ${a.key} to approved.`, { problems: [ok.message] });
+    }
+    a.status = to; a.version += 1;
+    return HttpResponse.json(a);
+  }),
+  http.get(`${B}/state`, () => HttpResponse.json(db.state)),
+  http.get(`${B}/connectors`, () => HttpResponse.json(connectorsFx)),
+  http.get(`${B}/audit`, () => HttpResponse.json(auditFx)),
+];

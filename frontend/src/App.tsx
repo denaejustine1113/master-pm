@@ -1,0 +1,33 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { Approvals } from "./screens/Approvals";
+import { Assets } from "./screens/Assets";
+import { Audit } from "./screens/Audit";
+import { Cockpit } from "./screens/Cockpit";
+import { Connectors } from "./screens/Connectors";
+import { CoPM } from "./screens/CoPM";
+import { Gates } from "./screens/Gates";
+import { Kickoff } from "./screens/Kickoff";
+import { Plan } from "./screens/Plan";
+import { Projects } from "./screens/Projects";
+import { StateScreen } from "./screens/State";
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Projects />} />
+      <Route path="/p/:id" element={<Cockpit />} />
+      <Route path="/p/:id/copm" element={<CoPM />} />
+      <Route path="/p/:id/kickoff" element={<Kickoff tab="documents" />} />
+      <Route path="/p/:id/kickoff/findings" element={<Kickoff tab="findings" />} />
+      <Route path="/p/:id/kickoff/search" element={<Kickoff tab="search" />} />
+      <Route path="/p/:id/plan" element={<Plan />} />
+      <Route path="/p/:id/gates" element={<Gates />} />
+      <Route path="/p/:id/approvals" element={<Approvals />} />
+      <Route path="/p/:id/assets" element={<Assets />} />
+      <Route path="/p/:id/state" element={<StateScreen />} />
+      <Route path="/p/:id/connectors" element={<Connectors />} />
+      <Route path="/p/:id/audit" element={<Audit />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}

@@ -1,0 +1,94 @@
+/** SSE live updates (spec §7): named events -> query invalidation + toasts; reconnect state. */
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { X } from "lucide-react";
+import { isSelfCaused, K } from "../api/hooks";
+import { P } from "../api/client";
+import { STICKY_EVENTS, summarize } from "../lib/audit";
+
+export const EVENT_NAMES = [
+  "action.approved", "action.blocked_at_approval", "action.blocked_at_execution", "action.executed", "action.expired",
+  "action.interrupted", "action.proposed", "action.rejected", "action.superseded", "actions.invalidated",
+  "asset.created", "asset.transitioned", "asset.updated", "brain.disabled", "brain.enabled",
+  "connector.discovered", "connector.discovery_failed", "connector.registered", "connector.status", "connector.tool_classified",
+  "document.ingested", "document.role_changed", "finding.resolved", "finding.dismissed", "finding.open",
+  "gate.checklist", "gate.passed", "gate.reopened", "job.cancel", "job.failed", "job.full_started", "job.interrupted",
+  "job.item", "job.phase_done", "job.proposed", "job.resumed", "job.slice_started", "kickoff.reconciled",
+  "llm.call", "llm.failed", "llm.refused", "pack.registered", "plan.amended", "plan.drafted", "plan.edited", "plan.locked",
+  "project.created", "project.packs_changed", "project.settings_changed", "state.updated",
+];
+
+type Live = "connecting" | "live" | "reconnecting";
+interface ToastItem { id: number; seq: number; event: string; text: string; sticky: boolean }
+const Ctx = createContext<{ state: Live }>({ state: "connecting" });
+export const useLive = () => useContext(Ctx);
+
+const QUIET = new Set(["job.item", "llm.call", "gate.checklist"]);
+
+export function invalidationFor(event: string, id: string): readonly unknown[][] {
+  const keys: unknown[][] = [[...K.audit(id)], [...K.chain]];
+  const add = (...k: (readonly unknown[])[]) => k.forEach((x) => keys.push([...x]));
+  if (event.startsWith("action")) add(K.inbox(id), K.actions(id), K.overview(id));
+  if (event.startsWith("gate.")) add(K.gates(id), K.overview(id), K.plan(id));
+  if (event.startsWith("plan.")) add(K.plan(id), K.overview(id));
+  if (event.startsWith("finding.") || event.startsWith("kickoff.")) add(K.findings(id), K.overview(id));
+  if (event.startsWith("document.")) add(K.documents(id), K.overview(id));
+  if (event.startsWith("asset.")) add(K.assets(id), K.overview(id));
+  if (event.startsWith("state.")) add(K.state(id));
+  if (event.startsWith("connector.")) add(K.connectors(id));
+  if (event.startsWith("project.") || event.startsWith("pack.")) add(K.project(id), K.overview(id));
+  if (event.startsWith("job.")) add(K.jobs(id), K.brain(id));
+  if (event.startsWith("brain.") || event.startsWith("llm.")) add(K.brain(id), K.overview(id));
+  return keys;
+}
+
+export function LiveProvider({ projectId, children }: { projectId: string; children: ReactNode }) {
+  const qc = useQueryClient();
+  const [state, setState] = useState<Live>("connecting");
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const n = useRef(0);
+
+  const dismiss = useCallback((tid: number) => setToasts((t) => t.filter((x) => x.id !== tid)), []);
+
+  useEffect(() => {
+    if (typeof EventSource === "undefined") return;
+    const es = new EventSource(P(projectId, "/events"));
+    es.addEventListener("ready", () => setState("live"));
+    es.onopen = () => setState("live");
+    es.onerror = () => setState("reconnecting");
+    const onEvent = (ev: MessageEvent) => {
+      let data: any = {};
+      try { data = JSON.parse(ev.data); } catch { /* keep-alive */ }
+      const name = ev.type;
+      for (const k of invalidationFor(name, projectId)) qc.invalidateQueries({ queryKey: k });
+      if (QUIET.has(name) || isSelfCaused(name, data.actor)) return;
+      const sticky = STICKY_EVENTS(name, data.data || {});
+      const item: ToastItem = { id: ++n.current, seq: data.seq, event: name, text: summarize({ event: name, data: data.data }), sticky };
+      setToasts((t) => [item, ...t].slice(0, 3));
+      if (!sticky) setTimeout(() => dismiss(item.id), 6000);
+    };
+    EVENT_NAMES.forEach((name) => es.addEventListener(name, onEvent as EventListener));
+    return () => es.close();
+  }, [projectId, qc, dismiss]);
+
+  return (
+    <Ctx.Provider value={{ state }}>
+      {state === "reconnecting" && <div className="paused-bar" role="status">Live updates paused · reconnecting…</div>}
+      {children}
+      <div className="toasts" aria-live="polite">
+        {toasts.map((t) => (
+          <div key={t.id} className={`toast${t.sticky ? " sticky" : ""}`} role="status">
+            <span className="ev">{t.event} #{t.seq}</span>
+            <button className="btn ghost sm" aria-label="Dismiss" onClick={() => dismiss(t.id)}><X size={14} /></button>
+            <span style={{ gridColumn: "1 / -1" }}>{t.text}</span>
+          </div>
+        ))}
+      </div>
+    </Ctx.Provider>
+  );
+}
+
+export function LiveIndicator() {
+  const { state } = useLive();
+  return <span className={`live${state === "live" ? "" : " off"}`}>{state === "live" ? "Live" : "Reconnecting…"}</span>;
+}

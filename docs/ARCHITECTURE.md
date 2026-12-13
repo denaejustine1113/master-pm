@@ -110,7 +110,7 @@ published to the SSE bus (`GET /api/projects/{id}/events`).
 ## Milestones
 1. **Backend core** (done): ingestion + kickoff, plan co-authoring, gates, state, assets, approval spine with the
    dry-run connector, audit, OpenAPI, tests, design handoff.
-2. **Frontend** from the Claude Design handoff.
+2. **Frontend** (done): React + TypeScript from the Claude Design build spec (`frontend/`).
 3. **Connectors** (done): MCP client (stdio + streamable HTTP) and HTTP adapters behind the same guard.
 4. **Jobs** (done): parallel text-only subagent runs (slice test, concurrency cap, LLM cap).
 5. **Brain** (done): Claude (Opus 5.5) for synthesis and turn prose, metered, off by default.

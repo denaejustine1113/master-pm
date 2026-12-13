@@ -1,0 +1,33 @@
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+
+:root {
+  /* surfaces */
+  --bg: #0B0E13;
+  --s1: #12161D;
+  --s2: #181D26;
+  --s3: #1F2530;
+  --border: #262D39;
+  --track-empty: #3A4250;
+  /* text (all >= 4.5:1 on --s1) */
+  --text: #E7EAF0;
+  --muted: #A0A9B8;
+  --faint: #8892A2;
+  --link: #8DBBFF;
+  /* action */
+  --accent: #6EA8FF;
+  --on-accent: #0B1220;
+  /* semantic */
+  --green: #5FD08A; --amber: #F0B44C; --blue: #6EA8FF; --grey: #A0A9B8;
+  --red: #F27C7C; --teal: #4FD1C5; --indigo: #9AA6FF; --violet: #B89BFF;
+  --orange: #F59A5E; --magenta: #EC85D0;
+  --neutral: #A0A9B8;
+
+  --font: "Inter", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --r-chip: 6px; --r-ctl: 8px; --r-card: 10px; --r-panel: 12px;
+}

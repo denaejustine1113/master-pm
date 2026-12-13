@@ -26,6 +26,7 @@ LONG_DOC_WORDS, ULTRACODE_DOC_THRESHOLD = 1500, 10
 
 
 def _sentences(text: str) -> list[str]:
+    text = re.sub(r"(?m)^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$", r"\1.", text)   # markdown headings end a sentence
     flat = re.sub(r"\s+", " ", text)
     return [x.strip() for x in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])", flat) if 20 <= len(x.strip()) <= 400]
 
