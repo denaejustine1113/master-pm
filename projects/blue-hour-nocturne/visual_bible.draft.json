@@ -9,21 +9,22 @@
     "first_downbeat_s": 0.21,
     "fps": 24,
     "aspect_ratio": "16:9 master; 9:16 cutdowns",
-    "global_visual_spine": "TBD at treatment step",
-    "immutable_lighting_token": "blue hour into night after rain, ~10000K deep blue ambient, cyan and magenta neon practicals, wet asphalt reflections, light rain or mist, soft key camera-left, no warm key on face, cloudwave haze with soft bloom and halation on neon, lifted blacks",
+    "global_visual_spine": "One rain-soaked blue hour keeps replaying around SCERENA; every loop the city stretches a little further, until it finally lets her go.",
+    "immutable_lighting_token": "blue hour into night after rain, ~10000K deep blue ambient, cyan and magenta neon practicals, wet asphalt reflections, soft key camera-left, no warm key on face, cloudwave haze with soft bloom and halation on neon, lifted blacks",
     "negative_global_kill_list": [
       "readable on-screen text",
       "subtitles",
       "watermarks",
       "extra fingers",
       "morphing limbs",
-      "umbrella",
       "daylight",
       "golden-hour grading",
       "thigh harness on left leg",
       "gold jewelry",
       "bare or sparsely pierced ears",
-      "long blue strand on right side"
+      "long blue strand on right side",
+      "umbrella",
+      "falling rain after 2:30"
     ],
     "character_bank": [
       {
@@ -48,6 +49,38 @@
       "electropop",
       "vocoder pop",
       "slowed"
+    ],
+    "rain_arc": [
+      {
+        "start_s": 0,
+        "end_s": 17,
+        "rain": "light drizzle, fine mist"
+      },
+      {
+        "start_s": 17,
+        "end_s": 49,
+        "rain": "light rain, visible streaks in neon"
+      },
+      {
+        "start_s": 49,
+        "end_s": 80,
+        "rain": "steady rain"
+      },
+      {
+        "start_s": 80,
+        "end_s": 111,
+        "rain": "heavy rain"
+      },
+      {
+        "start_s": 111,
+        "end_s": 150,
+        "rain": "downpour, heaviest of the video"
+      },
+      {
+        "start_s": 150,
+        "end_s": 176.25,
+        "rain": "none: dripping edges in first bar only, then dry air, still puddles, wet reflective surfaces"
+      }
     ]
   }
 }

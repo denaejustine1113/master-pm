@@ -1,4 +1,4 @@
-# Blue Hour Nocturne: Treatment (Draft v0.1, awaiting director approval)
+# Blue Hour Nocturne: Treatment (v1.0, APPROVED by director 2026-12-13 with rain-arc change)
 
 Inputs: master WAV + beat grid (123 BPM, bar = 1.95 s, first downbeat 0.21 s), word windows from the ShotCaller cards, the SCERENA Visual Bible draft, and the lyrics. All times below are **master time**.
 
@@ -11,6 +11,21 @@ Inputs: master WAV + beat grid (123 BPM, bar = 1.95 s, first downbeat 0.21 s), w
 This is a conceptual blend, not a literal one. "let it loop" becomes the **city as a recording on repeat** (echo trails, things repeating on the beat). "whole block look elastic" becomes **space that stretches**. She's the one calm, constant thing moving through it.
 
 **Why this concept fits your rules:** about **two-thirds of the song (~120 of 176 s) has no words**, so per your rule it's B-roll or faceless. A plain performance video would be mostly filler. This concept makes **the city a co-star**, so the B-roll stretches *are* the story (the loop and the stretching happen to the city), not cutaways.
+
+## Rain arc (director addition)
+
+Rain **builds steadily from the opening to 2:30**, then **stops completely for the ending**.
+
+| Time | Rain |
+|---|---|
+| 0:00–0:17 | Light drizzle, fine mist, small ripples |
+| 0:17–0:49 | Light rain, visible streaks under the neon |
+| 0:49–1:20 | Steady rain |
+| 1:20–1:51 | Heavy rain (streaming down the car window, hard on the rooftop) |
+| 1:51–2:30 | **Downpour**: sheets of rain, the heaviest of the video, peaking with the music |
+| 2:30–2:56 | **No rain.** Dripping edges only in the first bar, then dry air, still puddles, wet surfaces reflecting |
+
+The stop at 2:30 is part of "the loop lets her go": the storm and the loop end together.
 
 ## Recurring motifs (the visual vocabulary)
 
@@ -40,7 +55,7 @@ This is a conceptual blend, not a literal one. "let it loop" becomes the **city 
 | 1:43–1:49 | (no words) | No | B-roll | A stretched street from above |
 | 1:49–1:51 | "whole block look elastic" | Yes | **Her: lip-sync close-up** | Same framing as 1:41 so it rhymes. Stronger stretch in the background. |
 | 1:51–2:30 | Peak (vocal textures, no words) | No | **Faceless + abstract B-roll** | **The city goes fully elastic:** streets folding, reflections stretching, maximum echo trails on silhouettes and boots. Fastest cutting here (1–2 bars). Peak energy is around 2:23–2:38. |
-| 2:30–2:56 | Breakdown + instrumental outro | No | **B-roll** | **The loop lets her go:** a backlit silhouette (hood up again) walks out of the alley. Then the street is empty, the neon signs switch off one by one on the beat, and the last puddle goes still. Final frame: the empty wet street, back to the opening shot. |
+| 2:30–2:56 | Breakdown + instrumental outro | No | **B-roll** | **The loop lets her go:** a backlit silhouette (hood up again) walks out of the alley. Then the rain has stopped; the street is empty, the neon signs switch off one by one on the beat, and the last puddle goes still. Final frame: the empty wet street, back to the opening shot. |
 
 ## Locations (5)
 
@@ -68,7 +83,5 @@ Lip-sync only inside word windows. Close-ups are saved for anchors: "gone in the
 
 ---
 
-### Decisions needed from you
-1. **Approve or change the spine**: "the city on a loop that stretches until it lets her go."
-2. **Backseat of a car for Verse 2:** this new location comes from the lyric. Keep it, or stay on the streets?
-3. **Hood arc:** hood down at 1:20 as her one character beat. Keep it or skip it?
+### Approved
+Concept, Verse 2 car backseat, and hood-down at 1:20 approved. Rain arc added by director.
