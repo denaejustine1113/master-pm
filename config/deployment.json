@@ -1,0 +1,11 @@
+{
+  "_comment": "Deployment decisions, 2026-12-13. Revisit if render credits or queue times become a problem.",
+  "hosting": "cloud_lanes_only",
+  "local_gpu": null,
+  "audio_preprocessing": "rented_gpu_job",
+  "workers": {
+    "humans": ["director"],
+    "freelancers_enabled": false,
+    "dp_telemetry_enabled": false
+  }
+}

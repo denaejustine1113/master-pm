@@ -1,0 +1,29 @@
+{
+  "_comment": "Lane routing, chosen 2026-12-13. Starts with two core vendors (Seedance, Kling) plus Neural Frames, to keep identity-lock formats and accounts to a minimum. Edit freely; the router reads this file and nothing is hard-coded.",
+  "draft_policy": {
+    "same_engine_as_final": true,
+    "draft_resolution": "720p",
+    "final_resolution": "1080p",
+    "upscale": "post"
+  },
+  "lanes": {
+    "LANE_A_AUDIO_PERF": {
+      "primary":   {"engine": "SEEDANCE_2_5", "expires": null, "max_take_s": 10},
+      "fallbacks": [{"engine": "KLING_4_0_MOTION_CONTROL", "expires": null, "when": "limb_morphing_on_choreography"}]
+    },
+    "LANE_B_LIPSYNC": {
+      "primary":   {"engine": "SEEDANCE_2_5", "expires": null, "max_take_s": 15},
+      "fallbacks": [{"engine": "KLING_4_0_LIPSYNC", "expires": null, "when": "primary_unavailable"}],
+      "single_engine_lock": true
+    },
+    "LANE_C_NARRATIVE": {
+      "primary":   {"engine": "KLING_4_0", "expires": null, "max_take_s": 8},
+      "fallbacks": [{"engine": "RUNWAY_GEN4_5", "expires": null, "when": "composed_optical_hero_shot_escalation"}]
+    },
+    "LANE_C_STEM_REACTIVE": {
+      "primary":   {"engine": "NEURAL_FRAMES", "expires": null, "max_take_s": 30, "modulation_amplitude_start": "low"},
+      "fallbacks": []
+    }
+  },
+  "banned_engines": ["SORA_API", "VEO_3_1_PREVIEW_GEMINI_API"]
+}
