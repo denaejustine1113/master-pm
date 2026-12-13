@@ -31,6 +31,18 @@
  },
  {
   "start_s": 49.036,
+  "end_s": 63.061,
+  "kind": "no_word",
+  "text": ""
+ },
+ {
+  "start_s": 63.061,
+  "end_s": 64.419,
+  "kind": "word",
+  "text": "till the crew go"
+ },
+ {
+  "start_s": 64.419,
   "end_s": 79.646,
   "kind": "no_word",
   "text": ""

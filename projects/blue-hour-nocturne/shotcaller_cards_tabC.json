@@ -13,7 +13,7 @@
       "end": 25.698,
       "kind": "Lyrical",
       "title": "Verse 1",
-      "lyrics": "floatin’ past the bus stop,\nhoodie got the rain off\n",
+      "lyrics": "floatin\u2019 past the bus stop,\nhoodie got the rain off\n",
       "moodNotes": "",
       "shotType": "",
       "movement": "",
@@ -55,6 +55,17 @@
       "movement": "",
       "w0": 49,
       "w1": 70
+    },
+    {
+      "start": 63.595,
+      "end": 64.953,
+      "kind": "Lip sync",
+      "title": "Hook",
+      "lyrics": "till the crew go",
+      "moodNotes": "",
+      "shotType": "",
+      "movement": "",
+      "_source": "director screenshot + 005-Lyrical.wav (card 5)"
     },
     {
       "start": 80.18,

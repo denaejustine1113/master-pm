@@ -20,6 +20,7 @@ import numpy as np
 
 from ..lipsync import Window
 
+WORD_KINDS = {"lyrical", "lip sync", "lipsync"}
 NON_WORD_TOKENS = {"ooh", "uh", "oh", "ah", "mm", "hm", "la"}
 
 
@@ -83,7 +84,7 @@ def word_windows(cards: Sequence[Card], vocal_span: tuple[float, float]) -> list
     ws: list[Window] = []
     cur = vocal_span[0]
     for c in cards:
-        if c.kind.lower() != "lyrical":
+        if c.kind.lower() not in WORD_KINDS:
             continue
         if c.start_s > cur:
             ws.append(Window(cur, c.start_s, "no_word"))
