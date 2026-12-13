@@ -274,13 +274,13 @@
    "start_s": 56.773,
    "end_s": 60.675,
    "dur_s": 3.902,
-   "coverage": "faceless",
+   "coverage": "her_still",
    "location": "street",
    "lane": "A",
    "engine": "seedance",
    "rain": "steady",
    "hood": "up",
-   "description": "Her from behind, hood up, walking away down the street."
+   "description": "Her walking toward camera, hood up, face visible, lips still, the echo trail behind her."
   },
   {
    "id": "S14",
@@ -349,13 +349,13 @@
    "start_s": 68.477,
    "end_s": 72.377,
    "dur_s": 3.9,
-   "coverage": "broll",
-   "location": "street",
-   "lane": "C",
-   "engine": "kling",
+   "coverage": "her_still",
+   "location": "bus stop",
+   "lane": "B",
+   "engine": "seedance",
    "rain": "steady",
-   "hood": null,
-   "description": "Low angle on the wet street, light streaks from passing cars."
+   "hood": "up",
+   "description": "Close-up of her under the bus stop light, rain on her face, neon flickering across it on the beat, lips still."
   },
   {
    "id": "S18",
@@ -383,13 +383,13 @@
    "start_s": 76.278,
    "end_s": 78.229,
    "dur_s": 1.951,
-   "coverage": "broll",
+   "coverage": "her_still",
    "location": "diner strip",
-   "lane": "C",
-   "engine": "kling",
+   "lane": "A",
+   "engine": "seedance",
    "rain": "steady",
-   "hood": null,
-   "description": "Storefront glass with an echo of rain running down it."
+   "hood": "up",
+   "description": "Her face reflected in the storefront glass, rain running down it, lips still."
   },
   {
    "id": "S20",
@@ -534,13 +534,13 @@
    "start_s": 103.585,
    "end_s": 107.486,
    "dur_s": 3.901,
-   "coverage": "broll",
+   "coverage": "her_still",
    "location": "rooftop",
-   "lane": "C",
-   "engine": "kling",
+   "lane": "A",
+   "engine": "seedance",
    "rain": "heavy",
-   "hood": null,
-   "description": "Stretched street seen from above."
+   "hood": "down",
+   "description": "Her at the rooftop edge in profile, hood down, lips still, the street below stretching."
   },
   {
    "id": "S27",
@@ -626,13 +626,13 @@
    "start_s": 123.09,
    "end_s": 126.992,
    "dur_s": 3.902,
-   "coverage": "faceless",
+   "coverage": "her_still",
    "location": "alley",
-   "lane": "A",
+   "lane": "B",
    "engine": "seedance",
    "rain": "downpour",
    "hood": "up",
-   "description": "Silhouette from behind, hood up in the sheets of rain, echo trails."
+   "description": "Close-up of her in the downpour, hood up, water streaming off the fur trim, offset echo copies of her face, lips still."
   },
   {
    "id": "S32",
@@ -694,13 +694,13 @@
    "start_s": 138.695,
    "end_s": 142.595,
    "dur_s": 3.9,
-   "coverage": "faceless",
+   "coverage": "her_still",
    "location": "street",
    "lane": "A",
    "engine": "seedance",
    "rain": "downpour",
    "hood": "up",
-   "description": "Wide silhouette walking, the whole street bending around her."
+   "description": "Medium shot of her walking face-on through the downpour while the whole street bends around her, lips still."
   },
   {
    "id": "S36",
@@ -728,13 +728,13 @@
    "start_s": 144.546,
    "end_s": 146.496,
    "dur_s": 1.95,
-   "coverage": "faceless",
+   "coverage": "her_still",
    "location": "alley",
-   "lane": "A",
+   "lane": "B",
    "engine": "seedance",
    "rain": "downpour",
    "hood": "up",
-   "description": "1-bar cut: echo copies of her silhouette fanning out."
+   "description": "1-bar cut: close-up of her face with echo copies fanning out from it, lips still."
   },
   {
    "id": "S38",
