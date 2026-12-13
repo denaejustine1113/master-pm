@@ -1,0 +1,204 @@
+# Architecture proposal v2: self-hosted deployment, two users, Postgres
+
+Status: **proposal, awaiting director approval. No code written for it yet.**
+It extends `docs/ARCHITECTURE.md`. Once approved, these sections get folded into that file.
+
+## 0. Gap check: what exists against the new constraints
+
+| Constraint | Today | Gap |
+|---|---|---|
+| No cloud hosting or storage | Local only: SQLite + FTS5 + local files. No S3, no vector DB. | None. The one outbound dependency is the opt-in Claude brain (§7). |
+| Docker Compose, `.env`, mounted volumes | Runs as bare processes. Files live in `workspaces/<project_id>/documents/`. | Compose stack, images, `.env`, the new volume layout. |
+| Two users plus background jobs without write locks | **One process-wide lock serializes every request, reads included.** A 20-second brain turn or a slow paid API call stalls the other user's screen. | Real concurrency (§3). |
+| Two-user auth; every approval records who and when | No auth. Every approval is recorded as `"director"`. | Accounts, sessions, attribution (§4). |
+| `.md .pdf .json .txt` ingestion + local full-text search | Done: these plus csv/yaml/html, pypdf extraction, FTS5, roles, dedupe by SHA-256. | Postgres search backend; brain turns retrieve chunks (§6). |
+| HITL interceptor, `PENDING_APPROVAL`, `POST /approvals/{id}/approve` | Done, stricter than asked: exact payload, SHA-256 digest, estimate, typed `YES`, single use, 30-minute TTL, fail-closed. | Naming and endpoint alignment only (§5). |
+| Configurable host, network and GPU | Nothing yet. | `.env` keys plus Compose profiles (§8). |
+
+## 1. Language: stay on FastAPI / Python
+
+Recommendation: **keep Python.** Reasons, strongest first:
+
+1. **The media tools are Python-native.** htdemucs is PyTorch, librosa is Python, and ffmpeg is a subprocess either way. With a Node core, every audio/video step crosses a process boundary into Python anyway.
+2. **MCP parity is not a differentiator.** The official Python MCP SDK (stdio + streamable HTTP clients) already runs our connector layer and its tests. Mastra's value is agent orchestration; ours is deliberately deterministic and guarded, so we'd use little of it.
+3. **The safety core already exists and is tested.** Guard, audit chain, gates and 45 backend tests: a rewrite would re-open bugs that are already closed.
+
+Node's real advantage is one language across frontend and backend. That isn't worth it here.
+
+## 2. Services (Docker Compose)
+
+```
+                 ┌──────────── host (partner server / your machine) ────────────┐
+ browser ──► [web] nginx :80 ──/api──► [api] FastAPI (uvicorn, 1 process) ──► [db] postgres:16
+   (port published only        static UI       │  SSE /events                     (internal network only)
+    on PM_BIND_ADDR)                           │  in-process job runner (text-only subagents)
+                                               ▼
+                               /data  (bind mount: PM_DATA_DIR)
+ optional profiles:  proxy (Caddy TLS) · tunnel (cloudflared) · tailscale (sidecar)
+                     gpu (worker-gpu: ffmpeg, torch, demucs, librosa) · backup (nightly dump)
+```
+
+- **`db`**: `postgres:16-alpine`, data in `${PM_PG_DIR}`, healthcheck. **No published port.**
+- **`api`**: `python:3.13-slim`.
+  - Startup runs `alembic upgrade head`, then `uvicorn --factory app.main:create_app`.
+  - One process, because the SSE bus is in-process. Cross-process events come with the GPU worker (§8), not now.
+  - Runs as a non-root user and mounts `/data`.
+- **`web`**: `nginx:alpine` serves the built UI and proxies `/api` with SSE buffering off.
+  - It is the **only service with a published port**: `${PM_BIND_ADDR:-127.0.0.1}:${PM_HTTP_PORT:-8080}`.
+  - The default bind is localhost, so nothing is exposed until networking is chosen.
+- **Images are built from the git checkout** (`docker compose build`). No registry, no cloud.
+- **Base images are multi-arch**, so they work on an Apple Silicon laptop and an x86 server.
+- **Local development, two ways:**
+  - `docker compose up`: the same file as the server.
+  - The current no-Docker mode: SQLite, `npm run dev`, kept for speed and for the test suite.
+  - A `compose.dev.yml` override bind-mounts source for hot reload.
+
+## 3. Database and concurrency
+
+**Postgres 16 is the Compose default. SQLite (WAL) stays** for no-Docker dev and fast tests.
+
+- **Remove the global request lock under Postgres.** Every request gets its own transaction. Correctness moves to the places that need it:
+  - **Approval consumption** uses `SELECT … FOR UPDATE` on the action and approval rows. If both users click Execute at once, exactly one runs; the other gets a 409 in plain words.
+  - **State documents** already use optimistic versions (`base_version` → 409 on conflict).
+  - **The audit hash chain** must stay strictly ordered, so appends take `pg_advisory_xact_lock(<audit>)`. That's one short lock instead of a global one.
+  - **No network call inside a transaction.** LLM calls, MCP/HTTP connector calls and ffmpeg runs happen between commits:
+    1. Mark the action as executing and commit.
+    2. Make the call.
+    3. Record the result and commit.
+
+    `execute` already works this way; turn and kickoff brain calls get the same treatment.
+- **Search** sits behind one interface:
+  - FTS5 `bm25` on SQLite.
+  - `tsvector` + GIN index, `websearch_to_tsquery`, `ts_rank_cd` and `ts_headline` on Postgres.
+- **Migrations** stay in Alembic. Only the search objects branch per dialect.
+- **JSON columns** become JSONB on Postgres.
+- **Tests** run on both: the full suite on SQLite in CI, plus a `test` Compose profile that runs it against Postgres.
+- **Data move:** a one-shot `scripts/migrate_sqlite_to_pg.py` copies rows in order and re-verifies the audit chain afterwards.
+- **Interim fix:** SQLite mode also narrows the lock to write transactions only (`busy_timeout`, WAL). Reads stop queuing even before Postgres lands.
+
+## 4. Authentication and attribution (local, no OAuth SaaS)
+
+- **`user` table:** id, username, display name, `password_hash`, role, active, created_at.
+  - Passwords are hashed with argon2id.
+  - Roles are `director` or `viewer`. Both seeded accounts are directors, so either of you can approve.
+- **Creating accounts:** `docker compose exec api python -m app.cli create-user <username>` prompts for the password.
+  - Passwords are never stored in `.env`, git or logs.
+  - The command can reset passwords and disable accounts too.
+- **Sessions:**
+  - Login sets a random 256-bit session token in an httpOnly, `Secure` (when served over TLS), `SameSite=Strict` cookie.
+  - Only a hash of the token is stored in the database.
+  - Sessions end after 12 hours idle (`PM_SESSION_IDLE_HOURS`); logout revokes them.
+  - Login is rate-limited per IP, with a backoff.
+- **CSRF:** SameSite=Strict, plus an Origin check, plus a required `X-PM-Request` header on every mutation.
+- **Every route needs a session** except `/api/health` and `/api/auth/login`. SSE uses the same cookie.
+- **Attribution:**
+  - The hardcoded `"director"` (35 call sites) becomes the signed-in user.
+  - Each approval and rejection row stores `decided_by` (user id), `decided_by_name`, `decided_at` (server UTC), the exact payload digest, the client IP and a note.
+  - Gate passes, plan locks, brain enable, budget changes and connector registration are recorded the same way.
+  - Audit events carry the user id; agent actors stay `pm_agent`, `subagent`, `background` and `system`.
+  - The UI shows "Approved by <name> · 14:02 UTC" on cards, gates and the audit log.
+- **Agents can never act as a user.** The invariant "only a director's YES unlocks paid, dispatch or destructive actions" now checks a real session, not a string.
+
+## 5. HITL approval interceptor (align the names, keep the strictness)
+
+There is one choke point: every connector adapter call goes through `guard.execute`. A test will assert that no other code path reaches an adapter.
+
+| Side effect | Behaviour |
+|---|---|
+| `paid`, `dispatch` (external write), `destructive` | Stored as `pending_approval` with the exact params, digest, estimate and cost basis, plus rule results. They run only after an approve, then an explicit execute. |
+| `read_only` | Auto-approved, audited. |
+| unknown or unclassified tool | Blocked (fail-closed). |
+| `llm` (the brain) | Not approved per call. It's opted in once with YES and an LLM budget, and pre-checked and metered on every call. |
+
+Changes:
+
+1. **Rename the status** `awaiting_approval` → `pending_approval` with a data migration. The UI label becomes "Pending approval".
+2. **Add a global approval surface**, keeping the project-scoped routes as aliases:
+   - `GET /api/approvals?status=pending_approval`
+   - `GET /api/approvals/{id}`
+   - `POST /api/approvals/{id}/approve` with `{confirmation: "YES", note?}`. It records who and when, binds the approval to the digest, and is single use with a TTL.
+   - `POST /api/approvals/{id}/reject` with `{reason}`.
+   - `POST /api/approvals/{id}/execute`.
+3. **Approve stays separate from execute.** The approve endpoint you asked for is the only way to unlock, and execute then re-checks budget and gates just before the call.
+   - A per-project setting `execute_on_approve` (off by default) could merge the two steps if you prefer one click.
+
+## 6. Storage layout and retrieval
+
+`.env: PM_DATA_DIR` (host path) is mounted at `/data`:
+
+```
+/data/projects/<project_id>/docs/<sha8>_<filename>                 raw uploads (today: workspaces/<id>/documents/)
+/data/projects/<project_id>/assets/<asset_key>/v<version>_<file>   asset files (new: assets hold only a uri today)
+/data/projects/<project_id>/actions/<action_id>.json               large action results
+/data/packs/                                                       custom packs (built-ins ship in the image)
+${PM_PG_DIR}  → postgres data        ${PM_BACKUP_DIR} → dumps + tarballs
+```
+
+- **Uploads:**
+  - `PM_MAX_UPLOAD_MB` caps size.
+  - Filenames are sanitized, and paths are resolved and checked to stay inside the project folder.
+  - Raw bytes are never executed.
+- **New asset upload endpoint**, with versioned files and SHA-256 recorded on the asset.
+- **Retrieval:**
+  - Turns already send state, not documents.
+  - When the brain is on, each turn will add the top-k FTS chunks for the message and the current step (default k=8, about 6k tokens, `PM_RETRIEVAL_*`).
+  - The kickoff pass keeps its 40k-characters-per-document cap. Large sets go to the parallel reconcile job.
+  - No file is ever stuffed whole into every prompt.
+- **`scripts/migrate_layout.py`** moves existing workspaces into the new tree and rewrites `rel_path`.
+
+## 7. Outbound traffic (worth a deliberate decision)
+
+With the brain off and only dry-run or local connectors, **the server makes no outbound calls.**
+
+The brain sends document excerpts to Anthropic's API when it's on, and paid connectors send their payloads to their providers. "No cloud hosting" doesn't forbid that, but if the partner's concern is data residency it matters. The proposed controls:
+
+- `PM_ALLOW_OUTBOUND=false` hard-disables the brain and every non-local connector, at the guard, server-wide.
+- The brain stays opt-in per project, with YES.
+
+## 8. Settings left open (pending the partner's answers)
+
+`.env.example` gets committed; `.env` never does (it's already in `.gitignore`; on the server, `chmod 600`).
+
+```
+# host + paths
+PM_DATA_DIR=./data            PM_PG_DIR=./pgdata            PM_BACKUP_DIR=./backups
+PM_BIND_ADDR=127.0.0.1        PM_HTTP_PORT=8080             PM_PUBLIC_URL=http://localhost:8080
+# database
+POSTGRES_DB=pm  POSTGRES_USER=pm  POSTGRES_PASSWORD=<generate>   PM_DB_URL=postgresql+psycopg://pm:...@db:5432/pm
+# auth + policy
+PM_SESSION_SECRET=<generate>  PM_SESSION_IDLE_HOURS=12      PM_APPROVAL_TTL_MIN=30   PM_MAX_UPLOAD_MB=200
+PM_ALLOW_OUTBOUND=true
+# optional secrets (only names are referenced in the app)
+ANTHROPIC_API_KEY=            # brain; leave empty to run fully offline
+# networking profile (pick one later)
+CLOUDFLARE_TUNNEL_TOKEN=      # profile: tunnel
+TS_AUTHKEY=                   # profile: tailscale (or install Tailscale on the host and set PM_BIND_ADDR to its IP)
+PM_DOMAIN=                    # profile: proxy (Caddy, automatic TLS)
+# gpu worker
+PM_GPU_DEVICES=all            # profile: gpu (needs NVIDIA Container Toolkit on the host)
+```
+
+Profiles keep each option off until it's chosen: `docker compose --profile tunnel up`, and so on. Nothing host-specific lives in `docker-compose.yml`.
+
+**GPU worker** (`worker-gpu`, profile `gpu`):
+
+- The image carries ffmpeg, torch, demucs and librosa.
+- It claims queued jobs with `FOR UPDATE SKIP LOCKED` and posts events back through Postgres `LISTEN/NOTIFY`.
+- Its tools register as a **local** connector with declared side effects. Local compute isn't paid, but destructive tools (overwrites, deletes) still need YES.
+- It is built only once the OS and GPU are confirmed. The profile and `.env` slot exist from day one.
+
+**Backups** (profile `backup`): a nightly `pg_dump` plus a tarball of `/data` into `PM_BACKUP_DIR`, with a documented restore drill.
+
+## 9. Build order (after approval)
+
+| Phase | Scope | Verify |
+|---|---|---|
+| A | Accounts, sessions, login screen, attribution everywhere, `/api/approvals/*` surface, `pending_approval` rename | Every approval row shows the user and time; two-browser test (you + partner) |
+| B | Postgres backend: dialect search, lock removal, `FOR UPDATE` consumption, advisory-locked audit chain, data and layout migration scripts | Full suite on SQLite **and** Postgres; a concurrency test with two users executing the same card at once (exactly one runs) |
+| C | Compose: Dockerfiles, nginx, `.env.example`, profiles (stubs for proxy, tunnel, tailscale, gpu, backup), runbook in `docs/DEPLOY.md` | `docker compose up` from clean in this sandbox; health, login, upload → search → approve → execute end to end; restore from backup |
+| D | Brain retrieval (top-k chunks), `PM_ALLOW_OUTBOUND`, asset file uploads | Tests; prompt-size assertions |
+| E | After the partner's answers: the chosen networking profile, GPU worker, server hardening checklist | On the server, over SSH, with the partner |
+
+**Cost:** no paid calls in any phase. Image pulls come from Docker Hub only.
+
+**Risk:** phase B is the largest change. Search and locking are where bugs would hide, hence the dual-dialect test run and the explicit concurrency test.
