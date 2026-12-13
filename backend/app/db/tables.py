@@ -226,7 +226,9 @@ class Approval(SQLModel, table=True):
     decision: str                                # approve | reject
     confirmation: str = ""
     digest: str = ""
-    decided_by: str = "director"
+    decided_by: str = "director"                 # the signed-in owner's username (agents never approve)
+    decided_by_user_id: Optional[str] = None
+    client_ip: str = ""
     note: str = ""
     decided_at: datetime = Field(default_factory=utcnow)
     expires_at: Optional[datetime] = None
@@ -301,3 +303,27 @@ class JobItem(SQLModel, table=True):
 
 def as_dict(row: SQLModel) -> dict[str, Any]:
     return row.model_dump(mode="json")
+
+
+class User(SQLModel, table=True):
+    """Local accounts. Today exactly one: the owner (role director). No external identity provider."""
+    id: str = Field(default_factory=lambda: new_id("usr"), primary_key=True)
+    username: str = Field(index=True, unique=True)
+    display_name: str = ""
+    password_hash: str
+    role: str = "director"
+    active: bool = True
+    created_at: datetime = Field(default_factory=utcnow)
+    password_changed_at: datetime = Field(default_factory=utcnow)
+
+
+class AuthSession(SQLModel, table=True):
+    """Server-side sessions. Only a SHA-256 of the cookie token is stored."""
+    id: str = Field(default_factory=lambda: new_id("ses"), primary_key=True)
+    token_hash: str = Field(index=True, unique=True)
+    user_id: str = Field(index=True, foreign_key="user.id")
+    created_at: datetime = Field(default_factory=utcnow)
+    last_seen_at: datetime = Field(default_factory=utcnow)
+    revoked: bool = False
+    ip: str = ""
+    user_agent: str = ""

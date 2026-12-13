@@ -1,6 +1,7 @@
 """Jobs milestone: parallel text-only subagents with slice test, YES gates, caps and recovery."""
 from __future__ import annotations
 
+from conftest import signed_in
 import re
 import threading
 import time
@@ -154,7 +155,7 @@ def test_cancel_proposed_and_interrupted_recovery(client, project, box, tmp_path
         j.status = "slice_running"
         s.add(j)
         s.commit()
-    c2 = TestClient(create_app(load_settings(client.app.state.settings.home)))
+    c2 = signed_in((client.app.state.settings.home))
     assert c2.get(P(project, f"/jobs/{j2}")).json()["job"]["status"] == "interrupted"
     t = c2.post(P(project, "/turn"), json={}).json()
     assert t["next_decision"]["kind"] == "approve_job" and "resume" in t["next_decision"]["question"].lower()

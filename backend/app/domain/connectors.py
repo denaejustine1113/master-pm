@@ -23,7 +23,7 @@ from .errors import ConfirmationRequired, Conflict, Invalid, NotFound
 PURPOSES = {"generation", "assembly", "tracking", "storage", "knowledge", "other"}
 KINDS = {"dryrun", "mcp", "http"}
 CONFIRM = "YES"
-PENDING = ("awaiting_approval", "approved", "auto_approved")
+PENDING = ("pending_approval", "approved", "auto_approved")
 
 
 def get(s: Session, project: Project, connector_id: str) -> Connector:

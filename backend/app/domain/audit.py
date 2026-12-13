@@ -10,6 +10,7 @@ from typing import Any
 from sqlmodel import Session, select
 
 from ..db.tables import AuditEvent
+from .auth import OWNER_ROLE, current
 
 
 class EventBus:
@@ -62,7 +63,11 @@ def record(s: Session, project_id: str | None, actor: str, event: str, data: dic
     """Append to the chain (callers commit). Linearity relies on Database.session()'s single-writer lock."""
     last = s.exec(select(AuditEvent).order_by(AuditEvent.seq.desc()).limit(1)).first()
     prev = last.hash if last else "GENESIS"
-    ev = AuditEvent(project_id=project_id, actor=actor, event=event, data=data or {}, prev_hash=prev)
+    data = dict(data or {})
+    u = current()
+    if actor == OWNER_ROLE and u and "user" not in data:   # director events name the signed-in owner
+        data["user"] = u.username
+    ev = AuditEvent(project_id=project_id, actor=actor, event=event, data=data, prev_hash=prev)
     s.add(ev)
     s.flush()                                            # assigns seq
     ev.hash = _hash(_body(ev, prev))

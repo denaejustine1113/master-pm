@@ -1,7 +1,7 @@
 [
   {
-    "turn_id": "trn_91a49040bbc5",
-    "at": "2026-12-13T19:52:56+00:00",
+    "turn_id": "trn_f86bdf547b90",
+    "at": "2026-12-13T20:05:59+00:00",
     "user_message": "what's next?",
     "state": {
       "milestone": "Specification, References & Connectors",
@@ -53,14 +53,14 @@
         "YES",
         "Reject"
       ],
-      "ref": "act_31010c221e62"
+      "ref": "act_bd8c3e666cca"
     },
     "reply": null,
     "brain_error": null
   },
   {
-    "turn_id": "trn_0c3fa34dc5ff",
-    "at": "2026-12-13T19:52:54+00:00",
+    "turn_id": "trn_6d3dfd1d2fb9",
+    "at": "2026-12-13T20:05:58+00:00",
     "user_message": "show me the plan",
     "state": {
       "milestone": "Kickoff & Reconciliation",
@@ -131,14 +131,14 @@
         "Lock with YES",
         "Edit the plan"
       ],
-      "ref": "plan_f266204a71c5"
+      "ref": "plan_fcd9f91dd2a7"
     },
     "reply": null,
     "brain_error": null
   },
   {
-    "turn_id": "trn_cb66e2009107",
-    "at": "2026-12-13T19:52:54+00:00",
+    "turn_id": "trn_d773495dcee4",
+    "at": "2026-12-13T20:05:58+00:00",
     "user_message": "Let's start",
     "state": {
       "milestone": "Scope & Requirements Lock",

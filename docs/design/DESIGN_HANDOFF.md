@@ -344,3 +344,13 @@ These are additions to the Connectors and Approvals screens. The API in `openapi
 - **Turn `checks.effort`** gains `keyword`, `slice_test_first` and `recommendations` when the next step is
   `ultracode_single_task`. The confirmation itself is still the typed YES on the job (`approve_job`).
 - A real failed paid action records its estimate as spend (conservative); dry-run failures record nothing.
+
+## 9e. Addendum: owner sign-in (phase A)
+
+- `awaiting_approval` is now **`pending_approval`** (migration 0004 renames stored rows).
+- New: `GET /api/auth/status` (public), `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`; a
+  sign-in screen at `/login?next=…`; every other route answers 401 without the owner's session.
+- Every mutation must send `X-PM-Request: 1`.
+- Approval rows carry `decided_by` (username), `decided_by_user_id`, `client_ip`; director audit events carry `data.user`.
+- Global approvals: `GET /api/approvals[?status=&project_id=]`, `GET|POST /api/approvals/{id}[/approve|/reject|/execute]`.
+- Fixtures: `auth_status`, `auth_me`, `approvals_global_pending`. Mock sign-in: `owner` / `fixture-only password`.

@@ -9,13 +9,13 @@
     "status": "indexed",
     "meta": {},
     "rel_path": "documents/39eba26e_creative_brief.md",
-    "id": "doc_c4277ae8adda",
+    "id": "doc_0ea39347767d",
     "mime": "text/markdown",
     "size_bytes": 245,
     "role_confidence": 0.96,
     "word_count": 41,
     "error": "",
-    "created_at": "2026-12-13T19:52:54Z"
+    "created_at": "2026-12-13T20:05:58Z"
   },
   {
     "project_id": "aurora-launch",
@@ -27,13 +27,13 @@
     "status": "indexed",
     "meta": {},
     "rel_path": "documents/957639e8_technical_spec.md",
-    "id": "doc_8c7da12303b3",
+    "id": "doc_8e1d2e179ade",
     "mime": "text/markdown",
     "size_bytes": 266,
     "role_confidence": 0.64,
     "word_count": 38,
     "error": "",
-    "created_at": "2026-12-13T19:52:54Z"
+    "created_at": "2026-12-13T20:05:58Z"
   },
   {
     "project_id": "aurora-launch",
@@ -45,12 +45,12 @@
     "status": "indexed",
     "meta": {},
     "rel_path": "documents/131ac924_tool_stack.md",
-    "id": "doc_0eee8e71b6b6",
+    "id": "doc_fb59567da1c8",
     "mime": "text/markdown",
     "size_bytes": 184,
     "role_confidence": 0.96,
     "word_count": 26,
     "error": "",
-    "created_at": "2026-12-13T19:52:54Z"
+    "created_at": "2026-12-13T20:05:58Z"
   }
 ]

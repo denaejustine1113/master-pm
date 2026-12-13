@@ -34,7 +34,7 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
     passed = {g["key"] for g in gates if g["status"] == "PASSED"}
     findings = s.exec(select(Finding).where(Finding.project_id == project.id, Finding.status == "open")).all()
     awaiting = s.exec(select(Action).where(Action.project_id == project.id,
-                                           Action.status == "awaiting_approval")).all()
+                                           Action.status == "pending_approval")).all()
     blocked = s.exec(select(Action).where(Action.project_id == project.id, Action.status == "blocked")).all()
     budget = context.budget(s, project)
     jobs_waiting = s.exec(select(Job).where(Job.project_id == project.id,

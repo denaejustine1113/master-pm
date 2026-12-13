@@ -34,34 +34,39 @@
         "rule": "R-ACT-FINAL-AFTER-PILOT",
         "name": "Final-quality work only after the pilot and budget gates",
         "severity": "block",
-        "status": "fail",
-        "message": "Final-tier actions need Gate 3 (pilot proof) and Gate 4 (budget approval)."
+        "status": "n/a",
+        "message": ""
       }
     ],
     "project_id": "aurora-launch",
-    "estimated_cost": 1.92,
-    "result": {},
-    "id": "act_55397e4aa550",
-    "cost_basis": "8.0 x 0.24 per seconds (manifest)",
-    "revised_from": null,
-    "connector_id": "con_ef0c91eb8596",
-    "asset_key": "SH02",
-    "created_at": "2026-12-13T19:52:56Z",
-    "connector_name": "Video API (HTTP)",
-    "requested_by": "pm_agent",
-    "updated_at": "2026-12-13T19:52:56Z",
-    "tool": "generate_video",
-    "note": "",
-    "executed_at": null,
-    "params": {
-      "seconds": 8,
-      "tier": "final"
+    "estimated_cost": 6.0,
+    "result": {
+      "simulated": true,
+      "tool": "simulate_paid_job",
+      "echo": {
+        "units": 60,
+        "prompt": "Pilot shot SH01, draft tier"
+      }
     },
-    "status": "blocked",
-    "digest": "7ecfe301c5ec7910cf865cb4fe9df5700abba9c82c7119ecce8b2a5ff39889bd",
-    "blocked_reasons": [
-      "Final-tier actions need Gate 3 (pilot proof) and Gate 4 (budget approval)."
-    ]
+    "id": "act_bd8c3e666cca",
+    "cost_basis": "60.0 x 0.1 per units (manifest)",
+    "revised_from": null,
+    "connector_id": "con_bee41a3f09fe",
+    "asset_key": "SH01",
+    "created_at": "2026-12-13T20:05:59Z",
+    "connector_name": "dry-run",
+    "requested_by": "pm_agent",
+    "updated_at": "2026-12-13T20:05:59Z",
+    "tool": "simulate_paid_job",
+    "note": "pilot draft",
+    "executed_at": "2026-12-13T20:05:59Z",
+    "params": {
+      "units": 60,
+      "prompt": "Pilot shot SH01, draft tier"
+    },
+    "status": "succeeded",
+    "digest": "02a2568ded9e3543f79f339ae77e76f48d1d3165601bfec746eb1c3f558d7399",
+    "blocked_reasons": []
   },
   {
     "side_effect": "paid",
@@ -98,38 +103,33 @@
         "rule": "R-ACT-FINAL-AFTER-PILOT",
         "name": "Final-quality work only after the pilot and budget gates",
         "severity": "block",
-        "status": "n/a",
-        "message": ""
+        "status": "fail",
+        "message": "Final-tier actions need Gate 3 (pilot proof) and Gate 4 (budget approval)."
       }
     ],
     "project_id": "aurora-launch",
-    "estimated_cost": 6.0,
-    "result": {
-      "simulated": true,
-      "tool": "simulate_paid_job",
-      "echo": {
-        "units": 60,
-        "prompt": "Pilot shot SH01, draft tier"
-      }
-    },
-    "id": "act_31010c221e62",
-    "cost_basis": "60.0 x 0.1 per units (manifest)",
+    "estimated_cost": 1.92,
+    "result": {},
+    "id": "act_7f6bbfb3c0b2",
+    "cost_basis": "8.0 x 0.24 per seconds (manifest)",
     "revised_from": null,
-    "connector_id": "con_af3aa5e4901d",
-    "asset_key": "SH01",
-    "created_at": "2026-12-13T19:52:55Z",
-    "connector_name": "dry-run",
+    "connector_id": "con_3584091c02e9",
+    "asset_key": "SH02",
+    "created_at": "2026-12-13T20:05:59Z",
+    "connector_name": "Video API (HTTP)",
     "requested_by": "pm_agent",
-    "updated_at": "2026-12-13T19:52:56Z",
-    "tool": "simulate_paid_job",
-    "note": "pilot draft",
-    "executed_at": "2026-12-13T19:52:56Z",
+    "updated_at": "2026-12-13T20:05:59Z",
+    "tool": "generate_video",
+    "note": "",
+    "executed_at": null,
     "params": {
-      "units": 60,
-      "prompt": "Pilot shot SH01, draft tier"
+      "seconds": 8,
+      "tier": "final"
     },
-    "status": "succeeded",
-    "digest": "233ad355ee419472ba8dddc8f97c755d9add0ee6e2238d8b78c744d3fb5d5e0b",
-    "blocked_reasons": []
+    "status": "blocked",
+    "digest": "a48ee35b4d729859744642a209d4cf4254de2628e96be1c4b4d6cf3067c08e2c",
+    "blocked_reasons": [
+      "Final-tier actions need Gate 3 (pilot proof) and Gate 4 (budget approval)."
+    ]
   }
 ]

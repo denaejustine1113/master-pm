@@ -36,7 +36,13 @@ def main() -> None:
         saved[name] = True
 
     with tempfile.TemporaryDirectory() as d:
-        c = TestClient(create_app(load_settings(d)))
+        app = create_app(load_settings(d))
+        from app.domain import auth
+        with app.state.db.write() as s:                       # the single owner, signed in like the browser
+            auth.create_owner(s, "owner", "fixture-only password", "Owner")
+        c = TestClient(app, headers={"X-PM-Request": "1"})
+        save("auth_status", {"owner_exists": True})
+        save("auth_me", c.post("/api/auth/login", json={"username": "owner", "password": "fixture-only password"}).json())
         P = lambda p="": f"/api/projects/aurora-launch{p}"  # noqa: E731
         save("projects_create", c.post("/api/projects", json={"name": "Aurora Launch",
                                                               "description": "45-second product launch film"}).json())
@@ -110,6 +116,7 @@ def main() -> None:
         save("action_card_approved", c.post(P(f"/actions/{aid}/approve"), json={"confirmation": "YES"}).json())
         save("action_card_executed", c.post(P(f"/actions/{aid}/execute")).json())
         save("approvals_inbox_after", c.get(P("/approvals/inbox")).json())
+        save("approvals_global_pending", c.get("/api/approvals").json())
         save("actions_history", c.get(P("/actions")).json())
         save("turns", c.get(P("/turns")).json())
         save("overview", c.get(P("/overview")).json())

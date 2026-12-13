@@ -14,7 +14,7 @@ from app.config import load_settings
 from app.connectors import http_adapter
 from app.db.tables import Action, BudgetEntry
 from app.main import create_app
-from conftest import pass_g1
+from conftest import signed_in, pass_g1
 
 SERVER = str(Path(__file__).parent / "support" / "mcp_server.py")
 
@@ -79,7 +79,7 @@ def test_paid_mcp_tool_full_flow_records_reported_cost(client, mcp_con):
     pass_g1(client, pid)
     card = client.post(P(pid, "/actions"), json={"connector_id": cid, "tool": "render",
                                                  "params": {"prompt": "test", "seconds": 4}}).json()
-    assert card["action"]["status"] == "awaiting_approval" and card["cost"]["estimate"] == 1.0
+    assert card["action"]["status"] == "pending_approval" and card["cost"]["estimate"] == 1.0
     assert not card["dry_run"]
     client.post(P(pid, f"/actions/{card['action']['id']}/approve"), json={"confirmation": "YES"})
     done = client.post(P(pid, f"/actions/{card['action']['id']}/execute")).json()
@@ -97,7 +97,7 @@ def test_tool_drift_declassifies_and_blocks_pending_actions(client, mcp_con, mon
     pass_g1(client, pid)
     a = client.post(P(pid, "/actions"), json={"connector_id": cid, "tool": "render",
                                               "params": {"prompt": "p"}}).json()["action"]
-    assert a["status"] == "awaiting_approval"
+    assert a["status"] == "pending_approval"
     monkeypatch.setenv("TEST_MCP_DRIFT", "1")                   # server changes the tool's description
     d2 = client.post(P(pid, f"/connectors/{cid}/discover")).json()
     assert d2["drifted"] == ["render"]
@@ -194,7 +194,7 @@ def test_dispatch_needs_yes_and_scope_lock(client, kicked_off, monkeypatch):
     assert client.post(P(pid, "/actions"), json=body).json()["action"]["status"] == "blocked"   # G1 not passed
     pass_g1(client, pid)
     a = client.post(P(pid, "/actions"), json=body).json()["action"]
-    assert a["status"] == "awaiting_approval"
+    assert a["status"] == "pending_approval"
     client.post(P(pid, f"/actions/{a['id']}/approve"), json={"confirmation": "YES"})
     res = client.post(P(pid, f"/actions/{a['id']}/execute")).json()["action"]
     assert res["status"] == "succeeded" and res["result"]["data"] == {"status": "done"}
@@ -228,7 +228,7 @@ def test_interrupted_execution_is_failed_not_retried(tmp_path, client, kicked_of
                      side_effect="paid", status="executing", estimated_cost=1.0))
         s.commit()
     home = client.app.state.settings.home
-    c2 = TestClient(create_app(load_settings(home)))
+    c2 = signed_in((home))
     acts = c2.get(P(pid, "/actions")).json()
     stuck = [a for a in acts if a["tool"] == "simulate_paid_job"]
     assert stuck[0]["status"] == "failed" and "Not retried automatically" in stuck[0]["result"]["error"]

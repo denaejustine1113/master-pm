@@ -36,6 +36,12 @@ import cardSuperseded from "@fixtures/action_card_superseded.json";
 import cardRejected from "@fixtures/action_card_rejected.json";
 import cardFailed from "@fixtures/action_card_failed.json";
 import connDiscovered from "@fixtures/connector_discovered.json";
+import authMe from "@fixtures/auth_me.json";
+
+/** Mock-only sign-in (the real server checks a scrypt hash; this never leaves the browser). */
+export const MOCK_LOGIN = { username: "owner", password: "fixture-only password" };
+const SIGNED_OUT = "pm-mock-signed-out";        // like a cleared cookie: survives reloads in this tab
+const remember = (out: boolean) => { if (typeof sessionStorage !== "undefined") out ? sessionStorage.setItem(SIGNED_OUT, "1") : sessionStorage.removeItem(SIGNED_OUT); };
 
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 const err = (status: number, message: string, detail: Record<string, unknown> = {}) =>
@@ -65,6 +71,7 @@ function initial() {
     brain: { ...clone(brainFx as any), enabled: false, llm_budget: 0, llm_spent: 0, llm_remaining: 0, calls: 0 },
     connectors: clone(connectorsFx as any),
     findings: [...clone(findingsResolved as any[]), ...brainFindings()],
+    signedIn: typeof sessionStorage === "undefined" || sessionStorage.getItem(SIGNED_OUT) !== "1",
     seq: 0,
     gates,
     plan: clone(planAfterG1 as any),
@@ -91,6 +98,17 @@ function overview() {
 
 const B = "/api/projects/:id";
 export const handlers = [
+  http.get("/api/auth/status", () => HttpResponse.json({ owner_exists: true })),
+  http.get("/api/auth/me", () => (db.signedIn ? HttpResponse.json(authMe) : HttpResponse.json({ error: "Unauthorized", message: "Sign in to continue.", detail: {} }, { status: 401 }))),
+  http.post("/api/auth/login", async ({ request }) => {
+    const b = (await request.json()) as { username: string; password: string };
+    if (b.username !== MOCK_LOGIN.username || b.password !== MOCK_LOGIN.password) {
+      return HttpResponse.json({ error: "Unauthorized", message: "Wrong username or password.", detail: {} }, { status: 401 });
+    }
+    db.signedIn = true; remember(false);
+    return HttpResponse.json(authMe);
+  }),
+  http.post("/api/auth/logout", () => { db.signedIn = false; remember(true); return new HttpResponse(null, { status: 204 }); }),
   http.get("/api/projects", () => HttpResponse.json([projectsCreate])),
   http.get("/api/packs", () => HttpResponse.json(packs)),
   http.get("/api/audit/verify", () => HttpResponse.json({ ok: true, entries: (auditFx as any[]).length, problem: "" })),
@@ -143,14 +161,14 @@ export const handlers = [
     return HttpResponse.json(g);
   }),
   http.get(`${B}/approvals/inbox`, () =>
-    HttpResponse.json({ budget: overview().budget, cards: Object.values(db.cards).filter((c: any) => c.action.status === "awaiting_approval") })),
+    HttpResponse.json({ budget: overview().budget, cards: Object.values(db.cards).filter((c: any) => c.action.status === "pending_approval") })),
   http.get(`${B}/actions`, () => HttpResponse.json(Object.values(db.cards).map((c: any) => c.action))),
   http.get(`${B}/actions/:aid`, ({ params }) => (db.cards[params.aid as string] ? HttpResponse.json(db.cards[params.aid as string]) : err(404, "No action."))),
   http.post(`${B}/actions/:aid/approve`, async ({ params, request }) => {
     const c = db.cards[params.aid as string];
     const { confirmation } = (await request.json()) as { confirmation: string };
     if (!c) return err(404, "No action.");
-    if (c.action.status !== "awaiting_approval") return err(409, `Action is ${c.action.status}; only awaiting_approval actions can be approved.`);
+    if (c.action.status !== "pending_approval") return err(409, `Action is ${c.action.status}; only pending_approval actions can be approved.`);
     if (confirmation !== "YES") return err(428, 'Approving a side-effect action needs the exact confirmation "YES".');
     const next = clone(cardApproved as any);
     next.action = { ...c.action, status: "approved", updated_at: new Date().toISOString() };
@@ -228,7 +246,7 @@ export const handlers = [
     const base = Object.values(db.cards).find((c: any) => c.action.tool === b.tool) as any;
     const id = `act_mock${++db.seq}`;
     const card = { ...clone(base), superseded_by: null, rejection: null, approval: null, needs_confirmation: true,
-      params: b.params, action: { ...clone(base.action), id, status: "awaiting_approval", params: b.params, result: {}, revised_from: null,
+      params: b.params, action: { ...clone(base.action), id, status: "pending_approval", params: b.params, result: {}, revised_from: null,
         created_at: new Date().toISOString(), updated_at: new Date().toISOString() } };
     db.cards[id] = card;
     return HttpResponse.json(card, { status: 201 });
@@ -237,9 +255,9 @@ export const handlers = [
     const old = db.cards[params.aid as string];
     const { params: p } = (await request.json()) as any;
     const id = `act_mock${++db.seq}`;
-    if (["awaiting_approval", "approved", "blocked"].includes(old.action.status)) { old.action.status = "superseded"; old.superseded_by = id; }
+    if (["pending_approval", "approved", "blocked"].includes(old.action.status)) { old.action.status = "superseded"; old.superseded_by = id; }
     db.cards[id] = { ...clone(old), superseded_by: null, rejection: null, approval: null, params: p,
-      action: { ...clone(old.action), id, status: "awaiting_approval", params: p, revised_from: old.action.id } };
+      action: { ...clone(old.action), id, status: "pending_approval", params: p, revised_from: old.action.id } };
     return HttpResponse.json(db.cards[id], { status: 201 });
   }),
   http.get(`${B}/audit`, () => HttpResponse.json(auditFx)),

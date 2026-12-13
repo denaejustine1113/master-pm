@@ -146,7 +146,7 @@ def test_paid_action_full_yes_flow_single_use(client, kicked_off, tmp_path):
     card = client.post(P(pid, "/actions"), json={"connector_id": con, "tool": "simulate_paid_job",
                                                  "params": {"units": 20}}).json()
     a = card["action"]
-    assert a["status"] == "awaiting_approval" and card["cost"]["estimate"] == 2.0 and card["needs_confirmation"]
+    assert a["status"] == "pending_approval" and card["cost"]["estimate"] == 2.0 and card["needs_confirmation"]
     assert card["cost"]["budget_remaining_after"] == 48.0
     inbox = client.get(P(pid, "/approvals/inbox")).json()
     assert [c["action"]["id"] for c in inbox["cards"]] == [a["id"]]
@@ -195,7 +195,7 @@ def test_unattended_unknown_tool_and_read_only(client, kicked_off):
     assert ro["action"]["status"] == "auto_approved" and not ro["needs_confirmation"]
     assert client.post(P(pid, f"/actions/{ro['action']['id']}/execute")).json()["action"]["status"] == "succeeded"
     disp = client.post(P(pid, "/actions"), json={"connector_id": con, "tool": "simulate_delete"}).json()
-    assert disp["action"]["status"] == "awaiting_approval"                                 # destructive needs YES
+    assert disp["action"]["status"] == "pending_approval"                                 # destructive needs YES
 
 
 def test_retry_cap_and_final_tier_rule(client, kicked_off):
@@ -227,7 +227,7 @@ def test_card_end_state_fields(client, kicked_off):
     assert new["action"]["revised_from"] == old["action"]["id"]
     assert client.get(P(pid, f"/actions/{old['action']['id']}")).json()["superseded_by"] == new["action"]["id"]
     rej = client.post(P(pid, f"/actions/{new['action']['id']}/reject"), json={"reason": "wrong palette"}).json()
-    assert rej["rejection"]["reason"] == "wrong palette" and rej["rejection"]["by"] == "director"
+    assert rej["rejection"]["reason"] == "wrong palette" and rej["rejection"]["by"] == "owner"
     a = client.post(P(pid, "/actions"), json=body).json()["action"]
     client.post(P(pid, f"/actions/{a['id']}/approve"), json={"confirmation": "YES"})
     done = client.post(P(pid, f"/actions/{a['id']}/execute")).json()

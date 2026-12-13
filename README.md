@@ -18,10 +18,12 @@ pip install -r backend/requirements.txt
 ```
 
 ```bash
-cd backend && uvicorn app.main:create_app --factory --reload
+cd backend
+python -m app.cli create-owner --username <you>    # once: the single owner account (hidden password prompt)
+uvicorn app.main:create_app --factory --reload
 ```
 
-Then open http://127.0.0.1:8000/docs for the API, and run the UI from `frontend/` (`npm install && npm run dev`, or `npm run dev:mock` without a backend). See [frontend/README.md](frontend/README.md). Data goes to `./workspaces` (override with `PM_HOME`).
+Every route except `/api/health` and sign-in needs the owner's session. Run the UI from `frontend/` (`npm install && npm run dev`, or `npm run dev:mock` without a backend; mock sign-in is `owner` / `fixture-only password`) and sign in there; the API docs at http://localhost:8000/docs then work in the same browser. See [frontend/README.md](frontend/README.md). Data goes to `./workspaces` (override with `PM_HOME`).
 
 ## Test
 

@@ -12,6 +12,7 @@ from sqlmodel import Session, select
 
 from ..db.tables import Approval, Finding, Gate, Plan, PlanStep, Project, utcnow
 from . import audit
+from .auth import approval_fields, who
 from .context import latest_plan
 from .effort import step_effort_allowed
 from .errors import ConfirmationRequired, Conflict, Invalid, NotFound
@@ -105,7 +106,7 @@ def _amend(s: Session, project: Project, plan: Plan, reason: str | None, what: s
     if plan.status == "locked":
         if not (reason and reason.strip()):
             raise Conflict("The plan is locked (Milestone 1). Changes need an amendment reason.")
-        plan.amendments = plan.amendments + [{"at": utcnow().isoformat(), "by": actor, "change": what,
+        plan.amendments = plan.amendments + [{"at": utcnow().isoformat(), "by": who(actor), "change": what,
                                               "reason": reason}]
         plan.version += 1
     plan.updated_at = utcnow()
@@ -241,7 +242,7 @@ def lock(s: Session, project: Project, confirmation: str, actor: str = "director
     plan.status, plan.locked_at, plan.updated_at = "locked", utcnow(), utcnow()
     s.add(plan)
     s.add(Approval(project_id=project.id, target_type="plan", target_id=plan.id, decision="approve",
-                   confirmation=CONFIRM, decided_by=actor))
+                   confirmation=CONFIRM, **approval_fields(actor)))
     audit.record(s, project.id, actor, "plan.locked", {"plan_id": plan.id, "version": plan.version})
     s.commit()
     return plan

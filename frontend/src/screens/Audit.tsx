@@ -34,7 +34,7 @@ export function Audit() {
         <thead><tr><th>#</th><th>Time</th><th>Actor</th><th>Event</th><th>What happened</th><th>Chain</th></tr></thead>
         <tbody>{rows.map((e) => (
           <tr key={e.seq}><td className="mono faint">{e.seq}</td><td className="mono faint">{hhmmUtc(e.at)}</td>
-            <td><StatusChip domain="actor" value={e.actor} /></td><td className="mono" style={{ fontSize: 12 }}>{e.event}</td>
+            <td><StatusChip domain="actor" value={e.actor} />{e.data?.user && <div className="mono faint" style={{ fontSize: 11.5, marginTop: 2 }}>{String(e.data.user)}</div>}</td><td className="mono" style={{ fontSize: 12 }}>{e.event}</td>
             <td>{summarize(e)}</td><td className="mono faint" style={{ fontSize: 11.5 }}>{shortHash(e.prev_hash)} → {shortHash(e.hash)}</td></tr>
         ))}</tbody>
       </table></div></section>

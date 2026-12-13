@@ -33,9 +33,25 @@ def wav_bytes(sr: int = 48000, seconds: float = 0.1) -> bytes:
     return b"RIFF" + struct.pack("<I", len(body)) + body
 
 
+OWNER, OWNER_PW = "owner", "correct horse battery staple"
+
+
+def signed_in(home) -> TestClient:
+    """A client for `home`, signed in as the single owner (created on first use) via the real login route."""
+    from app.domain import auth
+    app = create_app(load_settings(home))
+    with app.state.db.write() as s:
+        if auth.owner(s) is None:
+            auth.create_owner(s, OWNER, OWNER_PW, "Owner")
+    c = TestClient(app, headers={"X-PM-Request": "1"})
+    r = c.post("/api/auth/login", json={"username": OWNER, "password": OWNER_PW})
+    assert r.status_code == 200, r.text
+    return c
+
+
 @pytest.fixture()
 def client(tmp_path) -> TestClient:
-    return TestClient(create_app(load_settings(tmp_path / "home")))
+    return signed_in(tmp_path / "home")
 
 
 @pytest.fixture()

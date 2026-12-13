@@ -12,14 +12,22 @@ export class ApiError extends Error {
   }
 }
 
+/** Fired when the session is missing or expired; the auth gate sends the user to the sign-in screen. */
+export const UNAUTHORIZED_EVENT = "pm:unauthorized";
+
 export async function api<T>(path: string, init: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
+  // X-PM-Request on every call: the server refuses mutations without it (CSRF). Cookies are same-origin.
+  const headers: Record<string, string> = { "X-PM-Request": "1" };
+  if (!init.form) headers["Content-Type"] = "application/json";
   const res = await fetch(path, {
     method: init.method || (init.body !== undefined || init.form ? "POST" : "GET"),
-    headers: init.form ? undefined : { "Content-Type": "application/json" },
+    headers, credentials: "same-origin",
     body: init.form ?? (init.body !== undefined ? JSON.stringify(init.body) : undefined),
   });
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
+  let data: any = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = { message: text.slice(0, 200) }; }
+  if (res.status === 401 && !path.startsWith("/api/auth/")) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
   if (!res.ok) throw new ApiError(res.status, data || {});
   return data as T;
 }

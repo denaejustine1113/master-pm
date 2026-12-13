@@ -8,15 +8,21 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import actions, documents, gates, jobs, plan, projects, state, system
+from .api import actions, approvals, auth as auth_api, documents, gates, jobs, plan, projects, state, system
 from .config import Settings, load_settings
 from .db.session import WRITE_LOCK, Database
+from .domain import auth
 from .domain.errors import DomainError
 from .domain.guard import recover_interrupted
 from .domain.jobs import recover_interrupted as recover_jobs, run_safe
 from .domain.packs import load_builtin_packs
 
-API_VERSION = "0.4.0"
+API_VERSION = "0.5.0"
+PUBLIC_PATHS = {"/api/health", "/api/auth/login", "/api/auth/status"}
+
+
+def _deny(status: int, error: str, message: str) -> JSONResponse:
+    return JSONResponse(status_code=status, content={"error": error, "message": message, "detail": {}})
 
 
 def _claude_factory(model: str):
@@ -45,16 +51,48 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         th.start()
         return th
     app.state.job_launcher = _launch
-    app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    app.state.login_throttle = auth.Throttle()
+    app.add_middleware(CORSMiddleware, allow_origins=list(settings.allowed_origins),
                        allow_methods=["*"], allow_headers=["*"])
+
+    def _authenticate(request: Request, touch: bool) -> JSONResponse | auth.CurrentUser | None:
+        """Every route needs the owner's session except the public ones. Mutations also need the
+        X-PM-Request header and, when the browser sends one, an allowed Origin (CSRF)."""
+        path, method = request.url.path, request.method
+        if method not in ("GET", "HEAD", "OPTIONS"):
+            if request.headers.get("x-pm-request") != "1":
+                return _deny(403, "Forbidden", "Missing the X-PM-Request header (cross-site requests are refused).")
+            origin = (request.headers.get("origin") or "").rstrip("/")
+            if origin and origin not in settings.allowed_origins and origin.split("://")[-1] != request.headers.get("host"):
+                return _deny(403, "Forbidden", f"Requests from {origin} are not allowed.")
+        if path in PUBLIC_PATHS:
+            return None
+        with db.session() as s:
+            u = auth.resolve(s, request.cookies.get(auth.COOKIE), settings.session_idle_hours,
+                             settings.session_max_days, touch=touch)
+        if u is None:
+            return _deny(401, "Unauthorized", "Sign in to continue.")
+        if u.role != auth.OWNER_ROLE and method not in ("GET", "HEAD", "OPTIONS"):
+            return _deny(403, "Forbidden", "This account is read-only.")
+        return auth.CurrentUser(u.id, u.username, u.display_name, u.role, auth_api.client_ip(request))
+
+    async def _guarded(request: Request, call_next, touch: bool):  # noqa: ANN202
+        res = await anyio.to_thread.run_sync(_authenticate, request, touch)
+        if isinstance(res, JSONResponse):
+            return res
+        token = auth.CURRENT.set(res)        # set in this task so the endpoint (thread or task) inherits it
+        try:
+            return await call_next(request)
+        finally:
+            auth.CURRENT.reset(token)
 
     @app.middleware("http")
     async def _single_writer(request: Request, call_next):  # noqa: ANN202
         if request.url.path.endswith("/events"):           # long-lived SSE stream never holds the lock
-            return await call_next(request)
+            return await _guarded(request, call_next, False)
         await anyio.to_thread.run_sync(WRITE_LOCK.acquire)
         try:
-            return await call_next(request)
+            return await _guarded(request, call_next, True)
         finally:
             WRITE_LOCK.release()
 
@@ -63,7 +101,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return JSONResponse(status_code=exc.status_code,
                             content={"error": exc.__class__.__name__, "message": exc.message, "detail": exc.detail})
 
-    for r in (system.router, projects.router, documents.router, plan.router, gates.router, state.router,
-              actions.router, jobs.router):
+    for r in (auth_api.router, system.router, projects.router, documents.router, plan.router, gates.router, state.router,
+              actions.router, approvals.router, jobs.router):
         app.include_router(r)
     return app

@@ -40,7 +40,7 @@ export function ApprovalCard({ projectId, card, previous: prevProp, retryCap }: 
   const [err, setErr] = useState<unknown>(null);
   const executeRef = useRef<HTMLButtonElement>(null);
   const terminal = ["succeeded", "failed", "rejected", "expired", "superseded"].includes(a.status);
-  const awaiting = a.status === "awaiting_approval";
+  const awaiting = a.status === "pending_approval";
 
   const run = async (p: Promise<unknown>) => { setErr(null); try { await p; } catch (e) { setErr(e); throw e; } };
 
@@ -211,7 +211,7 @@ export function InboxRail({ projectId }: { projectId: string }) {
       {cards.length === 0 && <p className="muted">Inbox clear. Nothing waits on your YES.</p>}
       {cards.map((c) => (
         <div key={c.action.id} className="card stack tight" style={{ borderColor: "rgba(110,168,255,.55)" }}>
-          <div className="row between"><span className="mono">{c.action.tool}</span><StatusChip domain="action" value="awaiting_approval" /></div>
+          <div className="row between"><span className="mono">{c.action.tool}</span><StatusChip domain="action" value="pending_approval" /></div>
           <div className="row"><StatusChip domain="side" value={c.action.side_effect} />{c.dry_run && <span className="chip" style={{ ["--c" as any]: "var(--violet)" }}>DRY RUN</span>}</div>
           <div className="row between"><span className="muted">Estimate</span><span className="mono">{money(c.cost.estimate, c.cost.currency)}</span></div>
           <p className="faint" style={{ fontSize: 12 }}>{c.connector.name}{c.action.asset_key ? ` · asset ${c.action.asset_key}` : ""} · requested by {c.action.requested_by}</p>

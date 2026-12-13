@@ -109,7 +109,7 @@ def inbox(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
     """Approval cards for every action waiting on the director, plus the budget."""
     p = psvc.get(s, project_id)
     guard.sweep_expired(s, p)
-    rows = s.exec(select(Action).where(Action.project_id == project_id, Action.status == "awaiting_approval")
+    rows = s.exec(select(Action).where(Action.project_id == project_id, Action.status == "pending_approval")
                   .order_by(Action.created_at)).all()
     return {"budget": context.budget(s, p), "cards": [guard.card(s, p, a) for a in rows]}
 

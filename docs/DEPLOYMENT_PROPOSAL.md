@@ -1,6 +1,8 @@
-# Architecture proposal v2: self-hosted deployment, two users, Postgres
+# Architecture proposal v2: self-hosted deployment, single owner, Postgres
 
-Status: **proposal, awaiting director approval. No code written for it yet.**
+Status: **approved. Phase A (single-owner sign-in, attribution, `/api/approvals`) is built; phases B–E are not.**
+Amended after review: one owner account (the director). The server owner handles hosting only and gets no
+account; if one is ever needed for troubleshooting it is read-only (the middleware already refuses its writes).
 It extends `docs/ARCHITECTURE.md`. Once approved, these sections get folded into that file.
 
 ## 0. Gap check: what exists against the new constraints
@@ -9,8 +11,8 @@ It extends `docs/ARCHITECTURE.md`. Once approved, these sections get folded into
 |---|---|---|
 | No cloud hosting or storage | Local only: SQLite + FTS5 + local files. No S3, no vector DB. | None. The one outbound dependency is the opt-in Claude brain (§7). |
 | Docker Compose, `.env`, mounted volumes | Runs as bare processes. Files live in `workspaces/<project_id>/documents/`. | Compose stack, images, `.env`, the new volume layout. |
-| Two users plus background jobs without write locks | **One process-wide lock serializes every request, reads included.** A 20-second brain turn or a slow paid API call stalls the other user's screen. | Real concurrency (§3). |
-| Two-user auth; every approval records who and when | No auth. Every approval is recorded as `"director"`. | Accounts, sessions, attribution (§4). |
+| The owner (several tabs) plus background jobs without write locks | **One process-wide lock serializes every request, reads included.** A 20-second brain turn or a slow paid API call stalls every other screen and the job runner. | Real concurrency (§3). |
+| Owner sign-in; every approval records who and when | **Done in phase A.** | — |
 | `.md .pdf .json .txt` ingestion + local full-text search | Done: these plus csv/yaml/html, pypdf extraction, FTS5, roles, dedupe by SHA-256. | Postgres search backend; brain turns retrieve chunks (§6). |
 | HITL interceptor, `PENDING_APPROVAL`, `POST /approvals/{id}/approve` | Done, stricter than asked: exact payload, SHA-256 digest, estimate, typed `YES`, single use, 30-minute TTL, fail-closed. | Naming and endpoint alignment only (§5). |
 | Configurable host, network and GPU | Nothing yet. | `.env` keys plus Compose profiles (§8). |
@@ -58,7 +60,7 @@ Node's real advantage is one language across frontend and backend. That isn't wo
 **Postgres 16 is the Compose default. SQLite (WAL) stays** for no-Docker dev and fast tests.
 
 - **Remove the global request lock under Postgres.** Every request gets its own transaction. Correctness moves to the places that need it:
-  - **Approval consumption** uses `SELECT … FOR UPDATE` on the action and approval rows. If both users click Execute at once, exactly one runs; the other gets a 409 in plain words.
+  - **Approval consumption** uses `SELECT … FOR UPDATE` on the action and approval rows. If Execute is clicked twice at once (two tabs, a double click), exactly one runs; the other gets a 409 in plain words.
   - **State documents** already use optimistic versions (`base_version` → 409 on conflict).
   - **The audit hash chain** must stay strictly ordered, so appends take `pg_advisory_xact_lock(<audit>)`. That's one short lock instead of a global one.
   - **No network call inside a transaction.** LLM calls, MCP/HTTP connector calls and ffmpeg runs happen between commits:
@@ -78,30 +80,31 @@ Node's real advantage is one language across frontend and backend. That isn't wo
 
 ## 4. Authentication and attribution (local, no OAuth SaaS)
 
-- **`user` table:** id, username, display name, `password_hash`, role, active, created_at.
-  - Passwords are hashed with argon2id.
-  - Roles are `director` or `viewer`. Both seeded accounts are directors, so either of you can approve.
-- **Creating accounts:** `docker compose exec api python -m app.cli create-user <username>` prompts for the password.
-  - Passwords are never stored in `.env`, git or logs.
-  - The command can reset passwords and disable accounts too.
+- **One account: the owner (role `director`).** The server refuses to create a second director.
+  - `user` table: id, username, display name, `password_hash`, role, active, created_at.
+  - Passwords are hashed with scrypt (Python standard library, memory-hard; no extra dependency), at least 12 characters.
+  - The hosting partner gets no account. A read-only role exists only as a safety net: such an account could read but never write.
+- **Creating the owner:** `python -m app.cli create-owner --username <name>` (in Docker: `docker compose exec api …`) prompts for the password twice.
+  - There is no web sign-up. Passwords are never stored in `.env`, git or logs.
+  - `reset-password` (also signs out every session), `revoke-sessions` and `status` complete the tool.
 - **Sessions:**
   - Login sets a random 256-bit session token in an httpOnly, `Secure` (when served over TLS), `SameSite=Strict` cookie.
   - Only a hash of the token is stored in the database.
-  - Sessions end after 12 hours idle (`PM_SESSION_IDLE_HOURS`); logout revokes them.
-  - Login is rate-limited per IP, with a backoff.
+  - Sessions end after 12 hours idle (`PM_SESSION_IDLE_HOURS`) or 7 days in total (`PM_SESSION_MAX_DAYS`); logout revokes them.
+  - Login allows 5 failures per IP per 15 minutes (and 30 overall), with the same answer for a wrong username or password.
+  - `X-Forwarded-For/-Proto` are trusted only with `PM_TRUST_PROXY=true` (behind the bundled reverse proxy).
 - **CSRF:** SameSite=Strict, plus an Origin check, plus a required `X-PM-Request` header on every mutation.
-- **Every route needs a session** except `/api/health` and `/api/auth/login`. SSE uses the same cookie.
+- **Every route needs a session** except `/api/health`, `/api/auth/login` and `/api/auth/status`. SSE uses the same cookie.
 - **Attribution:**
-  - The hardcoded `"director"` (35 call sites) becomes the signed-in user.
-  - Each approval and rejection row stores `decided_by` (user id), `decided_by_name`, `decided_at` (server UTC), the exact payload digest, the client IP and a note.
-  - Gate passes, plan locks, brain enable, budget changes and connector registration are recorded the same way.
-  - Audit events carry the user id; agent actors stay `pm_agent`, `subagent`, `background` and `system`.
+  - Permission checks keep the role `"director"`; a request-scoped current user turns it into the username for the record.
+  - Each approval and rejection row (actions, gates, plan lock) stores `decided_by` (username), `decided_by_user_id`, `decided_at` (server UTC), the exact payload digest and the client IP.
+  - Every audit event by the director (brain enable, budget changes, connector registration, job YES, …) carries `data.user`. Agent actors stay `pm_agent`, `subagent`, `background` and `system`.
   - The UI shows "Approved by <name> · 14:02 UTC" on cards, gates and the audit log.
 - **Agents can never act as a user.** The invariant "only a director's YES unlocks paid, dispatch or destructive actions" now checks a real session, not a string.
 
 ## 5. HITL approval interceptor (align the names, keep the strictness)
 
-There is one choke point: every connector adapter call goes through `guard.execute`. A test will assert that no other code path reaches an adapter.
+There is one choke point: every connector adapter call goes through `guard.execute`. (Planned for phase B: a test asserting no other code path reaches an adapter.)
 
 | Side effect | Behaviour |
 |---|---|
@@ -116,7 +119,7 @@ Changes:
 2. **Add a global approval surface**, keeping the project-scoped routes as aliases:
    - `GET /api/approvals?status=pending_approval`
    - `GET /api/approvals/{id}`
-   - `POST /api/approvals/{id}/approve` with `{confirmation: "YES", note?}`. It records who and when, binds the approval to the digest, and is single use with a TTL.
+   - `POST /api/approvals/{id}/approve` with `{confirmation: "YES"}`. It records who and when, binds the approval to the digest, and is single use with a TTL.
    - `POST /api/approvals/{id}/reject` with `{reason}`.
    - `POST /api/approvals/{id}/execute`.
 3. **Approve stays separate from execute.** The approve endpoint you asked for is the only way to unlock, and execute then re-checks budget and gates just before the call.
@@ -193,8 +196,8 @@ Profiles keep each option off until it's chosen: `docker compose --profile tunne
 
 | Phase | Scope | Verify |
 |---|---|---|
-| A | Accounts, sessions, login screen, attribution everywhere, `/api/approvals/*` surface, `pending_approval` rename | Every approval row shows the user and time; two-browser test (you + partner) |
-| B | Postgres backend: dialect search, lock removal, `FOR UPDATE` consumption, advisory-locked audit chain, data and layout migration scripts | Full suite on SQLite **and** Postgres; a concurrency test with two users executing the same card at once (exactly one runs) |
+| A ✅ | Single owner account, sessions, sign-in screen, attribution everywhere, `/api/approvals/*` surface, `pending_approval` rename | Every approval row shows the user, time and IP; sign-in, CSRF, throttling, expiry and migration tests |
+| B | Postgres backend: dialect search, lock removal, `FOR UPDATE` consumption, advisory-locked audit chain, data and layout migration scripts | Full suite on SQLite **and** Postgres; a concurrency test executing the same card twice at once (exactly one runs) |
 | C | Compose: Dockerfiles, nginx, `.env.example`, profiles (stubs for proxy, tunnel, tailscale, gpu, backup), runbook in `docs/DEPLOY.md` | `docker compose up` from clean in this sandbox; health, login, upload → search → approve → execute end to end; restore from backup |
 | D | Brain retrieval (top-k chunks), `PM_ALLOW_OUTBOUND`, asset file uploads | Tests; prompt-size assertions |
 | E | After the partner's answers: the chosen networking profile, GPU worker, server hardening checklist | On the server, over SSH, with the partner |

@@ -110,7 +110,7 @@ class ActionRow(Open):
     asset_key: Optional[str] = None
     requested_by: Literal["director", "pm_agent", "subagent", "background"]
     note: str = ""
-    status: Literal["blocked", "awaiting_approval", "auto_approved", "approved", "executing", "succeeded", "failed",
+    status: Literal["blocked", "pending_approval", "auto_approved", "approved", "executing", "succeeded", "failed",
                     "rejected", "expired", "superseded"]
     blocked_reasons: list[str]
     rule_results: list[RuleResult]
@@ -320,3 +320,14 @@ class JobCard(Open):
     confirm_phrase: str
     next: str
     items: Optional[list[dict[str, Any]]] = None
+
+
+class AuthStatus(Open):
+    owner_exists: bool
+
+
+class AuthUser(Open):
+    id: str
+    username: str
+    display_name: str
+    role: str

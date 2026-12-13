@@ -115,3 +115,18 @@ published to the SSE bus (`GET /api/projects/{id}/events`).
 4. **Jobs** (done): parallel text-only subagent runs (slice test, concurrency cap, LLM cap).
 5. **Brain** (done): Claude (Opus 5.5) for synthesis and turn prose, metered, off by default.
 6. **Domain packs:** e.g. convert `saved_mv_pipeline_docs/` into a music-video pack (data only).
+
+
+## Owner sign-in and attribution (phase A)
+
+- **One account, the owner** (role `director`), created on the host with `python -m app.cli create-owner`.
+  No web sign-up, no second director; a non-owner account could only read.
+- **Sessions:** scrypt password hashes; a random 256-bit token in an httpOnly, SameSite=Strict cookie (Secure over
+  HTTPS); only its SHA-256 is stored. 12 h idle / 7 days max; logout and password reset revoke. Failed sign-ins are
+  throttled per IP and audited without the password.
+- **CSRF:** every mutation needs `X-PM-Request: 1` and, when the browser sends one, an allowed `Origin`.
+- **Attribution:** permission checks still use the role `"director"`; a request-scoped current user (set by the auth
+  middleware) is written into every approval row (`decided_by`, `decided_by_user_id`, `client_ip`, `decided_at`)
+  and into `data.user` of every director audit event. Agents (`pm_agent`, `subagent`, `background`) never sign in.
+- **Approvals:** paid, dispatching and destructive actions wait as `pending_approval`. Besides the project routes,
+  `GET /api/approvals`, `GET /api/approvals/{id}`, `POST /api/approvals/{id}/approve|reject|execute` use the same guard.

@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { Login, RequireAuth } from "./auth/Auth";
 import { Approvals } from "./screens/Approvals";
 import { Assets } from "./screens/Assets";
 import { Audit } from "./screens/Audit";
@@ -13,6 +14,15 @@ import { Projects } from "./screens/Projects";
 import { StateScreen } from "./screens/State";
 
 export function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="*" element={<RequireAuth><Protected /></RequireAuth>} />
+    </Routes>
+  );
+}
+
+function Protected() {
   return (
     <Routes>
       <Route path="/" element={<Projects />} />

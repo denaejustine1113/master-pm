@@ -1,15 +1,15 @@
 {
   "action": {
-    "id": "act_31010c221e62",
+    "id": "act_bd8c3e666cca",
     "project_id": "aurora-launch",
-    "connector_id": "con_af3aa5e4901d",
+    "connector_id": "con_bee41a3f09fe",
     "connector_name": "dry-run",
     "tool": "simulate_paid_job",
     "params": {
       "units": 60,
       "prompt": "Pilot shot SH01, draft tier"
     },
-    "digest": "233ad355ee419472ba8dddc8f97c755d9add0ee6e2238d8b78c744d3fb5d5e0b",
+    "digest": "02a2568ded9e3543f79f339ae77e76f48d1d3165601bfec746eb1c3f558d7399",
     "side_effect": "paid",
     "estimated_cost": 6.0,
     "cost_basis": "60.0 x 0.1 per units (manifest)",
@@ -57,8 +57,8 @@
     ],
     "result": {},
     "revised_from": null,
-    "created_at": "2026-12-13T19:52:55Z",
-    "updated_at": "2026-12-13T19:52:56Z",
+    "created_at": "2026-12-13T20:05:59Z",
+    "updated_at": "2026-12-13T20:05:59Z",
     "executed_at": null
   },
   "connector": {
@@ -123,18 +123,20 @@
   "needs_confirmation": false,
   "confirm_phrase": "YES",
   "approval": {
-    "id": "apr_65ac900925ca",
+    "id": "apr_b36954b5fbee",
     "target_type": "action",
-    "target_id": "act_31010c221e62",
+    "target_id": "act_bd8c3e666cca",
     "decision": "approve",
     "confirmation": "YES",
-    "digest": "233ad355ee419472ba8dddc8f97c755d9add0ee6e2238d8b78c744d3fb5d5e0b",
-    "decided_by": "director",
+    "digest": "02a2568ded9e3543f79f339ae77e76f48d1d3165601bfec746eb1c3f558d7399",
+    "decided_by": "owner",
     "note": "",
-    "decided_at": "2026-12-13T19:52:56Z",
-    "expires_at": "2026-12-13T20:22:56Z",
+    "decided_at": "2026-12-13T20:05:59Z",
+    "expires_at": "2026-12-13T20:35:59Z",
     "consumed": false,
-    "project_id": "aurora-launch"
+    "project_id": "aurora-launch",
+    "decided_by_user_id": "usr_744974af74e2",
+    "client_ip": "testclient"
   },
   "dry_run": true,
   "superseded_by": null,

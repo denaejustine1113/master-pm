@@ -1,12 +1,12 @@
 {
   "action": {
-    "id": "act_3dbf4f01b9fb",
+    "id": "act_7e54a687121f",
     "project_id": "aurora-launch",
-    "connector_id": "con_2c9e8b29bb9a",
+    "connector_id": "con_77661e35d69d",
     "connector_name": "Local tools (stdio MCP)",
     "tool": "explode",
     "params": {},
-    "digest": "c1ce7b6ab3baa5f652585df1ee44fd09d6fa89c82c7fabb6ed4b527bb1c77ecd",
+    "digest": "6f14609edd3793552e1803c271590c1fbd7bb213bd5b3e3896fe1986a51bbe6f",
     "side_effect": "dispatch",
     "estimated_cost": 0.0,
     "cost_basis": "no cost model: add params._estimated_cost",
@@ -56,9 +56,9 @@
       "error": "MCP tool error: Error executing tool explode"
     },
     "revised_from": null,
-    "created_at": "2026-12-13T19:52:56Z",
-    "updated_at": "2026-12-13T19:52:56Z",
-    "executed_at": "2026-12-13T19:52:56Z"
+    "created_at": "2026-12-13T20:05:59Z",
+    "updated_at": "2026-12-13T20:06:00Z",
+    "executed_at": "2026-12-13T20:06:00Z"
   },
   "connector": {
     "name": "Local tools (stdio MCP)",
@@ -119,18 +119,20 @@
   "needs_confirmation": false,
   "confirm_phrase": "YES",
   "approval": {
-    "id": "apr_61fbf9dea463",
+    "id": "apr_b8f1479b0124",
     "target_type": "action",
-    "target_id": "act_3dbf4f01b9fb",
+    "target_id": "act_7e54a687121f",
     "decision": "approve",
     "confirmation": "YES",
-    "digest": "c1ce7b6ab3baa5f652585df1ee44fd09d6fa89c82c7fabb6ed4b527bb1c77ecd",
-    "decided_by": "director",
+    "digest": "6f14609edd3793552e1803c271590c1fbd7bb213bd5b3e3896fe1986a51bbe6f",
+    "decided_by": "owner",
     "note": "",
-    "decided_at": "2026-12-13T19:52:56Z",
-    "expires_at": "2026-12-13T20:22:56Z",
+    "decided_at": "2026-12-13T20:05:59Z",
+    "expires_at": "2026-12-13T20:35:59Z",
     "consumed": true,
-    "project_id": "aurora-launch"
+    "project_id": "aurora-launch",
+    "decided_by_user_id": "usr_744974af74e2",
+    "client_ip": "testclient"
   },
   "dry_run": false,
   "superseded_by": null,

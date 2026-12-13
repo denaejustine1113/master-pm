@@ -23,6 +23,7 @@ from pathlib import Path
 from ..connectors.base import Manifest, adapter_for, estimate
 from ..db.tables import Action, Approval, BudgetEntry, Connector, Project, utcnow
 from . import audit, context
+from .auth import approval_fields
 from .errors import ConfirmationRequired, Conflict, Invalid, NotFound
 from .packs import PackSpec
 from .rules import blocking, run_rules
@@ -30,7 +31,7 @@ from .rules import blocking, run_rules
 CONFIRM = "YES"
 UNATTENDED = {"subagent", "background"}
 REQUESTERS = {"director", "pm_agent", "subagent", "background"}
-OPEN_STATUSES = {"awaiting_approval", "approved", "auto_approved"}
+OPEN_STATUSES = {"pending_approval", "approved", "auto_approved"}
 ATTEMPT_STATUSES = {"approved", "executing", "succeeded", "failed"}
 
 
@@ -102,7 +103,7 @@ def propose(s: Session, project: Project, spec: PackSpec, connector_id: str, too
     elif a.side_effect == "read_only":
         a.status = "auto_approved"
     else:
-        a.status = "awaiting_approval"
+        a.status = "pending_approval"
     s.add(a)
     audit.record(s, project.id, requested_by, "action.proposed",
                  {"action_id": a.id, "tool": tool, "connector": a.connector_name, "side_effect": a.side_effect,
@@ -155,7 +156,7 @@ def card(s: Session, project: Project, a: Action) -> dict[str, Any]:
                                                             (a.estimated_cost if a.side_effect == "paid" else 0))},
         "rule_results": a.rule_results,
         "blocked_reasons": a.blocked_reasons,
-        "needs_confirmation": a.status == "awaiting_approval",
+        "needs_confirmation": a.status == "pending_approval",
         "confirm_phrase": CONFIRM,
         "approval": ap.model_dump(mode="json") if ap else None,
         "dry_run": conn is not None and conn.kind == "dryrun",
@@ -196,8 +197,8 @@ def approve(s: Session, project: Project, spec: PackSpec, action_id: str, confir
     a = get(s, project, action_id)
     if actor != "director":
         raise Conflict("Only the director can approve actions.")
-    if a.status != "awaiting_approval":
-        raise Conflict(f"Action is {a.status}; only awaiting_approval actions can be approved.")
+    if a.status != "pending_approval":
+        raise Conflict(f"Action is {a.status}; only pending_approval actions can be approved.")
     if confirmation.strip() != CONFIRM:
         raise ConfirmationRequired('Approving a side-effect action needs the exact confirmation "YES".')
     conn = s.get(Connector, a.connector_id)
@@ -210,7 +211,7 @@ def approve(s: Session, project: Project, spec: PackSpec, action_id: str, confir
         raise Conflict("The action no longer passes its checks.", reasons=reasons)
     ttl = int(project.settings.get("approval_ttl_minutes", 30))
     s.add(Approval(project_id=project.id, target_type="action", target_id=a.id, decision="approve",
-                   confirmation=CONFIRM, digest=a.digest, decided_by=actor,
+                   confirmation=CONFIRM, digest=a.digest, **approval_fields(actor),
                    expires_at=utcnow() + timedelta(minutes=ttl)))
     a.status, a.updated_at = "approved", utcnow()
     s.add(a)
@@ -225,7 +226,7 @@ def reject(s: Session, project: Project, action_id: str, reason: str, actor: str
     if a.status not in OPEN_STATUSES | {"blocked"}:
         raise Conflict(f"Action is {a.status}.")
     s.add(Approval(project_id=project.id, target_type="action", target_id=a.id, decision="reject",
-                   decided_by=actor, note=reason))
+                   note=reason, **approval_fields(actor)))
     a.status, a.updated_at = "rejected", utcnow()
     s.add(a)
     audit.record(s, project.id, actor, "action.rejected", {"action_id": a.id, "reason": reason})

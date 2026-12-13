@@ -13,7 +13,7 @@ test("approval card: typed YES gates approve, then Execute once", async ({ page 
     await input.fill(wrong);
     await expect(approve).toBeDisabled();
     await input.press("Enter");                      // Enter must not submit unless exact
-    await expect(card.getByText("awaiting_approval")).toBeVisible();
+    await expect(card.getByText("pending_approval")).toBeVisible();
   }
   await input.fill("YES");
   await expect(approve).toBeEnabled();
@@ -143,4 +143,21 @@ test("end-state cards: superseded links forward, rejected shows the reason, fail
   await expect(page.getByText(/Retries 1 of 3/)).toBeVisible();
   await page.getByRole("button", { name: /Retry · needs new YES/ }).click();
   await expect(page.getByText("2 awaiting YES").first()).toBeVisible();
+});
+
+test("single owner: sign out, wrong password is refused, sign in returns to the same screen", async ({ page }) => {
+  await page.goto(`${P}/approvals`);
+  await page.getByRole("button", { name: /Sign out/ }).click();
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await page.goto(`${P}/gates`);                                       // deep link while signed out
+  await expect(page).toHaveURL(/\/login\?next=%2Fp%2Faurora-launch%2Fgates/);
+  await page.getByLabel("Username").fill("owner");
+  await page.getByLabel("Password").fill("not the password");
+  await page.getByRole("button", { name: /Sign in/ }).click();
+  await expect(page.getByText("Wrong username or password.")).toBeVisible();
+  await expect(page.getByLabel("Password")).toHaveValue("");            // never kept after a failure
+  await page.getByLabel("Password").fill("fixture-only password");
+  await page.getByRole("button", { name: /Sign in/ }).click();
+  await expect(page).toHaveURL(/\/p\/aurora-launch\/gates$/);
+  await expect(page.getByText("Owner", { exact: true })).toBeVisible();
 });

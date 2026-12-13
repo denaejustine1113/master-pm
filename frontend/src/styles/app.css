@@ -279,3 +279,7 @@ table.t .select { width: 100%; min-height: 32px; padding: 4px 8px; }
 .reg-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 1000px) { .reg-grid { grid-template-columns: minmax(0, 1fr); } }
 .conn-tools td { vertical-align: middle; }
+
+/* ------------------------------------------------------------------ sign-in */
+.login-wrap { min-height: 100%; display: grid; place-items: center; padding: 24px; }
+.login { width: min(400px, 100%); }

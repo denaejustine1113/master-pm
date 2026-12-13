@@ -6,7 +6,7 @@ import { ApprovalCard, ApprovalCardById } from "../components/ApprovalCard";
 import { Empty, ErrorCallout, Loading, PageHead, StatusChip } from "../components/ui";
 import { hhmmUtc, num2, parseUtc } from "../lib/format";
 
-const FILTERS = ["all", "awaiting_approval", "blocked", "succeeded", "failed", "rejected", "expired", "superseded"] as const;
+const FILTERS = ["all", "pending_approval", "blocked", "succeeded", "failed", "rejected", "expired", "superseded"] as const;
 
 function BudgetSettings({ projectId }: { projectId: string }) {
   const project = useProject(projectId);

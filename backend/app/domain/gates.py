@@ -12,6 +12,7 @@ from sqlmodel import Session, select
 
 from ..db.tables import Approval, Gate, Project, utcnow
 from . import audit, context
+from .auth import approval_fields, who
 from .errors import ConfirmationRequired, Conflict, Invalid, NotFound
 from .packs import PackSpec
 from .rules import run_rules
@@ -82,11 +83,11 @@ def approve(s: Session, project: Project, spec: PackSpec, key: str, confirmation
         open_items += [c["item"] for c in state[key]["checklist"] if not c["checked"]]
         raise Conflict(f"{key} is {state[key]['status']}.", open_items=open_items)
     g = _one(s, project, key)
-    g.passed_at, g.approved_by, g.approval_note = utcnow(), actor, note
-    g.history = g.history + [{"at": g.passed_at.isoformat(), "event": "passed", "by": actor, "note": note}]
+    g.passed_at, g.approved_by, g.approval_note = utcnow(), who(actor), note
+    g.history = g.history + [{"at": g.passed_at.isoformat(), "event": "passed", "by": who(actor), "note": note}]
     s.add(g)
     s.add(Approval(project_id=project.id, target_type="gate", target_id=g.id, decision="approve",
-                   confirmation=CONFIRM, decided_by=actor, note=note))
+                   confirmation=CONFIRM, note=note, **approval_fields(actor)))
     audit.record(s, project.id, actor, "gate.passed", {"gate": key, "note": note})
     s.commit()
     return {x["key"]: x for x in evaluate(s, project, spec)}[key]
@@ -103,7 +104,7 @@ def reopen(s: Session, project: Project, key: str, reason: str, actor: str = "di
         hit = hit or g.key == key
         if hit and g.passed_at:
             g.passed_at, g.approved_by = None, ""
-            g.history = g.history + [{"at": utcnow().isoformat(), "event": "reopened", "by": actor,
+            g.history = g.history + [{"at": utcnow().isoformat(), "event": "reopened", "by": who(actor),
                                       "reason": reason, "trigger": key}]
             s.add(g)
             reset.append(g.key)

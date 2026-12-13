@@ -13,6 +13,11 @@ class Settings:
     home: Path                 # workspaces root (per-project files + pm.db)
     packs_dir: Path            # built-in pack data
     approval_ttl_minutes: int = 30
+    session_idle_hours: float = 12
+    session_max_days: float = 7
+    trust_proxy: bool = False           # trust X-Forwarded-For/-Proto only behind the bundled reverse proxy
+    cookie_secure: str = "auto"         # auto (Secure when the request came over https) | true | false
+    allowed_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
 
     @property
     def db_url(self) -> str:
@@ -22,5 +27,13 @@ class Settings:
 def load_settings(home: str | Path | None = None) -> Settings:
     h = Path(home or os.environ.get("PM_HOME", REPO_ROOT / "workspaces")).resolve()
     h.mkdir(parents=True, exist_ok=True)
+    origins = [o.strip().rstrip("/") for o in os.environ.get("PM_ALLOWED_ORIGINS", "").split(",") if o.strip()]
+    if os.environ.get("PM_PUBLIC_URL"):
+        origins.append(os.environ["PM_PUBLIC_URL"].strip().rstrip("/"))
     return Settings(home=h, packs_dir=Path(os.environ.get("PM_PACKS_DIR", REPO_ROOT / "packs")).resolve(),
-                    approval_ttl_minutes=int(os.environ.get("PM_APPROVAL_TTL_MIN", "30")))
+                    approval_ttl_minutes=int(os.environ.get("PM_APPROVAL_TTL_MIN", "30")),
+                    session_idle_hours=float(os.environ.get("PM_SESSION_IDLE_HOURS", "12")),
+                    session_max_days=float(os.environ.get("PM_SESSION_MAX_DAYS", "7")),
+                    cookie_secure=os.environ.get("PM_COOKIE_SECURE", "auto").lower(),
+                    trust_proxy=os.environ.get("PM_TRUST_PROXY", "false").lower() == "true",
+                    allowed_origins=tuple(origins) or Settings.allowed_origins)

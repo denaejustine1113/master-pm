@@ -15,7 +15,7 @@ export const STATUS = {
     NOT_READY: d("amber", "Not ready", Clock), BLOCKED: d("grey", "Blocked", Lock),
   },
   action: {
-    awaiting_approval: d("blue", "awaiting", Clock), auto_approved: d("teal", "auto-approved", Check),
+    pending_approval: d("blue", "pending approval", Clock), auto_approved: d("teal", "auto-approved", Check),
     approved: d("indigo", "approved", Check), executing: d("blue", "executing", Loader2, { spin: true }),
     succeeded: d("green", "succeeded", Check), blocked: d("red", "blocked", XCircle), failed: d("red", "failed", XCircle),
     rejected: d("grey", "rejected", X), expired: d("grey", "expired", Clock), superseded: d("grey", "superseded", Link2),

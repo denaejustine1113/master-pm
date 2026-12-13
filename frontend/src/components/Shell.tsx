@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { useBrain, useInbox, useOverview } from "../api/hooks";
 import { LlmLine } from "./Brain";
+import { SignOut } from "../auth/Auth";
 import type { Budget, Overview } from "../api/types";
 import { money, num2 } from "../lib/format";
 import { LiveIndicator, LiveProvider } from "../live/LiveProvider";
@@ -78,6 +79,7 @@ export function AppShell({ children, rail }: { children: ReactNode; rail?: React
           {ov.data && <GateRail gates={ov.data.gates} projectId={id} />}
           {ov.data && <BudgetMeter budget={ov.data.budget} awaiting={awaitingCost} llm={brain.data?.enabled ? <LlmLine b={brain.data} /> : undefined} />}
           <ApprovalsBadge count={awaiting} projectId={id} />
+          <SignOut />
         </header>
         <div className={`body${rail ? " with-rail" : ""}`}>
           <nav className="nav" aria-label="Project">
