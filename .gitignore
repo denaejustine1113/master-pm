@@ -4,3 +4,6 @@ __pycache__/
 *.wav
 *.mp3
 *.mp4
+
+# research PDFs stay local until the director approves pushing them
+saved_mv_pipeline_docs/research_docs/*.pdf
