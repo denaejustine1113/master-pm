@@ -20,8 +20,8 @@ API_VERSION = "0.4.0"
 
 
 def _claude_factory(model: str):
-    from .agents.llm import ClaudeClient
-    return ClaudeClient(model)
+    from .agents.llm import make_client
+    return make_client(model)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:

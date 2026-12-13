@@ -157,3 +157,51 @@ def test_claude_client_refusal_raises():
     c.model, c.client = "claude-opus-5-5", SimpleNamespace(beta=SimpleNamespace(messages=Stub()))
     with pytest.raises(LLMRefusal):
         c.json("s", "u", tasks.TurnProse)
+
+
+# ------------------------------------------------------------------ OpenRouter provider (no network)
+def test_openrouter_client_meters_the_charged_cost(monkeypatch):
+    import json as _json
+
+    import httpx
+    from pydantic import BaseModel
+
+    from app.agents.brain import TurnProse
+    from app.agents.llm import OpenRouterClient, make_client, openrouter_model, strict_schema
+
+    class Titled(BaseModel):
+        title: str
+        n: int = 3
+
+    s = strict_schema(Titled.model_json_schema())
+    assert "title" in s["properties"] and s["required"] == ["title", "n"] and s["additionalProperties"] is False
+    assert openrouter_model("claude-haiku-5-5") == "anthropic/claude-haiku-5.5"
+
+    seen = {}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        body = _json.loads(req.content)
+        seen.update(body=body, auth=req.headers.get("authorization"))
+        return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {
+            "content": _json.dumps({"reply": "ok", "reasoning": "because"})}}],
+            "usage": {"prompt_tokens": 1200, "completion_tokens": 80, "cost": 0.00016}})
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "placeholder")
+    c = OpenRouterClient("claude-haiku-5-5", transport=httpx.MockTransport(handler))
+    out, usage = c.json("sys", "user", TurnProse, max_tokens=500)
+    assert out.reply == "ok" and usage.cost_usd == 0.00016          # the charged amount, not the price table
+    assert seen["body"]["model"] == "anthropic/claude-haiku-5.5"
+    assert seen["body"]["response_format"]["json_schema"]["strict"] is True
+    assert seen["auth"] == "Bearer placeholder"
+
+    def refused(req):
+        return httpx.Response(402, json={"error": {"message": "Insufficient credits"}})
+    c2 = OpenRouterClient("claude-haiku-5-5", transport=httpx.MockTransport(refused))
+    try:
+        c2.text("s", "u")
+        raise AssertionError("should fail")
+    except RuntimeError as exc:
+        assert "402" in str(exc) and "Insufficient credits" in str(exc)
+
+    monkeypatch.setenv("PM_LLM_PROVIDER", "openrouter")
+    assert isinstance(make_client("claude-haiku-5-5"), OpenRouterClient)
