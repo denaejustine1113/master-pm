@@ -1,0 +1,825 @@
+{
+ "song": "Blue Hour Nocturne",
+ "version": "0.1-draft",
+ "grid": {
+  "first_downbeat_s": 0.209,
+  "bar_s": 1.9505
+ },
+ "identity_sheet": "refs/scerena_identity_lock_silver.png",
+ "shots": [
+  {
+   "id": "S01",
+   "bars": [
+    0,
+    2
+   ],
+   "start_s": 0.0,
+   "end_s": 4.11,
+   "dur_s": 4.11,
+   "coverage": "broll",
+   "location": "street",
+   "lane": "C",
+   "engine": "kling",
+   "rain": "drizzle",
+   "hood": null,
+   "description": "Rain hitting black asphalt, ripples pulsing on the kick. Drizzle."
+  },
+  {
+   "id": "S02",
+   "bars": [
+    2,
+    4
+   ],
+   "start_s": 4.11,
+   "end_s": 8.011,
+   "dur_s": 3.901,
+   "coverage": "broll",
+   "location": "street",
+   "lane": "C",
+   "engine": "kling",
+   "rain": "drizzle",
+   "hood": null,
+   "description": "Empty wet street at blue hour, slow push-in, out-of-focus neon."
+  },
+  {
+   "id": "S03",
+   "bars": [
+    4,
+    6
+   ],
+   "start_s": 8.011,
+   "end_s": 11.912,
+   "dur_s": 3.901,
+   "coverage": "broll",
+   "location": "diner strip",
+   "lane": "C",
+   "engine": "kling",
+   "rain": "drizzle",
+   "hood": null,
+   "description": "Neon sign flickering on the beat, unreadable."
+  },
+  {
+   "id": "S04",
+   "bars": [
+    6,
+    8
+   ],
+   "start_s": 11.912,
+   "end_s": 15.813,
+   "dur_s": 3.901,
+   "coverage": "broll",
+   "location": "bus stop",
+   "lane": "C",
+   "engine": "kling",
+   "rain": "drizzle",
+   "hood": null,
+   "description": "Empty bus stop shelter in the drizzle, puddle in the foreground."
+  },
+  {
+   "id": "S05",
+   "bars": [
+    8,
+    12
+   ],
+   "start_s": 15.813,
+   "end_s": 23.615,
+   "dur_s": 7.802,
+   "coverage": "lipsync",
+   "location": "diner strip",
+   "lane": "B",
+   "engine": "seedance",
+   "rain": "drizzle",
+   "hood": "up",
+   "description": "Opens on her boots stepping through a puddle, tilts up to her face as the singing starts. Hood up, walking.",
+   "mouth_active": [
+    [
+     17.253,
+     23.615
+    ]
+   ],
+   "mouth_closed_lead_s": 1.44
+  },
+  {
+   "id": "S06",
+   "bars": [
+    12,
+    14
+   ],
+   "start_s": 23.615,
+   "end_s": 27.516,
+   "dur_s": 3.901,
+   "coverage": "lipsync",
+   "location": "diner strip",
+   "lane": "A",
+   "engine": "seedance",
+   "rain": "light",
+   "hood": "up",
+   "description": "Walking medium shot past the storefronts, neon sliding across her.",
+   "mouth_active": [
+    [
+     23.615,
+     25.164
+    ],
+    [
+     25.164,
+     27.516
+    ]
+   ],
+   "mouth_closed_lead_s": 0
+  },
+  {
+   "id": "S07",
+   "bars": [
+    14,
+    17
+   ],
+   "start_s": 27.516,
+   "end_s": 33.367,
+   "dur_s": 5.851,
+   "coverage": "lipsync",
+   "location": "diner strip",
+   "lane": "B",
+   "engine": "seedance",
+   "rain": "light",
+   "hood": "up",
+   "description": "First close-up, covering the second half of card 2 (\"gone in the blue glow\").",
+   "mouth_active": [
+    [
+     27.516,
+     32.466
+    ],
+    [
+     32.466,
+     33.367
+    ]
+   ],
+   "mouth_closed_lead_s": 0
+  },
+  {
+   "id": "S08",
+   "bars": [
+    17,
+    21
+   ],
+   "start_s": 33.367,
+   "end_s": 41.169,
+   "dur_s": 7.802,
+   "coverage": "lipsync",
+   "location": "street",
+   "lane": "A",
+   "engine": "seedance",
+   "rain": "light",
+   "hood": "up",
+   "description": "Wide street crossing. The echo trail appears behind her for the first time.",
+   "mouth_active": [
+    [
+     33.367,
+     41.169
+    ]
+   ],
+   "mouth_closed_lead_s": 0
+  },
+  {
+   "id": "S09",
+   "bars": [
+    21,
+    23
+   ],
+   "start_s": 41.169,
+   "end_s": 45.071,
+   "dur_s": 3.902,
+   "coverage": "lipsync",
+   "location": "street",
+   "lane": "A",
+   "engine": "seedance",
+   "rain": "light",
+   "hood": "up",
+   "description": "Medium walking shot, the echo trail now doubled.",
+   "mouth_active": [
+    [
+     41.169,
+     42.116
+    ],
+    [
+     42.116,
+     45.071
+    ]
+   ],
+   "mouth_closed_lead_s": 0
+  },
+  {
+   "id": "S10",
+   "bars": [
+    23,
+    25
+   ],
+   "start_s": 45.071,
+   "end_s": 48.971,
+   "dur_s": 3.9,
+   "coverage": "lipsync",
+   "location": "street",
+   "lane": "B",
+   "engine": "seedance",
+   "rain": "light",
+   "hood": "up",
+   "description": "Close-up for the last \"till the crew go\" of card 4, echoes behind her.",
+   "mouth_active": [
+    [
+     45.071,
+     48.971
+    ]
+   ],
+   "mouth_closed_lead_s": 0
+  },
+  {
+   "id": "S11",
+   "bars": [
+    25,
+    27
+   ],
+   "start_s": 48.971,
+   "end_s": 52.873,
+   "dur_s": 3.902,
+   "coverage": "broll",
+   "location": "bus stop",
+   "lane": "C",
+   "engine": "kling",
+   "rain": "light",
+   "hood": null,
+   "description": "Same bus stop as the intro, now with echo-trailed rain (the city replaying)."
+  },
+  {
+   "id": "S12",
+   "bars": [
+    27,
+    29
+   ],
+   "start_s": 52.873,
+   "end_s": 56.773,
+   "dur_s": 3.9,
+   "coverage": "broll",
+   "location": "diner strip",
+   "lane": "C",
+   "engine": "kling",
+   "rain": "steady",
+   "hood": null,
+   "description": "The neon sign repeats its exact flicker pattern from the intro."
+  },
+  {
+   "id": "S13",
+   "bars": [
+    29,
+    31
+   ],
+   "start_s": 56.773,
+   "end_s": 60.675,
+   "dur_s": 3.902,
+   "coverage": "faceless",
+   "location": "street",
+   "lane": "A",
+   "engine": "seedance",
+   "rain": "steady",
+   "hood": "up",
+   "description": "Her from behind, hood up, walking away down the street."
+  },
+  {
+   "id": "S14",
+   "bars": [
+    31,
+    32
+   ],
+   "start_s": 60.675,
+   "end_s": 62.625,
+   "dur_s": 1.95,
+   "coverage": "broll",
+   "location": "street",
+   "lane": "C",
+   "engine": "kling",
+   "rain": "steady",
+   "hood": null,
+   "description": "Puddle insert, ripple on the kick."
+  },
+  {
+   "id": "S15",
+   "bars": [
+    32,
+    33
+   ],
+   "start_s": 62.625,
+   "end_s": 64.576,
+   "dur_s": 1.951,
+   "coverage": "lipsync",
+   "location": "street",
+   "lane": "B",
+   "engine": "seedance",
+   "rain": "steady",
+   "hood": "up",
+   "description": "The single sharp close-up: \"till the crew go\" (card 5). Only face in this stretch.",
+   "mouth_active": [
+    [
+     63.061,
+     64.419
+    ]
+   ],
+   "mouth_closed_lead_s": 0.436
+  },
+  {
+   "id": "S16",
+   "bars": [
+    33,
+    35
+   ],
+   "start_s": 64.576,
+   "end_s": 68.477,
+   "dur_s": 3.901,
+   "coverage": "broll",
+   "location": "street",
+   "lane": "C",
+   "engine": "kling",
+   "rain": "steady",
+   "hood": null,
+   "description": "Neon reflections shivering in a puddle, energy lifts."
+  },
+  {
+   "id": "S17",
+   "bars": [
+    35,
+    37
+   ],
+   "start_s": 68.477,
+   "end_s": 72.377,
+   "dur_s": 3.9,
+   "coverage": "broll",
+   "location": "street",
+   "lane": "C",
+   "engine": "kling",
+   "rain": "steady",
+   "hood": null,
+   "description": "Low angle on the wet street, light streaks from passing cars."
+  },
+  {
+   "id": "S18",
+   "bars": [
+    37,
+    39
+   ],
+   "start_s": 72.377,
+   "end_s": 76.278,
+   "dur_s": 3.901,
+   "coverage": "broll",
+   "location": "bus stop",
+   "lane": "C",
+   "engine": "kling",
+   "rain": "steady",
+   "hood": null,
+   "description": "Bus stop sign flickering on the beat."
+  },
+  {
+   "id": "S19",
+   "bars": [
+    39,
+    40
+   ],
+   "start_s": 76.278,
+   "end_s": 78.229,
+   "dur_s": 1.951,
+   "coverage": "broll",
+   "location": "diner strip",
+   "lane": "C",
+   "engine": "kling",
+   "rain": "steady",
+   "hood": null,
+   "description": "Storefront glass with an echo of rain running down it."
+  },
+  {
+   "id": "S20",
+   "bars": [
+    40,
+    41
+   ],
+   "start_s": 78.229,
+   "end_s": 80.18,
+   "dur_s": 1.951,
+   "coverage": "faceless",
+   "location": "street",
+   "lane": "A",
+   "engine": "seedance",
+   "rain": "steady",
+   "hood": "pulling down",
+   "description": "Her hands pulling the hood down (face out of frame)."
+  },
+  {
+   "id": "S21",
+   "bars": [
+    41,
+    45
+   ],
+   "start_s": 80.18,
+   "end_s": 87.981,
+   "dur_s": 7.801,
+   "coverage": "lipsync",
+   "location": "car backseat",
+   "lane": "B",
+   "engine": "seedance",
+   "rain": "heavy",
+   "hood": "down",
+   "description": "Backseat of a moving car, hood down, rain streaming down the window, neon sliding past.",
+   "mouth_active": [
+    [
+     80.18,
+     87.689
+    ],
+    [
+     87.689,
+     87.981
+    ]
+   ],
+   "mouth_closed_lead_s": 0
+  },
+  {
+   "id": "S22",
+   "bars": [
+    45,
+    47
+   ],
+   "start_s": 87.981,
+   "end_s": 91.882,
+   "dur_s": 3.901,
+   "coverage": "lipsync",
+   "location": "rooftop",
+   "lane": "B",
+   "engine": "seedance",
+   "rain": "heavy",
+   "hood": "down",
+   "description": "Rooftop under the moon (\"moon in the sky view\" is in this card).",
+   "mouth_active": [
+    [
+     87.981,
+     91.882
+    ]
+   ],
+   "mouth_closed_lead_s": 0
+  },
+  {
+   "id": "S23",
+   "bars": [
+    47,
+    49
+   ],
+   "start_s": 91.882,
+   "end_s": 95.784,
+   "dur_s": 3.902,
+   "coverage": "lipsync",
+   "location": "car backseat",
+   "lane": "B",
+   "engine": "seedance",
+   "rain": "heavy",
+   "hood": "down",
+   "description": "Back in the car, close-up. The street outside the window bends: the first visible stretch on \"elastic\".",
+   "mouth_active": [
+    [
+     91.882,
+     95.784
+    ]
+   ],
+   "mouth_closed_lead_s": 0
+  },
+  {
+   "id": "S24",
+   "bars": [
+    49,
+    51
+   ],
+   "start_s": 95.784,
+   "end_s": 99.684,
+   "dur_s": 3.9,
+   "coverage": "broll",
+   "location": "rooftop",
+   "lane": "C",
+   "engine": "kling",
+   "rain": "heavy",
+   "hood": null,
+   "description": "Datamosh melt into the rooftop (the only datamosh in the video). Vents, neon through rain, street below starting to stretch."
+  },
+  {
+   "id": "S25",
+   "bars": [
+    51,
+    53
+   ],
+   "start_s": 99.684,
+   "end_s": 103.585,
+   "dur_s": 3.901,
+   "coverage": "lipsync",
+   "location": "rooftop",
+   "lane": "B",
+   "engine": "seedance",
+   "rain": "heavy",
+   "hood": "down",
+   "description": "Starts on the stretched skyline, pans onto her close-up as \"elastic\" begins (mouth closed until the words).",
+   "mouth_active": [
+    [
+     100.852,
+     103.177
+    ]
+   ],
+   "mouth_closed_lead_s": 1.168
+  },
+  {
+   "id": "S26",
+   "bars": [
+    53,
+    55
+   ],
+   "start_s": 103.585,
+   "end_s": 107.486,
+   "dur_s": 3.901,
+   "coverage": "broll",
+   "location": "rooftop",
+   "lane": "C",
+   "engine": "kling",
+   "rain": "heavy",
+   "hood": null,
+   "description": "Stretched street seen from above."
+  },
+  {
+   "id": "S27",
+   "bars": [
+    55,
+    57
+   ],
+   "start_s": 107.486,
+   "end_s": 111.388,
+   "dur_s": 3.902,
+   "coverage": "lipsync",
+   "location": "rooftop",
+   "lane": "B",
+   "engine": "seedance",
+   "rain": "heavy",
+   "hood": "down",
+   "description": "Same framing and pan as the last close-up so it rhymes, stronger stretch behind her.",
+   "mouth_active": [
+    [
+     108.779,
+     111.095
+    ]
+   ],
+   "mouth_closed_lead_s": 1.293
+  },
+  {
+   "id": "S28",
+   "bars": [
+    57,
+    59
+   ],
+   "start_s": 111.388,
+   "end_s": 115.288,
+   "dur_s": 3.9,
+   "coverage": "broll",
+   "location": "alley",
+   "lane": "NF",
+   "engine": "neural_frames",
+   "rain": "downpour",
+   "hood": null,
+   "description": "Downpour begins. Street folding in on itself, stem-reactive."
+  },
+  {
+   "id": "S29",
+   "bars": [
+    59,
+    61
+   ],
+   "start_s": 115.288,
+   "end_s": 119.189,
+   "dur_s": 3.901,
+   "coverage": "faceless",
+   "location": "alley",
+   "lane": "A",
+   "engine": "seedance",
+   "rain": "downpour",
+   "hood": "up",
+   "description": "Boots splashing through puddles with heavy echo trails."
+  },
+  {
+   "id": "S30",
+   "bars": [
+    61,
+    63
+   ],
+   "start_s": 119.189,
+   "end_s": 123.09,
+   "dur_s": 3.901,
+   "coverage": "broll",
+   "location": "alley",
+   "lane": "C",
+   "engine": "kling",
+   "rain": "downpour",
+   "hood": null,
+   "description": "Reflections stretching across wet brick."
+  },
+  {
+   "id": "S31",
+   "bars": [
+    63,
+    65
+   ],
+   "start_s": 123.09,
+   "end_s": 126.992,
+   "dur_s": 3.902,
+   "coverage": "faceless",
+   "location": "alley",
+   "lane": "A",
+   "engine": "seedance",
+   "rain": "downpour",
+   "hood": "up",
+   "description": "Silhouette from behind, hood up in the sheets of rain, echo trails."
+  },
+  {
+   "id": "S32",
+   "bars": [
+    65,
+    67
+   ],
+   "start_s": 126.992,
+   "end_s": 130.892,
+   "dur_s": 3.9,
+   "coverage": "broll",
+   "location": "street",
+   "lane": "NF",
+   "engine": "neural_frames",
+   "rain": "downpour",
+   "hood": null,
+   "description": "Neon smearing and elastic, cyan/magenta oscillating, stem-reactive."
+  },
+  {
+   "id": "S33",
+   "bars": [
+    67,
+    69
+   ],
+   "start_s": 130.892,
+   "end_s": 134.793,
+   "dur_s": 3.901,
+   "coverage": "faceless",
+   "location": "alley",
+   "lane": "A",
+   "engine": "seedance",
+   "rain": "downpour",
+   "hood": "up",
+   "description": "Her hands at her sides, rain pouring off the jacket sleeves."
+  },
+  {
+   "id": "S34",
+   "bars": [
+    69,
+    71
+   ],
+   "start_s": 134.793,
+   "end_s": 138.695,
+   "dur_s": 3.902,
+   "coverage": "broll",
+   "location": "alley",
+   "lane": "C",
+   "engine": "kling",
+   "rain": "downpour",
+   "hood": null,
+   "description": "Gutter overflowing, water rushing in time-stretched slow motion."
+  },
+  {
+   "id": "S35",
+   "bars": [
+    71,
+    73
+   ],
+   "start_s": 138.695,
+   "end_s": 142.595,
+   "dur_s": 3.9,
+   "coverage": "faceless",
+   "location": "street",
+   "lane": "A",
+   "engine": "seedance",
+   "rain": "downpour",
+   "hood": "up",
+   "description": "Wide silhouette walking, the whole street bending around her."
+  },
+  {
+   "id": "S36",
+   "bars": [
+    73,
+    74
+   ],
+   "start_s": 142.595,
+   "end_s": 144.546,
+   "dur_s": 1.951,
+   "coverage": "broll",
+   "location": "street",
+   "lane": "NF",
+   "engine": "neural_frames",
+   "rain": "downpour",
+   "hood": null,
+   "description": "1-bar cut: neon flash on the beat."
+  },
+  {
+   "id": "S37",
+   "bars": [
+    74,
+    75
+   ],
+   "start_s": 144.546,
+   "end_s": 146.496,
+   "dur_s": 1.95,
+   "coverage": "faceless",
+   "location": "alley",
+   "lane": "A",
+   "engine": "seedance",
+   "rain": "downpour",
+   "hood": "up",
+   "description": "1-bar cut: echo copies of her silhouette fanning out."
+  },
+  {
+   "id": "S38",
+   "bars": [
+    75,
+    76
+   ],
+   "start_s": 146.496,
+   "end_s": 148.447,
+   "dur_s": 1.951,
+   "coverage": "broll",
+   "location": "street",
+   "lane": "NF",
+   "engine": "neural_frames",
+   "rain": "downpour",
+   "hood": null,
+   "description": "1-bar cut: the street folding at its peak."
+  },
+  {
+   "id": "S39",
+   "bars": [
+    76,
+    77
+   ],
+   "start_s": 148.447,
+   "end_s": 150.398,
+   "dur_s": 1.951,
+   "coverage": "faceless",
+   "location": "alley",
+   "lane": "A",
+   "engine": "seedance",
+   "rain": "downpour",
+   "hood": "up",
+   "description": "1-bar cut: boots landing in a puddle, ripples freeze."
+  },
+  {
+   "id": "S40",
+   "bars": [
+    77,
+    81
+   ],
+   "start_s": 150.398,
+   "end_s": 158.2,
+   "dur_s": 7.802,
+   "coverage": "faceless",
+   "location": "street",
+   "lane": "A",
+   "engine": "seedance",
+   "rain": "downpour",
+   "hood": "up",
+   "description": "Rain stops. She walks away down the wet street from behind, ghost copies still trailing. Drips in the first bar only."
+  },
+  {
+   "id": "S41",
+   "bars": [
+    81,
+    85
+   ],
+   "start_s": 158.2,
+   "end_s": 166.001,
+   "dur_s": 7.801,
+   "coverage": "faceless",
+   "location": "street",
+   "lane": "A",
+   "engine": "seedance",
+   "rain": "none",
+   "hood": "up",
+   "description": "On the beat, one at a time, the echoes stop following and fade as neon signs switch off."
+  },
+  {
+   "id": "S42",
+   "bars": [
+    85,
+    "end"
+   ],
+   "start_s": 166.001,
+   "end_s": 176.249,
+   "dur_s": 10.248,
+   "coverage": "faceless",
+   "location": "street",
+   "lane": "A",
+   "engine": "seedance",
+   "rain": "none",
+   "hood": "pushed back",
+   "description": "Only she remains. She pushes the hood back and keeps walking. Final frame: the still puddle in the foreground with her reflection walking away as the last neon clicks off."
+  }
+ ]
+}
