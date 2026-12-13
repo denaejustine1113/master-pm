@@ -23,5 +23,5 @@ Collected from the director's decisions during the Blue Hour Nocturne test run. 
 
 ## SCERENA identity (see the project Visual Bible)
 - AI persona. Silver earrings and hoops covering both ears fully (lobe to upper cartilage), silver only.
-- Asymmetric check: double thigh harness on her RIGHT thigh (full-body shots). No special left/right detail on her face or hair.
+- Asymmetric check: double thigh harness on her LEFT thigh (full-body shots; right side of the picture in a front view, as in the turnaround — director confirmed). No special left/right detail on her face or hair.
 - Genres: electro, cloudwave, electropop, vocoder pop, usually slowed.

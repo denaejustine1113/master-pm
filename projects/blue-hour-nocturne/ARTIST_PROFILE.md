@@ -23,7 +23,7 @@ Status: **DRAFT.** Once you approve this, it becomes the locked Visual Bible ent
 ### Asymmetric QC marker
 The QC loop needs one left/right-specific detail to catch mirrored or drifted renders. Her ears are symmetric (full silver on both), so they can't be the marker.
 
-- **Full-body shots:** the **double black buckled thigh harness on her RIGHT thigh only.** The turnaround puts it there, and the neon-street image drifts it to the left.
+- **Full-body shots:** the **double black buckled thigh harness on her LEFT thigh only** (right side of the picture in a front view, matching the turnaround). Director confirmed left.
 - **Close-ups:** no special left/right detail (director decision). Identity is checked by face match; the harness covers full-body shots.
 
 ## 2. Wardrobe
@@ -32,7 +32,7 @@ The QC loop needs one left/right-specific detail to catch mirrored or drifted re
 - Oversized black zip-up hooded jacket with a **shaggy grey-brown faux-fur hood trim** and a dark gothic embroidered graphic on the left front panel. Hood up for rain shots, down or off-shoulder otherwise.
 - Powder-blue ribbed knit top: off-shoulder in the turnaround, reads teal under the neon. **Lock as powder blue**; neon tints it, the prompt never changes it.
 - Black distressed micro denim shorts.
-- Double black buckled thigh harness (right thigh).
+- Double black buckled thigh harness (left thigh).
 - **Black shaggy faux-fur leg warmers over chunky black platform boots.**
 - Studded choker.
 
