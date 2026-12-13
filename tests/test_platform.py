@@ -375,3 +375,22 @@ def test_engine_router_defaults_lock_and_fallback(tmp_path):
     p = tmp_path / "e.json"
     p.write_text(json.dumps(cfg))
     assert EngineRouter(p, today=dt.date(2026, 12, 13)).route("LANE_C_NARRATIVE").engine == "RUNWAY_GEN4_5"
+
+
+# --------------------------------------------------------------- lipsync -- #
+def test_lipsync_gate_prompt_and_qc():
+    import numpy as np
+    from master_pm.lipsync import Window, gate_slice, mouth_directive, no_mouth_outside_words
+    ws = [Window(10.0, 11.0, "word", "half a tank"), Window(11.0, 12.0, "no_word"), Window(12.0, 13.0, "word")]
+    sr = 1000
+    out = gate_slice(np.ones((2, 4000)), sr, 10.0, ws, lead_ms=0)
+    assert out[0, 500] == 1 and out[0, 1500] == 0 and out[0, 2500] == 1 and out[0, 3500] == 0
+    assert mouth_directive(ws, 11.1, 11.9).startswith("mouth closed")
+    assert "between words" in mouth_directive(ws, 10.0, 13.0)
+    assert mouth_directive(ws, 10.1, 10.9) is None
+    rub = no_mouth_outside_words(ws, shot_start_s=10.0, fps=10)
+    series = [0.2] * 10 + [0.0] * 10 + [0.2] * 10
+    assert rub.check(json.dumps({"qc": {"mouth_open": series}}))[0]
+    series[13] = series[14] = series[15] = 0.3          # mouth moves during the hum
+    ok, why = rub.check(json.dumps({"qc": {"mouth_open": series}}))
+    assert not ok and "3 frames" in why

@@ -74,6 +74,7 @@ The QC loop needs one left/right-specific detail to catch mirrored or drifted re
 | "hum through the static" | One datamosh/static transition (the cinematography doc's "melt"). Use it once, at a section change. |
 | "floatin' past the bus stop", "hoodie got the rain off" | Literal anchor images: allowed once each, then the treatment goes non-literal |
 | Repeated `ooh, uh` hook | **Lip-sync hero close-ups go here** (Lane B), with the hood up and soft frontal neon |
+| **Director rule: no mouth movement without words** | Her mouth moves only on actual lyrics. Non-word vocal sound (vocoder pads, hums, textures) gets a closed mouth. Enforced by audio gating, prompt directive and a hard QC check (`master_pm/lipsync.py`). |
 | **Vocoded vocals** | Lip-sync risk: vocoder smears consonants, so mouth shapes are harder for lip-sync engines to read. Keep lip-sync to open-vowel lines (the `ooh, uh` hook, "elastic") and use performance or cutaway shots for dense verse lines. |
 
 ## 7. Draft v0 review (first 49 s; shots after that are still to come)
