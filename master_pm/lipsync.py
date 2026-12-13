@@ -4,14 +4,14 @@ Director rule (Blue Hour Nocturne, applies to every SCERENA project): when the
 vocal track carries sound that is not an actual lyric (vocoder pads, hums,
 textures), there is NO mouth movement.
 
-Coverage preference (strive for it, not absolute): during no-word stretches,
-do not show her at all; cut to B-roll. Showing her there needs a director
-override, and even then any visibly open mouth is flagged for director review
-(sometimes acceptable, usually too dramatic). Enforced at four layers:
+Coverage (director rule, refined): she CAN be on screen during no-word
+stretches, face and close-ups included. What is forbidden is lip movement:
+her lips move only inside the ShotCaller card windows. B-roll is a creative
+choice, not a requirement. Enforced at four layers:
 
 0. Plan:   `plan_coverage` labels each shot span: performance (words only),
-           broll (no words), or split (cut at the word boundary so the
-           no-word part becomes B-roll).
+           mixed (words + no-word, one shot, mouth still between words), or
+           no_words (her with a still mouth, or B-roll; either is fine).
 
 1. Audio:  `gate_slice` mutes every non-word stretch in the audio sent to a
            lip-sync engine (short fades, no clicks), so the engine has nothing
@@ -89,7 +89,7 @@ def mouth_directive(windows: Sequence[Window], start: float, end: float) -> str 
 # Coverage planning
 # --------------------------------------------------------------------------- #
 BROLL_CATALOG = {
-    # Pure B-roll: she is not in frame. First choice for no-word stretches.
+    # Pure B-roll: she is not in frame. Optional for no-word stretches.
     "pure": [
         "rain hitting wet asphalt, cyan and magenta neon reflections rippling",
         "neon sign flickering on the beat, out of focus, unreadable",
@@ -98,8 +98,8 @@ BROLL_CATALOG = {
         "bus stop shelter in rain, empty, neon spill",
         "puddle reflection of the city skyline, ripples on the kick",
     ],
-    # Faceless SCERENA: body in frame, no face or mouth visible. Second choice;
-    # keeps her presence without any lip question. Director may veto.
+    # Faceless SCERENA: body in frame, no face. Optional; she may also be shown
+    # face-on (even close-up) with a still, closed mouth.
     "faceless": [
         "close on black shaggy leg warmers and platform boots walking through puddles, echo trail",
         "from behind: hood up, fur trim, walking away down the neon street",
@@ -113,40 +113,29 @@ BROLL_CATALOG = {
 class Coverage:
     start_s: float
     end_s: float
-    plan: str                 # performance | broll | split
-    segments: list[tuple[float, float, str]]   # (start, end, "her" | "broll")
+    plan: str                 # performance | mixed | no_words
+    segments: list[tuple[float, float, str]]   # (start, end, "sing" | "still")
     directive: str | None
 
 
-def plan_coverage(windows: Sequence[Window], start: float, end: float, min_seg_s: float = 0.975) -> Coverage:
-    """Default coverage for a shot span. No-word stretches become B-roll.
-    Stretches shorter than `min_seg_s` (half a bar) are absorbed by the
-    neighbouring segment: a sub-half-bar B-roll flash reads as a glitch, so
-    a tiny gap stays on her with the closed-mouth directive."""
+def plan_coverage(windows: Sequence[Window], start: float, end: float) -> Coverage:
+    """Label a shot span. "sing" segments are card windows (lips move);
+    "still" segments are everything else (she may be on screen, face and
+    close-ups included, but her lips do not move). No forced cut to B-roll."""
     words = word_windows_in(windows, start, end)
-    if not words:
-        return Coverage(start, end, "broll", [(start, end, "broll")], None)
     segs: list[tuple[float, float, str]] = []
     cur = start
     for w in words:
         ws, we = max(w.start_s, start), min(w.end_s, end)
         if ws > cur:
-            segs.append((cur, ws, "broll"))
-        segs.append((ws, we, "her"))
+            segs.append((cur, ws, "still"))
+        segs.append((ws, we, "sing"))
         cur = we
     if cur < end:
-        segs.append((cur, end, "broll"))
-    merged: list[tuple[float, float, str]] = []
-    for s0, e0, k in segs:
-        if k == "broll" and e0 - s0 < min_seg_s and merged:
-            k = "her"
-        if merged and merged[-1][2] == k:
-            merged[-1] = (merged[-1][0], e0, k)
-        else:
-            merged.append((s0, e0, k))
-    kinds = {k for _, _, k in merged}
-    plan = "performance" if kinds == {"her"} else "split"
-    return Coverage(start, end, plan, merged, mouth_directive(windows, start, end) if "her" in kinds else None)
+        segs.append((cur, end, "still"))
+    kinds = {k for _, _, k in segs}
+    plan = "no_words" if kinds == {"still"} else "performance" if kinds == {"sing"} else "mixed"
+    return Coverage(start, end, plan, segs, mouth_directive(windows, start, end))
 
 
 # --------------------------------------------------------------------------- #
@@ -161,25 +150,32 @@ class MouthReport:
 
 
 def mouth_check(series: Sequence[float | None], windows: Sequence[Window], shot_start_s: float,
-                fps: float = 24.0, relaxed_max: float = 0.04, tolerate_frames: int = 2) -> MouthReport:
+                fps: float = 24.0, relaxed_max: float = 0.04, tolerate_frames: int = 2,
+                move_max: float = 0.015) -> MouthReport:
     """`series[i]` = lip gap / face height at frame i, or None when no face is
-    detected. Inside no-word windows, values above `relaxed_max` (more than
-    barely parted lips) are flagged. More than `tolerate_frames` flagged
-    frames -> review card for the director, who decides keep or replace."""
-    flagged, peak = [], 0.0
+    detected. Inside no-word windows a frame is flagged when the lips are open
+    beyond `relaxed_max` OR moving (change from the previous frame above
+    `move_max`). More than `tolerate_frames` flagged frames -> review card for
+    the director, who decides keep or replace."""
+    flagged, peak, prev = [], 0.0, None
     for i, v in enumerate(series):
         if v is None:
+            prev = None
             continue
         t = shot_start_s + i / fps
         if any(w.kind == "word" and w.start_s <= t < w.end_s for w in windows):
+            prev = v
             continue
         peak = max(peak, v)
-        if v > relaxed_max:
+        moving = prev is not None and abs(v - prev) > move_max and not (
+            i > 0 and any(w.kind == "word" and w.start_s <= shot_start_s + (i - 1) / fps < w.end_s for w in windows))
+        if v > relaxed_max or moving:
             flagged.append(i)
+        prev = v
     if len(flagged) > tolerate_frames:
         return MouthReport("review", flagged, peak,
-                           f"mouth open on {len(flagged)} frames where there are no words (peak {peak:.2f}); "
-                           "keep, or replace this span with B-roll?")
+                           f"lips open or moving on {len(flagged)} frames where there are no words (peak {peak:.2f}); "
+                           "keep, regenerate, or cover this span another way?")
     return MouthReport("pass", flagged, peak, "mouth quiet outside words")
 
 
@@ -193,5 +189,5 @@ def mouth_rubric(windows: Sequence[Window], shot_start_s: float, fps: float = 24
             return False, "no mouth_open series in manifest"
         r = mouth_check(series, windows, shot_start_s, fps)
         return r.status == "pass", r.note
-    return RubricItem("mouth_quiet_outside_words", "No visible mouth movement where the vocal has no words",
+    return RubricItem("mouth_quiet_outside_words", "Lips move only inside ShotCaller card windows",
                       3.0, False, chk)

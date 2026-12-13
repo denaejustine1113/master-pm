@@ -6,8 +6,8 @@ Collected from the director's decisions during the Blue Hour Nocturne test run. 
 1. **ShotCaller cards are the primary source for lip-sync.** A card's time span (start→end) defines where she sings real words. Nothing else overrides it: not the lyric sheet, not audio analysis, not the card's lyrics text.
 2. **Never read word vs. no-word from a card's lyrics text.** The app auto-fills that text from the lyric sheet and it can include lines the director didn't mean.
 3. **Never infer lyric placement from the lyric sheet's order.** If timing isn't covered by a card, treat it as no-word and ask.
-4. **No mouth movement where there are no words.** Vocal sound outside the cards (vocoder textures, hums, `ooh/uh`) gets a closed mouth.
-5. **During no-word stretches, prefer B-roll. Second choice: faceless shots of her.** Showing her face there needs director approval, and any open mouth is flagged for keep or replace.
+4. **Her lips move only inside the card windows.** Vocal sound outside the cards (vocoder textures, hums) gets a still, closed mouth.
+5. **She can be on screen during no-word stretches, face and close-ups included.** B-roll is a creative choice, not a requirement. QC flags any lip opening or movement outside the cards for keep or replace.
 6. Lip-sync audio is gated to the card spans before it's sent to an engine.
 
 ## Audio and timing

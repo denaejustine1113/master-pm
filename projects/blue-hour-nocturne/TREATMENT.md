@@ -10,7 +10,7 @@ Inputs: master WAV + beat grid (123 BPM, bar = 1.95 s, first downbeat 0.21 s), w
 
 This is a conceptual blend, not a literal one. "let it loop" becomes the **city as a recording on repeat** (echo trails, things repeating on the beat). "whole block look elastic" becomes **space that stretches**. She's the one calm, constant thing moving through it.
 
-**Why this concept fits your rules:** about **two-thirds of the song (~120 of 176 s) has no words**, so per your rule it's B-roll or faceless. A plain performance video would be mostly filler. This concept makes **the city a co-star**, so the B-roll stretches *are* the story (the loop and the stretching happen to the city), not cutaways.
+**Why this concept fits your rules:** about **two-thirds of the song (~120 of 176 s) has no words**, so her lips stay still for most of the video (rule refined later: she can be on screen in those stretches, close-ups included, as long as her lips only move on the cards). A plain performance video would be mostly filler. This concept makes **the city a co-star**, so the B-roll stretches *are* the story (the loop and the stretching happen to the city), not cutaways.
 
 ## Rain arc (director addition)
 

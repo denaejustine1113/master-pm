@@ -387,19 +387,23 @@ def test_lipsync_gate_prompt_and_qc():
     assert out[0, 500] == 1 and out[0, 1500] == 0 and out[0, 2500] == 1 and out[0, 3500] == 0
     assert mouth_directive(ws, 11.1, 11.9).startswith("mouth closed")
     assert mouth_directive(ws, 10.1, 10.9) is None
-    # coverage: no-word stretch >= half a bar becomes B-roll; shorter stays on her
+    # coverage: she may stay on screen through no-word stretches; lips still there
     cov = plan_coverage(ws, 10.0, 13.0)
-    assert cov.plan == "split" and [k for *_, k in cov.segments] == ["her", "broll", "her"]
-    assert plan_coverage(ws, 11.1, 11.9).plan == "broll"
-    short = [Window(10.0, 11.0, "word"), Window(11.0, 11.5, "no_word"), Window(11.5, 13.0, "word")]
-    assert plan_coverage(short, 10.0, 13.0).plan == "performance"
+    assert cov.plan == "mixed" and [k for *_, k in cov.segments] == ["sing", "still", "sing"]
+    assert cov.directive and "closed between words" in cov.directive
+    nw = plan_coverage(ws, 11.1, 11.9)
+    assert nw.plan == "no_words" and nw.directive.startswith("mouth closed")
+    assert plan_coverage(ws, 10.1, 10.9).plan == "performance"
     # QC: open mouth in the no-word gap -> director review, faceless frames pass
     series = [0.2] * 10 + [0.0] * 10 + [0.2] * 10
     assert mouth_check(series, ws, 10.0, fps=10).status == "pass"
     series[13] = series[14] = series[15] = 0.3
     r = mouth_check(series, ws, 10.0, fps=10)
-    assert r.status == "review" and r.flagged_frames == [13, 14, 15]
+    assert r.status == "review" and r.flagged_frames == [13, 14, 15, 16]  # 16: lips snapping shut is movement
     assert mouth_check([None] * 30, ws, 10.0, fps=10).status == "pass"
+    # small but repeated lip movement in the gap (never wide open) is caught too
+    wobble = [0.2] * 10 + [0.0, 0.03] * 5 + [0.2] * 10
+    assert mouth_check(wobble, ws, 10.0, fps=10).status == "review"
 
 
 def test_shotcaller_import_with_timemap(tmp_path):
