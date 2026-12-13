@@ -35,7 +35,7 @@ The stop at 2:30 is part of "the loop lets her go": the storm and the loop end t
 | **Neon flicker on the beat** | The city keeping time | Hook B-roll. Pulses on kick/snare. Signs unreadable. |
 | **Rain ripples on the kick** | Same | Puddle and asphalt inserts |
 | **Stretch** (elastic time-remap, lens warp, step-printing) | "elastic" | Starts small in Verse 2, peaks in 1:51–2:30 |
-| **The hood** | Closed vs. open | **Up** through Verse 1 and the first hooks. **Comes down at 1:20** (Verse 2), her one character beat. Up again for the outro. |
+| **The hood** | Closed vs. open | **Up** through Verse 1 and the first hooks. **Comes down at 1:20** (Verse 2), her one character beat. Up again in the downpour. **Pushed back at the very end** when the rain stops. |
 
 ## Section map
 
@@ -55,7 +55,7 @@ The stop at 2:30 is part of "the loop lets her go": the storm and the loop end t
 | 1:43–1:49 | (no words) | No | B-roll | A stretched street from above |
 | 1:49–1:51 | "whole block look elastic" | Yes | **Her: lip-sync close-up** | Same framing as 1:41 so it rhymes. Stronger stretch in the background. |
 | 1:51–2:30 | Peak (vocal textures, no words) | No | **Faceless + abstract B-roll** | **The city goes fully elastic:** streets folding, reflections stretching, maximum echo trails on silhouettes and boots. Fastest cutting here (1–2 bars). Peak energy is around 2:23–2:38. |
-| 2:30–2:56 | Breakdown + instrumental outro | No | **B-roll** | **The loop lets her go:** a backlit silhouette (hood up again) walks out of the alley. Then the rain has stopped; the street is empty, the neon signs switch off one by one on the beat, and the last puddle goes still. Final frame: the empty wet street, back to the opening shot. |
+| 2:30–2:56 | Breakdown + instrumental outro | No | **Her from behind (faceless) + B-roll** | **The echoes let go of her.** The rain stops. She walks away down the wet street, seen from behind, with the ghost copies still trailing her. On the beat, one at a time, the echoes stop following and fade out, matching the neon switching off. By the last bar only she remains. She pushes her hood back now that the rain has stopped and keeps walking. **Final frame:** the still puddle in the foreground with her reflection walking away in it as the last neon sign clicks off. She is in the very last shot. |
 
 ## Locations (5)
 
@@ -84,4 +84,4 @@ Lip-sync only inside word windows. Close-ups are saved for anchors: "gone in the
 ---
 
 ### Approved
-Concept, Verse 2 car backseat, and hood-down at 1:20 approved. Rain arc added by director.
+Concept, Verse 2 car backseat, and hood-down at 1:20 approved. Rain arc added by director. Director rule: she must be seen at the very end (echoes-let-go ending; fallback: simple walk-away in clear air, hood down).
