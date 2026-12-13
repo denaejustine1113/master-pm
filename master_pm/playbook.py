@@ -20,7 +20,7 @@ MUSIC_VIDEO_TEMPLATE = """\
 parallel:
   - intake: 5-stem separation | htdemucs; print 100% dry lead vocal for lip-sync
   - intake: MIR extraction | BPM, downbeats, sections, spectral-flux onsets, energy curve
-  - intake: Lyric forced alignment | WhisperX word/phoneme timestamps on dry vocal
+  - intake: Import ShotCaller cards | Card time spans = word windows (primary for lip-sync); see docs/DIRECTOR_RULES.md
 - showrunner: Treatment via conceptual blending | Global visual spine + section motifs; never literal lyric-to-video
 - director: Review treatment | Approve spine, motifs, mood refs [approve]
 - continuity: Lock Visual Bible | Turnarounds, wardrobe, Kelvin lighting token, seed registry, banned list, asymmetric QC marker
