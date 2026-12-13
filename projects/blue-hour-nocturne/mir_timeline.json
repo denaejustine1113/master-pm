@@ -536,8 +536,9 @@
   171.897
  ],
  "vocal_stem": {
-  "source": "Suno vocal stem (director upload), aligned to master by 254 samples (5.29 ms)",
+  "source": "Suno vocal stem v2 (director upload 2026-12-13), sample-aligned to master WAV (0 ms offset)",
   "files": [
+   "stems/vocals_suno_v2.wav",
    "stems/vocals_suno_aligned.wav",
    "stems/instrumental_suno_derived.wav"
   ],
@@ -582,5 +583,10 @@
    ]
   ],
   "phrases_note": "Energy-based phrase detection on the clean stem. Word-level timing still needs forced alignment."
+ },
+ "timeline_versions": {
+  "master": "Suno WAV download (all WAV files and both vocal stems agree)",
+  "draft_mp4_audio": "different timing: -0.53 s through 1:20, drifting to +0.09 s by the end; suspected Suno MP3 render",
+  "shotcaller_cards": "currently timed on the draft-MP4 version; converted via timemap_draftmp4_to_master.json until re-saved against the WAV"
  }
 }
