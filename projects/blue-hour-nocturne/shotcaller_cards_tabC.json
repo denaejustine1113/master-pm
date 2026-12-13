@@ -1,0 +1,108 @@
+{
+  "kind": "shotcaller.cards",
+  "v": 1,
+  "savedAt": "2026-12-13T08:22:57.889Z",
+  "song": "Blue Hour Nocturne",
+  "artist": "",
+  "duration": 176,
+  "bpm": 123,
+  "listName": "Tab C",
+  "cards": [
+    {
+      "start": 17.741,
+      "end": 25.698,
+      "kind": "Lyrical",
+      "title": "Verse 1",
+      "lyrics": "floatin’ past the bus stop,\nhoodie got the rain off\n",
+      "moodNotes": "",
+      "shotType": "",
+      "movement": "",
+      "w0": 8,
+      "w1": 17
+    },
+    {
+      "start": 25.698,
+      "end": 33,
+      "kind": "Lyrical",
+      "title": "Verse 1",
+      "lyrics": "I still let the day talk\ngone in the blue glow",
+      "moodNotes": "",
+      "shotType": "",
+      "movement": "",
+      "w0": 18,
+      "w1": 28
+    },
+    {
+      "start": 33,
+      "end": 42.65,
+      "kind": "Lyrical",
+      "title": "Verse 1",
+      "lyrics": "half a tank, same beat,\nlet it loop till the crew go\nlet it loop till the crew go\nlet",
+      "moodNotes": "",
+      "shotType": "",
+      "movement": "",
+      "w0": 29,
+      "w1": 48
+    },
+    {
+      "start": 42.65,
+      "end": 49.57,
+      "kind": "Lyrical",
+      "title": "Verse 1 ",
+      "lyrics": "it loop till the crew go\ntill the crew go\nooh, uh\nooh, uh\nooh, uh\nooh, uh\ntill the crew go",
+      "moodNotes": "",
+      "shotType": "",
+      "movement": "",
+      "w0": 49,
+      "w1": 70
+    },
+    {
+      "start": 80.18,
+      "end": 88.2,
+      "kind": "Lyrical",
+      "title": "Verse 2",
+      "lyrics": "vibes in the backseat,\nbass got the cup shakes\ntryna keep the rough made\nhum through the static",
+      "moodNotes": "",
+      "shotType": "",
+      "movement": "",
+      "w0": 79,
+      "w1": 96
+    },
+    {
+      "start": 88.2,
+      "end": 96.25,
+      "kind": "Lyrical",
+      "title": "Verse 2",
+      "lyrics": "moon in the sky view\nwhole block look elastic\nwhole block look elastic\nwhole block look elastic",
+      "moodNotes": "",
+      "shotType": "",
+      "movement": "",
+      "w0": 97,
+      "w1": 113
+    },
+    {
+      "start": 101.27,
+      "end": 103.595,
+      "kind": "Lyrical",
+      "title": "Verse 2",
+      "lyrics": "whole block look elastic",
+      "moodNotes": "",
+      "shotType": "",
+      "movement": "",
+      "w0": 110,
+      "w1": 113
+    },
+    {
+      "start": 109.151,
+      "end": 111.443,
+      "kind": "Lyrical",
+      "title": "Verse 2",
+      "lyrics": "whole block look elastic",
+      "moodNotes": "",
+      "shotType": "",
+      "movement": "",
+      "w0": 106,
+      "w1": 109
+    }
+  ]
+}
