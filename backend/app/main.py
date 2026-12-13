@@ -90,6 +90,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def _single_writer(request: Request, call_next):  # noqa: ANN202
         if request.url.path.endswith("/events"):           # long-lived SSE stream never holds the lock
             return await _guarded(request, call_next, False)
+        if not db.global_lock:                             # Postgres: row and advisory locks instead
+            return await _guarded(request, call_next, True)
         await anyio.to_thread.run_sync(WRITE_LOCK.acquire)
         try:
             return await _guarded(request, call_next, True)

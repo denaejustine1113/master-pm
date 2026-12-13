@@ -17,7 +17,7 @@ import os
 import sys
 from typing import Any
 
-from .base import ToolSpec, env_values, strip_internal
+from .base import ToolSpec, env_values, require_permit, strip_internal
 
 DEFAULT_TIMEOUT_S = 120.0
 
@@ -106,4 +106,5 @@ class MCPAdapter:
         return {"data": data, "text": texts, "other_content": [b.type for b in r.content if b.type != "text"]}
 
     def run(self, tool: ToolSpec, params: dict[str, Any]) -> dict[str, Any]:
+        require_permit(tool)
         return _run(asyncio.wait_for(self._call(tool.name, strip_internal(params)), self.timeout))

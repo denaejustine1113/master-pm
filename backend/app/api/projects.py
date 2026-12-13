@@ -46,6 +46,14 @@ class TurnIn(BaseModel):
     message: str = ""
 
 
+def _newest_turns(s: Session, project_id: str):
+    """Newest first. Turns carry microsecond timestamps; SQLite rowid breaks ties in rows written before that."""
+    q = select(Turn).where(Turn.project_id == project_id)
+    if s.get_bind().dialect.name == "sqlite":
+        return q.order_by(Turn.at.desc(), literal_column("turn.rowid").desc())
+    return q.order_by(Turn.at.desc(), Turn.id.desc())
+
+
 def _project_out(p: Project) -> dict[str, Any]:
     return p.model_dump(mode="json")
 
@@ -89,7 +97,7 @@ def overview(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
     finds = s.exec(select(Finding).where(Finding.project_id == p.id)).all()
     acts = s.exec(select(Action).where(Action.project_id == p.id)).all()
     assets = s.exec(select(Asset).where(Asset.project_id == p.id)).all()
-    last = s.exec(select(Turn).where(Turn.project_id == p.id).order_by(Turn.at.desc(), literal_column("turn.rowid").desc())).first()
+    last = s.exec(_newest_turns(s, p.id)).first()
     gates = gates_svc.evaluate(s, p, spec)
     return {
         "project": _project_out(p),
@@ -136,7 +144,7 @@ def brain_set(project_id: str, body: BrainIn, s: Session = Depends(session)) -> 
 @router.get("/{project_id}/turns", response_model=list[S.Turn])
 def list_turns(project_id: str, limit: int = 20, s: Session = Depends(session)) -> list[dict[str, Any]]:
     svc.get(s, project_id)
-    rows = s.exec(select(Turn).where(Turn.project_id == project_id).order_by(Turn.at.desc(), literal_column("turn.rowid").desc()).limit(limit)).all()
+    rows = s.exec(_newest_turns(s, project_id).limit(limit)).all()
     return [{"turn_id": t.id, "at": t.at.isoformat(), "user_message": t.user_message, **t.response} for t in rows]
 
 

@@ -92,7 +92,7 @@ Every status shows **icon + text**, never color alone.
 | | READY | blue | arrow-right | Ready |
 | | NOT_READY | amber | clock | Not ready |
 | | BLOCKED | grey | lock | Blocked |
-| Action | awaiting_approval | blue | clock | |
+| Action | pending_approval | blue | clock | label "pending approval" (renamed from awaiting_approval in phase A) |
 | | auto_approved | teal | check | |
 | | approved | indigo | check | |
 | | executing | blue | spinner | |
@@ -241,11 +241,11 @@ Older turns collapse to "Turn N · milestone · summary · decided".
 
 ```
 blocked ──────────────────────────────── (no YES possible; show blocked_reasons in red, plain words)
-awaiting_approval ──YES──► approved ──Execute──► executing ──► succeeded | failed
+pending_approval ──YES──► approved ──Execute──► executing ──► succeeded | failed
         │                     │
         │                     └─ expires_at passes ──► expired ("Ask for a new YES")
         ├─ Reject (reason required) ──► rejected
-        └─ Revise (new params) ──► this card: superseded · new card: awaiting_approval
+        └─ Revise (new params) ──► this card: superseded · new card: pending_approval
 ```
 
 - **Header:** tool (mono), side-effect chip, status chip, connector name/kind/purpose, action id.

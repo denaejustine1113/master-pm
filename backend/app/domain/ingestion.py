@@ -127,7 +127,7 @@ def ingest(s: Session, home: Path, project: Project, spec: PackSpec, filename: s
     if dup:
         return dup, False
     name = _safe_name(filename)
-    rel = f"documents/{digest[:8]}_{name}"
+    rel = f"docs/{digest[:8]}_{name}"
     path = project_dir(home, project.id) / rel
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
@@ -147,8 +147,9 @@ def ingest(s: Session, home: Path, project: Project, spec: PackSpec, filename: s
         ch = Chunk(document_id=doc.id, project_id=project.id, ordinal=i, text=c)
         s.add(ch)
         s.flush()
-        s.connection().execute(sql("INSERT INTO chunk_fts(text, chunk_id, project_id, document_id) "
-                                   "VALUES (:t, :c, :p, :d)"), {"t": c, "c": ch.id, "p": project.id, "d": doc.id})
+        if _dialect(s) == "sqlite":          # Postgres indexes chunk.tsv automatically (generated column)
+            s.connection().execute(sql("INSERT INTO chunk_fts(text, chunk_id, project_id, document_id) "
+                                       "VALUES (:t, :c, :p, :d)"), {"t": c, "c": ch.id, "p": project.id, "d": doc.id})
     audit.record(s, project.id, actor, "document.ingested",
                  {"document_id": doc.id, "filename": filename, "role": role, "status": doc.status})
     s.commit()
@@ -177,11 +178,27 @@ def search(s: Session, project_id: str, q: str, limit: int = 20) -> list[dict[st
     terms = re.findall(r"[A-Za-z0-9]+", q)
     if not terms:
         return []
-    match = " ".join(f'"{t}"' for t in terms)
-    rows = s.connection().execute(sql(
-        "SELECT chunk_id, document_id, snippet(chunk_fts, 0, '[', ']', ' ... ', 18) AS snip, bm25(chunk_fts) AS score "
-        "FROM chunk_fts WHERE chunk_fts MATCH :m AND project_id = :p ORDER BY score LIMIT :n"),
-        {"m": match, "p": project_id, "n": limit}).all()
+    if _dialect(s) == "postgresql":
+        # Same semantics as FTS5 here: every term must match (AND), English stemming, best first.
+        rows = s.connection().execute(sql(
+            "SELECT id AS chunk_id, document_id, "
+            "ts_headline('english', text, q, 'StartSel=[, StopSel=], MaxWords=18, MinWords=6, "
+            "MaxFragments=2, FragmentDelimiter=\" ... \"') AS snip, ts_rank_cd(tsv, q) AS score "
+            "FROM chunk, plainto_tsquery('english', :m) AS q "
+            "WHERE project_id = :p AND tsv @@ q ORDER BY score DESC, id LIMIT :n"),
+            {"m": " ".join(terms), "p": project_id, "n": limit}).all()
+        scores = [round(float(r.score), 4) for r in rows]
+    else:
+        match = " ".join(f'"{t}"' for t in terms)
+        rows = s.connection().execute(sql(
+            "SELECT chunk_id, document_id, snippet(chunk_fts, 0, '[', ']', ' ... ', 18) AS snip, bm25(chunk_fts) AS score "
+            "FROM chunk_fts WHERE chunk_fts MATCH :m AND project_id = :p ORDER BY score LIMIT :n"),
+            {"m": match, "p": project_id, "n": limit}).all()
+        scores = [round(-r.score, 4) for r in rows]
     names = {d.id: d.filename for d in s.exec(select(Document).where(Document.project_id == project_id))}
     return [{"chunk_id": r.chunk_id, "document_id": r.document_id, "filename": names.get(r.document_id, ""),
-             "snippet": r.snip, "score": round(-r.score, 4)} for r in rows]
+             "snippet": r.snip, "score": sc} for r, sc in zip(rows, scores)]
+
+
+def _dialect(s: Session) -> str:
+    return s.get_bind().dialect.name

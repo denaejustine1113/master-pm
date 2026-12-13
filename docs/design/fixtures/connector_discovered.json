@@ -1,7 +1,7 @@
 {
   "connector": {
     "kind": "mcp",
-    "id": "con_77661e35d69d",
+    "id": "con_656941795b1b",
     "manifest": {
       "tools": [
         {
@@ -124,7 +124,7 @@
       ]
     },
     "approval_policy": "manual",
-    "created_at": "2026-12-13T20:05:58Z",
+    "created_at": "2026-12-13T22:34:49Z",
     "project_id": "aurora-launch",
     "name": "Local tools (stdio MCP)",
     "purpose": "knowledge",

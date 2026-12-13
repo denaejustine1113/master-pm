@@ -11,8 +11,11 @@ target_metadata = SQLModel.metadata
 
 
 def include_object(obj, name, type_, reflected, compare_to):  # noqa: ANN001
-    """SQLite FTS5 shadow tables are managed by hand-written migrations; never autogenerate them."""
-    return not (type_ == "table" and name and name.startswith("chunk_fts"))
+    """Full-text objects (SQLite FTS5 tables, the Postgres chunk.tsv column and its index) are managed by
+    hand-written migrations; never autogenerate them."""
+    if type_ == "table" and name and name.startswith("chunk_fts"):
+        return False
+    return not (name in ("tsv", "ix_chunk_tsv"))
 
 
 def run_migrations_offline() -> None:

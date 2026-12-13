@@ -2,7 +2,7 @@
   "connectors": [
     {
       "kind": "dryrun",
-      "id": "con_bee41a3f09fe",
+      "id": "con_2390edee033b",
       "manifest": {
         "tools": [
           {
@@ -45,7 +45,7 @@
         ]
       },
       "approval_policy": "manual",
-      "created_at": "2026-12-13T20:05:58Z",
+      "created_at": "2026-12-13T22:34:49Z",
       "project_id": "aurora-launch",
       "name": "dry-run",
       "purpose": "other",
@@ -61,7 +61,7 @@
     },
     {
       "kind": "http",
-      "id": "con_3584091c02e9",
+      "id": "con_7ac04cc1dc9b",
       "manifest": {
         "tools": [
           {
@@ -111,7 +111,7 @@
         ]
       },
       "approval_policy": "manual",
-      "created_at": "2026-12-13T20:05:58Z",
+      "created_at": "2026-12-13T22:34:49Z",
       "project_id": "aurora-launch",
       "name": "Video API (HTTP)",
       "purpose": "generation",
@@ -130,12 +130,12 @@
     },
     {
       "kind": "mcp",
-      "id": "con_e3dd104e79d5",
+      "id": "con_443d08a653f5",
       "manifest": {
         "tools": []
       },
       "approval_policy": "manual",
-      "created_at": "2026-12-13T20:05:58Z",
+      "created_at": "2026-12-13T22:34:49Z",
       "project_id": "aurora-launch",
       "name": "Tracker (remote MCP)",
       "purpose": "tracking",
@@ -152,7 +152,7 @@
     },
     {
       "kind": "mcp",
-      "id": "con_77661e35d69d",
+      "id": "con_656941795b1b",
       "manifest": {
         "tools": [
           {
@@ -275,7 +275,7 @@
         ]
       },
       "approval_policy": "manual",
-      "created_at": "2026-12-13T20:05:58Z",
+      "created_at": "2026-12-13T22:34:49Z",
       "project_id": "aurora-launch",
       "name": "Local tools (stdio MCP)",
       "purpose": "knowledge",

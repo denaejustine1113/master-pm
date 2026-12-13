@@ -1,136 +1,136 @@
 [
   {
-    "id": "fnd_0b3eeec7a9d9",
+    "id": "fnd_dd6152bff435",
     "text": "Always keep the brand palette.",
     "source_doc_ids": [
-      "doc_424502ac5c94"
+      "doc_40d4037d5797"
     ],
     "resolution": "",
-    "updated_at": "2026-12-13T20:06:00Z",
+    "updated_at": "2026-12-13T22:34:52Z",
     "kind": "constraint",
     "project_id": "brain-demo",
     "detail": {},
     "status": "open",
-    "created_at": "2026-12-13T20:06:00Z"
+    "created_at": "2026-12-13T22:34:52Z"
   },
   {
-    "id": "fnd_49862d71aeec",
+    "id": "fnd_c5feedbaf41f",
     "text": "We must never publish without a human review.",
     "source_doc_ids": [
-      "doc_424502ac5c94"
+      "doc_40d4037d5797"
     ],
     "resolution": "",
-    "updated_at": "2026-12-13T20:06:00Z",
+    "updated_at": "2026-12-13T22:34:52Z",
     "kind": "constraint",
     "project_id": "brain-demo",
     "detail": {},
     "status": "open",
-    "created_at": "2026-12-13T20:06:00Z"
+    "created_at": "2026-12-13T22:34:52Z"
   },
   {
-    "id": "fnd_4389065a439e",
+    "id": "fnd_1d3bbc26b8da",
     "text": "Budget amount: documents disagree (2500, 3200)",
     "source_doc_ids": [
-      "doc_424502ac5c94",
-      "doc_660303040b85"
+      "doc_40d4037d5797",
+      "doc_daa67f12e2e3"
     ],
     "resolution": "",
-    "updated_at": "2026-12-13T20:06:00Z",
+    "updated_at": "2026-12-13T22:34:52Z",
     "kind": "contradiction",
     "project_id": "brain-demo",
     "detail": {
       "topic": "Budget amount",
       "values": {
-        "doc_424502ac5c94": [
+        "doc_40d4037d5797": [
           "2500"
         ],
-        "doc_660303040b85": [
+        "doc_daa67f12e2e3": [
           "3200"
         ]
       }
     },
     "status": "open",
-    "created_at": "2026-12-13T20:06:00Z"
+    "created_at": "2026-12-13T22:34:52Z"
   },
   {
-    "id": "fnd_8466784f450f",
+    "id": "fnd_72d5740c25a6",
     "text": "Generation budget: documents disagree (2500, 3200)",
     "source_doc_ids": [
-      "doc_424502ac5c94",
-      "doc_660303040b85"
+      "doc_40d4037d5797",
+      "doc_daa67f12e2e3"
     ],
     "resolution": "",
-    "updated_at": "2026-12-13T20:06:00Z",
+    "updated_at": "2026-12-13T22:34:52Z",
     "kind": "contradiction",
     "project_id": "brain-demo",
     "detail": {
       "source": "brain",
       "topic": "Generation budget",
       "values": {
-        "doc_424502ac5c94": [
+        "doc_40d4037d5797": [
           "2500"
         ],
-        "doc_660303040b85": [
+        "doc_daa67f12e2e3": [
           "3200"
         ]
       },
       "quotes": {
-        "doc_424502ac5c94": "The budget is $2500 for generation work.",
-        "doc_660303040b85": "The total budget is $3200 including assembly."
+        "doc_40d4037d5797": "The budget is $2500 for generation work.",
+        "doc_daa67f12e2e3": "The total budget is $3200 including assembly."
       },
       "why": "The ceiling decides how many pilot shots can run."
     },
     "status": "open",
-    "created_at": "2026-12-13T20:06:00Z"
+    "created_at": "2026-12-13T22:34:52Z"
   },
   {
-    "id": "fnd_28066bb20888",
+    "id": "fnd_c075456ccbfa",
     "text": "The goal is a 45-second launch film for the Aurora headphones.",
     "source_doc_ids": [
-      "doc_424502ac5c94"
+      "doc_40d4037d5797"
     ],
     "resolution": "",
-    "updated_at": "2026-12-13T20:06:00Z",
+    "updated_at": "2026-12-13T22:34:52Z",
     "kind": "goal",
     "project_id": "brain-demo",
     "detail": {},
     "status": "open",
-    "created_at": "2026-12-13T20:06:00Z"
+    "created_at": "2026-12-13T22:34:52Z"
   },
   {
-    "id": "fnd_b5efcc1ee122",
+    "id": "fnd_fa4fdcc6e99f",
     "text": "Success criteria in the project brief",
     "source_doc_ids": [],
     "resolution": "",
-    "updated_at": "2026-12-13T20:06:00Z",
+    "updated_at": "2026-12-13T22:34:52Z",
     "kind": "missing_input",
     "project_id": "brain-demo",
     "detail": {
       "key": "success_criteria"
     },
     "status": "open",
-    "created_at": "2026-12-13T20:06:00Z"
+    "created_at": "2026-12-13T22:34:52Z"
   },
   {
-    "id": "fnd_baeb79c12ad8",
+    "id": "fnd_9992408085f6",
     "text": "Budget ceiling (paid actions stay blocked until it is set)",
     "source_doc_ids": [],
     "resolution": "",
-    "updated_at": "2026-12-13T20:06:00Z",
+    "updated_at": "2026-12-13T22:34:52Z",
     "kind": "missing_input",
     "project_id": "brain-demo",
     "detail": {
       "key": "budget"
     },
     "status": "open",
-    "created_at": "2026-12-13T20:06:00Z"
+    "created_at": "2026-12-13T22:34:52Z"
   },
   {
-    "id": "fnd_5b0e9ecd8886",
+    "id": "fnd_2bd46f3b3a5d",
     "text": "Voice-over script",
     "source_doc_ids": [],
     "resolution": "",
-    "updated_at": "2026-12-13T20:06:00Z",
+    "updated_at": "2026-12-13T22:34:52Z",
     "kind": "missing_input",
     "project_id": "brain-demo",
     "detail": {
@@ -138,79 +138,79 @@
       "why": "The 45-second cut needs timed narration."
     },
     "status": "open",
-    "created_at": "2026-12-13T20:06:00Z"
+    "created_at": "2026-12-13T22:34:52Z"
   },
   {
-    "id": "fnd_130ea6fb7442",
+    "id": "fnd_b0742ae177bf",
     "text": "Who signs off on brand review before anything is published?",
     "source_doc_ids": [],
     "resolution": "",
-    "updated_at": "2026-12-13T20:06:00Z",
+    "updated_at": "2026-12-13T22:34:52Z",
     "kind": "question",
     "project_id": "brain-demo",
     "detail": {
       "source": "brain"
     },
     "status": "open",
-    "created_at": "2026-12-13T20:06:00Z"
+    "created_at": "2026-12-13T22:34:52Z"
   },
   {
-    "id": "fnd_b22fe2f2ff2a",
+    "id": "fnd_45b4d7a63bcc",
     "text": "Generation retries could exhaust the budget before assembly is paid for.",
     "source_doc_ids": [
-      "doc_424502ac5c94",
-      "doc_660303040b85"
+      "doc_40d4037d5797",
+      "doc_daa67f12e2e3"
     ],
     "resolution": "",
-    "updated_at": "2026-12-13T20:06:00Z",
+    "updated_at": "2026-12-13T22:34:52Z",
     "kind": "risk",
     "project_id": "brain-demo",
     "detail": {
       "source": "brain"
     },
     "status": "open",
-    "created_at": "2026-12-13T20:06:00Z"
+    "created_at": "2026-12-13T22:34:52Z"
   },
   {
-    "id": "fnd_81eea7dbd09d",
+    "id": "fnd_d6226b6f6529",
     "text": "Linear",
     "source_doc_ids": [
-      "doc_28bfed251991"
+      "doc_7288a5c6dc4a"
     ],
     "resolution": "",
-    "updated_at": "2026-12-13T20:06:00Z",
+    "updated_at": "2026-12-13T22:34:52Z",
     "kind": "tool",
     "project_id": "brain-demo",
     "detail": {},
     "status": "open",
-    "created_at": "2026-12-13T20:06:00Z"
+    "created_at": "2026-12-13T22:34:52Z"
   },
   {
-    "id": "fnd_efa24f7f45c2",
+    "id": "fnd_4c6ddd54352b",
     "text": "Shotstack",
     "source_doc_ids": [
-      "doc_28bfed251991"
+      "doc_7288a5c6dc4a"
     ],
     "resolution": "",
-    "updated_at": "2026-12-13T20:06:00Z",
+    "updated_at": "2026-12-13T22:34:52Z",
     "kind": "tool",
     "project_id": "brain-demo",
     "detail": {},
     "status": "open",
-    "created_at": "2026-12-13T20:06:00Z"
+    "created_at": "2026-12-13T22:34:52Z"
   },
   {
-    "id": "fnd_6988c825975c",
+    "id": "fnd_2f1926d13696",
     "text": "fal.ai",
     "source_doc_ids": [
-      "doc_28bfed251991"
+      "doc_7288a5c6dc4a"
     ],
     "resolution": "",
-    "updated_at": "2026-12-13T20:06:00Z",
+    "updated_at": "2026-12-13T22:34:52Z",
     "kind": "tool",
     "project_id": "brain-demo",
     "detail": {},
     "status": "open",
-    "created_at": "2026-12-13T20:06:00Z"
+    "created_at": "2026-12-13T22:34:52Z"
   }
 ]

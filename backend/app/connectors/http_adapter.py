@@ -12,7 +12,7 @@ from typing import Any, Callable
 
 import httpx
 
-from .base import ToolSpec, env_values, strip_internal
+from .base import ToolSpec, env_values, require_permit, strip_internal
 
 MAX_TEXT = 200_000
 # Tests inject an httpx transport here (e.g. httpx.MockTransport); None = real network.
@@ -29,6 +29,7 @@ class HTTPAdapter:
         self.timeout = float(config.get("timeout_s", 60))
 
     def run(self, tool: ToolSpec, params: dict[str, Any]) -> dict[str, Any]:
+        require_permit(tool)
         if tool.http is None:
             raise RuntimeError(f"Tool {tool.name} has no http call definition.")
         p = strip_internal(params)

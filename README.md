@@ -23,12 +23,44 @@ python -m app.cli create-owner --username <you>    # once: the single owner acco
 uvicorn app.main:create_app --factory --reload
 ```
 
-Every route except `/api/health` and sign-in needs the owner's session. Run the UI from `frontend/` (`npm install && npm run dev`, or `npm run dev:mock` without a backend; mock sign-in is `owner` / `fixture-only password`) and sign in there; the API docs at http://localhost:8000/docs then work in the same browser. See [frontend/README.md](frontend/README.md). Data goes to `./workspaces` (override with `PM_HOME`).
+Every route except `/api/health` and sign-in needs the owner's session.
+
+### Postgres (the deployment database)
+
+SQLite is the zero-setup default. To run on Postgres in Docker instead:
+
+```bash
+cp .env.example .env
+```
+
+Set `POSTGRES_PASSWORD` in `.env` and use the same password inside `PM_DB_URL`. Then:
+
+```bash
+docker compose up -d db
+```
+
+```bash
+cd backend && export PM_DB_URL="$(grep '^PM_DB_URL=' ../.env | cut -d= -f2-)" && python -m app.cli create-owner --username <you>
+```
+
+```bash
+cd backend && export PM_DB_URL="$(grep '^PM_DB_URL=' ../.env | cut -d= -f2-)" && uvicorn app.main:create_app --factory --reload
+```
+
+Moving existing data: `scripts/migrate_layout.py` (files into `projects/<id>/docs/`, dry run unless `--apply`) and
+`scripts/migrate_sqlite_to_pg.py --from sqlite:///…/pm.db --to <PM_DB_URL>` (verifies counts and the audit chain).
+Host paths, networking and the GPU worker stay as placeholders in `.env` until the server is confirmed. Run the UI from `frontend/` (`npm install && npm run dev`, or `npm run dev:mock` without a backend; mock sign-in is `owner` / `fixture-only password`) and sign in there; the API docs at http://localhost:8000/docs then work in the same browser. See [frontend/README.md](frontend/README.md). Data goes to `./workspaces` (override with `PM_HOME`).
 
 ## Test
 
 ```bash
 cd backend && python -m pytest -q
+```
+
+The same suite against Postgres (each test gets a fresh database on the Compose server):
+
+```bash
+cd backend && PM_TEST_PG_URL="$(grep '^PM_DB_URL=' ../.env | cut -d= -f2-)" python -m pytest -q
 ```
 
 ## Regenerate the design contract

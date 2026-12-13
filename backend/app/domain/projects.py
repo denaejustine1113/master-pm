@@ -33,7 +33,9 @@ def slugify(name: str) -> str:
 
 
 def project_dir(home: Path, project_id: str) -> Path:
-    return home / project_id
+    """<data>/projects/<project_id>/ with docs/, assets/, state/, actions/ and staging/ inside.
+    In Docker, home is the mounted PM_DATA_DIR (/data). scripts/migrate_layout.py moves older workspaces."""
+    return home / "projects" / project_id
 
 
 def get(s: Session, project_id: str) -> Project:
@@ -85,7 +87,7 @@ def create(s: Session, home: Path, name: str, description: str = "", packs: list
     s.add(p)
     s.flush()
     root = project_dir(home, pid)
-    for sub in ("documents", "state", "assets"):
+    for sub in ("docs", "state", "assets"):
         (root / sub).mkdir(parents=True, exist_ok=True)
     _init_pack_state(s, p, spec, home)
     s.add(Connector(project_id=pid, name="dry-run", kind="dryrun", purpose="other", manifest=DRY_RUN_MANIFEST,

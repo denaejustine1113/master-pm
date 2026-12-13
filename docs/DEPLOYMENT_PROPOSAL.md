@@ -1,6 +1,7 @@
 # Architecture proposal v2: self-hosted deployment, single owner, Postgres
 
-Status: **approved. Phase A (single-owner sign-in, attribution, `/api/approvals`) is built; phases B–E are not.**
+Status: **approved. Phases A (single-owner sign-in, attribution, `/api/approvals`) and B (Postgres, row locks,
+guard boundary, data migrations, Compose database) are built; phases C–E are not.**
 Amended after review: one owner account (the director). The server owner handles hosting only and gets no
 account; if one is ever needed for troubleshooting it is read-only (the middleware already refuses its writes).
 It extends `docs/ARCHITECTURE.md`. Once approved, these sections get folded into that file.
@@ -55,28 +56,32 @@ Node's real advantage is one language across frontend and backend. That isn't wo
   - The current no-Docker mode: SQLite, `npm run dev`, kept for speed and for the test suite.
   - A `compose.dev.yml` override bind-mounts source for hot reload.
 
-## 3. Database and concurrency
+## 3. Database and concurrency (built in phase B)
 
-**Postgres 16 is the Compose default. SQLite (WAL) stays** for no-Docker dev and fast tests.
+**Postgres 16 is the deployment database (`PM_DB_URL`). SQLite (WAL) stays** for no-Docker dev and fast tests.
 
-- **Remove the global request lock under Postgres.** Every request gets its own transaction. Correctness moves to the places that need it:
-  - **Approval consumption** uses `SELECT … FOR UPDATE` on the action and approval rows. If Execute is clicked twice at once (two tabs, a double click), exactly one runs; the other gets a 409 in plain words.
-  - **State documents** already use optimistic versions (`base_version` → 409 on conflict).
-  - **The audit hash chain** must stay strictly ordered, so appends take `pg_advisory_xact_lock(<audit>)`. That's one short lock instead of a global one.
-  - **No network call inside a transaction.** LLM calls, MCP/HTTP connector calls and ffmpeg runs happen between commits:
-    1. Mark the action as executing and commit.
-    2. Make the call.
-    3. Record the result and commit.
-
-    `execute` already works this way; turn and kickoff brain calls get the same treatment.
-- **Search** sits behind one interface:
-  - FTS5 `bm25` on SQLite.
-  - `tsvector` + GIN index, `websearch_to_tsquery`, `ts_rank_cd` and `ts_headline` on Postgres.
-- **Migrations** stay in Alembic. Only the search objects branch per dialect.
-- **JSON columns** become JSONB on Postgres.
-- **Tests** run on both: the full suite on SQLite in CI, plus a `test` Compose profile that runs it against Postgres.
-- **Data move:** a one-shot `scripts/migrate_sqlite_to_pg.py` copies rows in order and re-verifies the audit chain afterwards.
-- **Interim fix:** SQLite mode also narrows the lock to write transactions only (`busy_timeout`, WAL). Reads stop queuing even before Postgres lands.
+- **No global request lock under Postgres.** Correctness lives where it is needed (`app/domain/locks.py`):
+  - **The project row** is locked (`SELECT … FOR UPDATE`) by every request that changes a project, and by the
+    guard's propose/approve/reject/revise/execute. Budget checks, retry caps and state-document version checks
+    therefore see committed values; two approvals can't both spend the last of the budget.
+  - **The action row** is locked and re-read before approve/execute. A double-clicked Execute (two tabs, a double
+    click) runs once; the second request waits, then sees `executing` and gets a 409.
+  - **The audit hash chain** stays linear: appends take a transaction-scoped advisory lock.
+  - **No network call inside a transaction.** Execute commits `executing` before the provider call; a Co-PM turn
+    commits before the brain call; MCP Discover commits before connecting. Locks are never held across them.
+- **SQLite keeps its process-wide lock** (dev/tests only). Narrowing it was dropped: some GET routes also write
+  (expiry sweep, session touch), and SQLite's read-to-write upgrade can fail under concurrency.
+- **Search** sits behind one function: FTS5 `bm25` on SQLite; a generated `tsvector` column + GIN index with
+  `plainto_tsquery` (every term must match, English stemming, like FTS5), `ts_rank_cd` and `ts_headline` on Postgres.
+- **Migrations** stay in Alembic; only the search objects branch per dialect (0001 FTS5 on SQLite, 0005 on Postgres).
+- **JSON columns** stay `JSON` on Postgres for now: nothing filters on JSON content, so JSONB buys nothing yet.
+- **Tests** run on both. `PM_TEST_PG_URL=<admin url> pytest` gives each test its own fresh Postgres database.
+  Concurrency tests race real parallel requests; with the row locks switched off they fail on Postgres.
+- **Data moves (one-shot, verified):** `scripts/migrate_sqlite_to_pg.py` (row counts and audit chain re-checked on
+  Postgres, id sequences moved on) and `scripts/migrate_layout.py` (old workspaces to `projects/<id>/docs/`).
+- **Connector boundary:** every adapter refuses to run without an execution permit that only `guard.execute`
+  opens, bound to the approved action's tool; `tests/test_guard_boundary.py` proves no other code path builds an
+  adapter, opens a permit or calls a tool.
 
 ## 4. Authentication and attribution (local, no OAuth SaaS)
 
@@ -130,9 +135,9 @@ Changes:
 `.env: PM_DATA_DIR` (host path) is mounted at `/data`:
 
 ```
-/data/projects/<project_id>/docs/<sha8>_<filename>                 raw uploads (today: workspaces/<id>/documents/)
+/data/projects/<project_id>/docs/<sha8>_<filename>                 raw uploads (built in phase B)
 /data/projects/<project_id>/assets/<asset_key>/v<version>_<file>   asset files (new: assets hold only a uri today)
-/data/projects/<project_id>/actions/<action_id>.json               large action results
+/data/projects/<project_id>/actions/<action_id>.json               large action results (built in phase B)
 /data/packs/                                                       custom packs (built-ins ship in the image)
 ${PM_PG_DIR}  → postgres data        ${PM_BACKUP_DIR} → dumps + tarballs
 ```
@@ -197,7 +202,7 @@ Profiles keep each option off until it's chosen: `docker compose --profile tunne
 | Phase | Scope | Verify |
 |---|---|---|
 | A ✅ | Single owner account, sessions, sign-in screen, attribution everywhere, `/api/approvals/*` surface, `pending_approval` rename | Every approval row shows the user, time and IP; sign-in, CSRF, throttling, expiry and migration tests |
-| B | Postgres backend: dialect search, lock removal, `FOR UPDATE` consumption, advisory-locked audit chain, data and layout migration scripts | Full suite on SQLite **and** Postgres; a concurrency test executing the same card twice at once (exactly one runs) |
+| B ✅ | Postgres backend: dialect search, lock removal, `FOR UPDATE` consumption, advisory-locked audit chain, data and layout migration scripts, guard-boundary test, Compose `db` service + `.env.example` | Full suite on SQLite **and** Postgres; concurrency tests (double Execute, double Approve, budget race, parallel audit writes) |
 | C | Compose: Dockerfiles, nginx, `.env.example`, profiles (stubs for proxy, tunnel, tailscale, gpu, backup), runbook in `docs/DEPLOY.md` | `docker compose up` from clean in this sandbox; health, login, upload → search → approve → execute end to end; restore from backup |
 | D | Brain retrieval (top-k chunks), `PM_ALLOW_OUTBOUND`, asset file uploads | Tests; prompt-size assertions |
 | E | After the partner's answers: the chosen networking profile, GPU worker, server hardening checklist | On the server, over SSH, with the partner |

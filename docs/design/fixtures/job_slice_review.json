@@ -3,7 +3,7 @@
     "critic": true,
     "error": "",
     "status": "slice_review",
-    "created_at": "2026-12-13T20:06:00Z",
+    "created_at": "2026-12-13T22:34:51Z",
     "project_id": "aurora-launch",
     "effort": {
       "mode": "ultracode_single_task",
@@ -22,10 +22,10 @@
       ],
       "parallel_note": ""
     },
-    "updated_at": "2026-12-13T20:06:00Z",
-    "id": "job_107570d7e683",
+    "updated_at": "2026-12-13T22:34:51Z",
+    "id": "job_7e7e9ccc934f",
     "max_parallel": 4,
-    "started_at": "2026-12-13T20:06:00Z",
+    "started_at": "2026-12-13T22:34:51Z",
     "kind": "bulk_compilation",
     "llm_cap": 3.0,
     "finished_at": null,
@@ -298,8 +298,8 @@
   "next": "approve_full",
   "items": [
     {
-      "id": 1,
       "label": "SH01",
+      "id": 1,
       "status": "succeeded",
       "critic": {
         "passes": true,
@@ -307,7 +307,7 @@
       },
       "error": "",
       "phase": "slice",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH01",
       "output": {
         "result": "Prompt for SH01: slow push-in on the headphones, rain on glass.",
@@ -315,11 +315,11 @@
         "confidence": 0.82
       },
       "cost": 0.012,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 2,
       "label": "SH02",
+      "id": 2,
       "status": "succeeded",
       "critic": {
         "passes": true,
@@ -327,7 +327,7 @@
       },
       "error": "",
       "phase": "slice",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH02",
       "output": {
         "result": "Prompt for SH02: slow push-in on the headphones, rain on glass.",
@@ -335,11 +335,11 @@
         "confidence": 0.82
       },
       "cost": 0.012,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 3,
       "label": "SH03",
+      "id": 3,
       "status": "succeeded",
       "critic": {
         "passes": true,
@@ -347,7 +347,7 @@
       },
       "error": "",
       "phase": "slice",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH03",
       "output": {
         "result": "Prompt for SH03: slow push-in on the headphones, rain on glass.",
@@ -355,553 +355,553 @@
         "confidence": 0.82
       },
       "cost": 0.012,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 4,
       "label": "SH04",
+      "id": 4,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH04",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 5,
       "label": "SH05",
+      "id": 5,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH05",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 6,
       "label": "SH06",
+      "id": 6,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH06",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 7,
       "label": "SH07",
+      "id": 7,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH07",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 8,
       "label": "SH08",
+      "id": 8,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH08",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 9,
       "label": "SH09",
+      "id": 9,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH09",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 10,
       "label": "SH10",
+      "id": 10,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH10",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 11,
       "label": "SH11",
+      "id": 11,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH11",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 12,
       "label": "SH12",
+      "id": 12,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH12",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 13,
       "label": "SH13",
+      "id": 13,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH13",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 14,
       "label": "SH14",
+      "id": 14,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH14",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 15,
       "label": "SH15",
+      "id": 15,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH15",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 16,
       "label": "SH16",
+      "id": 16,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH16",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 17,
       "label": "SH17",
+      "id": 17,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH17",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 18,
       "label": "SH18",
+      "id": 18,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH18",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 19,
       "label": "SH19",
+      "id": 19,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH19",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 20,
       "label": "SH20",
+      "id": 20,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH20",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 21,
       "label": "SH21",
+      "id": 21,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH21",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 22,
       "label": "SH22",
+      "id": 22,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH22",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 23,
       "label": "SH23",
+      "id": 23,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH23",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 24,
       "label": "SH24",
+      "id": 24,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH24",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 25,
       "label": "SH25",
+      "id": 25,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH25",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 26,
       "label": "SH26",
+      "id": 26,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH26",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 27,
       "label": "SH27",
+      "id": 27,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH27",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 28,
       "label": "SH28",
+      "id": 28,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH28",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 29,
       "label": "SH29",
+      "id": 29,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH29",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 30,
       "label": "SH30",
+      "id": 30,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH30",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 31,
       "label": "SH31",
+      "id": 31,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH31",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 32,
       "label": "SH32",
+      "id": 32,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH32",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 33,
       "label": "SH33",
+      "id": 33,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH33",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 34,
       "label": "SH34",
+      "id": 34,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH34",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 35,
       "label": "SH35",
+      "id": 35,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH35",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 36,
       "label": "SH36",
+      "id": 36,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH36",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 37,
       "label": "SH37",
+      "id": 37,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH37",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 38,
       "label": "SH38",
+      "id": 38,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH38",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 39,
       "label": "SH39",
+      "id": 39,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH39",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 40,
       "label": "SH40",
+      "id": 40,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH40",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 41,
       "label": "SH41",
+      "id": 41,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH41",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 42,
       "label": "SH42",
+      "id": 42,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH42",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 43,
       "label": "SH43",
+      "id": 43,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH43",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 44,
       "label": "SH44",
+      "id": 44,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH44",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     },
     {
-      "id": 45,
       "label": "SH45",
+      "id": 45,
       "status": "pending",
       "critic": {},
       "error": "",
       "phase": "full",
-      "job_id": "job_107570d7e683",
+      "job_id": "job_7e7e9ccc934f",
       "key": "SH45",
       "output": {},
       "cost": 0.0,
-      "updated_at": "2026-12-13T20:06:00Z"
+      "updated_at": "2026-12-13T22:34:51Z"
     }
   ]
 }

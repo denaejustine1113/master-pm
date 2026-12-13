@@ -13,7 +13,10 @@ from __future__ import annotations
 
 import os
 import re
-from typing import Any, Literal, Protocol
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass
+from typing import Any, Iterator, Literal, Protocol
 
 from pydantic import BaseModel, Field
 
@@ -115,10 +118,47 @@ class Adapter(Protocol):
     def run(self, tool: ToolSpec, params: dict[str, Any]) -> dict[str, Any]: ...
 
 
+# ------------------------------------------------------------------ execution permits
+# A tool call can only happen inside guard.execute: after the action's approval, budget and gate checks,
+# the guard opens a permit for exactly that action and tool. Every adapter's run() checks it first, so a
+# code path that skips the guard fails closed instead of calling the outside world.
+@dataclass(frozen=True)
+class _Permit:
+    action_id: str
+    tool: str
+
+
+_PERMIT: ContextVar[_Permit | None] = ContextVar("pm_execution_permit", default=None)
+
+
+class GuardBypass(RuntimeError):
+    """A connector tool was called without passing through the approval guard."""
+
+
+@contextmanager
+def execution_permit(action_id: str, tool: str) -> Iterator[None]:
+    """Only guard.execute may open this (enforced by tests/test_guard_boundary.py)."""
+    token = _PERMIT.set(_Permit(action_id, tool))
+    try:
+        yield
+    finally:
+        _PERMIT.reset(token)
+
+
+def require_permit(tool: ToolSpec) -> _Permit:
+    p = _PERMIT.get()
+    if p is None:
+        raise GuardBypass(f"Refused to call {tool.name}: connector tools run only through the approval guard.")
+    if p.tool != tool.name:
+        raise GuardBypass(f"Refused to call {tool.name}: the open permit is for {p.tool} ({p.action_id}).")
+    return p
+
+
 class DryRunAdapter:
     """Simulates every tool. Nothing leaves the machine; spend is recorded as 'simulated'."""
 
     def run(self, tool: ToolSpec, params: dict[str, Any]) -> dict[str, Any]:
+        require_permit(tool)
         return {"simulated": True, "tool": tool.name,
                 "echo": {k: v for k, v in params.items() if not k.startswith("_")}}
 

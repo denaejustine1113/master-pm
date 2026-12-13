@@ -14,13 +14,13 @@ from app.db.tables import Approval, AuditEvent, AuthSession, User, utcnow
 from app.domain import auth
 from app.domain.errors import Conflict, Invalid
 from app.main import create_app
-from conftest import OWNER, OWNER_PW, pass_g1, signed_in
+from conftest import OWNER, OWNER_PW, app_settings, pass_g1, signed_in
 
 P = lambda pid, path="": f"/api/projects/{pid}{path}"  # noqa: E731
 
 
 def anon(home) -> TestClient:
-    return TestClient(create_app(load_settings(home)), headers={"X-PM-Request": "1"})
+    return TestClient(create_app(app_settings(home)), headers={"X-PM-Request": "1"})
 
 
 # ------------------------------------------------------------------ sign-in is required everywhere

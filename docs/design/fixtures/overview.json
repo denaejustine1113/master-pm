@@ -5,9 +5,9 @@
     ],
     "name": "Aurora Launch",
     "description": "45-second product launch film",
-    "created_at": "2026-12-13T20:05:58Z",
-    "id": "aurora-launch",
+    "created_at": "2026-12-13T22:34:49Z",
     "status": "active",
+    "id": "aurora-launch",
     "settings": {
       "currency": "USD",
       "budget_ceiling": 2500.0,
@@ -17,7 +17,7 @@
       "brain_model": "claude-opus-5-5",
       "llm_budget": 0.0,
       "kickoff": {
-        "at": "2026-12-13T20:05:58+00:00",
+        "at": "2026-12-13T22:34:49+00:00",
         "documents": 3,
         "roles": {
           "Creative Brief": 1,
@@ -47,7 +47,7 @@
         }
       }
     },
-    "updated_at": "2026-12-13T20:05:58Z"
+    "updated_at": "2026-12-13T22:34:49Z"
   },
   "budget": {
     "currency": "USD",
@@ -61,7 +61,7 @@
     "llm_remaining": 0.0
   },
   "kickoff": {
-    "at": "2026-12-13T20:05:58+00:00",
+    "at": "2026-12-13T22:34:49+00:00",
     "documents": 3,
     "roles": {
       "Creative Brief": 1,
@@ -95,7 +95,7 @@
       "key": "G1",
       "title": "Scope & Requirements Lock",
       "status": "PASSED",
-      "passed_at": "2026-12-13T20:05:58+00:00"
+      "passed_at": "2026-12-13T22:34:49+00:00"
     },
     {
       "key": "G2",
@@ -253,7 +253,7 @@
         "YES",
         "Reject"
       ],
-      "ref": "act_bd8c3e666cca"
+      "ref": "act_72c65373c9bb"
     }
   }
 }

@@ -102,7 +102,7 @@ def test_full_flow_slice_then_yes_then_full(client, project, box):
     assert c["job"]["status"] == "slice_review" and c["counts"]["slice"] == {"succeeded": 3}
     assert c["counts"]["full"] == {"pending": 42} and box.calls == 6               # 3 items x (work + critic)
     home = client.app.state.settings.home
-    staged = list((home / project / "staging" / "jobs" / jid).glob("*.json"))
+    staged = list((home / "projects" / project / "staging" / "jobs" / jid).glob("*.json"))
     assert len(staged) == 3
     assert client.post(P(project, f"/jobs/{jid}/approve-full"), json={"confirmation": "no"}).status_code == 428
     assert client.post(P(project, f"/jobs/{jid}/approve-full"), json={"confirmation": "YES"}).status_code == 200

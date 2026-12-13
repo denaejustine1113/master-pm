@@ -104,6 +104,7 @@ def discover(s: Session, project: Project, connector_id: str, actor: str = "dire
     if c.kind != "mcp":
         raise Invalid("Discovery is for MCP connectors; HTTP and dry-run connectors declare their tools.")
     try:
+        s.commit()                       # no transaction (or project lock) held across the network call
         found = adapter_for(c.kind, c.config).discover()
     except Exception as exc:  # connection problems are reported, not raised as 500s
         c.status = "disconnected"

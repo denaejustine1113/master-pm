@@ -292,7 +292,7 @@ def run(db, home: Path, project_id: str, job_id: str, phase: str, factory) -> No
         return out, verdict, [u for u in (usage, u2) if u]
 
     stop_reason, reserved = "", 0.0
-    stage = home / project_id / "staging" / "jobs" / job_id
+    stage = psvc.project_dir(home, project_id) / "staging" / "jobs" / job_id
     stage.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(max_workers=parallel) as pool:
         futures: dict[Any, tuple[int, str, float]] = {}

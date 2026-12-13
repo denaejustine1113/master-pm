@@ -210,7 +210,7 @@ For each screen: purpose · data (endpoint → fixture) · contents · actions �
 | Domain | Values | Suggested semantics |
 |---|---|---|
 | Gate | BLOCKED · NOT_READY · READY · PASSED | grey · amber · blue (action needed) · green |
-| Action | blocked · awaiting_approval · auto_approved · approved · executing · succeeded · failed · rejected · expired · superseded | red · blue · teal · indigo · spinner · green · red · grey · grey · grey |
+| Action | blocked · pending_approval · auto_approved · approved · executing · succeeded · failed · rejected · expired · superseded | red · blue · teal · indigo · spinner · green · red · grey · grey · grey |
 | Side effect | read_only · llm · paid · dispatch · destructive | neutral · violet · amber · orange · red |
 | Plan step | todo · in_progress · blocked · done · cut | neutral · blue · red · green · strikethrough |
 | Finding | contradiction · missing_input · deprecated · goal · constraint · tool | red · amber · orange · neutral · neutral · neutral |

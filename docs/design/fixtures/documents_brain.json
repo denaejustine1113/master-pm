@@ -8,14 +8,14 @@
     "role_reason": "keywords: brief, audience",
     "status": "indexed",
     "meta": {},
-    "rel_path": "documents/39eba26e_creative_brief.md",
-    "id": "doc_424502ac5c94",
+    "rel_path": "docs/39eba26e_creative_brief.md",
+    "id": "doc_40d4037d5797",
     "mime": "text/markdown",
     "size_bytes": 245,
     "role_confidence": 0.96,
     "word_count": 41,
     "error": "",
-    "created_at": "2026-12-13T20:06:00Z"
+    "created_at": "2026-12-13T22:34:52Z"
   },
   {
     "project_id": "brain-demo",
@@ -26,14 +26,14 @@
     "role_reason": "keywords: specification, schema, architecture, module",
     "status": "indexed",
     "meta": {},
-    "rel_path": "documents/957639e8_technical_spec.md",
-    "id": "doc_660303040b85",
+    "rel_path": "docs/957639e8_technical_spec.md",
+    "id": "doc_daa67f12e2e3",
     "mime": "text/markdown",
     "size_bytes": 266,
     "role_confidence": 0.64,
     "word_count": 38,
     "error": "",
-    "created_at": "2026-12-13T20:06:00Z"
+    "created_at": "2026-12-13T22:34:52Z"
   },
   {
     "project_id": "brain-demo",
@@ -44,13 +44,13 @@
     "role_reason": "keywords: stack, pricing, subscription, connector",
     "status": "indexed",
     "meta": {},
-    "rel_path": "documents/131ac924_tool_stack.md",
-    "id": "doc_28bfed251991",
+    "rel_path": "docs/131ac924_tool_stack.md",
+    "id": "doc_7288a5c6dc4a",
     "mime": "text/markdown",
     "size_bytes": 184,
     "role_confidence": 0.96,
     "word_count": 26,
     "error": "",
-    "created_at": "2026-12-13T20:06:00Z"
+    "created_at": "2026-12-13T22:34:52Z"
   }
 ]

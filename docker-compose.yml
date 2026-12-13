@@ -1,0 +1,30 @@
+# Co-PM stack. Phase B: Postgres only (local testing and the future server use the same file).
+# Phase C adds the api and web services; networking (proxy / Tailscale / tunnel) and the GPU worker are
+# off-by-default profiles added once the server specs are confirmed. Everything host-specific is in .env.
+#
+#   cp .env.example .env            # then set POSTGRES_PASSWORD (and nothing else is required)
+#   docker compose up -d db
+#   docker compose ps               # wait for "healthy"
+name: co-pm
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pm}
+      POSTGRES_USER: ${POSTGRES_USER:-pm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example first)}
+      TZ: UTC
+      PGTZ: UTC
+    volumes:
+      - ${PM_PG_DIR:-./pgdata}:/var/lib/postgresql/data
+    # Published on localhost only, for local development and tests. Nothing on the network can reach it.
+    ports:
+      - "${PM_PG_BIND:-127.0.0.1}:${PM_PG_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    shm_size: 256mb

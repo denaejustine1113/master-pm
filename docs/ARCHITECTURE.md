@@ -130,3 +130,16 @@ published to the SSE bus (`GET /api/projects/{id}/events`).
   and into `data.user` of every director audit event. Agents (`pm_agent`, `subagent`, `background`) never sign in.
 - **Approvals:** paid, dispatching and destructive actions wait as `pending_approval`. Besides the project routes,
   `GET /api/approvals`, `GET /api/approvals/{id}`, `POST /api/approvals/{id}/approve|reject|execute` use the same guard.
+
+
+## Databases and concurrency (phase B)
+
+- `PM_DB_URL` selects Postgres (deployments, `docker compose up -d db`); without it the backend uses a SQLite
+  file under `PM_HOME`. Files live under `PM_HOME/projects/<project_id>/{docs,assets,state,actions,staging}`.
+- SQLite serializes requests on one process-wide lock. Postgres has none: `app/domain/locks.py` locks the project
+  row for every change to a project, locks and re-reads the action row before approve/execute (Execute runs once,
+  however often it is clicked), and serializes audit appends with an advisory lock. No lock is held across an LLM,
+  MCP or HTTP call.
+- Search: FTS5 on SQLite, a generated `tsvector` + GIN index on Postgres, same AND-of-terms semantics.
+- Connector boundary: adapters run only inside an execution permit that `guard.execute` opens for the approved
+  action's tool; `tests/test_guard_boundary.py` checks this statically and at runtime.

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import io
+import os
 import struct
 import sys
+import uuid
 from pathlib import Path
 
 import pytest
@@ -35,11 +37,42 @@ def wav_bytes(sr: int = 48000, seconds: float = 0.1) -> bytes:
 
 OWNER, OWNER_PW = "owner", "correct horse battery staple"
 
+# ------------------------------------------------------------------ database backend under test
+# Default: a SQLite file per test. With PM_TEST_PG_URL (an admin URL, e.g. the Compose database), every
+# test gets its own fresh Postgres database instead, dropped afterwards:
+#   PM_TEST_PG_URL=postgresql+psycopg://pm:<pw>@127.0.0.1:5432/pm pytest
+PG_ADMIN = os.environ.get("PM_TEST_PG_URL", "")
+_DBS: dict[str, str] = {}            # workspace home -> database URL used by every app built for it
+
+
+def _pg(sql: str) -> None:
+    import psycopg
+    with psycopg.connect(PG_ADMIN.replace("postgresql+psycopg", "postgresql"), autocommit=True) as c:
+        c.execute(sql)
+
+
+def app_settings(home):
+    """Settings for `home`; in Postgres mode the same per-test database every time it is asked for."""
+    key = str(home)
+    if PG_ADMIN and key not in _DBS:
+        name = f"pmtest_{uuid.uuid4().hex[:12]}"
+        _pg(f'CREATE DATABASE "{name}"')
+        _DBS[key] = PG_ADMIN.rsplit("/", 1)[0] + "/" + name
+    return load_settings(home, db_url=_DBS.get(key, ""))
+
+
+@pytest.fixture(autouse=True)
+def _drop_test_databases():
+    yield
+    while _DBS:
+        _, url = _DBS.popitem()
+        _pg(f'DROP DATABASE IF EXISTS "{url.rsplit("/", 1)[1]}" WITH (FORCE)')
+
 
 def signed_in(home) -> TestClient:
     """A client for `home`, signed in as the single owner (created on first use) via the real login route."""
     from app.domain import auth
-    app = create_app(load_settings(home))
+    app = create_app(app_settings(home))
     with app.state.db.write() as s:
         if auth.owner(s) is None:
             auth.create_owner(s, OWNER, OWNER_PW, "Owner")

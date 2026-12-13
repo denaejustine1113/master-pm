@@ -18,13 +18,14 @@ class Settings:
     trust_proxy: bool = False           # trust X-Forwarded-For/-Proto only behind the bundled reverse proxy
     cookie_secure: str = "auto"         # auto (Secure when the request came over https) | true | false
     allowed_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
+    database_url: str = ""              # PM_DB_URL (postgresql+psycopg://...); empty = SQLite file under home
 
     @property
     def db_url(self) -> str:
-        return f"sqlite:///{self.home / 'pm.db'}"
+        return self.database_url or f"sqlite:///{self.home / 'pm.db'}"
 
 
-def load_settings(home: str | Path | None = None) -> Settings:
+def load_settings(home: str | Path | None = None, db_url: str | None = None) -> Settings:
     h = Path(home or os.environ.get("PM_HOME", REPO_ROOT / "workspaces")).resolve()
     h.mkdir(parents=True, exist_ok=True)
     origins = [o.strip().rstrip("/") for o in os.environ.get("PM_ALLOWED_ORIGINS", "").split(",") if o.strip()]
@@ -36,4 +37,5 @@ def load_settings(home: str | Path | None = None) -> Settings:
                     session_max_days=float(os.environ.get("PM_SESSION_MAX_DAYS", "7")),
                     cookie_secure=os.environ.get("PM_COOKIE_SECURE", "auto").lower(),
                     trust_proxy=os.environ.get("PM_TRUST_PROXY", "false").lower() == "true",
-                    allowed_origins=tuple(origins) or Settings.allowed_origins)
+                    allowed_origins=tuple(origins) or Settings.allowed_origins,
+                    database_url=db_url if db_url is not None else os.environ.get("PM_DB_URL", ""))

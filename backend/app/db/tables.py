@@ -262,7 +262,7 @@ class Turn(SQLModel, table=True):
     project_id: str = Field(index=True, foreign_key="project.id")
     user_message: str = ""
     response: dict = J(dict)
-    at: datetime = Field(default_factory=utcnow)
+    at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))   # microseconds: orders same-second turns
 
 
 class Job(SQLModel, table=True):

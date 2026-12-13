@@ -165,6 +165,7 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
         "next_decision": decision,
     }
     if message.strip() and llm_factory is not None and project.settings.get("brain_enabled"):
+        s.commit()                       # end the read transaction (and any project lock) before the LLM call
         from . import brain
         from .errors import DomainError
         try:

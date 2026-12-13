@@ -20,10 +20,11 @@ from sqlmodel import Session, func, select
 
 from pathlib import Path
 
-from ..connectors.base import Manifest, adapter_for, estimate
+from ..connectors.base import Manifest, adapter_for, estimate, execution_permit
 from ..db.tables import Action, Approval, BudgetEntry, Connector, Project, utcnow
 from . import audit, context
 from .auth import approval_fields
+from .locks import get_for_update, lock_project
 from .errors import ConfirmationRequired, Conflict, Invalid, NotFound
 from .packs import PackSpec
 from .rules import blocking, run_rules
@@ -76,6 +77,7 @@ def propose(s: Session, project: Project, spec: PackSpec, connector_id: str, too
             revised_from: str | None = None) -> Action:
     if requested_by not in REQUESTERS:
         raise Invalid(f"requested_by must be one of {sorted(REQUESTERS)}.")
+    lock_project(s, project.id)                  # budget and retry-cap checks see committed spend
     conn = s.get(Connector, connector_id)
     if conn is not None and conn.project_id != project.id:
         conn = None
@@ -114,6 +116,15 @@ def propose(s: Session, project: Project, spec: PackSpec, connector_id: str, too
 
 def get(s: Session, project: Project, action_id: str) -> Action:
     a = s.get(Action, action_id)
+    if a is None or a.project_id != project.id:
+        raise NotFound(f"No action {action_id}.")
+    return a
+
+
+def _locked(s: Session, project: Project, action_id: str) -> Action:
+    """The project and the action row, locked until this transaction ends, with the action re-read."""
+    lock_project(s, project.id)
+    a = get_for_update(s, Action, action_id)
     if a is None or a.project_id != project.id:
         raise NotFound(f"No action {action_id}.")
     return a
@@ -194,7 +205,8 @@ def _retry(s: Session, project: Project, a: Action) -> dict[str, int] | None:
 
 def approve(s: Session, project: Project, spec: PackSpec, action_id: str, confirmation: str,
             actor: str = "director") -> Action:
-    a = get(s, project, action_id)
+    sweep_expired(s, project)
+    a = _locked(s, project, action_id)
     if actor != "director":
         raise Conflict("Only the director can approve actions.")
     if a.status != "pending_approval":
@@ -222,7 +234,7 @@ def approve(s: Session, project: Project, spec: PackSpec, action_id: str, confir
 
 
 def reject(s: Session, project: Project, action_id: str, reason: str, actor: str = "director") -> Action:
-    a = get(s, project, action_id)
+    a = _locked(s, project, action_id)
     if a.status not in OPEN_STATUSES | {"blocked"}:
         raise Conflict(f"Action is {a.status}.")
     s.add(Approval(project_id=project.id, target_type="action", target_id=a.id, decision="reject",
@@ -236,9 +248,8 @@ def reject(s: Session, project: Project, action_id: str, reason: str, actor: str
 
 def execute(s: Session, project: Project, spec: PackSpec, action_id: str, actor: str = "director",
             home: Path | None = None) -> Action:
-    a = get(s, project, action_id)
-    sweep_expired(s, project)
-    s.refresh(a)
+    sweep_expired(s, project)                    # may commit, so lock afterwards
+    a = _locked(s, project, action_id)           # a second Execute waits here, then sees "executing"
     if a.status not in ("approved", "auto_approved"):
         raise Conflict(f"Action is {a.status}; it must be approved (or auto-approved read-only) to run.")
     conn = s.get(Connector, a.connector_id)
@@ -267,7 +278,8 @@ def execute(s: Session, project: Project, spec: PackSpec, action_id: str, actor:
     tool_spec = Manifest.model_validate(conn.manifest).tool(a.tool)
     actual, actual_note = a.estimated_cost, "estimate (tool reported no cost)"
     try:
-        result = adapter_for(conn.kind, conn.config).run(tool_spec, a.params)
+        with execution_permit(a.id, a.tool):
+            result = adapter_for(conn.kind, conn.config).run(tool_spec, a.params)
         a.status = "succeeded"
         reported = _at_path(result.get("data"), tool_spec.cost_result_path) if tool_spec.cost_result_path else None
         if isinstance(reported, (int, float)):
@@ -290,7 +302,7 @@ def execute(s: Session, project: Project, spec: PackSpec, action_id: str, actor:
 
 def revise(s: Session, project: Project, spec: PackSpec, action_id: str, params: dict[str, Any],
            actor: str = "director") -> Action:
-    old = get(s, project, action_id)
+    old = _locked(s, project, action_id)
     if old.status in ("executing", "succeeded", "failed"):
         raise Conflict("Executed actions cannot be revised; propose a new one.")
     if old.status in OPEN_STATUSES | {"blocked"}:
@@ -322,7 +334,8 @@ def _store_result(home: Path | None, project_id: str, action_id: str, result: di
     body = json.dumps(result, default=str)
     if len(body) <= MAX_INLINE_RESULT or home is None:
         return result if len(body) <= MAX_INLINE_RESULT else {"truncated": True, "preview": body[:4000]}
-    path = home / project_id / "actions" / f"{action_id}.json"
+    from .projects import project_dir
+    path = project_dir(home, project_id) / "actions" / f"{action_id}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(body, encoding="utf-8")
     return {"stored_at": str(path.relative_to(home)), "bytes": len(body), "preview": body[:4000]}

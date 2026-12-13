@@ -1,139 +1,139 @@
 [
   {
-    "id": "fnd_ec766269c184",
+    "id": "fnd_05cd282f2569",
     "text": "Always keep the brand palette.",
     "source_doc_ids": [
-      "doc_0ea39347767d"
+      "doc_f6cf281b9a27"
     ],
     "resolution": "",
-    "updated_at": "2026-12-13T20:05:58Z",
+    "updated_at": "2026-12-13T22:34:49Z",
     "kind": "constraint",
     "project_id": "aurora-launch",
     "detail": {},
     "status": "open",
-    "created_at": "2026-12-13T20:05:58Z"
+    "created_at": "2026-12-13T22:34:49Z"
   },
   {
-    "id": "fnd_8d17a615fc9a",
+    "id": "fnd_55d5a31ea636",
     "text": "We must never publish without a human review.",
     "source_doc_ids": [
-      "doc_0ea39347767d"
+      "doc_f6cf281b9a27"
     ],
     "resolution": "",
-    "updated_at": "2026-12-13T20:05:58Z",
+    "updated_at": "2026-12-13T22:34:49Z",
     "kind": "constraint",
     "project_id": "aurora-launch",
     "detail": {},
     "status": "open",
-    "created_at": "2026-12-13T20:05:58Z"
+    "created_at": "2026-12-13T22:34:49Z"
   },
   {
-    "id": "fnd_502418dbe4de",
+    "id": "fnd_9bd6126ad0f6",
     "text": "Budget amount: documents disagree (2500, 3200)",
     "source_doc_ids": [
-      "doc_0ea39347767d",
-      "doc_8e1d2e179ade"
+      "doc_b84397d89af5",
+      "doc_f6cf281b9a27"
     ],
     "resolution": "Director: brief value wins",
-    "updated_at": "2026-12-13T20:05:58Z",
+    "updated_at": "2026-12-13T22:34:49Z",
     "kind": "contradiction",
     "project_id": "aurora-launch",
     "detail": {
       "topic": "Budget amount",
       "values": {
-        "doc_0ea39347767d": [
+        "doc_f6cf281b9a27": [
           "2500"
         ],
-        "doc_8e1d2e179ade": [
+        "doc_b84397d89af5": [
           "3200"
         ]
       }
     },
     "status": "resolved",
-    "created_at": "2026-12-13T20:05:58Z"
+    "created_at": "2026-12-13T22:34:49Z"
   },
   {
-    "id": "fnd_dafba18f0075",
+    "id": "fnd_acef52218261",
     "text": "The goal is a 45-second launch film for the Aurora headphones.",
     "source_doc_ids": [
-      "doc_0ea39347767d"
+      "doc_f6cf281b9a27"
     ],
     "resolution": "",
-    "updated_at": "2026-12-13T20:05:58Z",
+    "updated_at": "2026-12-13T22:34:49Z",
     "kind": "goal",
     "project_id": "aurora-launch",
     "detail": {},
     "status": "open",
-    "created_at": "2026-12-13T20:05:58Z"
+    "created_at": "2026-12-13T22:34:49Z"
   },
   {
-    "id": "fnd_aed5805776b1",
+    "id": "fnd_9a6cebe262dc",
     "text": "Success criteria in the project brief",
     "source_doc_ids": [],
     "resolution": "Director: brief value wins",
-    "updated_at": "2026-12-13T20:05:58Z",
+    "updated_at": "2026-12-13T22:34:49Z",
     "kind": "missing_input",
     "project_id": "aurora-launch",
     "detail": {
       "key": "success_criteria"
     },
     "status": "resolved",
-    "created_at": "2026-12-13T20:05:58Z"
+    "created_at": "2026-12-13T22:34:49Z"
   },
   {
-    "id": "fnd_0e1f27afce80",
+    "id": "fnd_bf31c8a682f0",
     "text": "Budget ceiling (paid actions stay blocked until it is set)",
     "source_doc_ids": [],
     "resolution": "Director: brief value wins",
-    "updated_at": "2026-12-13T20:05:58Z",
+    "updated_at": "2026-12-13T22:34:49Z",
     "kind": "missing_input",
     "project_id": "aurora-launch",
     "detail": {
       "key": "budget"
     },
     "status": "resolved",
-    "created_at": "2026-12-13T20:05:58Z"
+    "created_at": "2026-12-13T22:34:49Z"
   },
   {
-    "id": "fnd_79805cba37b5",
+    "id": "fnd_28223c61c7fe",
     "text": "Linear",
     "source_doc_ids": [
-      "doc_fb59567da1c8"
+      "doc_fd00c838e15a"
     ],
     "resolution": "",
-    "updated_at": "2026-12-13T20:05:58Z",
+    "updated_at": "2026-12-13T22:34:49Z",
     "kind": "tool",
     "project_id": "aurora-launch",
     "detail": {},
     "status": "open",
-    "created_at": "2026-12-13T20:05:58Z"
+    "created_at": "2026-12-13T22:34:49Z"
   },
   {
-    "id": "fnd_c2ef07343675",
+    "id": "fnd_a7e567a890c1",
     "text": "Shotstack",
     "source_doc_ids": [
-      "doc_fb59567da1c8"
+      "doc_fd00c838e15a"
     ],
     "resolution": "",
-    "updated_at": "2026-12-13T20:05:58Z",
+    "updated_at": "2026-12-13T22:34:49Z",
     "kind": "tool",
     "project_id": "aurora-launch",
     "detail": {},
     "status": "open",
-    "created_at": "2026-12-13T20:05:58Z"
+    "created_at": "2026-12-13T22:34:49Z"
   },
   {
-    "id": "fnd_254e26ab16ea",
+    "id": "fnd_0b7c5f0fa554",
     "text": "fal.ai",
     "source_doc_ids": [
-      "doc_fb59567da1c8"
+      "doc_fd00c838e15a"
     ],
     "resolution": "",
-    "updated_at": "2026-12-13T20:05:58Z",
+    "updated_at": "2026-12-13T22:34:49Z",
     "kind": "tool",
     "project_id": "aurora-launch",
     "detail": {},
     "status": "open",
-    "created_at": "2026-12-13T20:05:58Z"
+    "created_at": "2026-12-13T22:34:49Z"
   }
 ]

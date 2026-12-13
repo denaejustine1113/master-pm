@@ -14,3 +14,9 @@ workspaces/
 *.db-wal
 *.db-shm
 backend/_alembic_dev.db
+
+# deployment: secrets and host data never go to git
+.env
+pgdata/
+data/
+backups/

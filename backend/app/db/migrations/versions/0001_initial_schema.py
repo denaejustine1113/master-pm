@@ -322,9 +322,11 @@ def upgrade() -> None:
     with op.batch_alter_table('statedocversion', schema=None) as batch_op:
         batch_op.create_index(batch_op.f('ix_statedocversion_state_doc_id'), ['state_doc_id'], unique=False)
 
-    # Full-text index over document chunks (SQLite FTS5; not expressible in SQLModel)
-    op.execute("CREATE VIRTUAL TABLE chunk_fts USING fts5(text, chunk_id UNINDEXED, project_id UNINDEXED, "
-               "document_id UNINDEXED, tokenize='porter unicode61')")
+    # Full-text index over document chunks (SQLite FTS5; not expressible in SQLModel).
+    # Postgres gets a generated tsvector column + GIN index instead (migration 0005).
+    if op.get_bind().dialect.name == "sqlite":
+        op.execute("CREATE VIRTUAL TABLE chunk_fts USING fts5(text, chunk_id UNINDEXED, project_id UNINDEXED, "
+                   "document_id UNINDEXED, tokenize='porter unicode61')")
     # ### end Alembic commands ###
 
 

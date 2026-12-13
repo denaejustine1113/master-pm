@@ -11,6 +11,7 @@ from sqlmodel import Session, select
 
 from ..db.tables import AuditEvent
 from .auth import OWNER_ROLE, current
+from .locks import lock_audit
 
 
 class EventBus:
@@ -60,7 +61,9 @@ def _hash(body: dict[str, Any]) -> str:
 
 
 def record(s: Session, project_id: str | None, actor: str, event: str, data: dict[str, Any] | None = None) -> AuditEvent:
-    """Append to the chain (callers commit). Linearity relies on Database.session()'s single-writer lock."""
+    """Append to the chain (callers commit). Linear because appends are serialized: WRITE_LOCK on SQLite,
+    a transaction-scoped advisory lock on Postgres."""
+    lock_audit(s)                                        # Postgres: one appender at a time (until commit)
     last = s.exec(select(AuditEvent).order_by(AuditEvent.seq.desc()).limit(1)).first()
     prev = last.hash if last else "GENESIS"
     data = dict(data or {})
