@@ -20,7 +20,6 @@
       "daylight",
       "golden-hour grading",
       "thigh harness on right leg",
-      "gold jewelry",
       "bare or sparsely pierced ears",
       "umbrella",
       "falling rain after 2:30"
@@ -38,7 +37,8 @@
         "hair_lock": "long shaggy platinum silver-white hair with dark shadow root and blue horizontal barred sections on front strands",
         "asymmetric_qc_marker": "full-body: double black buckled thigh harness on her LEFT thigh only (image-right in front view, image-left in back view); close-ups: none (face match only)",
         "wardrobe_lock": "oversized black zip hoodie jacket with shaggy grey-brown faux-fur hood trim and gothic embroidery on left front panel, powder-blue ribbed knit top, black distressed micro denim shorts, black shaggy faux-fur leg warmers over chunky black platform boots, black studded choker",
-        "ear_lock": "silver earrings and hoops covering both ears fully, lobe through upper cartilage; silver only"
+        "ear_lock": "earrings and hoops covering both ears fully, lobe through upper cartilage; metal tone not checked",
+        "canonical_sheet": "refs/scerena_turnaround_nocturne_look.jpg"
       }
     ],
     "persona_type": "AI",
