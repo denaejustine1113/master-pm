@@ -10,7 +10,7 @@ from typing import Any
 from sqlmodel import Session, select
 
 from ..db.tables import Action, Connector, Finding, Job, PlanStep, Project, Turn
-from . import context, gates as gates_svc
+from . import context, effort as effort_policy, gates as gates_svc
 from .connectors import overlap_warnings
 from .context import latest_plan
 from .packs import PackSpec
@@ -81,6 +81,9 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
                        if nxt and nxt.effort == "ultracode_single_task" else
                        "Single deep decision: ultrathink, no subagents." if nxt and nxt.effort == "ultrathink"
                        else "Standard interactive mode at high effort.")}
+    if effort["requires_confirmation"]:
+        effort.update(keyword=f"ultracode: {nxt.title} - first slice only (slice test)", slice_test_first=True,
+                      recommendations=list(effort_policy.SAFETY))
     pending_cost = round(sum(a.estimated_cost for a in awaiting if a.side_effect == "paid"), 2)
     cost = (f"Budget {budget['currency']} {budget['ceiling']:.2f}; spent {budget['spent']:.2f}, committed "
             f"{budget['committed']:.2f}, remaining {budget['remaining']:.2f}."

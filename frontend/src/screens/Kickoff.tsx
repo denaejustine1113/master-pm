@@ -3,6 +3,7 @@ import { Link, NavLink, useParams } from "react-router-dom";
 import { AlertTriangle, Check, Search as SearchIcon, Sparkles, Upload } from "lucide-react";
 import { useDocuments, useFindings, useProject, useProjectMutations, usePacks, useSearch } from "../api/hooks";
 import type { DocumentRow, Finding, Kickoff as KickoffT, UploadResult } from "../api/types";
+import { FromClaude } from "../components/Brain";
 import { AppShell } from "../components/Shell";
 import { Chip, Empty, ErrorCallout, Label, Loading, PageHead, StatusChip } from "../components/ui";
 
@@ -56,7 +57,11 @@ function KickoffSummary({ k }: { k: KickoffT }) {
       <div className="card"><Label>Reconciled</Label><div className="stack tight" style={{ marginTop: 6 }}>{Object.entries(k.counts).filter(([, n]) => n).map(([kind, n]) => <div key={kind} className="row between"><StatusChip domain="finding" value={kind} /><span className="mono">{n}</span></div>)}</div></div>
       <div className="card"><Label>Mode</Label><p style={{ marginTop: 6 }}>{k.mode ? `${k.mode.label}` : "No modes in the active packs"}</p>{k.mode?.note && <p className="faint" style={{ fontSize: 12 }}>{k.mode.note}</p>}</div>
       <div className="card"><Label>Effort advice</Label><div style={{ marginTop: 6 }}><StatusChip domain="effort" value={k.effort.mode} mono /></div><p className="faint" style={{ fontSize: 12, marginTop: 6 }}>{k.effort.reasons?.[0]}</p></div>
-      {k.brain && <div className="card" style={{ gridColumn: "1 / -1" }}><Label>Brain pass</Label><p style={{ marginTop: 6 }}>{k.brain.status === "ok" ? k.brain.summary : k.brain.message || k.brain.status}</p></div>}
+      {k.brain && <div className="card" style={{ gridColumn: "1 / -1", borderColor: "rgba(184,155,255,.45)" }}>
+        <div className="row"><Label>Brain pass</Label><FromClaude /><span className="faint" style={{ fontSize: 12 }}>{k.brain.status}
+          {k.brain.added && Object.keys(k.brain.added).length > 0 && <> · added {Object.entries(k.brain.added).map(([kind, n]) => `${n} ${kind.replace("_", " ")}`).join(", ")}</>}
+          {k.brain.cost_usd != null && <> · USD {k.brain.cost_usd.toFixed(4)}</>}{k.brain.model && <> · <span className="mono">{k.brain.model}</span></>}</span></div>
+        <p style={{ marginTop: 6 }}>{k.brain.status === "ok" ? k.brain.summary : k.brain.message || k.brain.status}</p></div>}
     </div>
   );
 }
@@ -139,7 +144,7 @@ function DecisionCard({ id, f, names, children }: { id: string; f: Finding; name
   const settled = f.status !== "open";
   return (
     <article className="panel stack tight" style={settled ? { opacity: .7 } : f.kind === "contradiction" ? { borderColor: "rgba(242,124,124,.45)" } : undefined}>
-      <div className="row between"><div className="row"><StatusChip domain="finding" value={f.kind} />{f.detail?.source === "brain" && <Chip tone="violet" icon={Sparkles}>AI-proposed</Chip>}</div>
+      <div className="row between"><div className="row"><StatusChip domain="finding" value={f.kind} />{f.detail?.source === "brain" && <FromClaude />}</div>
         <span className="row"><SourceChips f={f} names={names} /></span></div>
       <p style={{ fontWeight: 500 }}>{f.text}</p>
       {!settled && children?.(setNote)}
@@ -199,7 +204,7 @@ function FindingsTab({ id }: { id: string }) {
       </section>
       <section className="panel"><h2>Informational · {info.length}</h2>
         <div className="table-wrap"><table className="t"><tbody>{info.map((f) => (
-          <tr key={f.id}><td style={{ width: 130 }}><StatusChip domain="finding" value={f.kind} /></td><td>{f.text}{f.detail?.source === "brain" && <> <Chip tone="violet">AI-proposed</Chip></>}</td>
+          <tr key={f.id}><td style={{ width: 130 }}><StatusChip domain="finding" value={f.kind} /></td><td>{f.text}{f.detail?.source === "brain" && <> <FromClaude /></>}</td>
             <td><span className="row"><SourceChips f={f} names={names} /></span></td></tr>
         ))}</tbody></table></div>
       </section>

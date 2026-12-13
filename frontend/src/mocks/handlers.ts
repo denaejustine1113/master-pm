@@ -28,10 +28,29 @@ import stateAfterG1 from "@fixtures/state_list_after_g1.json";
 import connectorsFx from "@fixtures/connectors.json";
 import auditFx from "@fixtures/audit.json";
 import brainFx from "@fixtures/brain_status.json";
+import turn03 from "@fixtures/turn_03_brain_reply.json";
+import kickoffBrain from "@fixtures/kickoff_brain.json";
+import findingsBrain from "@fixtures/findings_brain.json";
+import documentsBrain from "@fixtures/documents_brain.json";
+import cardSuperseded from "@fixtures/action_card_superseded.json";
+import cardRejected from "@fixtures/action_card_rejected.json";
+import cardFailed from "@fixtures/action_card_failed.json";
+import connDiscovered from "@fixtures/connector_discovered.json";
 
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 const err = (status: number, message: string, detail: Record<string, unknown> = {}) =>
   HttpResponse.json({ error: status === 428 ? "ConfirmationRequired" : status === 409 ? "Conflict" : "Invalid", message, detail }, { status });
+
+/** Brain-sourced findings come from a second fixture project; map its document ids onto this project's by filename. */
+function brainFindings() {
+  const byName = Object.fromEntries((documentsList as any[]).map((d) => [d.filename, d.id]));
+  const remap = Object.fromEntries((documentsBrain as any[]).map((d) => [d.id, byName[d.filename] ?? d.id]));
+  const swapKeys = (o: Record<string, unknown> = {}) => Object.fromEntries(Object.entries(o).map(([k, v]) => [remap[k] ?? k, v]));
+  return (findingsBrain as any[]).filter((f) => f.detail?.source === "brain").map((f) => ({
+    ...clone(f), source_doc_ids: f.source_doc_ids.map((x: string) => remap[x] ?? x),
+    detail: { ...f.detail, quotes: swapKeys(f.detail.quotes), values: swapKeys(f.detail.values) },
+  }));
+}
 
 function initial() {
   const awaiting = clone((inboxFx as any).cards[0]);
@@ -40,12 +59,18 @@ function initial() {
   gates[0].history = [{ at: gates[0].passed_at, event: "passed", by: "director", note: "scope agreed" }];
   gates[1].status = "NOT_READY";
   return {
-    cards: { [awaiting.action.id]: awaiting, [(cardBlocked as any).action.id]: clone(cardBlocked) } as Record<string, any>,
+    cards: { [awaiting.action.id]: awaiting, [(cardBlocked as any).action.id]: clone(cardBlocked),
+      [(cardSuperseded as any).action.id]: clone(cardSuperseded), [(cardRejected as any).action.id]: clone(cardRejected),
+      [(cardFailed as any).action.id]: clone(cardFailed) } as Record<string, any>,
+    brain: { ...clone(brainFx as any), enabled: false, llm_budget: 0, llm_spent: 0, llm_remaining: 0, calls: 0 },
+    connectors: clone(connectorsFx as any),
+    findings: [...clone(findingsResolved as any[]), ...brainFindings()],
+    seq: 0,
     gates,
     plan: clone(planAfterG1 as any),
     state: clone(stateAfterG1 as any[]),
     assets: clone(assetsFx as any[]),
-    turns: [clone(turn02), clone(turn01), clone(turn00)] as any[],
+    turns: [clone(turn02), clone(turn03), clone(turn01), clone(turn00)] as any[],
   };
 }
 export let db = initial();
@@ -69,7 +94,7 @@ export const handlers = [
   http.get("/api/projects", () => HttpResponse.json([projectsCreate])),
   http.get("/api/packs", () => HttpResponse.json(packs)),
   http.get("/api/audit/verify", () => HttpResponse.json({ ok: true, entries: (auditFx as any[]).length, problem: "" })),
-  http.get(`${B}`, () => HttpResponse.json(projectsCreate)),
+  http.get(`${B}`, () => HttpResponse.json({ ...projectsCreate, settings: { ...(projectsCreate as any).settings, kickoff: kickoffBrain } })),
   http.get(`${B}/overview`, () => HttpResponse.json(overview())),
   http.get(`${B}/turns`, () => HttpResponse.json(db.turns)),
   http.post(`${B}/turn`, async ({ request }) => {
@@ -78,13 +103,24 @@ export const handlers = [
     db.turns.unshift(t);
     return HttpResponse.json(t);
   }),
-  http.get(`${B}/brain`, () => HttpResponse.json(brainFx)),
+  http.get(`${B}/brain`, () => HttpResponse.json(db.brain)),
+  http.put(`${B}/brain`, async ({ request }) => {
+    const b = (await request.json()) as { enabled: boolean; confirmation?: string; llm_budget?: number; model?: string };
+    if (b.model) db.brain.model = b.model;
+    if (b.llm_budget != null) { db.brain.llm_budget = b.llm_budget; db.brain.llm_remaining = b.llm_budget - db.brain.llm_spent; }
+    if (b.enabled) {
+      if ((b.confirmation ?? "") !== "YES") return err(428, "Turning on the brain allows metered LLM calls up to the LLM budget. Type YES to enable it.");
+      if (!(db.brain.llm_budget > 0)) return err(422, "Set an llm_budget above 0 before enabling the brain.");
+    }
+    db.brain.enabled = b.enabled;
+    return HttpResponse.json(db.brain);
+  }),
   http.get(`${B}/events`, () => {
     const stream = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode("event: ready\ndata: {}\n\n")); } });
     return new HttpResponse(stream, { headers: { "Content-Type": "text/event-stream" } });
   }),
   http.get(`${B}/documents`, () => HttpResponse.json(documentsList)),
-  http.get(`${B}/findings`, () => HttpResponse.json(findingsResolved)),
+  http.get(`${B}/findings`, () => HttpResponse.json(db.findings)),
   http.get(`${B}/search`, () => HttpResponse.json(searchFx)),
   http.post(`${B}/kickoff`, () => HttpResponse.json(kickoffFx)),
   http.get(`${B}/plan`, () => HttpResponse.json(db.plan)),
@@ -130,9 +166,11 @@ export const handlers = [
     db.cards[c.action.id] = next;
     return HttpResponse.json(next);
   }),
-  http.post(`${B}/actions/:aid/reject`, async ({ params }) => {
+  http.post(`${B}/actions/:aid/reject`, async ({ params, request }) => {
     const c = db.cards[params.aid as string];
+    const { reason } = (await request.json()) as { reason: string };
     c.action = { ...c.action, status: "rejected", updated_at: new Date().toISOString() };
+    c.rejection = { by: "director", reason, at: new Date().toISOString() };
     return HttpResponse.json(c);
   }),
   http.get(`${B}/assets`, () => HttpResponse.json(db.assets)),
@@ -151,6 +189,58 @@ export const handlers = [
     return HttpResponse.json(a);
   }),
   http.get(`${B}/state`, () => HttpResponse.json(db.state)),
-  http.get(`${B}/connectors`, () => HttpResponse.json(connectorsFx)),
+  http.get(`${B}/connectors`, () => HttpResponse.json(db.connectors)),
+  http.post(`${B}/connectors`, async ({ request }) => {
+    const b = (await request.json()) as any;
+    if (b.kind === "mcp" && b.config?.transport === "stdio" && b.confirmation !== "YES") {
+      return err(428, `A stdio MCP server runs "${[b.config.command, ...(b.config.args ?? [])].join(" ")}" on this machine. Type YES to register it.`);
+    }
+    const c = { id: `con_mock${++db.seq}`, project_id: "aurora-launch", approval_policy: "manual", manifest: { tools: [] }, ...b,
+      status: b.kind === "http" ? "connected" : "connected", tool_counts: {}, needs_classification: [], created_at: new Date().toISOString() };
+    delete c.confirmation;
+    db.connectors.connectors.push(c);
+    return HttpResponse.json(c, { status: 201 });
+  }),
+  http.put(`${B}/connectors/:cid/status`, async ({ params, request }) => {
+    const c = db.connectors.connectors.find((x: any) => x.id === params.cid);
+    c.status = ((await request.json()) as any).status;
+    return HttpResponse.json(c);
+  }),
+  http.post(`${B}/connectors/:cid/discover`, ({ params }) => {
+    const c = db.connectors.connectors.find((x: any) => x.id === params.cid);
+    if (c.status !== "connected") return err(409, `${c.name} is ${c.status}. Connect it, then Discover.`);
+    const known = new Set(c.manifest.tools.map((t: any) => t.name));
+    const fresh = (connDiscovered as any).connector.manifest.tools.filter((t: any) => !known.has(t.name));
+    c.manifest.tools.push(...clone(fresh));
+    c.needs_classification = c.manifest.tools.filter((t: any) => t.side_effect === "unclassified").map((t: any) => t.name);
+    return HttpResponse.json({ connector: c, added: fresh.map((t: any) => t.name), drifted: [], removed: [] });
+  }),
+  http.put(`${B}/connectors/:cid/tools/:tool`, async ({ params, request }) => {
+    const b = (await request.json()) as any;
+    const c = db.connectors.connectors.find((x: any) => x.id === params.cid);
+    const tool = c.manifest.tools.find((t: any) => t.name === params.tool);
+    Object.assign(tool, { side_effect: b.side_effect, cost: b.cost ?? tool.cost, cost_result_path: b.cost_result_path ?? "" });
+    c.needs_classification = c.manifest.tools.filter((t: any) => t.side_effect === "unclassified").map((t: any) => t.name);
+    return HttpResponse.json({ tool, invalidated_actions: [] });
+  }),
+  http.post(`${B}/actions`, async ({ request }) => {
+    const b = (await request.json()) as any;
+    const base = Object.values(db.cards).find((c: any) => c.action.tool === b.tool) as any;
+    const id = `act_mock${++db.seq}`;
+    const card = { ...clone(base), superseded_by: null, rejection: null, approval: null, needs_confirmation: true,
+      params: b.params, action: { ...clone(base.action), id, status: "awaiting_approval", params: b.params, result: {}, revised_from: null,
+        created_at: new Date().toISOString(), updated_at: new Date().toISOString() } };
+    db.cards[id] = card;
+    return HttpResponse.json(card, { status: 201 });
+  }),
+  http.post(`${B}/actions/:aid/revise`, async ({ params, request }) => {
+    const old = db.cards[params.aid as string];
+    const { params: p } = (await request.json()) as any;
+    const id = `act_mock${++db.seq}`;
+    if (["awaiting_approval", "approved", "blocked"].includes(old.action.status)) { old.action.status = "superseded"; old.superseded_by = id; }
+    db.cards[id] = { ...clone(old), superseded_by: null, rejection: null, approval: null, params: p,
+      action: { ...clone(old.action), id, status: "awaiting_approval", params: p, revised_from: old.action.id } };
+    return HttpResponse.json(db.cards[id], { status: 201 });
+  }),
   http.get(`${B}/audit`, () => HttpResponse.json(auditFx)),
 ];

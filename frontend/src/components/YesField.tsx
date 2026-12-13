@@ -7,10 +7,12 @@ import { Check } from "lucide-react";
  * - Enter submits only when exact. Sends exactly what was typed; the server is the final authority.
  * - Clears after success; the caller moves focus to the next control via onDone.
  */
-export function YesField({ onConfirm, disabled, label = "Type YES to approve (exact, case-sensitive)", button = "Approve",
-  extra, onDone, autoFocus }: {
+export function YesField({ onConfirm, disabled, blocked, label = "Type YES to approve (exact, case-sensitive)", button = "Approve",
+  extra, onDone, autoFocus, icon }: {
   onConfirm: (typed: string) => Promise<unknown> | void; disabled?: boolean; label?: string; button?: string;
-  extra?: ReactNode; onDone?: () => void; autoFocus?: boolean;
+  /** Another precondition is unmet (e.g. no budget): the field stays typeable, the button and Enter stay off. */
+  blocked?: boolean;
+  extra?: ReactNode; onDone?: () => void; autoFocus?: boolean; icon?: ReactNode;
 }) {
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
@@ -25,7 +27,7 @@ export function YesField({ onConfirm, disabled, label = "Type YES to approve (ex
   const hintClass = exact ? "hint ok" : value && value.trim().toUpperCase() === "YES" ? "hint warn" : "hint";
 
   async function submit() {
-    if (!exact || disabled || busy) return;
+    if (!exact || disabled || blocked || busy) return;
     setBusy(true);
     try {
       await onConfirm(value);
@@ -46,8 +48,8 @@ export function YesField({ onConfirm, disabled, label = "Type YES to approve (ex
           aria-describedby={hintId} disabled={disabled} autoFocus={autoFocus}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (exact) void submit(); } }} />
-        <button type="button" className="btn primary lg" disabled={!exact || disabled || busy} onClick={() => void submit()}>
-          <Check size={16} aria-hidden /> {busy ? "Sending…" : button}
+        <button type="button" className="btn primary lg" disabled={!exact || disabled || blocked || busy} onClick={() => void submit()}>
+          {icon ?? <Check size={16} aria-hidden />} {busy ? "Sending…" : button}
         </button>
         {extra}
       </div>

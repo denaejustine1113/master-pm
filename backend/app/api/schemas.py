@@ -64,6 +64,9 @@ class TurnEffort(Open):
     mode: Literal["standard_high", "ultrathink", "ultracode_single_task"]
     requires_confirmation: bool
     note: str
+    keyword: Optional[str] = None
+    slice_test_first: bool = False
+    recommendations: list[str] = []
 
 
 class TurnChecks(Open):
@@ -152,6 +155,17 @@ class ApprovalRow(Open):
     consumed: bool
 
 
+class CardRejection(Open):
+    by: str
+    reason: str
+    at: str
+
+
+class CardRetry(Open):
+    attempts: int
+    cap: int
+
+
 class ActionCard(Open):
     action: ActionRow
     connector: CardConnector
@@ -164,6 +178,9 @@ class ActionCard(Open):
     confirm_phrase: str
     approval: Optional[ApprovalRow] = None
     dry_run: bool
+    superseded_by: Optional[str] = None
+    rejection: Optional[CardRejection] = None
+    retry: Optional[CardRetry] = None
 
 
 class Inbox(Open):
@@ -276,6 +293,13 @@ class Overview(Open):
 
 
 # ---------------------------------------------------------------- brain + jobs
+class BrainModel(Open):
+    id: str
+    input_per_mtok: float
+    output_per_mtok: float
+    default: bool = False
+
+
 class BrainStatus(Open):
     enabled: bool
     model: Optional[str] = None
@@ -284,6 +308,7 @@ class BrainStatus(Open):
     llm_remaining: float
     calls: int
     fallbacks: str
+    models: list[BrainModel] = []
 
 
 class JobCard(Open):

@@ -206,7 +206,8 @@ tr.drag-over td { box-shadow: inset 0 2px 0 var(--accent); }
 /* ------------------------------------------------------------------ toasts */
 .toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column-reverse; gap: 8px; z-index: 60; width: min(380px, calc(100% - 32px)); }
 .toast { background: var(--s2); border: 1px solid var(--border); border-radius: var(--r-card); padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.35);
-  display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: 13px; }
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: start; font-size: 13px; }
+.toast .ico { margin-top: 2px; }
 .toast.sticky { border-color: rgba(242,124,124,.5); }
 .toast .ev { font: 12px var(--mono); color: var(--muted); }
 
@@ -234,3 +235,47 @@ table.t .select { width: 100%; min-height: 32px; padding: 4px 8px; }
 .main > * { min-width: 0; }
 .table-wrap, .board, .nav { position: relative; }
 .sr-only { top: 0; left: 0; margin: -1px; }
+
+/* ------------------------------------------------------------------ brain (spec §4 BrainPanel/BrainReply) */
+.brain-reply { border: 1px solid rgba(184,155,255,.45); background: rgba(184,155,255,.07); border-radius: var(--r-card); padding: 12px 16px; margin-bottom: 16px; }
+.turn > .callout { margin-bottom: 16px; }
+.why-text { margin-top: 8px; padding: 10px 12px; border-left: 2px solid var(--violet); color: var(--muted); }
+.brain-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; color: var(--muted); }
+.brain-points li { display: flex; gap: 10px; align-items: flex-start; }
+.brain-points li svg { flex: none; margin-top: 2px; }
+.model-grid { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.model-grid legend { grid-column: 1 / -1; padding: 0; }
+.model-opt { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-ctl); background: var(--s2); cursor: pointer; position: relative; }
+.model-opt.on { border-color: var(--accent); background: rgba(110,168,255,.08); }
+.model-opt:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card.brain-on { border-color: rgba(110,168,255,.45); }
+.llm-line { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.llm-line .bar { height: 4px; }
+.ultra { border: 1px solid rgba(232,121,249,.35); border-radius: var(--r-card); padding: 12px 14px; background: rgba(232,121,249,.04); }
+.brain-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .brain-layout { grid-template-columns: minmax(0, 1fr); } }
+.brain-finding { border-top: 1px solid var(--border); padding-top: 14px; }
+.brain-finding:first-child { border-top: 0; padding-top: 0; }
+.first-run { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .first-run { grid-template-columns: minmax(0, 1fr); } }
+
+/* ------------------------------------------------------------------ connectors (spec §4 ConnectorCard / ClassifyToolForm / DiscoverResult / RegisterConnectorForm) */
+.conn.off > *:not(.row) { opacity: .6; }
+.conn.off > .row h2 { opacity: .7; }
+.conn-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.conn-line > .label { min-width: 84px; }
+.code-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-ctl); padding: 5px 9px; overflow-wrap: anywhere; }
+.pill-switch { background: none; border: 0; padding: 0; cursor: pointer; border-radius: 999px; }
+.conn-tools tr.sel td { background: rgba(110,168,255,.06); }
+.callout.dashed { border-style: dashed; background: transparent; }
+.side-grid { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.side-grid legend { padding: 0; margin-bottom: 8px; }
+.side-opt { display: flex; gap: 8px; align-items: flex-start; padding: 10px; border: 1px solid var(--border); border-radius: var(--r-ctl); background: var(--s2); cursor: pointer; }
+.side-opt.on { border-color: var(--accent); }
+.side-opt input { margin-top: 3px; accent-color: var(--accent); }
+.seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-ctl); align-self: flex-start; flex-wrap: wrap; }
+.seg button { background: none; border: 0; padding: 6px 12px; border-radius: 6px; color: var(--muted); cursor: pointer; }
+.seg button.on { background: var(--s3); color: var(--text); font-weight: 600; }
+.reg-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .reg-grid { grid-template-columns: minmax(0, 1fr); } }
+.conn-tools td { vertical-align: middle; }

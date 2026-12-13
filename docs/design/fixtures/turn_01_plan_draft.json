@@ -1,6 +1,6 @@
 {
-  "turn_id": "trn_7ba3b6bf0ccc",
-  "at": "2026-12-13T16:58:45+00:00",
+  "turn_id": "trn_f27fe1d0a51f",
+  "at": "2026-12-13T19:27:11+00:00",
   "user_message": "show me the plan",
   "state": {
     "milestone": "Kickoff & Reconciliation",
@@ -58,7 +58,10 @@
     "effort": {
       "mode": "standard_high",
       "requires_confirmation": false,
-      "note": "Standard interactive mode at high effort."
+      "note": "Standard interactive mode at high effort.",
+      "keyword": null,
+      "slice_test_first": false,
+      "recommendations": []
     }
   },
   "next_decision": {
@@ -68,7 +71,7 @@
       "Lock with YES",
       "Edit the plan"
     ],
-    "ref": "plan_178d9f2e4583"
+    "ref": "plan_88d56fbaa251"
   },
   "reply": null,
   "brain_error": null

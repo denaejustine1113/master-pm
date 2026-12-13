@@ -1,6 +1,7 @@
 /** The one status vocabulary (spec §3). Every status renders icon + text; screens never inline colors. */
 import {
-  ArrowRight, Check, CircleDollarSign, Clock, Link2, Loader2, Lock, Minus, Sparkles, X, XCircle, type LucideIcon,
+  AlertTriangle, ArrowRight, Check, CircleDollarSign, Circle, Clock, Link2, Loader2, Lock, MessageSquare, Minus, Sparkles, X, XCircle,
+  type LucideIcon,
 } from "lucide-react";
 
 export type Tone = "green" | "amber" | "blue" | "grey" | "red" | "teal" | "indigo" | "violet" | "orange" | "magenta" | "neutral";
@@ -21,7 +22,7 @@ export const STATUS = {
   },
   side: {
     read_only: d("grey", "read only"), llm: d("violet", "llm"), paid: d("amber", "paid", CircleDollarSign),
-    dispatch: d("orange", "dispatch"), destructive: d("red", "destructive"), unclassified: d("amber", "unclassified", Clock),
+    dispatch: d("orange", "dispatch"), destructive: d("red", "destructive"), unclassified: d("red", "unclassified · blocked", Lock),
   },
   step: {
     todo: d("neutral", "todo"), in_progress: d("blue", "in progress"), blocked: d("red", "blocked"),
@@ -30,12 +31,14 @@ export const STATUS = {
   finding: {
     contradiction: d("red", "contradiction"), missing_input: d("amber", "missing input"), deprecated: d("orange", "deprecated"),
     goal: d("grey", "goal"), constraint: d("grey", "constraint"), tool: d("grey", "tool"),
-    risk: d("amber", "risk"), question: d("blue", "question"),
+    risk: d("amber", "risk", AlertTriangle), question: d("blue", "question", MessageSquare),
   },
   effort: {
     standard_high: d("grey", "standard_high", Sparkles), ultrathink: d("violet", "ultrathink", Sparkles),
     ultracode_single_task: d("magenta", "ultracode_single_task", Sparkles),
   },
+  brain: { off: d("grey", "off", Minus), on: d("violet", "on", Sparkles) },
+  connector: { connected: d("green", "Connected", Circle), disconnected: d("grey", "Disconnected", Minus), disabled: d("grey", "Disabled", Minus) },
   rule: { pass: d("green", "pass", Check), fail: d("red", "fail", XCircle), "n/a": d("grey", "n/a", Minus) },
   asset: {
     planned: d("grey", "planned", Minus), in_progress: d("blue", "in progress"), review: d("violet", "review"),

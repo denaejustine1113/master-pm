@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { Link, NavLink, useParams } from "react-router-dom";
 import {
-  Boxes, Braces, ClipboardList, FileText, FolderOpen, Gauge, Inbox, MessageSquare, Plug, ScrollText, Shield,
+  Boxes, Braces, ClipboardList, FileText, FolderOpen, Gauge, Inbox, MessageSquare, Plug, ScrollText, Shield, Sparkles,
 } from "lucide-react";
-import { useInbox, useOverview } from "../api/hooks";
+import { useBrain, useInbox, useOverview } from "../api/hooks";
+import { LlmLine } from "./Brain";
 import type { Budget, Overview } from "../api/types";
 import { money, num2 } from "../lib/format";
 import { LiveIndicator, LiveProvider } from "../live/LiveProvider";
@@ -22,9 +23,9 @@ export function GateRail({ gates, projectId }: { gates: Overview["gates"]; proje
 }
 const statusLabel = (s: string) => ({ PASSED: "Passed", READY: "Ready", NOT_READY: "Not ready", BLOCKED: "Blocked" } as Record<string, string>)[s] || s;
 
-export function BudgetMeter({ budget, awaiting }: { budget: Budget; awaiting: number }) {
+export function BudgetMeter({ budget, awaiting, llm }: { budget: Budget; awaiting: number; llm?: ReactNode }) {
   if (!budget.ceiling) {
-    return <span className="chip" style={{ ["--c" as any]: "var(--amber)" }}>No budget ceiling · paid actions blocked</span>;
+    return <div className="budget"><span className="chip" style={{ ["--c" as any]: "var(--amber)" }}>No budget ceiling · paid actions blocked</span>{llm}</div>;
   }
   const pct = (x: number) => `${Math.min(100, Math.max(0, (x / budget.ceiling) * 100))}%`;
   return (
@@ -38,6 +39,7 @@ export function BudgetMeter({ budget, awaiting }: { budget: Budget; awaiting: nu
         <span style={{ width: pct(budget.committed + awaiting), background: "var(--amber)" }} />
       </div>
       <span>{num2(budget.remaining)} remaining{awaiting ? ` · ${num2(awaiting)} awaiting YES` : ""}</span>
+      {llm}
     </div>
   );
 }
@@ -53,13 +55,14 @@ export function ApprovalsBadge({ count, projectId }: { count: number; projectId:
 const NAV = [
   ["", "Cockpit", Gauge], ["copm", "Co-PM", MessageSquare], ["kickoff", "Kickoff", FolderOpen], ["plan", "Plan", ClipboardList],
   ["gates", "Gates", Shield], ["approvals", "Approvals", Inbox], ["assets", "Assets", Boxes], ["state", "State", Braces],
-  ["connectors", "Connectors", Plug], ["audit", "Audit log", ScrollText],
+  ["connectors", "Connectors", Plug], ["brain", "Brain", Sparkles], ["audit", "Audit log", ScrollText],
 ] as const;
 
 export function AppShell({ children, rail }: { children: ReactNode; rail?: ReactNode }) {
   const { id = "" } = useParams();
   const ov = useOverview(id);
   const inbox = useInbox(id);
+  const brain = useBrain(id);
   const cards = inbox.data?.cards ?? [];
   const awaiting = cards.length;
   const awaitingCost = cards.filter((c) => c.action.side_effect === "paid").reduce((s, c) => s + c.cost.estimate, 0);
@@ -73,7 +76,7 @@ export function AppShell({ children, rail }: { children: ReactNode; rail?: React
             <LiveIndicator />
           </div>
           {ov.data && <GateRail gates={ov.data.gates} projectId={id} />}
-          {ov.data && <BudgetMeter budget={ov.data.budget} awaiting={awaitingCost} />}
+          {ov.data && <BudgetMeter budget={ov.data.budget} awaiting={awaitingCost} llm={brain.data?.enabled ? <LlmLine b={brain.data} /> : undefined} />}
           <ApprovalsBadge count={awaiting} projectId={id} />
         </header>
         <div className={`body${rail ? " with-rail" : ""}`}>

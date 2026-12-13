@@ -323,14 +323,24 @@ These are additions to the Connectors and Approvals screens. The API in `openapi
 | Projects | `projects_create`, `packs` |
 | Cockpit | `overview` |
 | Co-PM | `turn_00_start`, `turn_01_plan_draft`, `turn_02_approval` |
-| Kickoff | `documents_upload`, `documents_list`, `kickoff`, `findings`, `search` |
+| Kickoff | `documents_upload`, `documents_list`, `kickoff`, `findings`, `findings_resolved`, `search` |
 | Plan | `plan_draft`, `plan_locked` |
 | Gates | `gates_initial`, `gates_g1_ready`, `gate_g1_approved` |
-| Approvals | `approvals_inbox`, `action_card_awaiting`, `action_card_blocked`, `action_card_approved`, `action_card_executed` |
+| Approvals | `approvals_inbox`, `approvals_inbox_after`, `action_card_awaiting`, `action_card_blocked`, `action_card_approved`, `action_card_executed`, `action_card_superseded`, `action_card_revised`, `action_card_rejected`, `action_card_failed` |
 | Assets | `assets`, `lifecycles` |
 | State | `state_list` |
 | Connectors | `connectors`, `connector_register_needs_yes`, `connector_discovered`, `connector_tool_classified` |
 | Audit | `audit` |
 | Effort | `effort_advice_bulk` |
-| Brain | `brain_enable_needs_yes`, `brain_status`, `brain_status_after`, `turn_03_brain_reply` |
+| Brain | `brain_enable_needs_yes`, `brain_status`, `brain_status_after`, `turn_03_brain_reply`, `kickoff_brain`, `findings_brain`, `documents_brain` (second project, brain on before kickoff; fake LLM) |
 | Jobs | `job_proposed`, `job_slice_review`, `turn_04_job_review` |
+
+## 9d. Addendum: fields added for the reference states (DESIGN_SPEC §9 fix 0 and 13-states)
+
+- **Action card** gains `superseded_by` (the revision that replaced a superseded card), `rejection: {by, reason, at}`
+  and `retry: {attempts, cap}` (attempts counted against `retry_cap` for the same asset and tool; null when no asset or read-only).
+- **`GET/PUT /brain`** gains `models: [{id, input_per_mtok, output_per_mtok, default}]` for the model picker, and
+  `model` is never null (defaults to the platform default model).
+- **Turn `checks.effort`** gains `keyword`, `slice_test_first` and `recommendations` when the next step is
+  `ultracode_single_task`. The confirmation itself is still the typed YES on the job (`approve_job`).
+- A real failed paid action records its estimate as spend (conservative); dry-run failures record nothing.

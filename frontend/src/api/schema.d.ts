@@ -1055,6 +1055,10 @@ export interface components {
             approval?: components["schemas"]["ApprovalRow"] | null;
             /** Dry Run */
             dry_run: boolean;
+            /** Superseded By */
+            superseded_by?: string | null;
+            rejection?: components["schemas"]["CardRejection"] | null;
+            retry?: components["schemas"]["CardRetry"] | null;
         } & {
             [key: string]: unknown;
         };
@@ -1251,6 +1255,22 @@ export interface components {
             /** Model */
             model?: string | null;
         };
+        /** BrainModel */
+        BrainModel: {
+            /** Id */
+            id: string;
+            /** Input Per Mtok */
+            input_per_mtok: number;
+            /** Output Per Mtok */
+            output_per_mtok: number;
+            /**
+             * Default
+             * @default false
+             */
+            default: boolean;
+        } & {
+            [key: string]: unknown;
+        };
         /** BrainStatus */
         BrainStatus: {
             /** Enabled */
@@ -1267,6 +1287,11 @@ export interface components {
             calls: number;
             /** Fallbacks */
             fallbacks: string;
+            /**
+             * Models
+             * @default []
+             */
+            models: components["schemas"]["BrainModel"][];
         } & {
             [key: string]: unknown;
         };
@@ -1328,6 +1353,26 @@ export interface components {
             budget_remaining_before: number;
             /** Budget Remaining After */
             budget_remaining_after: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** CardRejection */
+        CardRejection: {
+            /** By */
+            by: string;
+            /** Reason */
+            reason: string;
+            /** At */
+            at: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** CardRetry */
+        CardRetry: {
+            /** Attempts */
+            attempts: number;
+            /** Cap */
+            cap: number;
         } & {
             [key: string]: unknown;
         };
@@ -2054,6 +2099,18 @@ export interface components {
             requires_confirmation: boolean;
             /** Note */
             note: string;
+            /** Keyword */
+            keyword?: string | null;
+            /**
+             * Slice Test First
+             * @default false
+             */
+            slice_test_first: boolean;
+            /**
+             * Recommendations
+             * @default []
+             */
+            recommendations: string[];
         } & {
             [key: string]: unknown;
         };

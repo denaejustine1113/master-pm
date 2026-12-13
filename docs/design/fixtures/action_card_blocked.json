@@ -1,15 +1,15 @@
 {
   "action": {
-    "id": "act_fb5e11e6e4ee",
+    "id": "act_0a776afa5c85",
     "project_id": "aurora-launch",
-    "connector_id": "con_578001d0dba9",
+    "connector_id": "con_a1bc087cda9d",
     "connector_name": "Video API (HTTP)",
     "tool": "generate_video",
     "params": {
       "seconds": 8,
       "tier": "final"
     },
-    "digest": "d700a64bd88f3e1d5bc580a25a8c4e2731a03d725e2201faa10038ec204b8d83",
+    "digest": "510d56842597f4114e2c5f18b76cb1ed0e30d1bea1bcbf054b4ebbd946ce9631",
     "side_effect": "paid",
     "estimated_cost": 1.92,
     "cost_basis": "8.0 x 0.24 per seconds (manifest)",
@@ -59,8 +59,8 @@
     ],
     "result": {},
     "revised_from": null,
-    "created_at": "2026-12-13T16:58:46Z",
-    "updated_at": "2026-12-13T16:58:46Z",
+    "created_at": "2026-12-13T19:27:13Z",
+    "updated_at": "2026-12-13T19:27:13Z",
     "executed_at": null
   },
   "connector": {
@@ -127,5 +127,11 @@
   "needs_confirmation": false,
   "confirm_phrase": "YES",
   "approval": null,
-  "dry_run": false
+  "dry_run": false,
+  "superseded_by": null,
+  "rejection": null,
+  "retry": {
+    "attempts": 0,
+    "cap": 3
+  }
 }

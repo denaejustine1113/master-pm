@@ -1,0 +1,142 @@
+{
+  "action": {
+    "id": "act_365756962919",
+    "project_id": "aurora-launch",
+    "connector_id": "con_b7fd63ead161",
+    "connector_name": "Local tools (stdio MCP)",
+    "tool": "explode",
+    "params": {},
+    "digest": "bc87a5d1edd07b90e4aa89427b97fa0f197b9c81e78f739d6cb20b09773c1672",
+    "side_effect": "dispatch",
+    "estimated_cost": 0.0,
+    "cost_basis": "no cost model: add params._estimated_cost",
+    "asset_key": "SH03",
+    "requested_by": "pm_agent",
+    "note": "",
+    "status": "failed",
+    "blocked_reasons": [],
+    "rule_results": [
+      {
+        "rule": "R-ACT-BUDGET-SET",
+        "name": "Budget ceiling set before spending",
+        "severity": "block",
+        "status": "n/a",
+        "message": ""
+      },
+      {
+        "rule": "R-ACT-COST-KNOWN",
+        "name": "Paid action has a cost estimate",
+        "severity": "block",
+        "status": "n/a",
+        "message": ""
+      },
+      {
+        "rule": "R-ACT-BUDGET-FITS",
+        "name": "Estimate fits the remaining budget",
+        "severity": "block",
+        "status": "n/a",
+        "message": ""
+      },
+      {
+        "rule": "R-ACT-SCOPE-LOCKED",
+        "name": "Scope locked before external spend or dispatch",
+        "severity": "block",
+        "status": "pass",
+        "message": ""
+      },
+      {
+        "rule": "R-ACT-FINAL-AFTER-PILOT",
+        "name": "Final-quality work only after the pilot and budget gates",
+        "severity": "block",
+        "status": "n/a",
+        "message": ""
+      }
+    ],
+    "result": {
+      "error": "MCP tool error: Error executing tool explode"
+    },
+    "revised_from": null,
+    "created_at": "2026-12-13T19:27:13Z",
+    "updated_at": "2026-12-13T19:27:13Z",
+    "executed_at": "2026-12-13T19:27:13Z"
+  },
+  "connector": {
+    "name": "Local tools (stdio MCP)",
+    "kind": "mcp",
+    "purpose": "knowledge"
+  },
+  "tool": {
+    "name": "explode",
+    "description": "Always fails.",
+    "side_effect": "dispatch"
+  },
+  "params": {},
+  "cost": {
+    "estimate": 0.0,
+    "basis": "no cost model: add params._estimated_cost",
+    "currency": "USD",
+    "budget_remaining_before": 2500.0,
+    "budget_remaining_after": 2500.0
+  },
+  "rule_results": [
+    {
+      "rule": "R-ACT-BUDGET-SET",
+      "name": "Budget ceiling set before spending",
+      "severity": "block",
+      "status": "n/a",
+      "message": ""
+    },
+    {
+      "rule": "R-ACT-COST-KNOWN",
+      "name": "Paid action has a cost estimate",
+      "severity": "block",
+      "status": "n/a",
+      "message": ""
+    },
+    {
+      "rule": "R-ACT-BUDGET-FITS",
+      "name": "Estimate fits the remaining budget",
+      "severity": "block",
+      "status": "n/a",
+      "message": ""
+    },
+    {
+      "rule": "R-ACT-SCOPE-LOCKED",
+      "name": "Scope locked before external spend or dispatch",
+      "severity": "block",
+      "status": "pass",
+      "message": ""
+    },
+    {
+      "rule": "R-ACT-FINAL-AFTER-PILOT",
+      "name": "Final-quality work only after the pilot and budget gates",
+      "severity": "block",
+      "status": "n/a",
+      "message": ""
+    }
+  ],
+  "blocked_reasons": [],
+  "needs_confirmation": false,
+  "confirm_phrase": "YES",
+  "approval": {
+    "id": "apr_fd55afcb152b",
+    "target_type": "action",
+    "target_id": "act_365756962919",
+    "decision": "approve",
+    "confirmation": "YES",
+    "digest": "bc87a5d1edd07b90e4aa89427b97fa0f197b9c81e78f739d6cb20b09773c1672",
+    "decided_by": "director",
+    "note": "",
+    "decided_at": "2026-12-13T19:27:13Z",
+    "expires_at": "2026-12-13T19:57:13Z",
+    "consumed": true,
+    "project_id": "aurora-launch"
+  },
+  "dry_run": false,
+  "superseded_by": null,
+  "rejection": null,
+  "retry": {
+    "attempts": 1,
+    "cap": 3
+  }
+}

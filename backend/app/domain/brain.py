@@ -7,7 +7,7 @@ from typing import Any, Callable
 from sqlmodel import Session, func, select
 
 from ..agents import brain as tasks
-from ..agents.llm import PRICES, LLMClient, LLMRefusal, estimate_cost
+from ..agents.llm import DEFAULT_MODEL, PRICES, LLMClient, LLMRefusal, estimate_cost
 from ..db.tables import BudgetEntry, Document, Finding, Project
 from . import audit
 from .errors import ConfirmationRequired, Conflict, Invalid
@@ -28,9 +28,11 @@ def status(s: Session, project: Project) -> dict[str, Any]:
         BudgetEntry.project_id == project.id, BudgetEntry.kind == "llm")).one()
     budget = float(st.get("llm_budget", 0) or 0)
     used = spent(s, project.id)
-    return {"enabled": bool(st.get("brain_enabled")), "model": st.get("brain_model"), "llm_budget": budget,
-            "llm_spent": used, "llm_remaining": round(budget - used, 6), "calls": calls,
-            "fallbacks": "server-side refusal fallback enabled (fallbacks=default)"}
+    return {"enabled": bool(st.get("brain_enabled")), "model": st.get("brain_model") or DEFAULT_MODEL,
+            "llm_budget": budget, "llm_spent": used, "llm_remaining": round(budget - used, 6), "calls": calls,
+            "fallbacks": "server-side refusal fallback enabled (fallbacks=default)",
+            "models": [{"id": m, "input_per_mtok": p[0], "output_per_mtok": p[1], "default": m == DEFAULT_MODEL}
+                       for m, p in PRICES.items()]}
 
 
 def enable(s: Session, project: Project, enabled: bool, confirmation: str = "", llm_budget: float | None = None,

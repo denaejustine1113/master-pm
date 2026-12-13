@@ -119,6 +119,22 @@ def main() -> None:
                                                                       "slice_label": "Shots 1-5"}).json())
         save("packs", c.get("/api/packs").json())
 
+        # ---- end states for the reference board: superseded -> revised -> rejected, and a real failure ----
+        first = c.post(P("/actions"), json={"connector_id": dry["id"], "tool": "simulate_paid_job",
+                                            "params": {"units": 60, "prompt": "Pilot shot SH03, draft tier"},
+                                            "asset_key": "SH03"}).json()
+        revised = c.post(P(f"/actions/{first['action']['id']}/revise"),
+                         json={"params": {"units": 40, "prompt": "Pilot shot SH03, draft tier"}}).json()
+        save("action_card_superseded", c.get(P(f"/actions/{first['action']['id']}")).json())
+        save("action_card_revised", revised)
+        save("action_card_rejected", c.post(P(f"/actions/{revised['action']['id']}/reject"),
+                                            json={"reason": "prompt needs the brand palette"}).json())
+        c.put(P(f"/connectors/{local['id']}/tools/explode"), json={"side_effect": "dispatch"})
+        boom = c.post(P("/actions"), json={"connector_id": local["id"], "tool": "explode", "params": {},
+                                           "asset_key": "SH03"}).json()
+        c.post(P(f"/actions/{boom['action']['id']}/approve"), json={"confirmation": "YES"})
+        save("action_card_failed", c.post(P(f"/actions/{boom['action']['id']}/execute")).json())
+
         # ---- brain + jobs (FAKE LLM: fixture data only, no model is called) ----------------
         import re
         import time
@@ -163,6 +179,37 @@ def main() -> None:
         save("job_slice_review", j)
         save("turn_04_job_review", c.post(P("/turn"), json={}).json())
         save("brain_status_after", c.get(P("/brain")).json())
+
+        # ---- brain at kickoff: a second project with the brain on before kickoff (FAKE LLM) ----
+        from app.agents.brain import BContradiction, BFinding, BMissing, BValue, KickoffSynthesis
+        B = lambda p="": f"/api/projects/brain-demo{p}"  # noqa: E731
+        c.post("/api/projects", json={"name": "Brain Demo", "description": "Brain pass at kickoff"})
+        c.put(B("/brain"), json={"enabled": True, "confirmation": "YES", "llm_budget": 5})
+        up = c.post(B("/documents"), files=[("files", (n, io.BytesIO(t.encode()))) for n, t in DOCS.items()]).json()
+        ids = {d["filename"]: d["id"] for d in c.get(B("/documents")).json()}
+        brief, spec = ids["creative_brief.md"], ids["technical_spec.md"]
+
+        class KickoffLLM(FixtureLLM):
+            def json(self, system, user, schema, effort="medium", max_tokens=4000):
+                if schema is not KickoffSynthesis:
+                    return super().json(system, user, schema, effort, max_tokens)
+                return KickoffSynthesis(
+                    summary="A 45-second launch film for the Aurora headphones aimed at commuters. The brief and the "
+                            "spec disagree on the budget, and nobody owns final brand review yet.",
+                    risks=[BFinding(text="Generation retries could exhaust the budget before assembly is paid for.",
+                                    source_doc_ids=[brief, spec])],
+                    open_questions=["Who signs off on brand review before anything is published?"],
+                    contradictions=[BContradiction(topic="Generation budget", why_it_matters=(
+                        "The ceiling decides how many pilot shots can run."), values=[
+                        BValue(doc_id=brief, value="2500", quote="The budget is $2500 for generation work."),
+                        BValue(doc_id=spec, value="3200", quote="The total budget is $3200 including assembly.")])],
+                    missing_inputs=[BMissing(label="Voice-over script", why="The 45-second cut needs timed narration.")],
+                ), Usage(self.model, 5200, 640)
+
+        c.app.state.llm_factory = lambda model: KickoffLLM(model)
+        save("kickoff_brain", c.post(B("/kickoff")).json())
+        save("findings_brain", c.get(B("/findings")).json())
+        save("documents_brain", c.get(B("/documents")).json())
     print(f"{len(saved)} fixtures -> {OUT}")
 
 

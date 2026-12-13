@@ -1,7 +1,7 @@
 /** SSE live updates (spec §7): named events -> query invalidation + toasts; reconnect state. */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { X } from "lucide-react";
+import { Check, Info, X, XCircle } from "lucide-react";
 import { isSelfCaused, K } from "../api/hooks";
 import { P } from "../api/client";
 import { STICKY_EVENTS, summarize } from "../lib/audit";
@@ -23,6 +23,7 @@ interface ToastItem { id: number; seq: number; event: string; text: string; stic
 const Ctx = createContext<{ state: Live }>({ state: "connecting" });
 export const useLive = () => useContext(Ctx);
 
+const OK_EVENTS = /\.(approved|executed|passed|locked|enabled|registered|classified|discovered|reconciled|created)$/;
 const QUIET = new Set(["job.item", "llm.call", "gate.checklist"]);
 
 export function invalidationFor(event: string, id: string): readonly unknown[][] {
@@ -78,9 +79,11 @@ export function LiveProvider({ projectId, children }: { projectId: string; child
       <div className="toasts" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} className={`toast${t.sticky ? " sticky" : ""}`} role="status">
-            <span className="ev">{t.event} #{t.seq}</span>
+            {t.sticky ? <XCircle size={16} className="ico" aria-hidden style={{ color: "var(--red)" }} />
+              : OK_EVENTS.test(t.event) ? <Check size={16} className="ico" aria-hidden style={{ color: "var(--green)" }} />
+                : <Info size={16} className="ico" aria-hidden style={{ color: "var(--blue)" }} />}
+            <div><div className="ev">{t.event} #{t.seq}</div><div>{t.text}</div></div>
             <button className="btn ghost sm" aria-label="Dismiss" onClick={() => dismiss(t.id)}><X size={14} /></button>
-            <span style={{ gridColumn: "1 / -1" }}>{t.text}</span>
           </div>
         ))}
       </div>

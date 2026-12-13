@@ -1,13 +1,34 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AlertTriangle, ArrowRight, Check, Clock, Lock, MessageSquare } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, CircleDollarSign, Clock, FolderOpen, Lock, MessageSquare } from "lucide-react";
+import { useState } from "react";
 import { useAudit, useActions, useAssets, useChain, useGates, useInbox, useOverview, useProjectMutations } from "../api/hooks";
 import type { MilestoneSummary, Overview, Turn } from "../api/types";
 import { AppShell } from "../components/Shell";
 import { InboxRail } from "../components/ApprovalCard";
 import { TurnCard } from "../components/TurnCard";
-import { Chip, ErrorCallout, Label, Loading, StatusChip, Warn } from "../components/ui";
+import { Chip, ErrorCallout, Label, Loading, StatusChip } from "../components/ui";
 import { dateUtc, hhmmUtc, num2 } from "../lib/format";
 import { statusDef, TONE_VAR, PILOT } from "../lib/status";
+
+/** First run: paid actions stay blocked until the director sets a ceiling. Setting it spends nothing. */
+function SetCeiling({ projectId, currency }: { projectId: string; currency: string }) {
+  const m = useProjectMutations(projectId);
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState("");
+  const n = Number(value);
+  return (
+    <div className="callout amber stack tight" style={{ alignSelf: "start" }}>
+      <div className="title"><AlertTriangle size={16} aria-hidden /> <span>Paid actions are blocked until a budget ceiling is set.</span></div>
+      {!open ? <div style={{ paddingLeft: 24 }}><button className="btn" onClick={() => setOpen(true)}><CircleDollarSign size={15} aria-hidden /> Set budget ceiling</button></div> : (
+        <form className="row" style={{ paddingLeft: 24, alignItems: "flex-end" }} onSubmit={(e) => { e.preventDefault(); if (n > 0) void m.settings.mutateAsync({ budget_ceiling: n }).catch(() => undefined); }}>
+          <label className="field"><span>Ceiling ({currency})</span><input className="input mono" style={{ width: 140 }} inputMode="decimal" autoFocus value={value} onChange={(e) => setValue(e.target.value)} /></label>
+          <button className="btn primary" disabled={!(n > 0) || m.settings.isPending}>Save ceiling</button>
+        </form>
+      )}
+      <ErrorCallout error={m.settings.error} />
+    </div>
+  );
+}
 
 export function MilestoneTimeline({ milestones, gates, projectId }: { milestones: MilestoneSummary[]; gates: Overview["gates"]; projectId: string }) {
   const g = Object.fromEntries(gates.map((x) => [x.key, x]));
@@ -102,11 +123,21 @@ export function Cockpit() {
             <ArrowRight size={16} aria-hidden /> Next decision: {decisionLabel(turn, inbox.data?.cards.find((c) => c.action.id === turn.next_decision.ref)?.action.tool)}</button>}
         </div>
       </div>
-      {!b.ceiling && <Warn>No budget ceiling is set: every paid action stays blocked. <Link to={`/p/${id}/approvals`}>Set it in Approvals</Link>.</Warn>}
-      {noDocs && (
-        <div className="callout"><div className="title"><ArrowRight size={16} aria-hidden /> Start with the kickoff</div>
-          <p style={{ marginTop: 6 }}>Upload the project’s documents; the co-manager inventories and reconciles them before proposing any plan.</p>
-          <Link className="btn primary" style={{ marginTop: 10 }} to={`/p/${id}/kickoff`}>Upload documents</Link></div>
+      {(noDocs || !b.ceiling) && (
+        <div className="first-run">
+          {noDocs ? (
+            <section className="panel stack tight">
+              <div className="eyebrow">Kickoff</div>
+              <h2 style={{ fontSize: 20 }}>Start with your documents</h2>
+              <p className="muted" style={{ maxWidth: 520 }}>Upload the brief, specs and tool notes. Co-PM inventories them, finds contradictions and missing inputs, then drafts a plan with you.</p>
+              <div className="row" style={{ marginTop: 8 }}>
+                <Link className="btn primary" to={`/p/${id}/kickoff`}><FolderOpen size={16} aria-hidden /> Upload documents</Link>
+                <Link className="btn" to={`/p/${id}/copm`}><MessageSquare size={16} aria-hidden /> Ask Co-PM</Link>
+              </div>
+            </section>
+          ) : <div />}
+          {!b.ceiling && <SetCeiling projectId={id} currency={b.currency} />}
+        </div>
       )}
       {o.plan.exists && (
         <section className="panel"><div className="panel-head"><h2>Milestones</h2><Link to={`/p/${id}/plan`}>Open plan</Link></div>

@@ -159,7 +159,36 @@ def card(s: Session, project: Project, a: Action) -> dict[str, Any]:
         "confirm_phrase": CONFIRM,
         "approval": ap.model_dump(mode="json") if ap else None,
         "dry_run": conn is not None and conn.kind == "dryrun",
+        "superseded_by": _superseded_by(s, a),
+        "rejection": _rejection(s, a),
+        "retry": _retry(s, project, a),
     }
+
+
+def _superseded_by(s: Session, a: Action) -> str | None:
+    if a.status != "superseded":
+        return None
+    nxt = s.exec(select(Action).where(Action.project_id == a.project_id, Action.revised_from == a.id)
+                 .order_by(Action.created_at.desc())).first()
+    return nxt.id if nxt else None
+
+
+def _rejection(s: Session, a: Action) -> dict[str, Any] | None:
+    if a.status != "rejected":
+        return None
+    r = s.exec(select(Approval).where(Approval.target_type == "action", Approval.target_id == a.id,
+                                      Approval.decision == "reject").order_by(Approval.decided_at.desc())).first()
+    return {"by": r.decided_by, "reason": r.note, "at": r.decided_at.isoformat()} if r else None
+
+
+def _retry(s: Session, project: Project, a: Action) -> dict[str, int] | None:
+    """Attempts used against the retry cap for this asset + tool (cap applies to non-read-only actions)."""
+    if not a.asset_key or a.side_effect == "read_only":
+        return None
+    used = s.exec(select(func.count()).select_from(Action).where(
+        Action.project_id == project.id, Action.asset_key == a.asset_key, Action.tool == a.tool,
+        Action.status.in_(ATTEMPT_STATUSES))).one()
+    return {"attempts": int(used), "cap": int(project.settings.get("retry_cap", 3))}
 
 
 def approve(s: Session, project: Project, spec: PackSpec, action_id: str, confirmation: str,

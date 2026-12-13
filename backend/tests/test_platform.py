@@ -214,6 +214,28 @@ def test_retry_cap_and_final_tier_rule(client, kicked_off):
     assert final["action"]["status"] == "blocked" and any("Gate 3" in r for r in final["blocked_reasons"])
 
 
+def test_card_end_state_fields(client, kicked_off):
+    """Cards name what superseded them, who rejected them and why, and the retry count against the cap."""
+    pid = kicked_off
+    client.patch(P(pid, "/settings"), json={"budget_ceiling": 50})
+    pass_g1(client, pid)
+    con = _dry_run(client, pid)
+    body = {"connector_id": con, "tool": "simulate_paid_job", "params": {"units": 2}, "asset_key": "A1"}
+    old = client.post(P(pid, "/actions"), json=body).json()
+    assert old["superseded_by"] is None and old["retry"] == {"attempts": 0, "cap": 3}
+    new = client.post(P(pid, f"/actions/{old['action']['id']}/revise"), json={"params": {"units": 1}}).json()
+    assert new["action"]["revised_from"] == old["action"]["id"]
+    assert client.get(P(pid, f"/actions/{old['action']['id']}")).json()["superseded_by"] == new["action"]["id"]
+    rej = client.post(P(pid, f"/actions/{new['action']['id']}/reject"), json={"reason": "wrong palette"}).json()
+    assert rej["rejection"]["reason"] == "wrong palette" and rej["rejection"]["by"] == "director"
+    a = client.post(P(pid, "/actions"), json=body).json()["action"]
+    client.post(P(pid, f"/actions/{a['id']}/approve"), json={"confirmation": "YES"})
+    done = client.post(P(pid, f"/actions/{a['id']}/execute")).json()
+    assert done["retry"] == {"attempts": 1, "cap": 3}
+    brain = client.get(P(pid, "/brain")).json()
+    assert brain["model"] and any(m["default"] for m in brain["models"])
+
+
 def test_budget_ceiling_is_enforced_including_commitments(client, kicked_off):
     pid = kicked_off
     client.patch(P(pid, "/settings"), json={"budget_ceiling": 3})

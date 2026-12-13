@@ -48,24 +48,24 @@
         "prompt": "Pilot shot SH01, draft tier"
       }
     },
-    "id": "act_0ec744576a80",
+    "id": "act_659934561220",
     "cost_basis": "60.0 x 0.1 per units (manifest)",
     "revised_from": null,
-    "connector_id": "con_489c75ee69b2",
+    "connector_id": "con_306896dca237",
     "asset_key": "SH01",
-    "created_at": "2026-12-13T16:58:46Z",
+    "created_at": "2026-12-13T19:27:13Z",
     "connector_name": "dry-run",
     "requested_by": "pm_agent",
-    "updated_at": "2026-12-13T16:58:46Z",
+    "updated_at": "2026-12-13T19:27:13Z",
     "tool": "simulate_paid_job",
     "note": "pilot draft",
-    "executed_at": "2026-12-13T16:58:46Z",
+    "executed_at": "2026-12-13T19:27:13Z",
     "params": {
       "units": 60,
       "prompt": "Pilot shot SH01, draft tier"
     },
     "status": "succeeded",
-    "digest": "107f25ff123859904f3b5c53e8db2162a33a0dadb3ebc5da55b868149b787385",
+    "digest": "e646d654b97507f10c043c01faa66b23290087c7f1beb7558cc498ced00115bd",
     "blocked_reasons": []
   },
   {
@@ -110,15 +110,15 @@
     "project_id": "aurora-launch",
     "estimated_cost": 1.92,
     "result": {},
-    "id": "act_fb5e11e6e4ee",
+    "id": "act_0a776afa5c85",
     "cost_basis": "8.0 x 0.24 per seconds (manifest)",
     "revised_from": null,
-    "connector_id": "con_578001d0dba9",
+    "connector_id": "con_a1bc087cda9d",
     "asset_key": "SH02",
-    "created_at": "2026-12-13T16:58:46Z",
+    "created_at": "2026-12-13T19:27:13Z",
     "connector_name": "Video API (HTTP)",
     "requested_by": "pm_agent",
-    "updated_at": "2026-12-13T16:58:46Z",
+    "updated_at": "2026-12-13T19:27:13Z",
     "tool": "generate_video",
     "note": "",
     "executed_at": null,
@@ -127,7 +127,7 @@
       "tier": "final"
     },
     "status": "blocked",
-    "digest": "d700a64bd88f3e1d5bc580a25a8c4e2731a03d725e2201faa10038ec204b8d83",
+    "digest": "510d56842597f4114e2c5f18b76cb1ed0e30d1bea1bcbf054b4ebbd946ce9631",
     "blocked_reasons": [
       "Final-tier actions need Gate 3 (pilot proof) and Gate 4 (budget approval)."
     ]

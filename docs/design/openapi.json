@@ -3537,6 +3537,37 @@
           "dry_run": {
             "type": "boolean",
             "title": "Dry Run"
+          },
+          "superseded_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded By"
+          },
+          "rejection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardRejection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardRetry"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": true,
@@ -3979,6 +4010,35 @@
         ],
         "title": "BrainIn"
       },
+      "BrainModel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "input_per_mtok": {
+            "type": "number",
+            "title": "Input Per Mtok"
+          },
+          "output_per_mtok": {
+            "type": "number",
+            "title": "Output Per Mtok"
+          },
+          "default": {
+            "type": "boolean",
+            "title": "Default",
+            "default": false
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "input_per_mtok",
+          "output_per_mtok"
+        ],
+        "title": "BrainModel"
+      },
       "BrainStatus": {
         "properties": {
           "enabled": {
@@ -4015,6 +4075,14 @@
           "fallbacks": {
             "type": "string",
             "title": "Fallbacks"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/BrainModel"
+            },
+            "type": "array",
+            "title": "Models",
+            "default": []
           }
         },
         "additionalProperties": true,
@@ -4140,6 +4208,49 @@
           "budget_remaining_after"
         ],
         "title": "CardCost"
+      },
+      "CardRejection": {
+        "properties": {
+          "by": {
+            "type": "string",
+            "title": "By"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "by",
+          "reason",
+          "at"
+        ],
+        "title": "CardRejection"
+      },
+      "CardRetry": {
+        "properties": {
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "cap": {
+            "type": "integer",
+            "title": "Cap"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "attempts",
+          "cap"
+        ],
+        "title": "CardRetry"
       },
       "CardTool": {
         "properties": {
@@ -5721,6 +5832,30 @@
           "note": {
             "type": "string",
             "title": "Note"
+          },
+          "keyword": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keyword"
+          },
+          "slice_test_first": {
+            "type": "boolean",
+            "title": "Slice Test First",
+            "default": false
+          },
+          "recommendations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Recommendations",
+            "default": []
           }
         },
         "additionalProperties": true,

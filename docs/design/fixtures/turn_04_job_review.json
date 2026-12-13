@@ -1,6 +1,6 @@
 {
-  "turn_id": "trn_e40f73ebfd87",
-  "at": "2026-12-13T16:58:47+00:00",
+  "turn_id": "trn_db0506952bda",
+  "at": "2026-12-13T19:27:14+00:00",
   "user_message": "",
   "state": {
     "milestone": "Specification, References & Connectors",
@@ -39,7 +39,10 @@
     "effort": {
       "mode": "standard_high",
       "requires_confirmation": false,
-      "note": "Standard interactive mode at high effort."
+      "note": "Standard interactive mode at high effort.",
+      "keyword": null,
+      "slice_test_first": false,
+      "recommendations": []
     }
   },
   "next_decision": {
@@ -49,7 +52,7 @@
       "YES",
       "Cancel job"
     ],
-    "ref": "job_945dcf2859e1"
+    "ref": "job_9ce7ebda11e6"
   },
   "reply": null,
   "brain_error": null

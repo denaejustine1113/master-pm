@@ -4,6 +4,7 @@ import { Assets } from "./screens/Assets";
 import { Audit } from "./screens/Audit";
 import { Cockpit } from "./screens/Cockpit";
 import { Connectors } from "./screens/Connectors";
+import { Brain } from "./screens/Brain";
 import { CoPM } from "./screens/CoPM";
 import { Gates } from "./screens/Gates";
 import { Kickoff } from "./screens/Kickoff";
@@ -26,6 +27,7 @@ export function App() {
       <Route path="/p/:id/assets" element={<Assets />} />
       <Route path="/p/:id/state" element={<StateScreen />} />
       <Route path="/p/:id/connectors" element={<Connectors />} />
+      <Route path="/p/:id/brain" element={<Brain />} />
       <Route path="/p/:id/audit" element={<Audit />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

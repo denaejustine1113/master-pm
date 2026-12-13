@@ -1,0 +1,44 @@
+{
+  "at": "2026-12-13T19:27:14+00:00",
+  "documents": 3,
+  "roles": {
+    "Creative Brief": 1,
+    "Technical Specification": 1,
+    "Tool Stack": 1
+  },
+  "counts": {
+    "goal": 1,
+    "constraint": 2,
+    "tool": 3,
+    "contradiction": 2,
+    "deprecated": 0,
+    "missing_input": 3,
+    "risk": 1,
+    "question": 1
+  },
+  "mode": null,
+  "ultracode_recommended": false,
+  "effort": {
+    "mode": "standard_high",
+    "allowed": true,
+    "keyword": "",
+    "requires_confirmation": false,
+    "slice_test_first": false,
+    "reasons": [
+      "Below the threshold for a parallel run (doc_count=0 < 10)."
+    ],
+    "recommendations": []
+  },
+  "brain": {
+    "status": "ok",
+    "summary": "A 45-second launch film for the Aurora headphones aimed at commuters. The brief and the spec disagree on the budget, and nobody owns final brand review yet.",
+    "added": {
+      "risk": 1,
+      "question": 1,
+      "missing_input": 1,
+      "contradiction": 1
+    },
+    "cost_usd": 0.0336,
+    "model": "claude-opus-5-5"
+  }
+}

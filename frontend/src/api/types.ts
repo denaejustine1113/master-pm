@@ -36,7 +36,7 @@ export interface UploadResult { added: DocumentRow[]; duplicates: Array<Document
 export interface Kickoff {
   at: string; documents: number; roles: Record<string, number>; counts: Record<string, number>;
   mode: { id: string; label: string; note: string } | null; ultracode_recommended: boolean;
-  effort: S["EffortAdvice"]; brain?: { status: string; summary?: string; added?: Record<string, number>; cost_usd?: number; message?: string };
+  effort: S["EffortAdvice"]; brain?: { status: string; summary?: string; added?: Record<string, number>; cost_usd?: number; model?: string; message?: string; reason?: string };
 }
 export interface Finding {
   id: string; project_id: string; kind: string; text: string; detail: Record<string, any>; source_doc_ids: string[];

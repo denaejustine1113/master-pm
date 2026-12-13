@@ -135,6 +135,10 @@ export function useProjectMutations(id: string) {
     connectorStatus: useMut((v: { cid: string; status: string }) => api(P(id, `/connectors/${v.cid}/status`), { method: "PUT", body: { status: v.status } }),
       () => [K.connectors(id)], "connector."),
     discover: useMut((cid: string) => api(P(id, `/connectors/${cid}/discover`), { method: "POST" }), () => [K.connectors(id)], "connector."),
+    brain: useMut((b: { enabled: boolean; confirmation?: string; llm_budget?: number; model?: string }) =>
+      api<BrainStatus>(P(id, "/brain"), { method: "PUT", body: b }), () => [K.brain(id), o, K.project(id)], "brain."),
+    proposeAction: useMut((b: { connector_id: string; tool: string; params: Record<string, unknown>; asset_key?: string | null; note?: string }) =>
+      api<ActionCard>(P(id, "/actions"), { body: b }), () => [K.inbox(id), K.actions(id), o], "action."),
     classify: useMut((v: { cid: string; tool: string; body: Record<string, unknown> }) =>
       api(P(id, `/connectors/${v.cid}/tools/${v.tool}`), { method: "PUT", body: v.body }), () => [K.connectors(id), K.inbox(id)], "connector."),
   };

@@ -50,7 +50,7 @@ test("every screen renders from the fixtures without console errors", async ({ p
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   for (const r of ["/", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/kickoff/search`, `${P}/plan`,
-    `${P}/gates`, `${P}/approvals`, `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/audit`]) {
+    `${P}/gates`, `${P}/approvals`, `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/brain`, `${P}/audit`]) {
     await page.goto(r);
     await expect(page.locator("h1").first()).toBeVisible();
   }
@@ -60,10 +60,87 @@ test("every screen renders from the fixtures without console errors", async ({ p
 test("every screen wraps cleanly at phone width (390px)", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const r of ["/", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/plan`, `${P}/gates`, `${P}/approvals`,
-    `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/audit`]) {
+    `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/brain`, `${P}/audit`]) {
     await page.goto(r);
     await expect(page.locator("h1").first()).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, r).toBeLessThanOrEqual(1);
   }
+});
+
+test("brain: Turn on needs a budget above 0 and an exact YES; off needs no YES", async ({ page }) => {
+  await page.goto(`${P}/brain`);
+  await expect(page.getByRole("heading", { name: "Claude as co-manager", level: 2 })).toBeVisible();
+  const budget = page.getByLabel("LLM budget (USD)");
+  const yes = page.getByLabel("Type YES to turn it on");
+  const on = page.getByRole("button", { name: /Turn on/ });
+  await budget.fill("0");
+  await yes.fill("YES");
+  await expect(on).toBeDisabled();                       // exact YES but no budget
+  await yes.press("Enter");
+  await expect(page.getByRole("button", { name: /Turn off/ })).toHaveCount(0);
+  await budget.fill("5");
+  await yes.fill("yes");
+  await expect(on).toBeDisabled();
+  await page.locator("label.model-opt", { hasText: "claude-haiku-5-5" }).click();
+  await expect(page.getByRole("radio", { name: /claude-haiku-5-5/ })).toBeChecked();
+  await yes.fill("YES");
+  await on.click();
+  await expect(page.getByRole("button", { name: /Turn off/ })).toBeVisible();
+  await expect(page.getByText("on · claude-haiku-5-5")).toBeVisible();
+  await expect(page.getByLabel("LLM budget", { exact: true }).first()).toBeVisible();   // its own line in the top bar
+  await page.getByRole("button", { name: /Turn off/ }).click();
+  await expect(on).toBeVisible();
+});
+
+test("brain reply, Why and brain findings render as advisory", async ({ page }) => {
+  await page.goto(`${P}/brain`);
+  await expect(page.getByLabel("Claude reply (advisory)")).toBeVisible();
+  const why = page.getByRole("button", { name: "Why" });
+  await expect(why).toHaveAttribute("aria-expanded", "false");
+  await why.click();
+  await expect(why).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText("from Claude").first()).toBeVisible();
+  await expect(page.getByText(/brain pass · ok/)).toBeVisible();
+});
+
+test("connectors: stdio register asks for YES with the exact command; classify pre-selects the suggestion", async ({ page }) => {
+  await page.goto(`${P}/connectors`);
+  await expect(page.getByText(/3 tools need classifying · blocked until done/)).toBeVisible();
+  const reg = page.locator("#register");
+  await reg.getByLabel("Name", { exact: true }).fill("Local echo");
+  await reg.getByLabel("Command").fill("python");
+  await reg.getByLabel("Args").fill("/srv/echo.py");
+  await reg.getByLabel(/Environment variables/).fill("TOKEN = sk-live-123");
+  await reg.getByRole("button", { name: /^Register$/ }).click();
+  await expect(reg.getByText(/environment-variable names only/)).toBeVisible();      // values are refused locally
+  await reg.getByLabel(/Environment variables/).fill("TOKEN ← $ECHO_TOKEN");
+  await reg.getByRole("button", { name: /^Register$/ }).click();
+  await expect(reg.getByText("This runs a program on this machine (server answered 428)")).toBeVisible();
+  await expect(reg.getByText("python /srv/echo.py", { exact: true })).toBeVisible();
+  const btn = reg.getByRole("button", { name: /^Register$/ });
+  await reg.getByLabel("Type YES to register it").fill("YES ");
+  await expect(btn).toBeDisabled();
+  await reg.getByLabel("Type YES to register it").fill("YES");
+  await btn.click();
+  await expect(page.getByRole("heading", { name: "Local echo" })).toBeVisible();
+
+  const render = page.getByRole("row", { name: /render/ });
+  await render.getByRole("button", { name: "Classify" }).click();
+  const form = page.locator("section.classify");
+  await expect(form.getByRole("radio", { name: /dispatch/ })).toBeChecked();         // pre-selected, not applied
+  await expect(render.getByText("unclassified · blocked")).toBeVisible();
+  await form.getByRole("button", { name: /Save classification/ }).click();
+  await expect(page.getByText(/2 tools need classifying/).first()).toBeVisible();
+});
+
+test("end-state cards: superseded links forward, rejected shows the reason, failed offers a retry that needs a new YES", async ({ page }) => {
+  await page.goto(`${P}/approvals`);
+  await expect(page.getByRole("link", { name: /Superseded by act_…/ })).toBeVisible();
+  await expect(page.getByText(/its YES no longer applies/)).toBeVisible();
+  await expect(page.getByText("“prompt needs the brand palette”")).toBeVisible();
+  await expect(page.getByText(/changed: .*units 60 → 40/)).toBeVisible();
+  await expect(page.getByText(/Retries 1 of 3/)).toBeVisible();
+  await page.getByRole("button", { name: /Retry · needs new YES/ }).click();
+  await expect(page.getByText("2 awaiting YES").first()).toBeVisible();
 });

@@ -1,0 +1,125 @@
+/** Brain (spec §4 BrainPanel / BrainReply, §6.8): opt-in, metered, advisory. No control here approves, executes or calls a tool. */
+import { useState } from "react";
+import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, CircleDollarSign, FileText, Power, ShieldCheck, Sparkles } from "lucide-react";
+import { useBrain, useProjectMutations } from "../api/hooks";
+import type { BrainStatus } from "../api/types";
+import { num2 } from "../lib/format";
+import { Chip, ErrorCallout, StatusChip } from "./ui";
+import { YesField } from "./YesField";
+
+export function FromClaude() {
+  return <Chip tone="violet" icon={Sparkles}>from Claude</Chip>;
+}
+
+/** The violet "Claude · reply · advisory" block that sits above the 4-part card. */
+export function BrainReply({ reply }: { reply: string }) {
+  return (
+    <div className="brain-reply" aria-label="Claude reply (advisory)">
+      <div className="row"><Chip tone="violet" icon={Sparkles}>Claude</Chip><span className="faint" style={{ fontSize: 12 }}>reply · advisory</span></div>
+      <p style={{ marginTop: 8, whiteSpace: "pre-wrap" }}>{reply}</p>
+    </div>
+  );
+}
+
+/** Collapsible "Why" under section 2 (the brain's reasoning). Closed by default. */
+export function WhyToggle({ reasoning }: { reasoning: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ marginTop: 10 }}>
+      <button className="btn sm" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? <ChevronDown size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />} Why
+      </button>
+      {open && <p className="why-text">{reasoning}</p>}
+    </div>
+  );
+}
+
+/** Amber notice for brain_error. The card stays complete without the brain. */
+export function BrainErrorNotice({ message }: { message: string }) {
+  return (
+    <div className="callout amber" role="status">
+      <div className="title"><AlertTriangle size={16} aria-hidden /> <span>The brain couldn’t answer this turn</span></div>
+      <p style={{ marginTop: 4 }}><span className="mono">{message}</span></p>
+      <p className="faint" style={{ marginTop: 4, fontSize: 12 }}>The 4-part card is complete without it.</p>
+    </div>
+  );
+}
+
+/** Its own line under the production budget meter. Never mixed with production spend. */
+export function LlmLine({ b }: { b: BrainStatus }) {
+  const pct = b.llm_budget ? Math.min(100, (b.llm_spent / b.llm_budget) * 100) : 0;
+  return (
+    <div className="llm-line" aria-label="LLM budget">
+      <div className="row between"><span className="row" style={{ gap: 4 }}><Sparkles size={12} aria-hidden style={{ color: "var(--violet)" }} /> LLM</span>
+        <span className="figs">USD {num2(b.llm_spent)} / {num2(b.llm_budget)}</span></div>
+      <div className="bar" aria-hidden><span style={{ width: `${pct}%`, background: "var(--violet)" }} /></div>
+    </div>
+  );
+}
+
+const price = (n: number) => (n >= 1 ? `$${n}` : `$${n.toFixed(2)}`);
+
+export function BrainPanel({ projectId }: { projectId: string }) {
+  const q = useBrain(projectId);
+  const m = useProjectMutations(projectId);
+  const b = q.data;
+  const [model, setModel] = useState<string | null>(null);
+  const [budget, setBudget] = useState("5.00");
+  if (!b) return <ErrorCallout error={q.error} />;
+  const chosen = model ?? b.model ?? b.models?.find((x) => x.default)?.id ?? "";
+  const budgetN = Number(budget);
+  const budgetOk = Number.isFinite(budgetN) && budgetN > 0;
+  const pct = b.llm_budget ? Math.min(100, (b.llm_spent / b.llm_budget) * 100) : 0;
+
+  return (
+    <section className="panel stack" aria-labelledby="brain-h">
+      <div className="row"><h2 id="brain-h" style={{ fontSize: 19 }}>Claude as co-manager</h2>
+        <StatusChip domain="brain" value={b.enabled ? "on" : "off"} label={b.enabled ? `on · ${b.model}` : "off"} mono={b.enabled} /></div>
+      <ul className="brain-points">
+        <li><ShieldCheck size={15} aria-hidden style={{ color: "var(--green)" }} /> <span>Advisory only. It can’t approve, execute, or call connector tools.</span></li>
+        <li><CircleDollarSign size={15} aria-hidden style={{ color: "var(--green)" }} /> <span>Every call is pre-checked against the remaining LLM budget, then metered from actual token use.</span></li>
+        <li><FileText size={15} aria-hidden style={{ color: "var(--green)" }} /> <span>Documents reach it as untrusted data. Every call is audited (<span className="mono">llm.call</span>, <span className="mono">llm.refused</span>, <span className="mono">llm.failed</span>).</span></li>
+        <li><CheckCircle2 size={15} aria-hidden style={{ color: "var(--green)" }} /> <span>The deterministic kickoff always runs first; the 4-part card and its decision stay authoritative.</span></li>
+      </ul>
+
+      {!b.enabled ? (
+        <>
+          <fieldset className="model-grid">
+            <legend className="muted" style={{ fontSize: 13, marginBottom: 8 }}>Model</legend>
+            {(b.models ?? []).map((x) => (
+              <label key={x.id} className={`model-opt${chosen === x.id ? " on" : ""}`}>
+                <input type="radio" name="brain-model" className="sr-only" checked={chosen === x.id} onChange={() => setModel(x.id)} />
+                <span className="mono" style={{ fontSize: 13.5, color: "var(--text)" }}>{x.id}</span>
+                <span className="faint" style={{ fontSize: 11.5 }}>{price(x.input_per_mtok)} / {price(x.output_per_mtok).replace("$", "")} per MTok in / out</span>
+              </label>
+            ))}
+          </fieldset>
+          <div className="card brain-on stack tight">
+            <div className="row" style={{ alignItems: "flex-start", gap: 12 }}>
+              <label className="field"><span>LLM budget (USD)</span>
+                <input className="input mono" inputMode="decimal" style={{ width: 140 }} value={budget} onChange={(e) => setBudget(e.target.value)} /></label>
+              <div style={{ flex: 1, minWidth: 260 }}>
+                <YesField label="Type YES to turn it on" button="Turn on" blocked={!budgetOk} icon={<Sparkles size={16} aria-hidden />}
+                  onConfirm={(typed) => m.brain.mutateAsync({ enabled: true, confirmation: typed, llm_budget: budgetN, model: chosen })} />
+              </div>
+            </div>
+            <p className="faint" style={{ fontSize: 12 }}>Needs an LLM budget above 0 and an exact YES. This budget is separate from the production budget ceiling.</p>
+          </div>
+        </>
+      ) : (
+        <div className="card stack tight">
+          <div className="grid3">
+            <div><div className="muted" style={{ fontSize: 12 }}>Remaining</div><div className="mono" style={{ fontSize: 18 }}>USD {num2(b.llm_remaining)}</div></div>
+            <div><div className="muted" style={{ fontSize: 12 }}>Spent</div><div className="mono" style={{ fontSize: 18 }}>USD {num2(b.llm_spent)} / {num2(b.llm_budget)}</div></div>
+            <div><div className="muted" style={{ fontSize: 12 }}>Calls</div><div className="mono" style={{ fontSize: 18 }}>{b.calls}</div></div>
+          </div>
+          <div className="bar" aria-hidden style={{ height: 6 }}><span style={{ width: `${pct}%`, background: "var(--violet)" }} /></div>
+          <p className="faint" style={{ fontSize: 12 }}>{b.fallbacks}</p>
+          <div><button className="btn" onClick={() => void m.brain.mutateAsync({ enabled: false }).catch(() => undefined)}><Power size={15} aria-hidden /> Turn off</button>
+            <span className="faint" style={{ fontSize: 12, marginLeft: 8 }}>Turning it off needs no YES.</span></div>
+        </div>
+      )}
+      <ErrorCallout error={m.brain.error} />
+    </section>
+  );
+}
