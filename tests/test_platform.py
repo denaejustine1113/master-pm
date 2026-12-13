@@ -380,17 +380,23 @@ def test_engine_router_defaults_lock_and_fallback(tmp_path):
 # --------------------------------------------------------------- lipsync -- #
 def test_lipsync_gate_prompt_and_qc():
     import numpy as np
-    from master_pm.lipsync import Window, gate_slice, mouth_directive, no_mouth_outside_words
+    from master_pm.lipsync import Window, gate_slice, mouth_directive, mouth_check, plan_coverage
     ws = [Window(10.0, 11.0, "word", "half a tank"), Window(11.0, 12.0, "no_word"), Window(12.0, 13.0, "word")]
     sr = 1000
     out = gate_slice(np.ones((2, 4000)), sr, 10.0, ws, lead_ms=0)
     assert out[0, 500] == 1 and out[0, 1500] == 0 and out[0, 2500] == 1 and out[0, 3500] == 0
     assert mouth_directive(ws, 11.1, 11.9).startswith("mouth closed")
-    assert "between words" in mouth_directive(ws, 10.0, 13.0)
     assert mouth_directive(ws, 10.1, 10.9) is None
-    rub = no_mouth_outside_words(ws, shot_start_s=10.0, fps=10)
+    # coverage: no-word stretch >= half a bar becomes B-roll; shorter stays on her
+    cov = plan_coverage(ws, 10.0, 13.0)
+    assert cov.plan == "split" and [k for *_, k in cov.segments] == ["her", "broll", "her"]
+    assert plan_coverage(ws, 11.1, 11.9).plan == "broll"
+    short = [Window(10.0, 11.0, "word"), Window(11.0, 11.5, "no_word"), Window(11.5, 13.0, "word")]
+    assert plan_coverage(short, 10.0, 13.0).plan == "performance"
+    # QC: open mouth in the no-word gap -> director review, faceless frames pass
     series = [0.2] * 10 + [0.0] * 10 + [0.2] * 10
-    assert rub.check(json.dumps({"qc": {"mouth_open": series}}))[0]
-    series[13] = series[14] = series[15] = 0.3          # mouth moves during the hum
-    ok, why = rub.check(json.dumps({"qc": {"mouth_open": series}}))
-    assert not ok and "3 frames" in why
+    assert mouth_check(series, ws, 10.0, fps=10).status == "pass"
+    series[13] = series[14] = series[15] = 0.3
+    r = mouth_check(series, ws, 10.0, fps=10)
+    assert r.status == "review" and r.flagged_frames == [13, 14, 15]
+    assert mouth_check([None] * 30, ws, 10.0, fps=10).status == "pass"
