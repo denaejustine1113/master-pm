@@ -274,6 +274,48 @@ These are additions to the Connectors and Approvals screens. The API in `openapi
 - **Budget:** distinguish `spent` (actual), `committed` (approved, not yet run) and `simulated` (dry-run).
 - **Disconnected connectors:** shown greyed, with a "Discover" call to action. Actions against them are blocked.
 
+## 9c. Addendum: Brain and Jobs (built after the first handoff)
+
+**Brain (Claude, advisory only).** `GET/PUT /brain` → `brain_status.json`; enabling without YES returns 428 →
+`brain_enable_needs_yes.json`.
+- **Settings panel:** an on/off switch that needs typed YES and an LLM budget above 0, a model picker, and an
+  LLM budget meter (`llm_budget`, `llm_spent`, `llm_remaining`, calls). LLM spend is shown separately from the
+  production budget (the cockpit budget also carries `llm_*` fields).
+- **Turn card:** when the director asks something and the brain is on, the turn adds `reply` (an answer bubble above
+  the card) and `action.reasoning` (an explanation under the action) → `turn_03_brain_reply.json`. The checks
+  section's cost line includes what the reply cost.
+- **Errors:** if the model declines or the budget is exhausted, the turn carries `brain_error`. Show it as a quiet
+  notice; the deterministic card still renders.
+- **Kickoff:** with the brain on, the result has `brain: {status, summary, added, cost_usd}`. Findings can carry
+  `detail.source = "brain"` (badge them "AI-proposed"), and contradictions add `detail.quotes` per document. Two
+  new finding kinds: `risk` (informational) and `question` (informational).
+
+**Jobs (parallel, text-only subagents).** A new **Jobs** screen in the project navigation.
+- **Endpoints:** `GET/POST /jobs`; `GET /jobs/{id}` (includes `items`); `POST /jobs/{id}/start`, `/approve-full`,
+  `/resume`, `/cancel`.
+- **Propose form:**
+  - kind (from the pack), title, instructions
+  - item source: documents, assets (by tag or status), or pasted items
+  - critic on/off, max parallel (1–8), LLM cap, slice size
+  - The response is a **job card** → `job_proposed.json`.
+- **Job card:**
+  - **Header:** title, kind, status chip, and the effort badge with the `ultracode:` keyword.
+  - **Notes:** a note when parallelism was reduced (`effort.parallel_note`).
+  - **Counts:** by phase (slice, full) × status.
+  - **Estimate:** upper bounds, with `warnings` shown in amber.
+  - **Next step:** what's needed (`next`: start_slice, approve_full, resume).
+- **Status flow:** proposed → **YES** → slice_running → slice_review → **YES** → full_running → completed. Also
+  budget_stopped, cancelled, interrupted, failed.
+- **Slice review** (`job_slice_review.json`):
+  - **Items table:** key, label, status, output (`result`, `flags`, `confidence`), critic (`passes`, `issues`), cost.
+  - **Approve full run:** a typed-YES field.
+  - **Critic objections:** if the critic objected, the API returns 409 with `detail.items`. Offer "Approve anyway"
+    (`accept_failures: true`, still YES).
+- **Turn card:** the new decision kind `approve_job` asks for YES on a slice start, full run or resume →
+  `turn_04_job_review.json`.
+- **Explain once on the screen:** jobs never touch connectors or spend anything except LLM tokens within their cap,
+  and their outputs go to staging for review.
+
 ## 10. Fixture index
 
 | Screen | Fixtures |
@@ -290,3 +332,5 @@ These are additions to the Connectors and Approvals screens. The API in `openapi
 | Connectors | `connectors`, `connector_register_needs_yes`, `connector_discovered`, `connector_tool_classified` |
 | Audit | `audit` |
 | Effort | `effort_advice_bulk` |
+| Brain | `brain_enable_needs_yes`, `brain_status`, `brain_status_after`, `turn_03_brain_reply` |
+| Jobs | `job_proposed`, `job_slice_review`, `turn_04_job_review` |

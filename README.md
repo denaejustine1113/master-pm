@@ -8,7 +8,7 @@ A reusable, stateful co-manager for complex projects:
 
 Domain knowledge lives in **packs** (data), not code. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-**Status:** Milestones 1 (backend core) and 3 (MCP + HTTP connectors) are done. The UI design handoff is in [docs/design/](docs/design/DESIGN_HANDOFF.md).
+**Status:** the backend is complete: core, connectors (MCP + HTTP), brain (Claude) and jobs (parallel text-only subagents). Next: the frontend from the Claude Design export. The UI design handoff is in [docs/design/](docs/design/DESIGN_HANDOFF.md).
 The paused music-video work is kept unchanged in `saved_mv_pipeline_docs/`.
 
 ## Run it

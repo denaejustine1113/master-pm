@@ -9,7 +9,7 @@ from typing import Any
 
 from sqlmodel import Session, select
 
-from ..db.tables import Action, Connector, Finding, PlanStep, Project, Turn
+from ..db.tables import Action, Connector, Finding, Job, PlanStep, Project, Turn
 from . import context, gates as gates_svc
 from .connectors import overlap_warnings
 from .context import latest_plan
@@ -41,6 +41,9 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
                                            Action.status == "awaiting_approval")).all()
     blocked = s.exec(select(Action).where(Action.project_id == project.id, Action.status == "blocked")).all()
     budget = context.budget(s, project)
+    jobs_waiting = s.exec(select(Job).where(Job.project_id == project.id,
+                                            Job.status.in_(("slice_review", "proposed", "interrupted")))
+                          .order_by(Job.created_at)).all()
     nxt = _next_step(steps, passed)
     milestone = next((x for x in steps if x.kind == "milestone" and nxt and x.key == nxt.parent_key), None)
     current_gate = next((g for g in gates if g["status"] != "PASSED"), None)
@@ -59,6 +62,8 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
     pending += [f"{n} open {k.replace('_', ' ')}{'s' if n > 1 else ''}" for k, n in kinds.items() if n]
     if awaiting:
         pending.append(f"{len(awaiting)} action{'s' if len(awaiting) > 1 else ''} awaiting your YES")
+    if jobs_waiting:
+        pending.append(f"{len(jobs_waiting)} job{'s' if len(jobs_waiting) > 1 else ''} waiting on you")
     if current_gate:
         pending.append(f"{current_gate['key']} is {current_gate['status']}")
 
@@ -90,6 +95,14 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
         decision = {"question": f"Approve '{a.tool}' on {a.connector_name} for an estimated {budget['currency']} "
                                 f"{a.estimated_cost:.2f}? Type YES to approve.", "kind": "approve_action",
                     "options": ["YES", "Reject"], "ref": a.id}
+    elif jobs_waiting:
+        j = jobs_waiting[0]
+        q = {"slice_review": f"The slice test of job '{j.title}' is done. Review its outputs, then type YES to run "
+                             "the remaining items (text-only, no tools).",
+             "proposed": f"Job '{j.title}' is proposed ({j.effort.get('keyword') or j.kind}). Type YES to run its "
+                         "slice test only.",
+             "interrupted": f"Job '{j.title}' was interrupted. Type YES to resume it."}[j.status]
+        decision = {"question": q, "kind": "approve_job", "options": ["YES", "Cancel job"], "ref": j.id}
     elif current_gate and current_gate["status"] == "READY":
         decision = {"question": f"{current_gate['key']} ({current_gate['title']}) is ready. Type YES to pass it.",
                     "kind": "approval_gate", "options": ["YES", "Not yet"], "ref": current_gate["key"]}

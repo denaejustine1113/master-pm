@@ -1,20 +1,23 @@
 {
   "action": {
-    "connector_id": "con_a56b3ef6aa73",
+    "id": "act_72ea4077d367",
+    "cost_basis": "60.0 x 0.1 per units (manifest)",
+    "revised_from": null,
+    "connector_id": "con_dea8e28adeed",
     "asset_key": "SH01",
-    "created_at": "2026-12-13T16:32:09Z",
+    "created_at": "2026-12-13T16:53:29Z",
     "connector_name": "dry-run",
     "requested_by": "pm_agent",
-    "updated_at": "2026-12-13T16:32:09Z",
+    "updated_at": "2026-12-13T16:53:29Z",
     "tool": "simulate_paid_job",
     "note": "pilot draft",
-    "executed_at": "2026-12-13T16:32:09Z",
+    "executed_at": "2026-12-13T16:53:29Z",
     "params": {
       "units": 60,
       "prompt": "Pilot shot SH01, draft tier"
     },
     "status": "succeeded",
-    "digest": "71db3e979a67db6ce9583c253601d4015295332705281f5b77216cec14386e61",
+    "digest": "1e002fcb23384490ea2f4ebf0e0a0002ba8aa28bd99d7a1746e49a5cc4bfc046",
     "blocked_reasons": [],
     "side_effect": "paid",
     "rule_results": [
@@ -63,10 +66,7 @@
         "units": 60,
         "prompt": "Pilot shot SH01, draft tier"
       }
-    },
-    "id": "act_5b564c5ab670",
-    "cost_basis": "60.0 x 0.1 per units (manifest)",
-    "revised_from": null
+    }
   },
   "connector": {
     "name": "dry-run",
@@ -130,18 +130,18 @@
   "needs_confirmation": false,
   "confirm_phrase": "YES",
   "approval": {
-    "target_id": "act_5b564c5ab670",
-    "id": "apr_513a4edb3788",
-    "confirmation": "YES",
-    "decided_by": "director",
-    "decided_at": "2026-12-13T16:32:09Z",
-    "consumed": true,
+    "target_type": "action",
     "decision": "approve",
     "project_id": "aurora-launch",
-    "target_type": "action",
-    "digest": "71db3e979a67db6ce9583c253601d4015295332705281f5b77216cec14386e61",
+    "digest": "1e002fcb23384490ea2f4ebf0e0a0002ba8aa28bd99d7a1746e49a5cc4bfc046",
     "note": "",
-    "expires_at": "2026-12-13T17:02:09Z"
+    "expires_at": "2026-12-13T17:23:29Z",
+    "consumed": true,
+    "id": "apr_d9a8146b1eca",
+    "target_id": "act_72ea4077d367",
+    "confirmation": "YES",
+    "decided_by": "director",
+    "decided_at": "2026-12-13T16:53:29Z"
   },
   "dry_run": true
 }

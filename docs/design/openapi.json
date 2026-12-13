@@ -3,7 +3,7 @@
   "info": {
     "title": "Agent Project Manager Platform",
     "description": "Stateful co-manager: document ingestion, living state, co-authored Master Execution Plan, milestone gates and human-in-the-loop approval for every external or paid action.",
-    "version": "0.2.0"
+    "version": "0.4.0"
   },
   "paths": {
     "/api/health": {
@@ -480,7 +480,7 @@
           "projects"
         ],
         "summary": "Turn",
-        "description": "The 4-part co-manager response: state, action, checks, next decision.",
+        "description": "The 4-part co-manager response: state, action, checks, next decision (+ brain reply when enabled).",
         "operationId": "turn_api_projects__project_id__turn_post",
         "parameters": [
           {
@@ -512,6 +512,103 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Turn Api Projects  Project Id  Turn Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/brain": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Brain Status",
+        "operationId": "brain_status_api_projects__project_id__brain_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Brain Status Api Projects  Project Id  Brain Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Brain Set",
+        "description": "Turn the brain on (typed YES + llm_budget > 0) or off. LLM spend is metered against llm_budget.",
+        "operationId": "brain_set_api_projects__project_id__brain_put",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrainIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Brain Set Api Projects  Project Id  Brain Put"
                 }
               }
             }
@@ -972,7 +1069,7 @@
           "documents & kickoff"
         ],
         "summary": "Run Kickoff",
-        "description": "Kickoff steps 1-2: inventory & map, synthesize & reconcile. Then draft the plan and pause.",
+        "description": "Kickoff steps 1-2: inventory & map, synthesize & reconcile (+ brain pass when enabled). Then draft the plan.",
         "operationId": "run_kickoff_api_projects__project_id__kickoff_post",
         "parameters": [
           {
@@ -1500,7 +1597,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Confirm"
+                "$ref": "#/components/schemas/app__api__plan__Confirm"
               }
             }
           }
@@ -2825,7 +2922,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Confirm"
+                "$ref": "#/components/schemas/app__api__actions__Confirm"
               }
             }
           }
@@ -3035,6 +3132,402 @@
           }
         }
       }
+    },
+    "/api/projects/{project_id}/jobs": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "List Jobs",
+        "operationId": "list_jobs_api_projects__project_id__jobs_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "title": "Response List Jobs Api Projects  Project Id  Jobs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Propose",
+        "operationId": "propose_api_projects__project_id__jobs_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Propose Api Projects  Project Id  Jobs Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Get Job",
+        "operationId": "get_job_api_projects__project_id__jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Job Api Projects  Project Id  Jobs  Job Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/jobs/{job_id}/start": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Start",
+        "description": "Typed YES: run the slice test only.",
+        "operationId": "start_api_projects__project_id__jobs__job_id__start_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__jobs__Confirm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Start Api Projects  Project Id  Jobs  Job Id  Start Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/jobs/{job_id}/approve-full": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Approve Full",
+        "description": "Typed YES after reviewing the slice: run the remaining items.",
+        "operationId": "approve_full_api_projects__project_id__jobs__job_id__approve_full_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__jobs__Confirm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Approve Full Api Projects  Project Id  Jobs  Job Id  Approve Full Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/jobs/{job_id}/resume": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Resume",
+        "operationId": "resume_api_projects__project_id__jobs__job_id__resume_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__jobs__Confirm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Resume Api Projects  Project Id  Jobs  Job Id  Resume Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/jobs/{job_id}/cancel": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Cancel",
+        "operationId": "cancel_api_projects__project_id__jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Cancel Api Projects  Project Id  Jobs  Job Id  Cancel Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3184,6 +3677,46 @@
         ],
         "title": "Body_upload_documents_api_projects__project_id__documents_post"
       },
+      "BrainIn": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "confirmation": {
+            "type": "string",
+            "title": "Confirmation",
+            "default": ""
+          },
+          "llm_budget": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llm Budget"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "BrainIn"
+      },
       "Classify": {
         "properties": {
           "side_effect": {
@@ -3234,19 +3767,6 @@
           "side_effect"
         ],
         "title": "Classify"
-      },
-      "Confirm": {
-        "properties": {
-          "confirmation": {
-            "type": "string",
-            "title": "Confirmation"
-          }
-        },
-        "type": "object",
-        "required": [
-          "confirmation"
-        ],
-        "title": "Confirm"
       },
       "ConnectorIn": {
         "properties": {
@@ -3464,6 +3984,71 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "JobIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "One of the active packs' subagent_task_kinds."
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "instructions": {
+            "type": "string",
+            "title": "Instructions"
+          },
+          "item_source": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Item Source",
+            "description": "{\"type\":\"documents\",\"doc_ids\":[]} | {\"type\":\"assets\",\"tag\":\"\",\"status\":\"\"} | {\"type\":\"items\",\"items\":[{\"key\",\"text\",\"label\"}]}"
+          },
+          "critic": {
+            "type": "boolean",
+            "title": "Critic",
+            "default": false
+          },
+          "max_parallel": {
+            "type": "integer",
+            "title": "Max Parallel",
+            "default": 4
+          },
+          "llm_cap": {
+            "type": "number",
+            "title": "Llm Cap"
+          },
+          "slice_size": {
+            "type": "integer",
+            "title": "Slice Size",
+            "default": 3
+          },
+          "slice_keys": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slice Keys"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "instructions",
+          "item_source",
+          "llm_cap"
+        ],
+        "title": "JobIn"
       },
       "PacksIn": {
         "properties": {
@@ -3812,6 +4397,19 @@
         ],
         "title": "ValidationError"
       },
+      "app__api__actions__Confirm": {
+        "properties": {
+          "confirmation": {
+            "type": "string",
+            "title": "Confirmation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "confirmation"
+        ],
+        "title": "Confirm"
+      },
       "app__api__actions__Reason": {
         "properties": {
           "reason": {
@@ -3822,6 +4420,37 @@
         },
         "type": "object",
         "title": "Reason"
+      },
+      "app__api__jobs__Confirm": {
+        "properties": {
+          "confirmation": {
+            "type": "string",
+            "title": "Confirmation"
+          },
+          "accept_failures": {
+            "type": "boolean",
+            "title": "Accept Failures",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "confirmation"
+        ],
+        "title": "Confirm"
+      },
+      "app__api__plan__Confirm": {
+        "properties": {
+          "confirmation": {
+            "type": "string",
+            "title": "Confirmation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "confirmation"
+        ],
+        "title": "Confirm"
       },
       "app__api__plan__Reason": {
         "properties": {

@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import threading
 from typing import Any
 
 from sqlmodel import Session, select
@@ -12,25 +13,42 @@ from ..db.tables import AuditEvent
 
 
 class EventBus:
-    """Fan-out of audit events to SSE subscribers (single process)."""
+    """Fan-out of audit events to SSE subscribers (single process, thread-safe).
+
+    Subscribers live on the server's event loop; events may be published from
+    worker threads (sync endpoints, job runners), so delivery goes through
+    `loop.call_soon_threadsafe`.
+    """
 
     def __init__(self) -> None:
-        self._subs: set[asyncio.Queue] = set()
+        self._subs: dict[asyncio.Queue, asyncio.AbstractEventLoop] = {}
+        self._lock = threading.Lock()
 
     def subscribe(self) -> asyncio.Queue:
         q: asyncio.Queue = asyncio.Queue(maxsize=500)
-        self._subs.add(q)
+        with self._lock:
+            self._subs[q] = asyncio.get_running_loop()
         return q
 
     def unsubscribe(self, q: asyncio.Queue) -> None:
-        self._subs.discard(q)
+        with self._lock:
+            self._subs.pop(q, None)
+
+    @staticmethod
+    def _offer(q: asyncio.Queue, payload: dict[str, Any]) -> None:
+        try:
+            q.put_nowait(payload)
+        except asyncio.QueueFull:
+            pass
 
     def publish(self, payload: dict[str, Any]) -> None:
-        for q in list(self._subs):
+        with self._lock:
+            subs = list(self._subs.items())
+        for q, loop in subs:
             try:
-                q.put_nowait(payload)
-            except asyncio.QueueFull:
-                pass
+                loop.call_soon_threadsafe(self._offer, q, payload)
+            except RuntimeError:          # loop closed
+                self.unsubscribe(q)
 
 
 BUS = EventBus()
@@ -41,6 +59,7 @@ def _hash(body: dict[str, Any]) -> str:
 
 
 def record(s: Session, project_id: str | None, actor: str, event: str, data: dict[str, Any] | None = None) -> AuditEvent:
+    """Append to the chain (callers commit). Linearity relies on Database.session()'s single-writer lock."""
     last = s.exec(select(AuditEvent).order_by(AuditEvent.seq.desc()).limit(1)).first()
     prev = last.hash if last else "GENESIS"
     ev = AuditEvent(project_id=project_id, actor=actor, event=event, data=data or {}, prev_hash=prev)

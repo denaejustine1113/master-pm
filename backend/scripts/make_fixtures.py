@@ -112,6 +112,51 @@ def main() -> None:
         save("effort_advice_bulk", c.post("/api/effort/advise", json={"kind": "bulk_compilation", "item_count": 60,
                                                                       "slice_label": "Shots 1-5"}).json())
         save("packs", c.get("/api/packs").json())
+
+        # ---- brain + jobs (FAKE LLM: fixture data only, no model is called) ----------------
+        import re
+        import time
+        from app.agents.brain import TurnProse
+        from app.agents.llm import Usage
+        from app.domain.jobs import CriticVerdict, JobItemOutput
+
+        class FixtureLLM:
+            def __init__(self, model):
+                self.model = model
+
+            def json(self, system, user, schema, effort="medium", max_tokens=4000):
+                if schema is TurnProse:
+                    return TurnProse(reply="The pilot draft for SH01 ran on the dry-run connector, so nothing was "
+                                           "spent. Next is the specification: once it is complete and you tick the two "
+                                           "checklist items, Gate 2 becomes ready.",
+                                     reasoning="Gate 2 freezes the spec before any pilot spend, so it comes first."), \
+                        Usage(self.model, 3200, 180)
+                key = re.search(r'<item key="([^"]+)"', user).group(1)
+                if schema is CriticVerdict:
+                    return CriticVerdict(passes=True), Usage(self.model, 900, 40)
+                return JobItemOutput(result=f"Prompt for {key}: slow push-in on the headphones, rain on glass.",
+                                     flags=[], confidence=0.82), Usage(self.model, 1100, 160)
+
+        c.app.state.llm_factory = lambda model: FixtureLLM(model)
+        save("brain_enable_needs_yes", c.put(P("/brain"), json={"enabled": True, "llm_budget": 20}).json())
+        save("brain_status", c.put(P("/brain"), json={"enabled": True, "confirmation": "YES", "llm_budget": 20}).json())
+        save("turn_03_brain_reply", c.post(P("/turn"), json={"message": "What happened with the pilot and what's next?"}).json())
+        job = c.post(P("/jobs"), json={
+            "kind": "bulk_compilation", "title": "Compile shot prompts", "critic": True, "llm_cap": 3,
+            "instructions": "Rewrite each shot description as a one-line generation prompt. One action, one camera move.",
+            "item_source": {"type": "items", "items": [{"key": f"SH{i:02d}", "text": f"Shot {i}: headphones on a commuter"}
+                                                       for i in range(1, 46)]}}).json()
+        save("job_proposed", job)
+        jid = job["job"]["id"]
+        c.post(P(f"/jobs/{jid}/start"), json={"confirmation": "YES"})
+        for _ in range(200):
+            j = c.get(P(f"/jobs/{jid}")).json()
+            if j["job"]["status"] not in ("slice_running", "full_running"):
+                break
+            time.sleep(0.05)
+        save("job_slice_review", j)
+        save("turn_04_job_review", c.post(P("/turn"), json={}).json())
+        save("brain_status_after", c.get(P("/brain")).json())
     print(f"{len(saved)} fixtures -> {OUT}")
 
 

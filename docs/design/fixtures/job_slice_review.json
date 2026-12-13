@@ -1,0 +1,863 @@
+{
+  "job": {
+    "kind": "bulk_compilation",
+    "llm_cap": 3.0,
+    "finished_at": null,
+    "title": "Compile shot prompts",
+    "spent": 0.036,
+    "instructions": "Rewrite each shot description as a one-line generation prompt. One action, one camera move.",
+    "slice_keys": [
+      "SH01",
+      "SH02",
+      "SH03"
+    ],
+    "item_source": {
+      "type": "items",
+      "items": [
+        {
+          "key": "SH01",
+          "text": "Shot 1: headphones on a commuter"
+        },
+        {
+          "key": "SH02",
+          "text": "Shot 2: headphones on a commuter"
+        },
+        {
+          "key": "SH03",
+          "text": "Shot 3: headphones on a commuter"
+        },
+        {
+          "key": "SH04",
+          "text": "Shot 4: headphones on a commuter"
+        },
+        {
+          "key": "SH05",
+          "text": "Shot 5: headphones on a commuter"
+        },
+        {
+          "key": "SH06",
+          "text": "Shot 6: headphones on a commuter"
+        },
+        {
+          "key": "SH07",
+          "text": "Shot 7: headphones on a commuter"
+        },
+        {
+          "key": "SH08",
+          "text": "Shot 8: headphones on a commuter"
+        },
+        {
+          "key": "SH09",
+          "text": "Shot 9: headphones on a commuter"
+        },
+        {
+          "key": "SH10",
+          "text": "Shot 10: headphones on a commuter"
+        },
+        {
+          "key": "SH11",
+          "text": "Shot 11: headphones on a commuter"
+        },
+        {
+          "key": "SH12",
+          "text": "Shot 12: headphones on a commuter"
+        },
+        {
+          "key": "SH13",
+          "text": "Shot 13: headphones on a commuter"
+        },
+        {
+          "key": "SH14",
+          "text": "Shot 14: headphones on a commuter"
+        },
+        {
+          "key": "SH15",
+          "text": "Shot 15: headphones on a commuter"
+        },
+        {
+          "key": "SH16",
+          "text": "Shot 16: headphones on a commuter"
+        },
+        {
+          "key": "SH17",
+          "text": "Shot 17: headphones on a commuter"
+        },
+        {
+          "key": "SH18",
+          "text": "Shot 18: headphones on a commuter"
+        },
+        {
+          "key": "SH19",
+          "text": "Shot 19: headphones on a commuter"
+        },
+        {
+          "key": "SH20",
+          "text": "Shot 20: headphones on a commuter"
+        },
+        {
+          "key": "SH21",
+          "text": "Shot 21: headphones on a commuter"
+        },
+        {
+          "key": "SH22",
+          "text": "Shot 22: headphones on a commuter"
+        },
+        {
+          "key": "SH23",
+          "text": "Shot 23: headphones on a commuter"
+        },
+        {
+          "key": "SH24",
+          "text": "Shot 24: headphones on a commuter"
+        },
+        {
+          "key": "SH25",
+          "text": "Shot 25: headphones on a commuter"
+        },
+        {
+          "key": "SH26",
+          "text": "Shot 26: headphones on a commuter"
+        },
+        {
+          "key": "SH27",
+          "text": "Shot 27: headphones on a commuter"
+        },
+        {
+          "key": "SH28",
+          "text": "Shot 28: headphones on a commuter"
+        },
+        {
+          "key": "SH29",
+          "text": "Shot 29: headphones on a commuter"
+        },
+        {
+          "key": "SH30",
+          "text": "Shot 30: headphones on a commuter"
+        },
+        {
+          "key": "SH31",
+          "text": "Shot 31: headphones on a commuter"
+        },
+        {
+          "key": "SH32",
+          "text": "Shot 32: headphones on a commuter"
+        },
+        {
+          "key": "SH33",
+          "text": "Shot 33: headphones on a commuter"
+        },
+        {
+          "key": "SH34",
+          "text": "Shot 34: headphones on a commuter"
+        },
+        {
+          "key": "SH35",
+          "text": "Shot 35: headphones on a commuter"
+        },
+        {
+          "key": "SH36",
+          "text": "Shot 36: headphones on a commuter"
+        },
+        {
+          "key": "SH37",
+          "text": "Shot 37: headphones on a commuter"
+        },
+        {
+          "key": "SH38",
+          "text": "Shot 38: headphones on a commuter"
+        },
+        {
+          "key": "SH39",
+          "text": "Shot 39: headphones on a commuter"
+        },
+        {
+          "key": "SH40",
+          "text": "Shot 40: headphones on a commuter"
+        },
+        {
+          "key": "SH41",
+          "text": "Shot 41: headphones on a commuter"
+        },
+        {
+          "key": "SH42",
+          "text": "Shot 42: headphones on a commuter"
+        },
+        {
+          "key": "SH43",
+          "text": "Shot 43: headphones on a commuter"
+        },
+        {
+          "key": "SH44",
+          "text": "Shot 44: headphones on a commuter"
+        },
+        {
+          "key": "SH45",
+          "text": "Shot 45: headphones on a commuter"
+        }
+      ]
+    },
+    "cancel_requested": false,
+    "critic": true,
+    "error": "",
+    "status": "slice_review",
+    "created_at": "2026-12-13T16:53:29Z",
+    "project_id": "aurora-launch",
+    "effort": {
+      "mode": "ultracode_single_task",
+      "allowed": true,
+      "keyword": "ultracode: Compile shot prompts - the slice only (slice test)",
+      "requires_confirmation": true,
+      "slice_test_first": true,
+      "reasons": [
+        "Bulk compilation + adversarial QA (highest ROI)",
+        "A slice test must pass before the full run."
+      ],
+      "recommendations": [
+        "Slice-test first (one representative slice) before the full run.",
+        "Use a small workflow size during initial validation (workflowSizeGuideline: small).",
+        "Watch live subagent token burn; save the proven run as a reusable workflow."
+      ],
+      "parallel_note": ""
+    },
+    "updated_at": "2026-12-13T16:53:29Z",
+    "id": "job_9d9c9b9f4f60",
+    "max_parallel": 4,
+    "started_at": "2026-12-13T16:53:29Z"
+  },
+  "counts": {
+    "slice": {
+      "succeeded": 3
+    },
+    "full": {
+      "pending": 42
+    }
+  },
+  "brain": {
+    "enabled": true,
+    "model": "claude-opus-5-5",
+    "llm_budget": 20.0,
+    "llm_spent": 0.0524,
+    "llm_remaining": 19.9476,
+    "calls": 7,
+    "fallbacks": "server-side refusal fallback enabled (fallbacks=default)"
+  },
+  "estimate": {
+    "basis": "upper bound: prompt chars / 4 tokens + full output budget per call",
+    "slice_upper_bound": 0.485,
+    "remaining_upper_bound": 6.7907,
+    "full_upper_bound": 7.2758
+  },
+  "warnings": [
+    "Upper-bound estimate $7.28 exceeds this job's cap $3.00; the run stops when the cap is reached (actual cost is usually far lower)."
+  ],
+  "confirm_phrase": "YES",
+  "next": "approve_full",
+  "items": [
+    {
+      "label": "SH01",
+      "id": 1,
+      "status": "succeeded",
+      "critic": {
+        "passes": true,
+        "issues": []
+      },
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH01",
+      "phase": "slice",
+      "output": {
+        "result": "Prompt for SH01: slow push-in on the headphones, rain on glass.",
+        "flags": [],
+        "confidence": 0.82
+      },
+      "cost": 0.012,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH02",
+      "id": 2,
+      "status": "succeeded",
+      "critic": {
+        "passes": true,
+        "issues": []
+      },
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH02",
+      "phase": "slice",
+      "output": {
+        "result": "Prompt for SH02: slow push-in on the headphones, rain on glass.",
+        "flags": [],
+        "confidence": 0.82
+      },
+      "cost": 0.012,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH03",
+      "id": 3,
+      "status": "succeeded",
+      "critic": {
+        "passes": true,
+        "issues": []
+      },
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH03",
+      "phase": "slice",
+      "output": {
+        "result": "Prompt for SH03: slow push-in on the headphones, rain on glass.",
+        "flags": [],
+        "confidence": 0.82
+      },
+      "cost": 0.012,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH04",
+      "id": 4,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH04",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH05",
+      "id": 5,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH05",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH06",
+      "id": 6,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH06",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH07",
+      "id": 7,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH07",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH08",
+      "id": 8,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH08",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH09",
+      "id": 9,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH09",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH10",
+      "id": 10,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH10",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH11",
+      "id": 11,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH11",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH12",
+      "id": 12,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH12",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH13",
+      "id": 13,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH13",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH14",
+      "id": 14,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH14",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH15",
+      "id": 15,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH15",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH16",
+      "id": 16,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH16",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH17",
+      "id": 17,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH17",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH18",
+      "id": 18,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH18",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH19",
+      "id": 19,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH19",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH20",
+      "id": 20,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH20",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH21",
+      "id": 21,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH21",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH22",
+      "id": 22,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH22",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH23",
+      "id": 23,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH23",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH24",
+      "id": 24,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH24",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH25",
+      "id": 25,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH25",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH26",
+      "id": 26,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH26",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH27",
+      "id": 27,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH27",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH28",
+      "id": 28,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH28",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH29",
+      "id": 29,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH29",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH30",
+      "id": 30,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH30",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH31",
+      "id": 31,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH31",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH32",
+      "id": 32,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH32",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH33",
+      "id": 33,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH33",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH34",
+      "id": 34,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH34",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH35",
+      "id": 35,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH35",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH36",
+      "id": 36,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH36",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH37",
+      "id": 37,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH37",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH38",
+      "id": 38,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH38",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH39",
+      "id": 39,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH39",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH40",
+      "id": 40,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH40",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH41",
+      "id": 41,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH41",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH42",
+      "id": 42,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH42",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH43",
+      "id": 43,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH43",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH44",
+      "id": 44,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH44",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    },
+    {
+      "label": "SH45",
+      "id": 45,
+      "status": "pending",
+      "critic": {},
+      "error": "",
+      "job_id": "job_9d9c9b9f4f60",
+      "key": "SH45",
+      "phase": "full",
+      "output": {},
+      "cost": 0.0,
+      "updated_at": "2026-12-13T16:53:29Z"
+    }
+  ]
+}

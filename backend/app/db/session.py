@@ -1,6 +1,7 @@
 """Engine, sessions and programmatic migrations."""
 from __future__ import annotations
 
+import threading
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
@@ -11,6 +12,10 @@ from sqlalchemy import event
 from sqlmodel import Session, create_engine
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
+# Single-writer design: API requests (middleware) and background job runners take this lock
+# around their database work so the hash-chained audit log stays linear. Never hold it
+# across a slow network call.
+WRITE_LOCK = threading.Lock()
 
 
 class Database:
@@ -36,4 +41,10 @@ class Database:
     @contextmanager
     def session(self) -> Iterator[Session]:
         with Session(self.engine, expire_on_commit=False) as s:
+            yield s
+
+    @contextmanager
+    def write(self) -> Iterator[Session]:
+        """For background threads: a session held under the process-wide write lock."""
+        with WRITE_LOCK, Session(self.engine, expire_on_commit=False) as s:
             yield s

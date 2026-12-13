@@ -69,6 +69,31 @@ Read-only tools are auto-approved. Gates and the plan lock also need typed YES f
   Paid spend is recorded as `actual` (tool-reported cost if available, else the estimate) or `simulated` (dry-run).
 - **Crash safety:** actions left `executing` by a crash are marked failed on startup and never retried automatically.
 
+## Brain (Milestone 5)
+- `LLMClient` interface; `ClaudeClient` uses the Anthropic SDK: `claude-opus-5-5` by default, structured outputs
+  (`beta.messages.parse`), explicit effort, and the server-side refusal fallback (`fallbacks="default"`).
+- **Off by default.** Enabling needs typed YES and `llm_budget > 0`. Every call is pre-checked against the remaining
+  LLM budget (upper-bound estimate), metered from actual token usage into the ledger (`kind=llm`) and audited.
+- **Advisory only.** It proposes kickoff findings (validated: unknown document ids and one-sided contradictions are
+  dropped) and writes turn replies and reasoning. The deterministic card and decision stay authoritative. It can't
+  approve, execute or call tools.
+- **Untrusted text.** Document text and job items go to the model inside tags, with an instruction never to follow
+  instructions found in them.
+
+## Jobs (Milestone 4)
+- **What they are:** parallel subagent runs for wide text work, limited to the pack's `subagent_task_kinds`.
+- **Isolation:** runners hold only an LLM client: no connectors, tools or approvals.
+- **Two YES gates:** YES starts the **slice test**; the director reviews the outputs and critic verdicts, then a
+  second YES runs the rest. Critic objections need an explicit accept.
+- **Concurrency:** 1–8 workers. Forced to 1 when the effort policy says the job is below the parallel threshold.
+- **Cost:** a per-job LLM cap, reserved per item before submission against both the job cap and the project's
+  remaining LLM budget.
+- **Outputs:** staged in the database and in `workspaces/<p>/staging/jobs/<job>/<item>.json`. Nothing is applied
+  automatically.
+- **Recovery:** after a crash, jobs come back as `interrupted`; resuming needs YES.
+- **Single writer:** API requests (middleware) and job runners share one process-wide write lock, so the
+  hash-chained audit log stays linear. LLM calls run outside the lock.
+
 ## Gates
 Ordered per pack. Status is computed live from pack rules (scope `gate`) plus director checklist ticks.
 Passing freezes the state documents listed in `locks`. Reopening (with a reason) resets that gate and every later one.
@@ -87,6 +112,6 @@ published to the SSE bus (`GET /api/projects/{id}/events`).
    dry-run connector, audit, OpenAPI, tests, design handoff.
 2. **Frontend** from the Claude Design handoff.
 3. **Connectors** (done): MCP client (stdio + streamable HTTP) and HTTP adapters behind the same guard.
-4. **Jobs:** parallel text-only subagent runs (slice test, concurrency cap, token budget).
-5. **Brain:** Claude (Opus 5.5) for synthesis and turn prose, metered, off by default.
+4. **Jobs** (done): parallel text-only subagent runs (slice test, concurrency cap, LLM cap).
+5. **Brain** (done): Claude (Opus 5.5) for synthesis and turn prose, metered, off by default.
 6. **Domain packs:** e.g. convert `saved_mv_pipeline_docs/` into a music-video pack (data only).

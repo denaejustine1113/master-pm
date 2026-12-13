@@ -262,5 +262,41 @@ class Turn(SQLModel, table=True):
     at: datetime = Field(default_factory=utcnow)
 
 
+class Job(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: new_id("job"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    kind: str                                    # pack subagent_task_kinds
+    title: str = ""
+    instructions: str = Field(default="", sa_column=Column(Text, nullable=False))
+    item_source: dict = J(dict)
+    critic: bool = False
+    status: str = "proposed"                     # see domain/jobs.py STATUSES
+    effort: dict = J(dict)
+    max_parallel: int = 4
+    llm_cap: float = 0.0
+    spent: float = 0.0
+    slice_keys: list = J(list)
+    cancel_requested: bool = False
+    error: str = ""
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
+    started_at: Optional[datetime] = None
+    finished_at: Optional[datetime] = None
+
+
+class JobItem(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    job_id: str = Field(index=True, foreign_key="job.id")
+    key: str
+    label: str = ""
+    phase: str = "full"                          # slice | full
+    status: str = "pending"                      # pending | succeeded | failed | skipped
+    output: dict = J(dict)
+    critic: dict = J(dict)
+    cost: float = 0.0
+    error: str = ""
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
 def as_dict(row: SQLModel) -> dict[str, Any]:
     return row.model_dump(mode="json")

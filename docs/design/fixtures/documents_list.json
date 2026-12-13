@@ -1,5 +1,13 @@
 [
   {
+    "rel_path": "documents/39eba26e_creative_brief.md",
+    "id": "doc_806711660f2c",
+    "mime": "text/markdown",
+    "size_bytes": 245,
+    "role_confidence": 0.96,
+    "word_count": 41,
+    "error": "",
+    "created_at": "2026-12-13T16:53:28Z",
     "project_id": "aurora-launch",
     "filename": "creative_brief.md",
     "sha256": "39eba26e42d677a90fbeaf8786bf00ffef51db4d5b3a8d820fc15e87b1c2aa9f",
@@ -7,17 +15,17 @@
     "role": "Creative Brief",
     "role_reason": "keywords: brief, audience",
     "status": "indexed",
-    "meta": {},
-    "id": "doc_89bc2e26cf92",
-    "rel_path": "documents/39eba26e_creative_brief.md",
-    "mime": "text/markdown",
-    "size_bytes": 245,
-    "role_confidence": 0.96,
-    "word_count": 41,
-    "error": "",
-    "created_at": "2026-12-13T16:32:07Z"
+    "meta": {}
   },
   {
+    "rel_path": "documents/957639e8_technical_spec.md",
+    "id": "doc_1e61ee4690f4",
+    "mime": "text/markdown",
+    "size_bytes": 266,
+    "role_confidence": 0.64,
+    "word_count": 38,
+    "error": "",
+    "created_at": "2026-12-13T16:53:28Z",
     "project_id": "aurora-launch",
     "filename": "technical_spec.md",
     "sha256": "957639e84b3db25d65cfd2b9f79c2249c482785c9c08d46528532d1ee3d0a8f4",
@@ -25,17 +33,17 @@
     "role": "Technical Specification",
     "role_reason": "keywords: specification, schema, architecture, module",
     "status": "indexed",
-    "meta": {},
-    "id": "doc_f2daf5f54aec",
-    "rel_path": "documents/957639e8_technical_spec.md",
-    "mime": "text/markdown",
-    "size_bytes": 266,
-    "role_confidence": 0.64,
-    "word_count": 38,
-    "error": "",
-    "created_at": "2026-12-13T16:32:07Z"
+    "meta": {}
   },
   {
+    "rel_path": "documents/131ac924_tool_stack.md",
+    "id": "doc_566268846d2d",
+    "mime": "text/markdown",
+    "size_bytes": 184,
+    "role_confidence": 0.96,
+    "word_count": 26,
+    "error": "",
+    "created_at": "2026-12-13T16:53:28Z",
     "project_id": "aurora-launch",
     "filename": "tool_stack.md",
     "sha256": "131ac924ac6d0082ec74c549ec93cd8d01d5b6abbc067a2624a3a861491c08c4",
@@ -43,14 +51,6 @@
     "role": "Tool Stack",
     "role_reason": "keywords: stack, pricing, subscription, connector",
     "status": "indexed",
-    "meta": {},
-    "id": "doc_3929278921df",
-    "rel_path": "documents/131ac924_tool_stack.md",
-    "mime": "text/markdown",
-    "size_bytes": 184,
-    "role_confidence": 0.96,
-    "word_count": 26,
-    "error": "",
-    "created_at": "2026-12-13T16:32:07Z"
+    "meta": {}
   }
 ]

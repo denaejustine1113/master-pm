@@ -1,0 +1,5 @@
+{
+  "error": "ConfirmationRequired",
+  "message": "Turning on the brain allows metered LLM calls up to the LLM budget. Type YES to enable it.",
+  "detail": {}
+}

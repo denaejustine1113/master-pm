@@ -1,0 +1,255 @@
+{
+  "job": {
+    "project_id": "aurora-launch",
+    "kind": "bulk_compilation",
+    "title": "Compile shot prompts",
+    "instructions": "Rewrite each shot description as a one-line generation prompt. One action, one camera move.",
+    "item_source": {
+      "type": "items",
+      "items": [
+        {
+          "key": "SH01",
+          "text": "Shot 1: headphones on a commuter"
+        },
+        {
+          "key": "SH02",
+          "text": "Shot 2: headphones on a commuter"
+        },
+        {
+          "key": "SH03",
+          "text": "Shot 3: headphones on a commuter"
+        },
+        {
+          "key": "SH04",
+          "text": "Shot 4: headphones on a commuter"
+        },
+        {
+          "key": "SH05",
+          "text": "Shot 5: headphones on a commuter"
+        },
+        {
+          "key": "SH06",
+          "text": "Shot 6: headphones on a commuter"
+        },
+        {
+          "key": "SH07",
+          "text": "Shot 7: headphones on a commuter"
+        },
+        {
+          "key": "SH08",
+          "text": "Shot 8: headphones on a commuter"
+        },
+        {
+          "key": "SH09",
+          "text": "Shot 9: headphones on a commuter"
+        },
+        {
+          "key": "SH10",
+          "text": "Shot 10: headphones on a commuter"
+        },
+        {
+          "key": "SH11",
+          "text": "Shot 11: headphones on a commuter"
+        },
+        {
+          "key": "SH12",
+          "text": "Shot 12: headphones on a commuter"
+        },
+        {
+          "key": "SH13",
+          "text": "Shot 13: headphones on a commuter"
+        },
+        {
+          "key": "SH14",
+          "text": "Shot 14: headphones on a commuter"
+        },
+        {
+          "key": "SH15",
+          "text": "Shot 15: headphones on a commuter"
+        },
+        {
+          "key": "SH16",
+          "text": "Shot 16: headphones on a commuter"
+        },
+        {
+          "key": "SH17",
+          "text": "Shot 17: headphones on a commuter"
+        },
+        {
+          "key": "SH18",
+          "text": "Shot 18: headphones on a commuter"
+        },
+        {
+          "key": "SH19",
+          "text": "Shot 19: headphones on a commuter"
+        },
+        {
+          "key": "SH20",
+          "text": "Shot 20: headphones on a commuter"
+        },
+        {
+          "key": "SH21",
+          "text": "Shot 21: headphones on a commuter"
+        },
+        {
+          "key": "SH22",
+          "text": "Shot 22: headphones on a commuter"
+        },
+        {
+          "key": "SH23",
+          "text": "Shot 23: headphones on a commuter"
+        },
+        {
+          "key": "SH24",
+          "text": "Shot 24: headphones on a commuter"
+        },
+        {
+          "key": "SH25",
+          "text": "Shot 25: headphones on a commuter"
+        },
+        {
+          "key": "SH26",
+          "text": "Shot 26: headphones on a commuter"
+        },
+        {
+          "key": "SH27",
+          "text": "Shot 27: headphones on a commuter"
+        },
+        {
+          "key": "SH28",
+          "text": "Shot 28: headphones on a commuter"
+        },
+        {
+          "key": "SH29",
+          "text": "Shot 29: headphones on a commuter"
+        },
+        {
+          "key": "SH30",
+          "text": "Shot 30: headphones on a commuter"
+        },
+        {
+          "key": "SH31",
+          "text": "Shot 31: headphones on a commuter"
+        },
+        {
+          "key": "SH32",
+          "text": "Shot 32: headphones on a commuter"
+        },
+        {
+          "key": "SH33",
+          "text": "Shot 33: headphones on a commuter"
+        },
+        {
+          "key": "SH34",
+          "text": "Shot 34: headphones on a commuter"
+        },
+        {
+          "key": "SH35",
+          "text": "Shot 35: headphones on a commuter"
+        },
+        {
+          "key": "SH36",
+          "text": "Shot 36: headphones on a commuter"
+        },
+        {
+          "key": "SH37",
+          "text": "Shot 37: headphones on a commuter"
+        },
+        {
+          "key": "SH38",
+          "text": "Shot 38: headphones on a commuter"
+        },
+        {
+          "key": "SH39",
+          "text": "Shot 39: headphones on a commuter"
+        },
+        {
+          "key": "SH40",
+          "text": "Shot 40: headphones on a commuter"
+        },
+        {
+          "key": "SH41",
+          "text": "Shot 41: headphones on a commuter"
+        },
+        {
+          "key": "SH42",
+          "text": "Shot 42: headphones on a commuter"
+        },
+        {
+          "key": "SH43",
+          "text": "Shot 43: headphones on a commuter"
+        },
+        {
+          "key": "SH44",
+          "text": "Shot 44: headphones on a commuter"
+        },
+        {
+          "key": "SH45",
+          "text": "Shot 45: headphones on a commuter"
+        }
+      ]
+    },
+    "critic": true,
+    "effort": {
+      "mode": "ultracode_single_task",
+      "allowed": true,
+      "keyword": "ultracode: Compile shot prompts - the slice only (slice test)",
+      "requires_confirmation": true,
+      "slice_test_first": true,
+      "reasons": [
+        "Bulk compilation + adversarial QA (highest ROI)",
+        "A slice test must pass before the full run."
+      ],
+      "recommendations": [
+        "Slice-test first (one representative slice) before the full run.",
+        "Use a small workflow size during initial validation (workflowSizeGuideline: small).",
+        "Watch live subagent token burn; save the proven run as a reusable workflow."
+      ],
+      "parallel_note": ""
+    },
+    "max_parallel": 4,
+    "llm_cap": 3.0,
+    "slice_keys": [
+      "SH01",
+      "SH02",
+      "SH03"
+    ],
+    "id": "job_9d9c9b9f4f60",
+    "status": "proposed",
+    "spent": 0.0,
+    "cancel_requested": false,
+    "error": "",
+    "created_at": "2026-12-13T16:53:29Z",
+    "updated_at": "2026-12-13T16:53:29Z",
+    "started_at": null,
+    "finished_at": null
+  },
+  "counts": {
+    "slice": {
+      "pending": 3
+    },
+    "full": {
+      "pending": 42
+    }
+  },
+  "brain": {
+    "enabled": true,
+    "model": "claude-opus-5-5",
+    "llm_budget": 20.0,
+    "llm_spent": 0.0164,
+    "llm_remaining": 19.9836,
+    "calls": 1,
+    "fallbacks": "server-side refusal fallback enabled (fallbacks=default)"
+  },
+  "estimate": {
+    "basis": "upper bound: prompt chars / 4 tokens + full output budget per call",
+    "slice_upper_bound": 0.485,
+    "remaining_upper_bound": 7.2758,
+    "full_upper_bound": 7.2758
+  },
+  "warnings": [
+    "Upper-bound estimate $7.28 exceeds this job's cap $3.00; the run stops when the cap is reached (actual cost is usually far lower)."
+  ],
+  "confirm_phrase": "YES",
+  "next": "start_slice"
+}
