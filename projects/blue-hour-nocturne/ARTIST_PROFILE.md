@@ -18,7 +18,7 @@ Status: **DRAFT.** Once you approve this, it becomes the locked Visual Bible ent
 | Hair | Long, shaggy layered, **platinum silver-white with a dark shadow root** | The updo portrait has no root; the turnaround and street refs do. **Lock: shadow root.** |
 | Hair signature | **Blue horizontal "barred" sections** on the front strands, framing both sides of the face | Present in the turnaround, street and draft; absent in the updo. Lock as signature. |
 | Neck | **Black leather choker with round silver studs** | In every ref except the updo. Lock. |
-| Ears | **Earrings and hoops covering both ears fully, from the lobe up through the upper cartilage.** Mostly silver; gold or mixed tones are fine. | Director-confirmed. Coverage is what's checked; sparse or bare ears are drift. |
+| Ears | **Silver earrings and hoops covering both ears fully, from the lobe up through the upper cartilage.** Silver only, no gold, in every shot. | Director-confirmed: metals flipping between shots is a visible inconsistency. The original turnaround had gold; the locked sheet is recolored to silver. |
 
 ### Asymmetric QC marker
 The QC loop needs one left/right-specific detail to catch mirrored or drifted renders. Her ears are symmetric (full silver on both), so they can't be the marker.

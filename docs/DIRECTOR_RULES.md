@@ -23,6 +23,6 @@ Collected from the director's decisions during the Blue Hour Nocturne test run. 
 14. **Spend generation credits sparingly.** State the planned number of paid calls before running them; run one, check it, then decide; no side-by-side model comparisons unless asked; do anything fixable locally (recolor, crop, cleanup) for free first.
 
 ## SCERENA identity (see the project Visual Bible)
-- AI persona. Silver earrings and hoops covering both ears fully (lobe to upper cartilage). Metal tone is not checked; gold or mixed as in the turnaround is fine (director confirmed). Locked identity sheet: projects/blue-hour-nocturne/refs/scerena_turnaround_nocturne_look.jpg, unedited.
+- AI persona. Silver earrings and hoops covering both ears fully (lobe to upper cartilage). **Silver only, every shot.** Gold or mixed tones fail QC and get regenerated or recolored: switching metals between shots reads as an inconsistency viewers notice (director). Locked identity sheet: projects/blue-hour-nocturne/refs/scerena_identity_lock_silver.png (the director's turnaround with the earrings recolored to silver).
 - Asymmetric check: double thigh harness on her LEFT thigh (full-body shots; right side of the picture in a front view, as in the turnaround — director confirmed). No special left/right detail on her face or hair.
 - Genres: electro, cloudwave, electropop, vocoder pop, usually slowed.
