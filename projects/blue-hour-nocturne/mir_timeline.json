@@ -536,118 +536,51 @@
   171.897
  ],
  "vocal_stem": {
-  "method": "MDX-Net Kim_Vocal_2 (ONNX, CPU), +/- denoise pass",
+  "source": "Suno vocal stem (director upload), aligned to master by 254 samples (5.29 ms)",
   "files": [
-   "stems/vocals.wav",
-   "stems/instrumental.wav"
+   "stems/vocals_suno_aligned.wav",
+   "stems/instrumental_suno_derived.wav"
   ],
-  "note": "Vocoder is baked into the generation; stem is the vocoded vocal isolated from the beat (no un-vocoded take exists).",
+  "superseded": "MDX-Net Kim_Vocal_2 / Voc_FT ensemble (synth-horn bleed in intro)",
+  "note": "Vocoder is baked into the generation; this is the vocoded vocal, cleanly isolated.",
   "vocal_span_s": [
-   0.82,
-   152.86
-  ],
-  "instrumental_outro_s": [
-   152.86,
-   176.25
+   2.26,
+   150.43
   ],
   "phrases_s": [
    [
-    1.59,
-    11.4
+    2.26,
+    11.98
    ],
    [
-    11.84,
-    51.27
-   ],
-   [
-    51.54,
+    12.7,
     57.48
    ],
    [
-    59.0,
-    59.47
+    63.16,
+    72.88
    ],
    [
-    62.98,
-    66.86
+    76.39,
+    95.83
    ],
    [
-    67.12,
-    73.8
+    101.0,
+    119.64
    ],
    [
-    74.08,
-    74.75
+    127.08,
+    140.29
    ],
    [
-    76.38,
-    82.56
+    145.53,
+    146.54
    ],
    [
-    82.81,
-    90.35
-   ],
-   [
-    90.6,
-    94.24
-   ],
-   [
-    94.49,
-    95.79
-   ],
-   [
-    98.98,
-    99.58
-   ],
-   [
-    101.22,
-    102.03
-   ],
-   [
-    102.32,
-    109.82
-   ],
-   [
-    110.13,
-    111.4
-   ],
-   [
-    112.99,
-    119.21
-   ],
-   [
-    119.54,
-    121.01
-   ],
-   [
-    121.44,
-    122.01
-   ],
-   [
-    123.21,
-    123.77
-   ],
-   [
-    124.16,
-    137.93
-   ],
-   [
-    145.61,
-    146.52
-   ],
-   [
-    149.54,
-    150.4
-   ],
-   [
-    150.89,
-    151.85
-   ],
-   [
-    152.39,
-    152.83
+    149.44,
+    150.43
    ]
   ],
-  "phrases_note": "Energy-based phrase detection; vocoder sustain merges some phrases. Word-level timing still needs forced alignment."
+  "phrases_note": "Energy-based phrase detection on the clean stem. Word-level timing still needs forced alignment."
  }
 }
