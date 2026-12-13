@@ -1,12 +1,12 @@
 {
   "plan": {
+    "locked_at": null,
     "project_id": "aurora-launch",
     "version": 1,
-    "locked_at": null,
     "amendments": [],
-    "created_at": "2026-12-13T11:25:39Z",
+    "created_at": "2026-12-13T16:32:07Z",
+    "id": "plan_53f30f7e64a5",
     "status": "draft",
-    "id": "plan_203f4f23cc93",
     "source": {
       "packs": [
         "generic"
@@ -16,11 +16,11 @@
         "kickoff_mode": null
       }
     },
-    "updated_at": "2026-12-13T11:25:39Z"
+    "updated_at": "2026-12-13T16:32:07Z"
   },
   "steps": [
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M1",
       "kind": "milestone",
       "description": "Inventory, map and reconcile every uploaded document before proposing any work.",
@@ -29,7 +29,7 @@
       "depends_on": [],
       "priority": "normal",
       "order_index": 1,
-      "id": "stp_d469d8b62686",
+      "id": "stp_553a38871c38",
       "parent_key": null,
       "title": "Kickoff & Reconciliation",
       "deliverables": [],
@@ -40,7 +40,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M1.1",
       "kind": "step",
       "description": "Classify every document by role.",
@@ -49,7 +49,7 @@
       "depends_on": [],
       "priority": "normal",
       "order_index": 2,
-      "id": "stp_0788b724c3c5",
+      "id": "stp_0703086bd7e5",
       "parent_key": "M1",
       "title": "Inventory & map documents",
       "deliverables": [
@@ -62,7 +62,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M1.2",
       "kind": "step",
       "description": "Goals, tools, hard constraints, contradictions, deprecated APIs, missing inputs.",
@@ -73,7 +73,7 @@
       ],
       "priority": "normal",
       "order_index": 3,
-      "id": "stp_f28e8c6ac12c",
+      "id": "stp_71a036cff264",
       "parent_key": "M1",
       "title": "Synthesize & reconcile",
       "deliverables": [
@@ -86,7 +86,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M1.3",
       "kind": "step",
       "description": "",
@@ -97,7 +97,7 @@
       ],
       "priority": "high",
       "order_index": 4,
-      "id": "stp_6c53e63ed5e9",
+      "id": "stp_487d1345a610",
       "parent_key": "M1",
       "title": "Resolve contradictions & supply missing inputs",
       "deliverables": [
@@ -110,7 +110,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M1.4",
       "kind": "step",
       "description": "",
@@ -121,7 +121,7 @@
       ],
       "priority": "normal",
       "order_index": 5,
-      "id": "stp_0904d4482c0b",
+      "id": "stp_9a938d8a6e4f",
       "parent_key": "M1",
       "title": "Complete the project brief",
       "deliverables": [
@@ -134,7 +134,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M1.P1",
       "kind": "step",
       "description": "",
@@ -143,7 +143,7 @@
       "depends_on": [],
       "priority": "high",
       "order_index": 6,
-      "id": "stp_805b9f52ec58",
+      "id": "stp_60e39d4bae1d",
       "parent_key": "M1",
       "title": "Provide: Success criteria in the project brief",
       "deliverables": [
@@ -153,10 +153,10 @@
       "approval": "",
       "status": "todo",
       "mandatory": false,
-      "notes": "finding fnd_2e834d9a547f"
+      "notes": "finding fnd_fb9c0982ed69"
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M1.P2",
       "kind": "step",
       "description": "",
@@ -165,7 +165,7 @@
       "depends_on": [],
       "priority": "high",
       "order_index": 7,
-      "id": "stp_6d0b282c897a",
+      "id": "stp_28a026c9de93",
       "parent_key": "M1",
       "title": "Provide: Budget ceiling (paid actions stay blocked until it is set)",
       "deliverables": [
@@ -175,10 +175,10 @@
       "approval": "",
       "status": "todo",
       "mandatory": false,
-      "notes": "finding fnd_bb0acfd59a53"
+      "notes": "finding fnd_ee3696c07daa"
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M1.R1",
       "kind": "step",
       "description": "",
@@ -187,7 +187,7 @@
       "depends_on": [],
       "priority": "high",
       "order_index": 8,
-      "id": "stp_8f827f6ec32b",
+      "id": "stp_a5828dee4598",
       "parent_key": "M1",
       "title": "Resolve: Budget amount: documents disagree (2500, 3200)",
       "deliverables": [
@@ -197,10 +197,10 @@
       "approval": "",
       "status": "todo",
       "mandatory": false,
-      "notes": "finding fnd_e619d4f8e272"
+      "notes": "finding fnd_0908b48f6a61"
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M2",
       "kind": "milestone",
       "description": "",
@@ -209,7 +209,7 @@
       "depends_on": [],
       "priority": "normal",
       "order_index": 9,
-      "id": "stp_489a8d6eb81c",
+      "id": "stp_5e0532819961",
       "parent_key": null,
       "title": "Master Execution Plan & Scope Lock",
       "deliverables": [],
@@ -220,7 +220,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M2.1",
       "kind": "step",
       "description": "",
@@ -229,7 +229,7 @@
       "depends_on": [],
       "priority": "normal",
       "order_index": 10,
-      "id": "stp_40b3df20aacb",
+      "id": "stp_0d6f3cfb69bf",
       "parent_key": "M2",
       "title": "Draft the Master Execution Plan",
       "deliverables": [
@@ -242,7 +242,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M2.2",
       "kind": "step",
       "description": "",
@@ -253,7 +253,7 @@
       ],
       "priority": "normal",
       "order_index": 11,
-      "id": "stp_d25aad21f5c5",
+      "id": "stp_b1b1c7ba522c",
       "parent_key": "M2",
       "title": "Co-author: adjust, cut, prioritize",
       "deliverables": [
@@ -266,7 +266,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M2.3",
       "kind": "step",
       "description": "",
@@ -277,7 +277,7 @@
       ],
       "priority": "normal",
       "order_index": 12,
-      "id": "stp_34a624f185e8",
+      "id": "stp_8a48a5c955d2",
       "parent_key": "M2",
       "title": "Lock the plan (Milestone 1)",
       "deliverables": [
@@ -290,7 +290,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "G1",
       "kind": "gate",
       "description": "",
@@ -303,7 +303,7 @@
       ],
       "priority": "normal",
       "order_index": 13,
-      "id": "stp_3dd77641b494",
+      "id": "stp_f3341c7ae441",
       "parent_key": "M2",
       "title": "Scope & Requirements Lock",
       "deliverables": [],
@@ -314,7 +314,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M3",
       "kind": "milestone",
       "description": "",
@@ -325,7 +325,7 @@
       ],
       "priority": "normal",
       "order_index": 14,
-      "id": "stp_a7d8892841e9",
+      "id": "stp_440ceeb98d69",
       "parent_key": null,
       "title": "Specification, References & Connectors",
       "deliverables": [],
@@ -336,7 +336,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M3.1",
       "kind": "step",
       "description": "",
@@ -347,7 +347,7 @@
       ],
       "priority": "normal",
       "order_index": 15,
-      "id": "stp_f4a33177537c",
+      "id": "stp_83dad3156ea4",
       "parent_key": "M3",
       "title": "Write the specification",
       "deliverables": [
@@ -360,7 +360,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M3.2",
       "kind": "step",
       "description": "One connector per purpose; anything that can spend stays on manual approval.",
@@ -371,7 +371,7 @@
       ],
       "priority": "normal",
       "order_index": 16,
-      "id": "stp_2fd5523d7105",
+      "id": "stp_bd92ccb1f872",
       "parent_key": "M3",
       "title": "Register non-overlapping connectors",
       "deliverables": [
@@ -384,7 +384,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M3.3",
       "kind": "step",
       "description": "",
@@ -395,7 +395,7 @@
       ],
       "priority": "normal",
       "order_index": 17,
-      "id": "stp_101832610ebe",
+      "id": "stp_fc2850c1f3e2",
       "parent_key": "M3",
       "title": "Prepare and review reference assets",
       "deliverables": [
@@ -408,7 +408,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "G2",
       "kind": "gate",
       "description": "",
@@ -421,7 +421,7 @@
       ],
       "priority": "normal",
       "order_index": 18,
-      "id": "stp_0305994755d1",
+      "id": "stp_9979343c00a5",
       "parent_key": "M3",
       "title": "Specification & Reference Lock",
       "deliverables": [],
@@ -432,7 +432,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M4",
       "kind": "milestone",
       "description": "",
@@ -443,7 +443,7 @@
       ],
       "priority": "normal",
       "order_index": 19,
-      "id": "stp_ace65ff065db",
+      "id": "stp_5fdf17ccc4a9",
       "parent_key": null,
       "title": "Pilot Slice",
       "deliverables": [],
@@ -454,7 +454,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M4.1",
       "kind": "step",
       "description": "Tag a small, representative set of assets 'pilot'.",
@@ -465,7 +465,7 @@
       ],
       "priority": "normal",
       "order_index": 20,
-      "id": "stp_741af72be66b",
+      "id": "stp_fc2e61eee90d",
       "parent_key": "M4",
       "title": "Define the pilot slice",
       "deliverables": [
@@ -478,7 +478,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M4.2",
       "kind": "step",
       "description": "",
@@ -489,7 +489,7 @@
       ],
       "priority": "normal",
       "order_index": 21,
-      "id": "stp_1b322416896a",
+      "id": "stp_1b3e14f2ec16",
       "parent_key": "M4",
       "title": "Run pilot actions at draft quality",
       "deliverables": [
@@ -502,7 +502,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M4.3",
       "kind": "step",
       "description": "",
@@ -513,7 +513,7 @@
       ],
       "priority": "normal",
       "order_index": 22,
-      "id": "stp_3bda4c4edcf3",
+      "id": "stp_ff855d133c85",
       "parent_key": "M4",
       "title": "Full-size review of pilot outputs",
       "deliverables": [
@@ -526,7 +526,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "G3",
       "kind": "gate",
       "description": "",
@@ -539,7 +539,7 @@
       ],
       "priority": "normal",
       "order_index": 23,
-      "id": "stp_df908eebcc7b",
+      "id": "stp_ae2c2429e79f",
       "parent_key": "M4",
       "title": "Pilot Slice Proof",
       "deliverables": [],
@@ -550,7 +550,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M5",
       "kind": "milestone",
       "description": "",
@@ -561,7 +561,7 @@
       ],
       "priority": "normal",
       "order_index": 24,
-      "id": "stp_3669dd5bbd2f",
+      "id": "stp_d164efb2da4e",
       "parent_key": null,
       "title": "Full Execution Budget",
       "deliverables": [],
@@ -572,7 +572,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M5.1",
       "kind": "step",
       "description": "",
@@ -583,7 +583,7 @@
       ],
       "priority": "normal",
       "order_index": 25,
-      "id": "stp_ae649a8f5049",
+      "id": "stp_a61077dc647b",
       "parent_key": "M5",
       "title": "Estimate full execution",
       "deliverables": [
@@ -596,7 +596,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "G4",
       "kind": "gate",
       "description": "",
@@ -607,7 +607,7 @@
       ],
       "priority": "normal",
       "order_index": 26,
-      "id": "stp_7a8681407499",
+      "id": "stp_03284ce5c433",
       "parent_key": "M5",
       "title": "Full Execution Budget Approval",
       "deliverables": [],
@@ -618,7 +618,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M6",
       "kind": "milestone",
       "description": "",
@@ -629,7 +629,7 @@
       ],
       "priority": "normal",
       "order_index": 27,
-      "id": "stp_76fdb33bf327",
+      "id": "stp_fdd5fe59cf4e",
       "parent_key": null,
       "title": "Full Execution",
       "deliverables": [],
@@ -640,7 +640,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M6.1",
       "kind": "step",
       "description": "",
@@ -651,7 +651,7 @@
       ],
       "priority": "normal",
       "order_index": 28,
-      "id": "stp_d941b877e6d4",
+      "id": "stp_e1749f2c9ea8",
       "parent_key": "M6",
       "title": "Execute remaining work in approved batches",
       "deliverables": [
@@ -664,7 +664,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M6.2",
       "kind": "step",
       "description": "",
@@ -675,7 +675,7 @@
       ],
       "priority": "normal",
       "order_index": 29,
-      "id": "stp_55c7f9b95bf1",
+      "id": "stp_681fcb94ce5d",
       "parent_key": "M6",
       "title": "Review & approve outputs at full size",
       "deliverables": [
@@ -688,7 +688,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M7",
       "kind": "milestone",
       "description": "",
@@ -699,7 +699,7 @@
       ],
       "priority": "normal",
       "order_index": 30,
-      "id": "stp_fc3a66c4fb1a",
+      "id": "stp_5254fc3e2ca7",
       "parent_key": null,
       "title": "Assembly, Compliance & Delivery",
       "deliverables": [],
@@ -710,7 +710,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M7.1",
       "kind": "step",
       "description": "",
@@ -721,7 +721,7 @@
       ],
       "priority": "normal",
       "order_index": 31,
-      "id": "stp_357468b59c03",
+      "id": "stp_c01aff1509c4",
       "parent_key": "M7",
       "title": "Assemble deliverables",
       "deliverables": [
@@ -734,7 +734,7 @@
       "notes": ""
     },
     {
-      "plan_id": "plan_203f4f23cc93",
+      "plan_id": "plan_53f30f7e64a5",
       "key": "M7.2",
       "kind": "step",
       "description": "",
@@ -745,7 +745,7 @@
       ],
       "priority": "normal",
       "order_index": 32,
-      "id": "stp_50ba862ec504",
+      "id": "stp_ad264bf7de08",
       "parent_key": "M7",
       "title": "Compliance & disclosure checklist",
       "deliverables": [

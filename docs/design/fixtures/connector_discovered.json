@@ -1,0 +1,160 @@
+{
+  "connector": {
+    "name": "Local tools (stdio MCP)",
+    "purpose": "knowledge",
+    "project_id": "aurora-launch",
+    "config": {
+      "transport": "stdio",
+      "command": "python",
+      "args": [
+        "/home/user/master-pm/backend/tests/support/mcp_server.py"
+      ],
+      "env_from": {
+        "DRIFT": "TEST_MCP_DRIFT"
+      }
+    },
+    "status": "connected",
+    "kind": "mcp",
+    "id": "con_f7458213e5ce",
+    "manifest": {
+      "tools": [
+        {
+          "name": "add",
+          "side_effect": "unclassified",
+          "description": "Add two numbers.",
+          "cost": {
+            "type": "manual",
+            "amount": 0.0,
+            "unit_param": ""
+          },
+          "cost_result_path": "",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "a": {
+                "title": "A",
+                "type": "integer"
+              },
+              "b": {
+                "title": "B",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "a",
+              "b"
+            ],
+            "title": "addArguments"
+          },
+          "annotations": {
+            "read_only_hint": true
+          },
+          "suggested_side_effect": "read_only",
+          "fingerprint": "",
+          "available": true,
+          "http": null
+        },
+        {
+          "name": "render",
+          "side_effect": "unclassified",
+          "description": "Render a clip.",
+          "cost": {
+            "type": "manual",
+            "amount": 0.0,
+            "unit_param": ""
+          },
+          "cost_result_path": "",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "prompt": {
+                "title": "Prompt",
+                "type": "string"
+              },
+              "seconds": {
+                "default": 4,
+                "title": "Seconds",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "prompt"
+            ],
+            "title": "renderArguments"
+          },
+          "annotations": {
+            "destructive_hint": false,
+            "open_world_hint": true
+          },
+          "suggested_side_effect": "dispatch",
+          "fingerprint": "",
+          "available": true,
+          "http": null
+        },
+        {
+          "name": "big",
+          "side_effect": "unclassified",
+          "description": "Returns a large payload.",
+          "cost": {
+            "type": "manual",
+            "amount": 0.0,
+            "unit_param": ""
+          },
+          "cost_result_path": "",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "title": "bigArguments"
+          },
+          "annotations": {
+            "read_only_hint": true
+          },
+          "suggested_side_effect": "read_only",
+          "fingerprint": "",
+          "available": true,
+          "http": null
+        },
+        {
+          "name": "explode",
+          "side_effect": "unclassified",
+          "description": "Always fails.",
+          "cost": {
+            "type": "manual",
+            "amount": 0.0,
+            "unit_param": ""
+          },
+          "cost_result_path": "",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "title": "explodeArguments"
+          },
+          "annotations": {},
+          "suggested_side_effect": "",
+          "fingerprint": "",
+          "available": true,
+          "http": null
+        }
+      ]
+    },
+    "approval_policy": "manual",
+    "created_at": "2026-12-13T16:32:07Z",
+    "tool_counts": {
+      "unclassified": 4
+    },
+    "needs_classification": [
+      "add",
+      "render",
+      "big",
+      "explode"
+    ]
+  },
+  "added": [
+    "add",
+    "render",
+    "big",
+    "explode"
+  ],
+  "drifted": [],
+  "removed": []
+}

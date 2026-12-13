@@ -282,13 +282,15 @@ def test_effort_policy(client):
 
 
 def test_connector_registration_rules(client, project):
-    tools = {"tools": [{"name": "render", "side_effect": "paid", "cost": {"type": "fixed", "amount": 1}}]}
+    tools = {"tools": [{"name": "render", "side_effect": "paid", "cost": {"type": "fixed", "amount": 1},
+                        "http": {"method": "POST", "path": "/render"}}]}
     assert client.post(P(project, "/connectors"), json={"name": "x", "manifest": tools,
                                                        "config": {"api_key": "k"}}).status_code == 422
     assert client.post(P(project, "/connectors"), json={"name": "x", "manifest": tools,
                                                        "approval_policy": "auto"}).status_code == 422
     for n in ("gen-a", "gen-b"):
-        assert client.post(P(project, "/connectors"), json={"name": n, "purpose": "generation",
+        assert client.post(P(project, "/connectors"), json={"name": n, "kind": "http", "purpose": "generation",
+                                                           "config": {"base_url": "https://api.example.com"},
                                                            "manifest": tools}).status_code == 201
     assert client.get(P(project, "/connectors")).json()["overlap_warnings"]
     con = client.get(P(project, "/connectors")).json()["connectors"][1]

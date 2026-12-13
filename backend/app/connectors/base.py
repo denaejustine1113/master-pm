@@ -1,18 +1,26 @@
-"""Connector manifests and adapters.
+"""Connector manifests, cost models and the adapter registry.
 
-Every connector declares its tools with a side-effect class and a cost model.
-Nothing calls an adapter directly: the Action Guard (domain/guard.py) is the
-only caller. Milestone 1 ships the dry-run adapter; MCP and HTTP adapters
-arrive in the connectors milestone and plug into the same interface.
+Every connector declares (or discovers) its tools. A tool's side-effect class is
+set by the director: discovered tools start as `unclassified` and are blocked
+until classified. Nothing calls an adapter directly: the Action Guard
+(domain/guard.py) is the only caller.
+
+Credentials are never stored. Configs reference *environment variable names*
+(`headers_from_env`, `env_from`); values are read from the host environment at
+call time, or injected by an egress proxy.
 """
 from __future__ import annotations
 
+import os
+import re
 from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, Field
 
-SideEffect = Literal["read_only", "llm", "paid", "dispatch", "destructive"]
-SIDE_EFFECTS = ("read_only", "llm", "paid", "dispatch", "destructive")
+SideEffect = Literal["unclassified", "read_only", "llm", "paid", "dispatch", "destructive"]
+CLASSIFIED = ("read_only", "llm", "paid", "dispatch", "destructive")
+SECRET_KEY_RX = re.compile(r"(api[_-]?key|token|secret|password|passwd|bearer|credential|authorization)", re.I)
+ENV_NAME_RX = re.compile(r"^[A-Z_][A-Z0-9_]{0,63}$")
 
 
 class CostModel(BaseModel):
@@ -21,11 +29,25 @@ class CostModel(BaseModel):
     unit_param: str = ""                 # params key holding the unit count (per_unit)
 
 
+class HttpCall(BaseModel):
+    method: Literal["GET", "POST", "PUT", "PATCH", "DELETE"] = "POST"
+    path: str = "/"                      # may contain {param} placeholders
+    query: list[str] = Field(default_factory=list)
+    body: Literal["rest", "none"] = "rest"   # rest = params not used in path/query go in the JSON body
+
+
 class ToolSpec(BaseModel):
     name: str
-    side_effect: SideEffect
+    side_effect: SideEffect = "unclassified"
     description: str = ""
     cost: CostModel = Field(default_factory=CostModel)
+    cost_result_path: str = ""           # dotted path to the actual cost in the tool result
+    input_schema: dict[str, Any] = Field(default_factory=dict)
+    annotations: dict[str, Any] = Field(default_factory=dict)   # server hints, never trusted on their own
+    suggested_side_effect: str = ""
+    fingerprint: str = ""                # hash of name+description+schema at classification time
+    available: bool = True               # false when the server stopped advertising the tool
+    http: HttpCall | None = None
 
 
 class Manifest(BaseModel):
@@ -48,24 +70,70 @@ def estimate(tool: ToolSpec, params: dict[str, Any]) -> tuple[float, str]:
     return 0.0, "no cost model: add params._estimated_cost"
 
 
+def check_config(config: dict[str, Any]) -> list[str]:
+    """Reject anything that looks like a stored secret; env references must be variable *names*."""
+    problems = []
+
+    def walk(obj: Any, path: str) -> None:
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                p = f"{path}.{k}" if path else k
+                if k in ("headers_from_env", "env_from"):
+                    if not isinstance(v, dict) or not all(isinstance(x, str) and ENV_NAME_RX.match(x) for x in v.values()):
+                        problems.append(f"{p} must map names to ENVIRONMENT_VARIABLE names, never values.")
+                    continue
+                if k == "headers":
+                    problems.append(f"{p}: literal headers are not stored; use headers_from_env.")
+                    continue
+                if SECRET_KEY_RX.search(k):
+                    problems.append(f"{p}: never store secrets in connector config.")
+                walk(v, p)
+        elif isinstance(obj, list):
+            for i, v in enumerate(obj):
+                walk(v, f"{path}[{i}]")
+        elif isinstance(obj, str) and re.search(r"(sk-[A-Za-z0-9]{12,}|Bearer\s+\S{12,}|Key\s+\S{16,})", obj):
+            problems.append(f"{path}: looks like a credential value.")
+    walk(config, "")
+    return problems
+
+
+def env_values(mapping: dict[str, str]) -> dict[str, str]:
+    """Resolve {header_or_var: ENV_NAME} from the host environment. Missing names raise with the name only."""
+    out, missing = {}, []
+    for key, env_name in (mapping or {}).items():
+        val = os.environ.get(env_name)
+        if val is None:
+            missing.append(env_name)
+        else:
+            out[key] = val
+    if missing:
+        raise RuntimeError(f"Environment variable(s) not set on this machine: {', '.join(missing)}.")
+    return out
+
+
 class Adapter(Protocol):
-    def run(self, tool: str, params: dict[str, Any]) -> dict[str, Any]: ...
+    def run(self, tool: ToolSpec, params: dict[str, Any]) -> dict[str, Any]: ...
 
 
 class DryRunAdapter:
     """Simulates every tool. Nothing leaves the machine; spend is recorded as 'simulated'."""
 
-    def run(self, tool: str, params: dict[str, Any]) -> dict[str, Any]:
-        return {"simulated": True, "tool": tool, "echo": {k: v for k, v in params.items() if not k.startswith("_")}}
+    def run(self, tool: ToolSpec, params: dict[str, Any]) -> dict[str, Any]:
+        return {"simulated": True, "tool": tool.name,
+                "echo": {k: v for k, v in params.items() if not k.startswith("_")}}
 
 
-class UnavailableAdapter:
-    def __init__(self, kind: str):
-        self.kind = kind
+def adapter_for(kind: str, config: dict[str, Any]) -> Adapter:
+    if kind == "dryrun":
+        return DryRunAdapter()
+    if kind == "mcp":
+        from .mcp_adapter import MCPAdapter
+        return MCPAdapter(config)
+    if kind == "http":
+        from .http_adapter import HTTPAdapter
+        return HTTPAdapter(config)
+    raise RuntimeError(f"No adapter for connector kind {kind!r}.")
 
-    def run(self, tool: str, params: dict[str, Any]) -> dict[str, Any]:
-        raise RuntimeError(f"{self.kind} connectors are not available until the connectors milestone.")
 
-
-def adapter_for(kind: str) -> Adapter:
-    return DryRunAdapter() if kind == "dryrun" else UnavailableAdapter(kind)
+def strip_internal(params: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in params.items() if not k.startswith("_")}

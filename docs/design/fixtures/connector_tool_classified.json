@@ -1,0 +1,39 @@
+{
+  "tool": {
+    "name": "add",
+    "side_effect": "read_only",
+    "description": "Add two numbers.",
+    "cost": {
+      "type": "manual",
+      "amount": 0.0,
+      "unit_param": ""
+    },
+    "cost_result_path": "",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "title": "A",
+          "type": "integer"
+        },
+        "b": {
+          "title": "B",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "a",
+        "b"
+      ],
+      "title": "addArguments"
+    },
+    "annotations": {
+      "read_only_hint": true
+    },
+    "suggested_side_effect": "read_only",
+    "fingerprint": "ac94aa8ce2ef4334",
+    "available": true,
+    "http": null
+  },
+  "invalidated_actions": []
+}

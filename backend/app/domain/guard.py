@@ -18,6 +18,8 @@ from typing import Any
 
 from sqlmodel import Session, func, select
 
+from pathlib import Path
+
 from ..connectors.base import Manifest, adapter_for, estimate
 from ..db.tables import Action, Approval, BudgetEntry, Connector, Project, utcnow
 from . import audit, context
@@ -80,10 +82,16 @@ def propose(s: Session, project: Project, spec: PackSpec, connector_id: str, too
     a = Action(project_id=project.id, connector_id=connector_id, connector_name=conn.name if conn else "",
                tool=tool, params=params, asset_key=asset_key, requested_by=requested_by, note=note,
                revised_from=revised_from, digest=digest(connector_id, tool, params, asset_key))
+    results: list[dict[str, Any]] = []
     if spec_tool is None:
         a.side_effect = "destructive"                   # fail closed
         reasons = [f"Tool '{tool}' is not declared in the connector manifest (fail closed)."]
-        results: list[dict[str, Any]] = []
+    elif spec_tool.side_effect == "unclassified":
+        a.side_effect = "destructive"                   # fail closed until the director classifies it
+        reasons = [f"Tool '{tool}' has not been classified yet: the director must set its side effect and cost."]
+    elif not spec_tool.available:
+        a.side_effect = spec_tool.side_effect
+        reasons = [f"Tool '{tool}' is no longer offered by {conn.name}."]
     else:
         a.side_effect = spec_tool.side_effect
         a.estimated_cost, a.cost_basis = estimate(spec_tool, params)
@@ -196,7 +204,8 @@ def reject(s: Session, project: Project, action_id: str, reason: str, actor: str
     return a
 
 
-def execute(s: Session, project: Project, spec: PackSpec, action_id: str, actor: str = "director") -> Action:
+def execute(s: Session, project: Project, spec: PackSpec, action_id: str, actor: str = "director",
+            home: Path | None = None) -> Action:
     a = get(s, project, action_id)
     sweep_expired(s, project)
     s.refresh(a)
@@ -225,17 +234,24 @@ def execute(s: Session, project: Project, spec: PackSpec, action_id: str, actor:
         ap.consumed = True
         s.add(ap)
     s.commit()
+    tool_spec = Manifest.model_validate(conn.manifest).tool(a.tool)
+    actual, actual_note = a.estimated_cost, "estimate (tool reported no cost)"
     try:
-        result = adapter_for(conn.kind).run(a.tool, a.params)
-        a.status, a.result = "succeeded", result
+        result = adapter_for(conn.kind, conn.config).run(tool_spec, a.params)
+        a.status = "succeeded"
+        reported = _at_path(result.get("data"), tool_spec.cost_result_path) if tool_spec.cost_result_path else None
+        if isinstance(reported, (int, float)):
+            actual, actual_note = float(reported), f"reported by the tool at '{tool_spec.cost_result_path}'"
+        a.result = _store_result(home, project.id, a.id, result)
     except Exception as exc:  # adapter failures are recorded, not raised
-        a.status, a.result = "failed", {"error": str(exc)}
+        a.status, a.result = "failed", {"error": str(exc)[:2000]}
     a.executed_at = a.updated_at = utcnow()
     s.add(a)
-    if a.side_effect == "paid":
-        s.add(BudgetEntry(project_id=project.id, action_id=a.id, amount=a.estimated_cost,
+    if a.side_effect == "paid" and (a.status == "succeeded" or conn.kind != "dryrun"):
+        s.add(BudgetEntry(project_id=project.id, action_id=a.id, amount=actual,
                           kind="simulated" if conn.kind == "dryrun" else "actual",
-                          currency=project.settings.get("currency", "USD"), note=a.cost_basis))
+                          currency=project.settings.get("currency", "USD"),
+                          note=f"{actual_note}; basis: {a.cost_basis}"))
     audit.record(s, project.id, actor, "action.executed",
                  {"action_id": a.id, "status": a.status, "dry_run": conn.kind == "dryrun"})
     s.commit()
@@ -254,3 +270,44 @@ def revise(s: Session, project: Project, spec: PackSpec, action_id: str, params:
         s.commit()
     return propose(s, project, spec, old.connector_id, old.tool, params, old.asset_key, old.requested_by,
                    old.note, revised_from=old.id)
+
+
+MAX_INLINE_RESULT = 64_000
+
+
+def _at_path(data: Any, path: str) -> Any:
+    cur = data
+    for part in path.split("."):
+        if isinstance(cur, dict):
+            cur = cur.get(part)
+        elif isinstance(cur, list) and part.isdigit() and int(part) < len(cur):
+            cur = cur[int(part)]
+        else:
+            return None
+    return cur
+
+
+def _store_result(home: Path | None, project_id: str, action_id: str, result: dict[str, Any]) -> dict[str, Any]:
+    """Keep results small in the database; spill large ones to the workspace."""
+    body = json.dumps(result, default=str)
+    if len(body) <= MAX_INLINE_RESULT or home is None:
+        return result if len(body) <= MAX_INLINE_RESULT else {"truncated": True, "preview": body[:4000]}
+    path = home / project_id / "actions" / f"{action_id}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body, encoding="utf-8")
+    return {"stored_at": str(path.relative_to(home)), "bytes": len(body), "preview": body[:4000]}
+
+
+def recover_interrupted(s: Session) -> list[str]:
+    """On startup: actions left 'executing' by a crash are failed, never retried automatically."""
+    ids = []
+    for a in s.exec(select(Action).where(Action.status == "executing")):
+        a.status, a.updated_at = "failed", utcnow()
+        a.result = {"error": "Interrupted while executing (process stopped). Not retried automatically: check "
+                             "the provider before proposing it again."}
+        s.add(a)
+        audit.record(s, a.project_id, "system", "action.interrupted", {"action_id": a.id, "tool": a.tool})
+        ids.append(a.id)
+    if ids:
+        s.commit()
+    return ids

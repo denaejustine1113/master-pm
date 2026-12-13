@@ -1,19 +1,19 @@
 {
   "action": {
     "project_id": "aurora-launch",
-    "connector_id": "con_02f2ba693df8",
-    "connector_name": "fal.ai MCP",
+    "connector_id": "con_5284a8d25f2d",
+    "connector_name": "Video API (HTTP)",
     "tool": "generate_video",
     "params": {
       "seconds": 8,
       "tier": "final"
     },
-    "digest": "97cf185af6515c7d934e9b6c9c5dc485aad6ea416bdebf5fad3cc3d1da2304bf",
+    "digest": "d2260ba3dd0ca13b7330bca05ea153684e2f3570245694c38584d2047893eeee",
     "asset_key": "SH02",
     "requested_by": "pm_agent",
     "note": "",
     "revised_from": null,
-    "id": "act_63d633fa3729",
+    "id": "act_82b3fac6aed1",
     "side_effect": "paid",
     "estimated_cost": 1.92,
     "cost_basis": "8.0 x 0.24 per seconds (manifest)",
@@ -59,13 +59,13 @@
       }
     ],
     "result": {},
-    "created_at": "2026-12-13T11:25:39Z",
-    "updated_at": "2026-12-13T11:25:39Z",
+    "created_at": "2026-12-13T16:32:09Z",
+    "updated_at": "2026-12-13T16:32:09Z",
     "executed_at": null
   },
   "connector": {
-    "name": "fal.ai MCP",
-    "kind": "mcp",
+    "name": "Video API (HTTP)",
+    "kind": "http",
     "purpose": "generation"
   },
   "tool": {

@@ -7,7 +7,7 @@
       "config": {},
       "status": "connected",
       "kind": "dryrun",
-      "id": "con_cfc250154e3e",
+      "id": "con_a56b3ef6aa73",
       "manifest": {
         "tools": [
           {
@@ -50,16 +50,28 @@
         ]
       },
       "approval_policy": "manual",
-      "created_at": "2026-12-13T11:25:39Z"
+      "created_at": "2026-12-13T16:32:07Z",
+      "tool_counts": {
+        "read_only": 1,
+        "paid": 1,
+        "dispatch": 1,
+        "destructive": 1
+      },
+      "needs_classification": []
     },
     {
-      "name": "fal.ai MCP",
+      "name": "Video API (HTTP)",
       "purpose": "generation",
       "project_id": "aurora-launch",
-      "config": {},
+      "config": {
+        "base_url": "https://api.example.com/v1",
+        "headers_from_env": {
+          "Authorization": "VIDEO_API_AUTH"
+        }
+      },
       "status": "connected",
-      "kind": "mcp",
-      "id": "con_02f2ba693df8",
+      "kind": "http",
+      "id": "con_5284a8d25f2d",
       "manifest": {
         "tools": [
           {
@@ -70,47 +82,223 @@
               "type": "per_unit",
               "amount": 0.24,
               "unit_param": "seconds"
+            },
+            "cost_result_path": "",
+            "input_schema": {},
+            "annotations": {},
+            "suggested_side_effect": "",
+            "fingerprint": "5d4657bb39cab8bd",
+            "available": true,
+            "http": {
+              "method": "POST",
+              "path": "/videos",
+              "query": [],
+              "body": "rest"
             }
           },
           {
-            "name": "list_models",
+            "name": "get_job",
             "side_effect": "read_only",
-            "description": "",
-            "cost": {
-              "type": "fixed",
-              "amount": 0.0,
-              "unit_param": ""
-            }
-          }
-        ]
-      },
-      "approval_policy": "manual",
-      "created_at": "2026-12-13T11:25:39Z"
-    },
-    {
-      "name": "Linear",
-      "purpose": "tracking",
-      "project_id": "aurora-launch",
-      "config": {},
-      "status": "connected",
-      "kind": "mcp",
-      "id": "con_e924a1c0d49d",
-      "manifest": {
-        "tools": [
-          {
-            "name": "update_issue",
-            "side_effect": "dispatch",
             "description": "",
             "cost": {
               "type": "manual",
               "amount": 0.0,
               "unit_param": ""
+            },
+            "cost_result_path": "",
+            "input_schema": {},
+            "annotations": {},
+            "suggested_side_effect": "",
+            "fingerprint": "98eb7f131d19baae",
+            "available": true,
+            "http": {
+              "method": "GET",
+              "path": "/jobs/{job_id}",
+              "query": [],
+              "body": "rest"
             }
           }
         ]
       },
       "approval_policy": "manual",
-      "created_at": "2026-12-13T11:25:39Z"
+      "created_at": "2026-12-13T16:32:07Z",
+      "tool_counts": {
+        "paid": 1,
+        "read_only": 1
+      },
+      "needs_classification": []
+    },
+    {
+      "name": "Tracker (remote MCP)",
+      "purpose": "tracking",
+      "project_id": "aurora-launch",
+      "config": {
+        "transport": "http",
+        "url": "https://mcp.example.com/tracker",
+        "headers_from_env": {
+          "Authorization": "TRACKER_AUTH"
+        }
+      },
+      "status": "disconnected",
+      "kind": "mcp",
+      "id": "con_1782623285da",
+      "manifest": {
+        "tools": []
+      },
+      "approval_policy": "manual",
+      "created_at": "2026-12-13T16:32:07Z",
+      "tool_counts": {},
+      "needs_classification": []
+    },
+    {
+      "name": "Local tools (stdio MCP)",
+      "purpose": "knowledge",
+      "project_id": "aurora-launch",
+      "config": {
+        "transport": "stdio",
+        "command": "python",
+        "args": [
+          "/home/user/master-pm/backend/tests/support/mcp_server.py"
+        ],
+        "env_from": {
+          "DRIFT": "TEST_MCP_DRIFT"
+        }
+      },
+      "status": "connected",
+      "kind": "mcp",
+      "id": "con_f7458213e5ce",
+      "manifest": {
+        "tools": [
+          {
+            "name": "add",
+            "side_effect": "read_only",
+            "description": "Add two numbers.",
+            "cost": {
+              "type": "manual",
+              "amount": 0.0,
+              "unit_param": ""
+            },
+            "cost_result_path": "",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "title": "A",
+                  "type": "integer"
+                },
+                "b": {
+                  "title": "B",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "a",
+                "b"
+              ],
+              "title": "addArguments"
+            },
+            "annotations": {
+              "read_only_hint": true
+            },
+            "suggested_side_effect": "read_only",
+            "fingerprint": "ac94aa8ce2ef4334",
+            "available": true,
+            "http": null
+          },
+          {
+            "name": "render",
+            "side_effect": "unclassified",
+            "description": "Render a clip.",
+            "cost": {
+              "type": "manual",
+              "amount": 0.0,
+              "unit_param": ""
+            },
+            "cost_result_path": "",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "prompt": {
+                  "title": "Prompt",
+                  "type": "string"
+                },
+                "seconds": {
+                  "default": 4,
+                  "title": "Seconds",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "prompt"
+              ],
+              "title": "renderArguments"
+            },
+            "annotations": {
+              "destructive_hint": false,
+              "open_world_hint": true
+            },
+            "suggested_side_effect": "dispatch",
+            "fingerprint": "",
+            "available": true,
+            "http": null
+          },
+          {
+            "name": "big",
+            "side_effect": "unclassified",
+            "description": "Returns a large payload.",
+            "cost": {
+              "type": "manual",
+              "amount": 0.0,
+              "unit_param": ""
+            },
+            "cost_result_path": "",
+            "input_schema": {
+              "type": "object",
+              "properties": {},
+              "title": "bigArguments"
+            },
+            "annotations": {
+              "read_only_hint": true
+            },
+            "suggested_side_effect": "read_only",
+            "fingerprint": "",
+            "available": true,
+            "http": null
+          },
+          {
+            "name": "explode",
+            "side_effect": "unclassified",
+            "description": "Always fails.",
+            "cost": {
+              "type": "manual",
+              "amount": 0.0,
+              "unit_param": ""
+            },
+            "cost_result_path": "",
+            "input_schema": {
+              "type": "object",
+              "properties": {},
+              "title": "explodeArguments"
+            },
+            "annotations": {},
+            "suggested_side_effect": "",
+            "fingerprint": "",
+            "available": true,
+            "http": null
+          }
+        ]
+      },
+      "approval_policy": "manual",
+      "created_at": "2026-12-13T16:32:07Z",
+      "tool_counts": {
+        "read_only": 1,
+        "unclassified": 3
+      },
+      "needs_classification": [
+        "render",
+        "big",
+        "explode"
+      ]
     }
   ],
   "overlap_warnings": []

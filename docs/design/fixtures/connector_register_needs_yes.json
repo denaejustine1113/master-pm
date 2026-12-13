@@ -1,0 +1,5 @@
+{
+  "error": "ConfirmationRequired",
+  "message": "A stdio MCP server runs \"python /home/user/master-pm/backend/tests/support/mcp_server.py\" on this machine. Type YES to register it.",
+  "detail": {}
+}

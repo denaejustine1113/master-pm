@@ -248,6 +248,32 @@ Calm, dense and legible, like an edit bay or a flight deck, not a marketing site
 - **Live MCP connectors:** connection health and per-tool cost models.
 - **Claude brain:** written reasoning inside turn cards and drafted findings.
 
+## 9b. Addendum: Connectors milestone (built after the first handoff)
+
+These are additions to the Connectors and Approvals screens. The API in `openapi.json` already includes them.
+
+- **Connector list:** each row now has `tool_counts` (by class, including `unclassified` and `unavailable`) and
+  `needs_classification` (tool names). Show a "N tools need classifying" badge; such tools are blocked.
+- **Register:**
+  - **Kinds:** `mcp` has two transports. `stdio` takes a command and args and runs locally. `http` takes an https
+    url. `http` (REST) takes a base_url plus declared tools.
+  - **Credentials:** shown as environment-variable names only (`headers_from_env`, `env_from`). Make clear that
+    secrets never go in the form.
+  - **stdio confirmation:** registering stdio returns 428 with a message naming the exact command. Show a typed-YES
+    confirmation with that command in monospace → `connector_register_needs_yes.json`.
+- **Discover:** a button on MCP connectors (`POST /connectors/{id}/discover`) → `connector_discovered.json`. Show
+  `added`, `drifted` and `removed` lists. **Drifted** tools (the server changed their definition) are a warning:
+  they're re-blocked and their pending actions are blocked too.
+- **Classify tool:** a per-tool form (`PUT /connectors/{id}/tools/{name}`) → `connector_tool_classified.json`.
+  - **Fields:** side effect (radio: read_only, llm, paid, dispatch, destructive), cost model (fixed, per_unit,
+    manual; amount; unit param) and optional `cost_result_path`.
+  - **Suggestion:** pre-select from `suggested_side_effect`, labelled "server suggests", never auto-applied.
+  - **Response:** includes `invalidated_actions`. Warn that those approvals were voided.
+- **Approval card:** results may be `{stored_at, bytes, preview}` for large outputs (link to the stored file).
+  Failed runs show `result.error`.
+- **Budget:** distinguish `spent` (actual), `committed` (approved, not yet run) and `simulated` (dry-run).
+- **Disconnected connectors:** shown greyed, with a "Discover" call to action. Actions against them are blocked.
+
 ## 10. Fixture index
 
 | Screen | Fixtures |
@@ -261,6 +287,6 @@ Calm, dense and legible, like an edit bay or a flight deck, not a marketing site
 | Approvals | `approvals_inbox`, `action_card_awaiting`, `action_card_blocked`, `action_card_approved`, `action_card_executed` |
 | Assets | `assets`, `lifecycles` |
 | State | `state_list` |
-| Connectors | `connectors` |
+| Connectors | `connectors`, `connector_register_needs_yes`, `connector_discovered`, `connector_tool_classified` |
 | Audit | `audit` |
 | Effort | `effort_advice_bulk` |

@@ -7,9 +7,10 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 
+from ..config import Settings
 from ..db.tables import Action, Connector
 from ..domain import connectors as csvc, context, guard, projects as psvc
-from .deps import session
+from .deps import session, settings
 
 router = APIRouter(prefix="/api/projects/{project_id}", tags=["connectors & approvals"])
 
@@ -18,9 +19,18 @@ class ConnectorIn(BaseModel):
     name: str
     kind: Literal["dryrun", "mcp", "http"] = "mcp"
     purpose: str = "other"
-    manifest: dict[str, Any]
-    config: dict[str, Any] = Field(default_factory=dict)
+    manifest: dict[str, Any] = Field(default_factory=lambda: {"tools": []})
+    config: dict[str, Any] = Field(default_factory=dict, description="Non-secret settings; credentials only as "
+                                                                     "environment variable names (headers_from_env, env_from).")
     approval_policy: Literal["manual", "auto"] = "manual"
+    confirmation: str = Field("", description="YES - required for stdio MCP servers (runs a local command).")
+
+
+class Classify(BaseModel):
+    side_effect: Literal["read_only", "llm", "paid", "dispatch", "destructive"]
+    cost: dict[str, Any] | None = Field(None, description="{type: fixed|per_unit|manual, amount, unit_param}")
+    cost_result_path: str = Field("", description="Dotted path to the actual cost in the tool's result data.")
+    http: dict[str, Any] | None = None
 
 
 class ConnectorStatus(BaseModel):
@@ -52,20 +62,35 @@ class Revise(BaseModel):
 def list_connectors(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
     psvc.get(s, project_id)
     rows = s.exec(select(Connector).where(Connector.project_id == project_id).order_by(Connector.created_at)).all()
-    return {"connectors": [c.model_dump(mode="json") for c in rows], "overlap_warnings": csvc.overlap_warnings(rows)}
+    return {"connectors": [csvc.summary(c) for c in rows], "overlap_warnings": csvc.overlap_warnings(rows)}
 
 
 @router.post("/connectors", status_code=201)
 def register_connector(project_id: str, body: ConnectorIn, s: Session = Depends(session)) -> dict[str, Any]:
     p = psvc.get(s, project_id)
-    return csvc.register(s, p, body.name, body.kind, body.purpose, body.manifest, body.config,
-                         body.approval_policy).model_dump(mode="json")
+    return csvc.summary(csvc.register(s, p, body.name, body.kind, body.purpose, body.manifest, body.config,
+                                      body.approval_policy, body.confirmation))
+
+
+@router.post("/connectors/{connector_id}/discover")
+def discover(project_id: str, connector_id: str, s: Session = Depends(session)) -> dict[str, Any]:
+    """Read-only: connect to the MCP server and merge its tool list (new tools arrive unclassified)."""
+    res = csvc.discover(s, psvc.get(s, project_id), connector_id)
+    return {**res, "connector": csvc.summary(csvc.get(s, psvc.get(s, project_id), connector_id))}
+
+
+@router.put("/connectors/{connector_id}/tools/{tool_name}")
+def classify(project_id: str, connector_id: str, tool_name: str, body: Classify,
+             s: Session = Depends(session)) -> dict[str, Any]:
+    """Director sets a tool's side effect and cost model. Pending actions for the tool are invalidated."""
+    return csvc.classify(s, psvc.get(s, project_id), connector_id, tool_name, body.side_effect, body.cost,
+                         body.cost_result_path, body.http)
 
 
 @router.put("/connectors/{connector_id}/status")
 def connector_status(project_id: str, connector_id: str, body: ConnectorStatus,
                      s: Session = Depends(session)) -> dict[str, Any]:
-    return csvc.set_status(s, psvc.get(s, project_id), connector_id, body.status).model_dump(mode="json")
+    return csvc.summary(csvc.set_status(s, psvc.get(s, project_id), connector_id, body.status))
 
 
 @router.get("/actions")
@@ -115,9 +140,10 @@ def reject(project_id: str, action_id: str, body: Reason, s: Session = Depends(s
 
 
 @router.post("/actions/{action_id}/execute")
-def execute(project_id: str, action_id: str, s: Session = Depends(session)) -> dict[str, Any]:
+def execute(project_id: str, action_id: str, s: Session = Depends(session),
+            cfg: Settings = Depends(settings)) -> dict[str, Any]:
     p = psvc.get(s, project_id)
-    return guard.card(s, p, guard.execute(s, p, psvc.spec_for(s, p), action_id))
+    return guard.card(s, p, guard.execute(s, p, psvc.spec_for(s, p), action_id, home=cfg.home))
 
 
 @router.post("/actions/{action_id}/revise", status_code=201)

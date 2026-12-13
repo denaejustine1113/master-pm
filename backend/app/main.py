@@ -9,9 +9,10 @@ from .api import actions, documents, gates, plan, projects, state, system
 from .config import Settings, load_settings
 from .db.session import Database
 from .domain.errors import DomainError
+from .domain.guard import recover_interrupted
 from .domain.packs import load_builtin_packs
 
-API_VERSION = "0.1.0"
+API_VERSION = "0.2.0"
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -20,6 +21,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     db.migrate()
     with db.session() as s:
         load_builtin_packs(s, settings.packs_dir)
+        recover_interrupted(s)
 
     app = FastAPI(title="Agent Project Manager Platform", version=API_VERSION,
                   description="Stateful co-manager: document ingestion, living state, co-authored Master Execution "

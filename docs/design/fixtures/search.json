@@ -1,7 +1,7 @@
 [
   {
     "chunk_id": 2,
-    "document_id": "doc_c8dc0957e446",
+    "document_id": "doc_f2daf5f54aec",
     "filename": "technical_spec.md",
     "snippet": " ... The total [budget] is $3200 including assembly. Cap automatic [retries] at 3 attempts per shot. Deliver 1080p H ... ",
     "score": 0.4925

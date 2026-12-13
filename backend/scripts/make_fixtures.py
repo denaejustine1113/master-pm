@@ -65,12 +65,28 @@ def main() -> None:
         c.put(P("/gates/G1/checklist/scope_reviewed"), json={"checked": True})
         save("gates_g1_ready", c.get(P("/gates")).json())
         save("gate_g1_approved", c.post(P("/gates/G1/approve"), json={"confirmation": "YES", "note": "scope agreed"}).json())
-        con = c.post(P("/connectors"), json={"name": "fal.ai MCP", "kind": "mcp", "purpose": "generation", "manifest": {
-            "tools": [{"name": "generate_video", "side_effect": "paid", "description": "Text/image to video",
-                       "cost": {"type": "per_unit", "amount": 0.24, "unit_param": "seconds"}},
-                      {"name": "list_models", "side_effect": "read_only", "cost": {"type": "fixed", "amount": 0}}]}}).json()
-        c.post(P("/connectors"), json={"name": "Linear", "kind": "mcp", "purpose": "tracking", "manifest": {
-            "tools": [{"name": "update_issue", "side_effect": "dispatch"}]}})
+        con = c.post(P("/connectors"), json={
+            "name": "Video API (HTTP)", "kind": "http", "purpose": "generation",
+            "config": {"base_url": "https://api.example.com/v1", "headers_from_env": {"Authorization": "VIDEO_API_AUTH"}},
+            "manifest": {"tools": [
+                {"name": "generate_video", "side_effect": "paid", "description": "Text/image to video",
+                 "cost": {"type": "per_unit", "amount": 0.24, "unit_param": "seconds"},
+                 "http": {"method": "POST", "path": "/videos"}},
+                {"name": "get_job", "side_effect": "read_only", "http": {"method": "GET", "path": "/jobs/{job_id}"}}]}}).json()
+        c.post(P("/connectors"), json={"name": "Tracker (remote MCP)", "kind": "mcp", "purpose": "tracking",
+                                       "config": {"transport": "http", "url": "https://mcp.example.com/tracker",
+                                                  "headers_from_env": {"Authorization": "TRACKER_AUTH"}}})
+        import os
+        os.environ.setdefault("TEST_MCP_DRIFT", "0")
+        server = str(Path(__file__).resolve().parents[1] / "tests" / "support" / "mcp_server.py")
+        stdio = {"name": "Local tools (stdio MCP)", "kind": "mcp", "purpose": "knowledge",
+                 "config": {"transport": "stdio", "command": "python", "args": [server],
+                            "env_from": {"DRIFT": "TEST_MCP_DRIFT"}}}
+        save("connector_register_needs_yes", c.post(P("/connectors"), json=stdio).json())
+        local = c.post(P("/connectors"), json={**stdio, "confirmation": "YES"}).json()
+        save("connector_discovered", c.post(P(f"/connectors/{local['id']}/discover")).json())
+        save("connector_tool_classified", c.put(P(f"/connectors/{local['id']}/tools/add"),
+                                                json={"side_effect": "read_only"}).json())
         save("connectors", c.get(P("/connectors")).json())
         dry = next(x for x in c.get(P("/connectors")).json()["connectors"] if x["kind"] == "dryrun")
         for i in (1, 2, 3):
