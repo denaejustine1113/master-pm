@@ -109,6 +109,7 @@ class TemplateStep(BaseModel):
     approval: str = ""
     mandatory: bool = False
     priority: Literal["high", "normal", "low"] = "normal"
+    completes_on: Literal["", "documents_present", "kickoff_run", "plan_drafted", "plan_locked"] = ""
 
 
 class TemplateMilestone(BaseModel):

@@ -454,9 +454,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Overview Api Projects  Project Id  Overview Get"
+                  "$ref": "#/components/schemas/Overview"
                 }
               }
             }
@@ -509,9 +507,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Turn Api Projects  Project Id  Turn Post"
+                  "$ref": "#/components/schemas/Turn"
                 }
               }
             }
@@ -553,9 +549,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Brain Status Api Projects  Project Id  Brain Get"
+                  "$ref": "#/components/schemas/BrainStatus"
                 }
               }
             }
@@ -606,9 +600,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Brain Set Api Projects  Project Id  Brain Put"
+                  "$ref": "#/components/schemas/BrainStatus"
                 }
               }
             }
@@ -662,8 +654,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "additionalProperties": true
+                    "$ref": "#/components/schemas/Turn"
                   },
                   "title": "Response List Turns Api Projects  Project Id  Turns Get"
                 }
@@ -1274,9 +1265,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Get Plan Api Projects  Project Id  Plan Get"
+                  "$ref": "#/components/schemas/PlanView"
                 }
               }
             }
@@ -1319,9 +1308,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Draft Plan Api Projects  Project Id  Plan Draft Post"
+                  "$ref": "#/components/schemas/PlanView"
                 }
               }
             }
@@ -1553,9 +1540,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Reorder Api Projects  Project Id  Plan Reorder Post"
+                  "$ref": "#/components/schemas/PlanView"
                 }
               }
             }
@@ -1608,9 +1593,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Lock Api Projects  Project Id  Plan Lock Post"
+                  "$ref": "#/components/schemas/PlanView"
                 }
               }
             }
@@ -1654,8 +1637,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "additionalProperties": true
+                    "$ref": "#/components/schemas/Gate"
                   },
                   "title": "Response List Gates Api Projects  Project Id  Gates Get"
                 }
@@ -1727,9 +1709,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Tick Api Projects  Project Id  Gates  Key  Checklist  Item Id  Put"
+                  "$ref": "#/components/schemas/Gate"
                 }
               }
             }
@@ -1790,9 +1770,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Approve Api Projects  Project Id  Gates  Key  Approve Post"
+                  "$ref": "#/components/schemas/Gate"
                 }
               }
             }
@@ -2772,9 +2750,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Propose Api Projects  Project Id  Actions Post"
+                  "$ref": "#/components/schemas/ActionCard"
                 }
               }
             }
@@ -2817,9 +2793,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Inbox Api Projects  Project Id  Approvals Inbox Get"
+                  "$ref": "#/components/schemas/Inbox"
                 }
               }
             }
@@ -2870,9 +2844,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Get Action Api Projects  Project Id  Actions  Action Id  Get"
+                  "$ref": "#/components/schemas/ActionCard"
                 }
               }
             }
@@ -2933,9 +2905,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Approve Api Projects  Project Id  Actions  Action Id  Approve Post"
+                  "$ref": "#/components/schemas/ActionCard"
                 }
               }
             }
@@ -2996,9 +2966,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Reject Api Projects  Project Id  Actions  Action Id  Reject Post"
+                  "$ref": "#/components/schemas/ActionCard"
                 }
               }
             }
@@ -3049,9 +3017,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Execute Api Projects  Project Id  Actions  Action Id  Execute Post"
+                  "$ref": "#/components/schemas/ActionCard"
                 }
               }
             }
@@ -3113,9 +3079,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Revise Api Projects  Project Id  Actions  Action Id  Revise Post"
+                  "$ref": "#/components/schemas/ActionCard"
                 }
               }
             }
@@ -3159,8 +3123,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "additionalProperties": true
+                    "$ref": "#/components/schemas/JobCard"
                   },
                   "title": "Response List Jobs Api Projects  Project Id  Jobs Get"
                 }
@@ -3212,9 +3175,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Propose Api Projects  Project Id  Jobs Post"
+                  "$ref": "#/components/schemas/JobCard"
                 }
               }
             }
@@ -3265,9 +3226,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Get Job Api Projects  Project Id  Jobs  Job Id  Get"
+                  "$ref": "#/components/schemas/JobCard"
                 }
               }
             }
@@ -3329,9 +3288,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Start Api Projects  Project Id  Jobs  Job Id  Start Post"
+                  "$ref": "#/components/schemas/JobCard"
                 }
               }
             }
@@ -3393,9 +3350,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Approve Full Api Projects  Project Id  Jobs  Job Id  Approve Full Post"
+                  "$ref": "#/components/schemas/JobCard"
                 }
               }
             }
@@ -3456,9 +3411,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Resume Api Projects  Project Id  Jobs  Job Id  Resume Post"
+                  "$ref": "#/components/schemas/JobCard"
                 }
               }
             }
@@ -3509,9 +3462,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Cancel Api Projects  Project Id  Jobs  Job Id  Cancel Post"
+                  "$ref": "#/components/schemas/JobCard"
                 }
               }
             }
@@ -3532,6 +3483,78 @@
   },
   "components": {
     "schemas": {
+      "ActionCard": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/ActionRow"
+          },
+          "connector": {
+            "$ref": "#/components/schemas/CardConnector"
+          },
+          "tool": {
+            "$ref": "#/components/schemas/CardTool"
+          },
+          "params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/CardCost"
+          },
+          "rule_results": {
+            "items": {
+              "$ref": "#/components/schemas/RuleResult"
+            },
+            "type": "array",
+            "title": "Rule Results"
+          },
+          "blocked_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blocked Reasons"
+          },
+          "needs_confirmation": {
+            "type": "boolean",
+            "title": "Needs Confirmation"
+          },
+          "confirm_phrase": {
+            "type": "string",
+            "title": "Confirm Phrase"
+          },
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalRow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "action",
+          "connector",
+          "tool",
+          "params",
+          "cost",
+          "rule_results",
+          "blocked_reasons",
+          "needs_confirmation",
+          "confirm_phrase",
+          "dry_run"
+        ],
+        "title": "ActionCard"
+      },
       "ActionIn": {
         "properties": {
           "connector_id": {
@@ -3581,6 +3604,245 @@
           "tool"
         ],
         "title": "ActionIn"
+      },
+      "ActionRow": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "connector_id": {
+            "type": "string",
+            "title": "Connector Id"
+          },
+          "connector_name": {
+            "type": "string",
+            "title": "Connector Name"
+          },
+          "tool": {
+            "type": "string",
+            "title": "Tool"
+          },
+          "params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params"
+          },
+          "digest": {
+            "type": "string",
+            "title": "Digest"
+          },
+          "side_effect": {
+            "type": "string",
+            "enum": [
+              "read_only",
+              "llm",
+              "paid",
+              "dispatch",
+              "destructive"
+            ],
+            "title": "Side Effect"
+          },
+          "estimated_cost": {
+            "type": "number",
+            "title": "Estimated Cost"
+          },
+          "cost_basis": {
+            "type": "string",
+            "title": "Cost Basis"
+          },
+          "asset_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Key"
+          },
+          "requested_by": {
+            "type": "string",
+            "enum": [
+              "director",
+              "pm_agent",
+              "subagent",
+              "background"
+            ],
+            "title": "Requested By"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "blocked",
+              "awaiting_approval",
+              "auto_approved",
+              "approved",
+              "executing",
+              "succeeded",
+              "failed",
+              "rejected",
+              "expired",
+              "superseded"
+            ],
+            "title": "Status"
+          },
+          "blocked_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blocked Reasons"
+          },
+          "rule_results": {
+            "items": {
+              "$ref": "#/components/schemas/RuleResult"
+            },
+            "type": "array",
+            "title": "Rule Results"
+          },
+          "result": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Result"
+          },
+          "revised_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revised From"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          },
+          "executed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Executed At"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "connector_id",
+          "connector_name",
+          "tool",
+          "params",
+          "digest",
+          "side_effect",
+          "estimated_cost",
+          "cost_basis",
+          "requested_by",
+          "status",
+          "blocked_reasons",
+          "rule_results",
+          "result",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ActionRow"
+      },
+      "ApprovalRow": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "target_type": {
+            "type": "string",
+            "title": "Target Type"
+          },
+          "target_id": {
+            "type": "string",
+            "title": "Target Id"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Decision"
+          },
+          "confirmation": {
+            "type": "string",
+            "title": "Confirmation",
+            "default": ""
+          },
+          "digest": {
+            "type": "string",
+            "title": "Digest",
+            "default": ""
+          },
+          "decided_by": {
+            "type": "string",
+            "title": "Decided By"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          },
+          "decided_at": {
+            "type": "string",
+            "title": "Decided At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "consumed": {
+            "type": "boolean",
+            "title": "Consumed"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "target_type",
+          "target_id",
+          "decision",
+          "decided_by",
+          "decided_at",
+          "consumed"
+        ],
+        "title": "ApprovalRow"
       },
       "Approve": {
         "properties": {
@@ -3716,6 +3978,216 @@
           "enabled"
         ],
         "title": "BrainIn"
+      },
+      "BrainStatus": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "llm_budget": {
+            "type": "number",
+            "title": "Llm Budget"
+          },
+          "llm_spent": {
+            "type": "number",
+            "title": "Llm Spent"
+          },
+          "llm_remaining": {
+            "type": "number",
+            "title": "Llm Remaining"
+          },
+          "calls": {
+            "type": "integer",
+            "title": "Calls"
+          },
+          "fallbacks": {
+            "type": "string",
+            "title": "Fallbacks"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "enabled",
+          "llm_budget",
+          "llm_spent",
+          "llm_remaining",
+          "calls",
+          "fallbacks"
+        ],
+        "title": "BrainStatus"
+      },
+      "Budget": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "ceiling": {
+            "type": "number",
+            "title": "Ceiling"
+          },
+          "spent": {
+            "type": "number",
+            "title": "Spent"
+          },
+          "committed": {
+            "type": "number",
+            "title": "Committed"
+          },
+          "simulated": {
+            "type": "number",
+            "title": "Simulated",
+            "default": 0.0
+          },
+          "remaining": {
+            "type": "number",
+            "title": "Remaining"
+          },
+          "llm_budget": {
+            "type": "number",
+            "title": "Llm Budget",
+            "default": 0.0
+          },
+          "llm_spent": {
+            "type": "number",
+            "title": "Llm Spent",
+            "default": 0.0
+          },
+          "llm_remaining": {
+            "type": "number",
+            "title": "Llm Remaining",
+            "default": 0.0
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "currency",
+          "ceiling",
+          "spent",
+          "committed",
+          "remaining"
+        ],
+        "title": "Budget"
+      },
+      "CardConnector": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "purpose"
+        ],
+        "title": "CardConnector"
+      },
+      "CardCost": {
+        "properties": {
+          "estimate": {
+            "type": "number",
+            "title": "Estimate"
+          },
+          "basis": {
+            "type": "string",
+            "title": "Basis"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "budget_remaining_before": {
+            "type": "number",
+            "title": "Budget Remaining Before"
+          },
+          "budget_remaining_after": {
+            "type": "number",
+            "title": "Budget Remaining After"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "estimate",
+          "basis",
+          "currency",
+          "budget_remaining_before",
+          "budget_remaining_after"
+        ],
+        "title": "CardCost"
+      },
+      "CardTool": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "side_effect": {
+            "type": "string",
+            "title": "Side Effect"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "side_effect"
+        ],
+        "title": "CardTool"
+      },
+      "ChecklistItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "item": {
+            "type": "string",
+            "title": "Item"
+          },
+          "checked": {
+            "type": "boolean",
+            "title": "Checked"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "item",
+          "checked"
+        ],
+        "title": "ChecklistItem"
       },
       "Classify": {
         "properties": {
@@ -3972,6 +4444,95 @@
         ],
         "title": "FindingIn"
       },
+      "Gate": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "BLOCKED",
+              "NOT_READY",
+              "READY",
+              "PASSED"
+            ],
+            "title": "Status"
+          },
+          "rule_results": {
+            "items": {
+              "$ref": "#/components/schemas/RuleResult"
+            },
+            "type": "array",
+            "title": "Rule Results"
+          },
+          "checklist": {
+            "items": {
+              "$ref": "#/components/schemas/ChecklistItem"
+            },
+            "type": "array",
+            "title": "Checklist"
+          },
+          "locks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Locks"
+          },
+          "passed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passed At"
+          },
+          "approved_by": {
+            "type": "string",
+            "title": "Approved By",
+            "default": ""
+          },
+          "approval_note": {
+            "type": "string",
+            "title": "Approval Note",
+            "default": ""
+          },
+          "history": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "description",
+          "status",
+          "rule_results",
+          "checklist",
+          "locks",
+          "history"
+        ],
+        "title": "Gate"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -3984,6 +4545,96 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Inbox": {
+        "properties": {
+          "budget": {
+            "$ref": "#/components/schemas/Budget"
+          },
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/ActionCard"
+            },
+            "type": "array",
+            "title": "Cards"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "budget",
+          "cards"
+        ],
+        "title": "Inbox"
+      },
+      "JobCard": {
+        "properties": {
+          "job": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Job"
+          },
+          "counts": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Counts"
+          },
+          "brain": {
+            "$ref": "#/components/schemas/BrainStatus"
+          },
+          "estimate": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Estimate"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "confirm_phrase": {
+            "type": "string",
+            "title": "Confirm Phrase"
+          },
+          "next": {
+            "type": "string",
+            "title": "Next"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "job",
+          "counts",
+          "brain",
+          "estimate",
+          "warnings",
+          "confirm_phrase",
+          "next"
+        ],
+        "title": "JobCard"
       },
       "JobIn": {
         "properties": {
@@ -4050,6 +4701,242 @@
         ],
         "title": "JobIn"
       },
+      "MilestoneSummary": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "done",
+              "current",
+              "upcoming"
+            ],
+            "title": "State"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts"
+          },
+          "gate_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gate Key"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "state",
+          "counts"
+        ],
+        "title": "MilestoneSummary"
+      },
+      "Overview": {
+        "properties": {
+          "project": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Project"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/Budget"
+          },
+          "kickoff": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kickoff"
+          },
+          "gates": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewGate"
+            },
+            "type": "array",
+            "title": "Gates"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/OverviewPlan"
+          },
+          "findings": {
+            "$ref": "#/components/schemas/OverviewFindings"
+          },
+          "actions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Actions"
+          },
+          "assets": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Assets"
+          },
+          "last_turn": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Turn"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "project",
+          "budget",
+          "gates",
+          "plan",
+          "findings",
+          "actions",
+          "assets"
+        ],
+        "title": "Overview"
+      },
+      "OverviewFindings": {
+        "properties": {
+          "open": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Open"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "open",
+          "total"
+        ],
+        "title": "OverviewFindings"
+      },
+      "OverviewGate": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "BLOCKED",
+              "NOT_READY",
+              "READY",
+              "PASSED"
+            ],
+            "title": "Status"
+          },
+          "passed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passed At"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "status"
+        ],
+        "title": "OverviewGate"
+      },
+      "OverviewPlan": {
+        "properties": {
+          "exists": {
+            "type": "boolean",
+            "title": "Exists"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "locked"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "steps": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Steps"
+          },
+          "milestones": {
+            "items": {
+              "$ref": "#/components/schemas/MilestoneSummary"
+            },
+            "type": "array",
+            "title": "Milestones"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "exists",
+          "version",
+          "steps",
+          "milestones"
+        ],
+        "title": "OverviewPlan"
+      },
       "PacksIn": {
         "properties": {
           "packs": {
@@ -4065,6 +4952,258 @@
           "packs"
         ],
         "title": "PacksIn"
+      },
+      "PlanRow": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "locked"
+            ],
+            "title": "Status"
+          },
+          "locked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locked At"
+          },
+          "amendments": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Amendments"
+          },
+          "source": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Source"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "version",
+          "status",
+          "amendments",
+          "source",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "PlanRow"
+      },
+      "PlanStep": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "plan_id": {
+            "type": "string",
+            "title": "Plan Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "parent_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Key"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "milestone",
+              "step",
+              "gate"
+            ],
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "deliverables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Deliverables"
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "me",
+              "pm_agent",
+              "tool"
+            ],
+            "title": "Owner"
+          },
+          "effort": {
+            "type": "string",
+            "enum": [
+              "standard_high",
+              "ultrathink",
+              "ultracode_single_task"
+            ],
+            "title": "Effort"
+          },
+          "gate_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gate Key"
+          },
+          "approval": {
+            "type": "string",
+            "title": "Approval"
+          },
+          "depends_on": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Depends On"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "in_progress",
+              "blocked",
+              "done",
+              "cut"
+            ],
+            "title": "Status"
+          },
+          "raw_status": {
+            "type": "string",
+            "title": "Raw Status"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "high",
+              "normal",
+              "low"
+            ],
+            "title": "Priority"
+          },
+          "mandatory": {
+            "type": "boolean",
+            "title": "Mandatory"
+          },
+          "order_index": {
+            "type": "integer",
+            "title": "Order Index"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "completes_on": {
+            "type": "string",
+            "title": "Completes On",
+            "default": ""
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "plan_id",
+          "key",
+          "kind",
+          "title",
+          "description",
+          "deliverables",
+          "owner",
+          "effort",
+          "approval",
+          "depends_on",
+          "status",
+          "raw_status",
+          "priority",
+          "mandatory",
+          "order_index",
+          "notes"
+        ],
+        "title": "PlanStep"
+      },
+      "PlanView": {
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/PlanRow"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PlanStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "milestones": {
+            "items": {
+              "$ref": "#/components/schemas/MilestoneSummary"
+            },
+            "type": "array",
+            "title": "Milestones"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "plan",
+          "steps",
+          "milestones"
+        ],
+        "title": "PlanView"
       },
       "ProjectIn": {
         "properties": {
@@ -4168,6 +5307,49 @@
           "role"
         ],
         "title": "RoleIn"
+      },
+      "RuleResult": {
+        "properties": {
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "block",
+              "warn"
+            ],
+            "title": "Severity"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "n/a"
+            ],
+            "title": "Status"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": ""
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "rule",
+          "name",
+          "severity",
+          "status"
+        ],
+        "title": "RuleResult"
       },
       "SettingsIn": {
         "properties": {
@@ -4346,6 +5528,210 @@
         ],
         "title": "TransitionIn"
       },
+      "Turn": {
+        "properties": {
+          "turn_id": {
+            "type": "string",
+            "title": "Turn Id"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          },
+          "user_message": {
+            "type": "string",
+            "title": "User Message",
+            "default": ""
+          },
+          "state": {
+            "$ref": "#/components/schemas/TurnState"
+          },
+          "action": {
+            "$ref": "#/components/schemas/TurnAction"
+          },
+          "checks": {
+            "$ref": "#/components/schemas/TurnChecks"
+          },
+          "next_decision": {
+            "$ref": "#/components/schemas/TurnDecision"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply"
+          },
+          "brain_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brain Error"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "turn_id",
+          "at",
+          "state",
+          "action",
+          "checks",
+          "next_decision"
+        ],
+        "title": "Turn"
+      },
+      "TurnAction": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "deliverable": {
+            "type": "string",
+            "title": "Deliverable",
+            "default": ""
+          },
+          "body": {
+            "type": "string",
+            "title": "Body",
+            "default": ""
+          },
+          "step_key": {
+            "type": "string",
+            "title": "Step Key",
+            "default": ""
+          },
+          "reasoning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasoning"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "TurnAction"
+      },
+      "TurnChecks": {
+        "properties": {
+          "cost": {
+            "type": "string",
+            "title": "Cost"
+          },
+          "risks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Risks"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RuleResult"
+            },
+            "type": "array",
+            "title": "Rules"
+          },
+          "effort": {
+            "$ref": "#/components/schemas/TurnEffort"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "cost",
+          "risks",
+          "rules",
+          "effort"
+        ],
+        "title": "TurnChecks"
+      },
+      "TurnDecision": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "approve_action",
+              "approval_gate",
+              "approve_job",
+              "choice",
+              "input"
+            ],
+            "title": "Kind"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "default": ""
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "question",
+          "kind",
+          "options"
+        ],
+        "title": "TurnDecision"
+      },
+      "TurnEffort": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "standard_high",
+              "ultrathink",
+              "ultracode_single_task"
+            ],
+            "title": "Mode"
+          },
+          "requires_confirmation": {
+            "type": "boolean",
+            "title": "Requires Confirmation"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "mode",
+          "requires_confirmation",
+          "note"
+        ],
+        "title": "TurnEffort"
+      },
       "TurnIn": {
         "properties": {
           "message": {
@@ -4356,6 +5742,41 @@
         },
         "type": "object",
         "title": "TurnIn"
+      },
+      "TurnState": {
+        "properties": {
+          "milestone": {
+            "type": "string",
+            "title": "Milestone"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "locked": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Locked"
+          },
+          "pending": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pending"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "milestone",
+          "summary",
+          "locked",
+          "pending"
+        ],
+        "title": "TurnState"
       },
       "ValidationError": {
         "properties": {

@@ -1,0 +1,14 @@
+{
+  "budget": {
+    "currency": "USD",
+    "ceiling": 2500.0,
+    "spent": 0.0,
+    "committed": 0.0,
+    "simulated": 6.0,
+    "remaining": 2500.0,
+    "llm_budget": 0.0,
+    "llm_spent": 0.0,
+    "llm_remaining": 0.0
+  },
+  "cards": []
+}

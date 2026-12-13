@@ -117,6 +117,7 @@ class PlanStep(SQLModel, table=True):
     mandatory: bool = False
     order_index: int = 0
     notes: str = ""
+    completes_on: str = ""                       # documents_present | kickoff_run | plan_drafted | plan_locked
 
 
 class Gate(SQLModel, table=True):

@@ -10,6 +10,7 @@ from sqlmodel import Session, select
 from ..config import Settings
 from ..db.tables import Action, Connector
 from ..domain import connectors as csvc, context, guard, projects as psvc
+from . import schemas as S
 from .deps import session, settings
 
 router = APIRouter(prefix="/api/projects/{project_id}", tags=["connectors & approvals"])
@@ -103,7 +104,7 @@ def list_actions(project_id: str, status: str | None = None, s: Session = Depend
     return [a.model_dump(mode="json") for a in s.exec(q.order_by(Action.created_at.desc()))]
 
 
-@router.get("/approvals/inbox")
+@router.get("/approvals/inbox", response_model=S.Inbox)
 def inbox(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
     """Approval cards for every action waiting on the director, plus the budget."""
     p = psvc.get(s, project_id)
@@ -113,7 +114,7 @@ def inbox(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
     return {"budget": context.budget(s, p), "cards": [guard.card(s, p, a) for a in rows]}
 
 
-@router.post("/actions", status_code=201)
+@router.post("/actions", status_code=201, response_model=S.ActionCard)
 def propose(project_id: str, body: ActionIn, s: Session = Depends(session)) -> dict[str, Any]:
     p = psvc.get(s, project_id)
     a = guard.propose(s, p, psvc.spec_for(s, p), body.connector_id, body.tool, body.params, body.asset_key,
@@ -121,32 +122,32 @@ def propose(project_id: str, body: ActionIn, s: Session = Depends(session)) -> d
     return guard.card(s, p, a)
 
 
-@router.get("/actions/{action_id}")
+@router.get("/actions/{action_id}", response_model=S.ActionCard)
 def get_action(project_id: str, action_id: str, s: Session = Depends(session)) -> dict[str, Any]:
     p = psvc.get(s, project_id)
     return guard.card(s, p, guard.get(s, p, action_id))
 
 
-@router.post("/actions/{action_id}/approve")
+@router.post("/actions/{action_id}/approve", response_model=S.ActionCard)
 def approve(project_id: str, action_id: str, body: Confirm, s: Session = Depends(session)) -> dict[str, Any]:
     p = psvc.get(s, project_id)
     return guard.card(s, p, guard.approve(s, p, psvc.spec_for(s, p), action_id, body.confirmation))
 
 
-@router.post("/actions/{action_id}/reject")
+@router.post("/actions/{action_id}/reject", response_model=S.ActionCard)
 def reject(project_id: str, action_id: str, body: Reason, s: Session = Depends(session)) -> dict[str, Any]:
     p = psvc.get(s, project_id)
     return guard.card(s, p, guard.reject(s, p, action_id, body.reason))
 
 
-@router.post("/actions/{action_id}/execute")
+@router.post("/actions/{action_id}/execute", response_model=S.ActionCard)
 def execute(project_id: str, action_id: str, s: Session = Depends(session),
             cfg: Settings = Depends(settings)) -> dict[str, Any]:
     p = psvc.get(s, project_id)
     return guard.card(s, p, guard.execute(s, p, psvc.spec_for(s, p), action_id, home=cfg.home))
 
 
-@router.post("/actions/{action_id}/revise", status_code=201)
+@router.post("/actions/{action_id}/revise", status_code=201, response_model=S.ActionCard)
 def revise(project_id: str, action_id: str, body: Revise, s: Session = Depends(session)) -> dict[str, Any]:
     """Changed parameters = a new action that needs a new YES."""
     p = psvc.get(s, project_id)

@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from sqlmodel import Session
 
 from ..domain import plan as svc, projects as psvc
+from . import schemas as S
 from .deps import session
 
 router = APIRouter(prefix="/api/projects/{project_id}/plan", tags=["plan"])
@@ -39,12 +40,12 @@ class Confirm(BaseModel):
     confirmation: str
 
 
-@router.get("")
+@router.get("", response_model=S.PlanView)
 def get_plan(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
     return svc.view(s, psvc.get(s, project_id))
 
 
-@router.post("/draft", status_code=201)
+@router.post("/draft", status_code=201, response_model=S.PlanView)
 def draft_plan(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
     """Kickoff step 3: tailored draft from the pack template + open findings."""
     p = psvc.get(s, project_id)
@@ -70,14 +71,14 @@ def cut_step(project_id: str, key: str, body: Reason, s: Session = Depends(sessi
     return svc.cut_step(s, p, key, body.reason).model_dump(mode="json")
 
 
-@router.post("/reorder")
+@router.post("/reorder", response_model=S.PlanView)
 def reorder(project_id: str, body: Reorder, s: Session = Depends(session)) -> dict[str, Any]:
     p = psvc.get(s, project_id)
     svc.reorder(s, p, body.keys, body.reason)
     return svc.view(s, p)
 
 
-@router.post("/lock")
+@router.post("/lock", response_model=S.PlanView)
 def lock(project_id: str, body: Confirm, s: Session = Depends(session)) -> dict[str, Any]:
     """Milestone 1 lock. Needs the exact confirmation YES."""
     p = psvc.get(s, project_id)

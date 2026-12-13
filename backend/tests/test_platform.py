@@ -308,3 +308,25 @@ def test_audit_chain_detects_tampering(client, project):
     v = client.get("/api/audit/verify").json()
     assert v["ok"] is False and "modified" in v["problem"]
     assert client.get(P(project, "/audit")).json()[0]["event"]
+
+
+def test_derived_step_status_and_latest_turn(client, kicked_off):
+    pid = kicked_off
+    view = client.post(P(pid, "/plan/draft")).json()
+    st = {x["key"]: x["status"] for x in view["steps"]}
+    assert st["M1.1"] == "done" and st["M1.2"] == "done" and st["M2.1"] == "done"     # completes_on
+    assert st["M2.3"] == "todo" and st["G1"] == "todo"
+    assert view["milestones"][0]["state"] in ("current", "done")
+    pass_g1(client, pid)
+    view = client.get(P(pid, "/plan")).json()
+    st = {x["key"]: x["status"] for x in view["steps"]}
+    assert st["M2.3"] == "done" and st["G1"] == "done" and st["M2.2"] == "done"      # lock + gate horizon
+    ms = {m["key"]: m["state"] for m in view["milestones"]}
+    assert ms["M1"] == "done" and ms["M2"] == "done" and ms["M3"] == "current" and ms["M4"] == "upcoming"
+    ov = client.get(P(pid, "/overview")).json()
+    assert ov["plan"]["steps"].get("done", 0) >= 8 and ov["plan"]["milestones"][2]["state"] == "current"
+    for i in range(3):
+        client.post(P(pid, "/turn"), json={"message": f"m{i}"})
+    assert client.get(P(pid, "/overview")).json()["last_turn"]["next_decision"]
+    turns = client.get(P(pid, "/turns")).json()
+    assert [t["user_message"] for t in turns[:3]] == ["m2", "m1", "m0"]

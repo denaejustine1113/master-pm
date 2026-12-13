@@ -110,13 +110,13 @@ def test_llm_budget_exhaustion_blocks_calls_but_not_kickoff(client, kicked_off, 
 def test_turn_reply_only_when_asked_and_refusal_is_reported(client, project, fake):
     enable(client, project)
     t = client.post(P(project, "/turn"), json={"message": ""}).json()
-    assert "reply" not in t and fake["calls"] == []
+    assert t.get("reply") is None and fake["calls"] == []
     t = client.post(P(project, "/turn"), json={"message": "What now?"}).json()
     assert t["reply"].startswith("We are waiting") and t["action"]["reasoning"]
     assert t["next_decision"]["kind"] in ("choice", "approval_gate", "approve_action", "input")   # unchanged by brain
     fake["mode"] = "refuse"
     t = client.post(P(project, "/turn"), json={"message": "again"}).json()
-    assert "declined" in t["brain_error"] and "reply" not in t
+    assert "declined" in t["brain_error"] and t.get("reply") is None
     assert any(e["event"] == "llm.refused" for e in client.get(P(project, "/audit")).json())
 
 

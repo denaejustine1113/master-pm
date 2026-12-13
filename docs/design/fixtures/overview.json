@@ -1,7 +1,13 @@
 {
   "project": {
-    "id": "aurora-launch",
+    "packs": [
+      "generic"
+    ],
+    "name": "Aurora Launch",
+    "description": "45-second product launch film",
+    "created_at": "2026-12-13T16:58:45Z",
     "status": "active",
+    "id": "aurora-launch",
     "settings": {
       "currency": "USD",
       "budget_ceiling": 2500.0,
@@ -11,7 +17,7 @@
       "brain_model": "claude-opus-5-5",
       "llm_budget": 0.0,
       "kickoff": {
-        "at": "2026-12-13T16:53:28+00:00",
+        "at": "2026-12-13T16:58:45+00:00",
         "documents": 3,
         "roles": {
           "Creative Brief": 1,
@@ -41,13 +47,7 @@
         }
       }
     },
-    "updated_at": "2026-12-13T16:53:28Z",
-    "packs": [
-      "generic"
-    ],
-    "name": "Aurora Launch",
-    "description": "45-second product launch film",
-    "created_at": "2026-12-13T16:53:27Z"
+    "updated_at": "2026-12-13T16:58:45Z"
   },
   "budget": {
     "currency": "USD",
@@ -61,7 +61,7 @@
     "llm_remaining": 0.0
   },
   "kickoff": {
-    "at": "2026-12-13T16:53:28+00:00",
+    "at": "2026-12-13T16:58:45+00:00",
     "documents": 3,
     "roles": {
       "Creative Brief": 1,
@@ -95,7 +95,7 @@
       "key": "G1",
       "title": "Scope & Requirements Lock",
       "status": "PASSED",
-      "passed_at": "2026-12-13T16:53:28+00:00"
+      "passed_at": "2026-12-13T16:58:45+00:00"
     },
     {
       "key": "G2",
@@ -121,36 +121,72 @@
     "status": "locked",
     "version": 1,
     "steps": {
-      "todo": 25
+      "done": 11,
+      "todo": 14
     },
     "milestones": [
       {
         "key": "M1",
-        "title": "Kickoff & Reconciliation"
+        "title": "Kickoff & Reconciliation",
+        "state": "done",
+        "counts": {
+          "done": 7
+        },
+        "gate_key": null
       },
       {
         "key": "M2",
-        "title": "Master Execution Plan & Scope Lock"
+        "title": "Master Execution Plan & Scope Lock",
+        "state": "done",
+        "counts": {
+          "done": 4
+        },
+        "gate_key": "G1"
       },
       {
         "key": "M3",
-        "title": "Specification, References & Connectors"
+        "title": "Specification, References & Connectors",
+        "state": "current",
+        "counts": {
+          "todo": 4
+        },
+        "gate_key": "G2"
       },
       {
         "key": "M4",
-        "title": "Pilot Slice"
+        "title": "Pilot Slice",
+        "state": "upcoming",
+        "counts": {
+          "todo": 4
+        },
+        "gate_key": "G3"
       },
       {
         "key": "M5",
-        "title": "Full Execution Budget"
+        "title": "Full Execution Budget",
+        "state": "upcoming",
+        "counts": {
+          "todo": 2
+        },
+        "gate_key": "G4"
       },
       {
         "key": "M6",
-        "title": "Full Execution"
+        "title": "Full Execution",
+        "state": "upcoming",
+        "counts": {
+          "todo": 2
+        },
+        "gate_key": null
       },
       {
         "key": "M7",
-        "title": "Assembly, Compliance & Delivery"
+        "title": "Assembly, Compliance & Delivery",
+        "state": "upcoming",
+        "counts": {
+          "todo": 2
+        },
+        "gate_key": null
       }
     ]
   },
@@ -217,7 +253,7 @@
         "YES",
         "Reject"
       ],
-      "ref": "act_72ea4077d367"
+      "ref": "act_0ec744576a80"
     }
   }
 }

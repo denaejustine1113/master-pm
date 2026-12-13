@@ -14,19 +14,15 @@ from . import context, gates as gates_svc
 from .connectors import overlap_warnings
 from .context import latest_plan
 from .packs import PackSpec
-from .plan import steps_of
+from .plan import derived_statuses, steps_of
 
 
-def _next_step(steps: list[PlanStep], passed: set[str]) -> PlanStep | None:
-    done = {x.key for x in steps if x.status in ("done", "cut")} | passed
-    horizon = max((x.order_index for x in steps if x.kind == "gate" and x.key in passed), default=0)
-    done |= {x.key for x in steps if x.order_index < horizon}   # everything before a passed gate is settled
+def _next_step(steps: list[PlanStep], status: dict[str, str]) -> PlanStep | None:
+    settled = {k for k, v in status.items() if v in ("done", "cut")}
     for x in steps:
-        if x.kind == "milestone" or x.status in ("done", "cut") or (x.kind == "gate" and x.key in passed):
+        if x.kind == "milestone" or status.get(x.key) in ("done", "cut"):
             continue
-        if x.order_index < horizon:
-            continue
-        if all(d in done for d in x.depends_on):
+        if all(d in settled for d in x.depends_on):
             return x
     return None
 
@@ -44,7 +40,8 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
     jobs_waiting = s.exec(select(Job).where(Job.project_id == project.id,
                                             Job.status.in_(("slice_review", "proposed", "interrupted")))
                           .order_by(Job.created_at)).all()
-    nxt = _next_step(steps, passed)
+    status = derived_statuses(s, project, plan, steps) if plan else {}
+    nxt = _next_step(steps, status)
     milestone = next((x for x in steps if x.kind == "milestone" and nxt and x.key == nxt.parent_key), None)
     current_gate = next((g for g in gates if g["status"] != "PASSED"), None)
 

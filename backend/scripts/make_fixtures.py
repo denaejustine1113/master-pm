@@ -53,6 +53,7 @@ def main() -> None:
         for f in c.get(P("/findings"), params={"status": "open"}).json():
             if f["kind"] in ("contradiction", "missing_input"):
                 c.patch(P(f"/findings/{f['id']}"), json={"status": "resolved", "resolution": "Director: brief value wins"})
+        save("findings_resolved", c.get(P("/findings")).json())
         c.patch(P("/settings"), json={"budget_ceiling": 2500})
         st = {x["name"]: x for x in c.get(P("/state")).json()}
         c.put(P("/state/brief"), json={"base_version": st["brief"]["version"], "reason": "kickoff", "data": {
@@ -65,6 +66,8 @@ def main() -> None:
         c.put(P("/gates/G1/checklist/scope_reviewed"), json={"checked": True})
         save("gates_g1_ready", c.get(P("/gates")).json())
         save("gate_g1_approved", c.post(P("/gates/G1/approve"), json={"confirmation": "YES", "note": "scope agreed"}).json())
+        save("state_list_after_g1", c.get(P("/state")).json())
+        save("plan_after_g1", c.get(P("/plan")).json())
         con = c.post(P("/connectors"), json={
             "name": "Video API (HTTP)", "kind": "http", "purpose": "generation",
             "config": {"base_url": "https://api.example.com/v1", "headers_from_env": {"Authorization": "VIDEO_API_AUTH"}},
@@ -106,6 +109,9 @@ def main() -> None:
         aid = card["action"]["id"]
         save("action_card_approved", c.post(P(f"/actions/{aid}/approve"), json={"confirmation": "YES"}).json())
         save("action_card_executed", c.post(P(f"/actions/{aid}/execute")).json())
+        save("approvals_inbox_after", c.get(P("/approvals/inbox")).json())
+        save("actions_history", c.get(P("/actions")).json())
+        save("turns", c.get(P("/turns")).json())
         save("overview", c.get(P("/overview")).json())
         save("audit", c.get(P("/audit")).json())
         save("lifecycles", c.get(P("/lifecycles")).json())

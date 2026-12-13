@@ -1,25 +1,23 @@
 {
   "action": {
-    "id": "act_72ea4077d367",
-    "cost_basis": "60.0 x 0.1 per units (manifest)",
-    "revised_from": null,
-    "connector_id": "con_dea8e28adeed",
-    "asset_key": "SH01",
-    "created_at": "2026-12-13T16:53:29Z",
+    "id": "act_0ec744576a80",
+    "project_id": "aurora-launch",
+    "connector_id": "con_489c75ee69b2",
     "connector_name": "dry-run",
-    "requested_by": "pm_agent",
-    "updated_at": "2026-12-13T16:53:29Z",
     "tool": "simulate_paid_job",
-    "note": "pilot draft",
-    "executed_at": null,
     "params": {
       "units": 60,
       "prompt": "Pilot shot SH01, draft tier"
     },
-    "status": "approved",
-    "digest": "1e002fcb23384490ea2f4ebf0e0a0002ba8aa28bd99d7a1746e49a5cc4bfc046",
-    "blocked_reasons": [],
+    "digest": "107f25ff123859904f3b5c53e8db2162a33a0dadb3ebc5da55b868149b787385",
     "side_effect": "paid",
+    "estimated_cost": 6.0,
+    "cost_basis": "60.0 x 0.1 per units (manifest)",
+    "asset_key": "SH01",
+    "requested_by": "pm_agent",
+    "note": "pilot draft",
+    "status": "approved",
+    "blocked_reasons": [],
     "rule_results": [
       {
         "rule": "R-ACT-BUDGET-SET",
@@ -57,9 +55,11 @@
         "message": ""
       }
     ],
-    "project_id": "aurora-launch",
-    "estimated_cost": 6.0,
-    "result": {}
+    "result": {},
+    "revised_from": null,
+    "created_at": "2026-12-13T16:58:46Z",
+    "updated_at": "2026-12-13T16:58:46Z",
+    "executed_at": null
   },
   "connector": {
     "name": "dry-run",
@@ -123,18 +123,18 @@
   "needs_confirmation": false,
   "confirm_phrase": "YES",
   "approval": {
+    "id": "apr_6d33018028e5",
     "target_type": "action",
+    "target_id": "act_0ec744576a80",
     "decision": "approve",
-    "project_id": "aurora-launch",
-    "digest": "1e002fcb23384490ea2f4ebf0e0a0002ba8aa28bd99d7a1746e49a5cc4bfc046",
-    "note": "",
-    "expires_at": "2026-12-13T17:23:29Z",
-    "consumed": false,
-    "id": "apr_d9a8146b1eca",
-    "target_id": "act_72ea4077d367",
     "confirmation": "YES",
+    "digest": "107f25ff123859904f3b5c53e8db2162a33a0dadb3ebc5da55b868149b787385",
     "decided_by": "director",
-    "decided_at": "2026-12-13T16:53:29Z"
+    "note": "",
+    "decided_at": "2026-12-13T16:58:46Z",
+    "expires_at": "2026-12-13T17:28:46Z",
+    "consumed": false,
+    "project_id": "aurora-launch"
   },
   "dry_run": true
 }

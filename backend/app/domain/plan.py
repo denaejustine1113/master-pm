@@ -44,6 +44,7 @@ def draft(s: Session, project: Project, spec: PackSpec, actor: str = "pm_agent")
     if old:
         for st in steps_of(s, old):
             s.delete(st)
+        s.flush()                      # steps first: they reference the plan
         s.delete(old)
         s.flush()
     findings = s.exec(select(Finding).where(Finding.project_id == project.id, Finding.status == "open")).all()
@@ -72,7 +73,7 @@ def draft(s: Session, project: Project, spec: PackSpec, actor: str = "pm_agent")
             keys.append(k)
             add(key=k, parent_key=m.key, kind="step", title=t.title, description=t.description,
                 deliverables=t.deliverables, owner=t.owner, effort=t.effort, approval=t.approval,
-                mandatory=t.mandatory, priority=t.priority, gate_key=m.gate,
+                mandatory=t.mandatory, priority=t.priority, gate_key=m.gate, completes_on=t.completes_on,
                 depends_on=[prev_gate] if (prev_gate and i == 1) else ([keys[-2]] if i > 1 else []))
         if mi == 0:                                    # tailoring lands in the first milestone
             for j, f in enumerate([f for f in findings if f.kind == "missing_input"], 1):
@@ -246,13 +247,62 @@ def lock(s: Session, project: Project, confirmation: str, actor: str = "director
     return plan
 
 
+def derived_statuses(s: Session, project: Project, plan: Plan, steps: list[PlanStep]) -> dict[str, str]:
+    """One source of truth for step status (plan view, overview, turns).
+
+    done when: the row is marked done; it is a gate row whose gate passed; it sits before the latest passed
+    gate (that milestone is settled); or its `completes_on` condition holds (documents present, kickoff run,
+    plan drafted, plan locked). Milestones are done when every non-cut child is done.
+    """
+    from ..db.tables import Document
+    passed = {g.key for g in s.exec(select(Gate).where(Gate.project_id == project.id)) if g.passed_at}
+    horizon = max((x.order_index for x in steps if x.kind == "gate" and x.key in passed), default=0)
+    conds = {"documents_present": s.exec(select(Document.id).where(Document.project_id == project.id)).first() is not None,
+             "kickoff_run": bool(project.settings.get("kickoff")), "plan_drafted": True,
+             "plan_locked": plan.status == "locked"}
+    out: dict[str, str] = {}
+    for x in steps:
+        if x.kind == "milestone":
+            continue
+        if x.status == "cut":
+            out[x.key] = "cut"
+        elif x.kind == "gate":
+            out[x.key] = "done" if x.key in passed else "todo"
+        elif x.status == "done" or x.order_index < horizon or (x.completes_on and conds.get(x.completes_on)):
+            out[x.key] = "done"
+        else:
+            out[x.key] = x.status
+    for m in (x for x in steps if x.kind == "milestone"):
+        kids = [out[c.key] for c in steps if c.parent_key == m.key and out.get(c.key) != "cut"]
+        out[m.key] = "done" if kids and all(k == "done" for k in kids) else (
+            "in_progress" if any(k in ("done", "in_progress") for k in kids) else "todo")
+    return out
+
+
+def milestone_summary(steps: list[PlanStep], status: dict[str, str]) -> list[dict[str, Any]]:
+    out, current_set = [], False
+    for m in (x for x in steps if x.kind == "milestone"):
+        kids = [c for c in steps if c.parent_key == m.key]
+        counts: dict[str, int] = {}
+        for c in kids:
+            counts[status[c.key]] = counts.get(status[c.key], 0) + 1
+        if status[m.key] == "done":
+            state = "done"
+        elif not current_set:
+            state, current_set = "current", True
+        else:
+            state = "upcoming"
+        out.append({"key": m.key, "title": m.title, "state": state, "counts": counts, "gate_key": m.gate_key})
+    return out
+
+
 def view(s: Session, project: Project) -> dict[str, Any]:
     plan = require_plan(s, project)
-    gates = {g.key: g for g in s.exec(select(Gate).where(Gate.project_id == project.id))}
+    steps = steps_of(s, plan)
+    status = derived_statuses(s, project, plan, steps)
     out = []
-    for x in steps_of(s, plan):
+    for x in steps:
         row = x.model_dump(mode="json")
-        if x.kind == "gate" and x.key in gates:
-            row["status"] = "done" if gates[x.key].passed_at else "todo"
+        row["raw_status"], row["status"] = x.status, status[x.key]
         out.append(row)
-    return {"plan": plan.model_dump(mode="json"), "steps": out}
+    return {"plan": plan.model_dump(mode="json"), "steps": out, "milestones": milestone_summary(steps, status)}

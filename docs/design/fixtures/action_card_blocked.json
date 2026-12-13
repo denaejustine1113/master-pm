@@ -1,22 +1,21 @@
 {
   "action": {
+    "id": "act_fb5e11e6e4ee",
     "project_id": "aurora-launch",
-    "connector_id": "con_af28d07beece",
+    "connector_id": "con_578001d0dba9",
     "connector_name": "Video API (HTTP)",
     "tool": "generate_video",
     "params": {
       "seconds": 8,
       "tier": "final"
     },
-    "digest": "7fce30257b7afa63e0d8fd7f59a0fcc3bf1450b8385924d2953caa66f38afe89",
-    "asset_key": "SH02",
-    "requested_by": "pm_agent",
-    "note": "",
-    "revised_from": null,
-    "id": "act_82da6a9393d4",
+    "digest": "d700a64bd88f3e1d5bc580a25a8c4e2731a03d725e2201faa10038ec204b8d83",
     "side_effect": "paid",
     "estimated_cost": 1.92,
     "cost_basis": "8.0 x 0.24 per seconds (manifest)",
+    "asset_key": "SH02",
+    "requested_by": "pm_agent",
+    "note": "",
     "status": "blocked",
     "blocked_reasons": [
       "Final-tier actions need Gate 3 (pilot proof) and Gate 4 (budget approval)."
@@ -59,8 +58,9 @@
       }
     ],
     "result": {},
-    "created_at": "2026-12-13T16:53:29Z",
-    "updated_at": "2026-12-13T16:53:29Z",
+    "revised_from": null,
+    "created_at": "2026-12-13T16:58:46Z",
+    "updated_at": "2026-12-13T16:58:46Z",
     "executed_at": null
   },
   "connector": {

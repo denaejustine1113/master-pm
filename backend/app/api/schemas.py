@@ -1,0 +1,297 @@
+"""Response models for the main screens, so the OpenAPI contract (and generated TS types) is precise.
+
+`extra="allow"` keeps any additional fields the services add, so a model can never silently drop data.
+"""
+from __future__ import annotations
+
+from typing import Any, Literal, Optional
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class Open(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+
+# ---------------------------------------------------------------- shared
+class RuleResult(Open):
+    rule: str
+    name: str
+    severity: Literal["block", "warn"]
+    status: Literal["pass", "fail", "n/a"]
+    message: str = ""
+
+
+class Budget(Open):
+    currency: str
+    ceiling: float
+    spent: float
+    committed: float
+    simulated: float = 0.0
+    remaining: float
+    llm_budget: float = 0.0
+    llm_spent: float = 0.0
+    llm_remaining: float = 0.0
+
+
+class EffortAdvice(Open):
+    mode: Literal["standard_high", "ultrathink", "ultracode_single_task"]
+    allowed: bool = True
+    keyword: str = ""
+    requires_confirmation: bool = False
+    slice_test_first: bool = False
+    reasons: list[str] = Field(default_factory=list)
+    recommendations: list[str] = Field(default_factory=list)
+
+
+# ---------------------------------------------------------------- turn
+class TurnState(Open):
+    milestone: str
+    summary: str
+    locked: list[str]
+    pending: list[str]
+
+
+class TurnAction(Open):
+    title: str
+    deliverable: str = ""
+    body: str = ""
+    step_key: str = ""
+    reasoning: Optional[str] = None
+
+
+class TurnEffort(Open):
+    mode: Literal["standard_high", "ultrathink", "ultracode_single_task"]
+    requires_confirmation: bool
+    note: str
+
+
+class TurnChecks(Open):
+    cost: str
+    risks: list[str]
+    rules: list[RuleResult]
+    effort: TurnEffort
+
+
+class TurnDecision(Open):
+    question: str
+    kind: Literal["approve_action", "approval_gate", "approve_job", "choice", "input"]
+    options: list[str]
+    ref: str = ""
+
+
+class Turn(Open):
+    turn_id: str
+    at: str
+    user_message: str = ""
+    state: TurnState
+    action: TurnAction
+    checks: TurnChecks
+    next_decision: TurnDecision
+    reply: Optional[str] = None
+    brain_error: Optional[str] = None
+
+
+# ---------------------------------------------------------------- action card
+class ActionRow(Open):
+    id: str
+    project_id: str
+    connector_id: str
+    connector_name: str
+    tool: str
+    params: dict[str, Any]
+    digest: str
+    side_effect: Literal["read_only", "llm", "paid", "dispatch", "destructive"]
+    estimated_cost: float
+    cost_basis: str
+    asset_key: Optional[str] = None
+    requested_by: Literal["director", "pm_agent", "subagent", "background"]
+    note: str = ""
+    status: Literal["blocked", "awaiting_approval", "auto_approved", "approved", "executing", "succeeded", "failed",
+                    "rejected", "expired", "superseded"]
+    blocked_reasons: list[str]
+    rule_results: list[RuleResult]
+    result: dict[str, Any]
+    revised_from: Optional[str] = None
+    created_at: str
+    updated_at: str
+    executed_at: Optional[str] = None
+
+
+class CardConnector(Open):
+    name: str
+    kind: str
+    purpose: str
+
+
+class CardTool(Open):
+    name: str
+    description: str
+    side_effect: str
+
+
+class CardCost(Open):
+    estimate: float
+    basis: str
+    currency: str
+    budget_remaining_before: float
+    budget_remaining_after: float
+
+
+class ApprovalRow(Open):
+    id: str
+    target_type: str
+    target_id: str
+    decision: Literal["approve", "reject"]
+    confirmation: str = ""
+    digest: str = ""
+    decided_by: str
+    note: str = ""
+    decided_at: str
+    expires_at: Optional[str] = None
+    consumed: bool
+
+
+class ActionCard(Open):
+    action: ActionRow
+    connector: CardConnector
+    tool: CardTool
+    params: dict[str, Any]
+    cost: CardCost
+    rule_results: list[RuleResult]
+    blocked_reasons: list[str]
+    needs_confirmation: bool
+    confirm_phrase: str
+    approval: Optional[ApprovalRow] = None
+    dry_run: bool
+
+
+class Inbox(Open):
+    budget: Budget
+    cards: list[ActionCard]
+
+
+# ---------------------------------------------------------------- gates
+class ChecklistItem(Open):
+    id: str
+    item: str
+    checked: bool
+
+
+class Gate(Open):
+    key: str
+    title: str
+    description: str
+    status: Literal["BLOCKED", "NOT_READY", "READY", "PASSED"]
+    rule_results: list[RuleResult]
+    checklist: list[ChecklistItem]
+    locks: list[str]
+    passed_at: Optional[str] = None
+    approved_by: str = ""
+    approval_note: str = ""
+    history: list[dict[str, Any]]
+
+
+# ---------------------------------------------------------------- plan
+class PlanRow(Open):
+    id: str
+    project_id: str
+    version: int
+    status: Literal["draft", "locked"]
+    locked_at: Optional[str] = None
+    amendments: list[dict[str, Any]]
+    source: dict[str, Any]
+    created_at: str
+    updated_at: str
+
+
+class PlanStep(Open):
+    id: str
+    plan_id: str
+    key: str
+    parent_key: Optional[str] = None
+    kind: Literal["milestone", "step", "gate"]
+    title: str
+    description: str
+    deliverables: list[str]
+    owner: Literal["me", "pm_agent", "tool"]
+    effort: Literal["standard_high", "ultrathink", "ultracode_single_task"]
+    gate_key: Optional[str] = None
+    approval: str
+    depends_on: list[str]
+    status: Literal["todo", "in_progress", "blocked", "done", "cut"]
+    raw_status: str
+    priority: Literal["high", "normal", "low"]
+    mandatory: bool
+    order_index: int
+    notes: str
+    completes_on: str = ""
+
+
+class MilestoneSummary(Open):
+    key: str
+    title: str
+    state: Literal["done", "current", "upcoming"]
+    counts: dict[str, int]
+    gate_key: Optional[str] = None
+
+
+class PlanView(Open):
+    plan: PlanRow
+    steps: list[PlanStep]
+    milestones: list[MilestoneSummary]
+
+
+# ---------------------------------------------------------------- overview
+class OverviewGate(Open):
+    key: str
+    title: str
+    status: Literal["BLOCKED", "NOT_READY", "READY", "PASSED"]
+    passed_at: Optional[str] = None
+
+
+class OverviewPlan(Open):
+    exists: bool
+    status: Optional[Literal["draft", "locked"]] = None
+    version: int
+    steps: dict[str, int]
+    milestones: list[MilestoneSummary]
+
+
+class OverviewFindings(Open):
+    open: dict[str, int]
+    total: int
+
+
+class Overview(Open):
+    project: dict[str, Any]
+    budget: Budget
+    kickoff: Optional[dict[str, Any]] = None
+    gates: list[OverviewGate]
+    plan: OverviewPlan
+    findings: OverviewFindings
+    actions: dict[str, int]
+    assets: dict[str, int]
+    last_turn: Optional[dict[str, Any]] = None
+
+
+# ---------------------------------------------------------------- brain + jobs
+class BrainStatus(Open):
+    enabled: bool
+    model: Optional[str] = None
+    llm_budget: float
+    llm_spent: float
+    llm_remaining: float
+    calls: int
+    fallbacks: str
+
+
+class JobCard(Open):
+    job: dict[str, Any]
+    counts: dict[str, dict[str, int]]
+    brain: BrainStatus
+    estimate: dict[str, Any]
+    warnings: list[str]
+    confirm_phrase: str
+    next: str
+    items: Optional[list[dict[str, Any]]] = None

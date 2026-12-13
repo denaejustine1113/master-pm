@@ -9,6 +9,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
+from sqlalchemy import literal_column
 from sqlmodel import Session, select
 
 from ..config import Settings
@@ -16,7 +17,8 @@ from ..db.tables import Action, Asset, AuditEvent, Finding, Project, Turn
 from ..domain import brain as brain_svc, context, gates as gates_svc, projects as svc, turns
 from ..domain.audit import BUS
 from ..domain.context import latest_plan
-from ..domain.plan import steps_of
+from ..domain.plan import derived_statuses, milestone_summary, steps_of
+from . import schemas as S
 from .deps import llm_factory, session, settings
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
@@ -76,17 +78,18 @@ def set_packs(project_id: str, body: PacksIn, s: Session = Depends(session),
     return _project_out(svc.set_packs(s, cfg.home, p, body.packs))
 
 
-@router.get("/{project_id}/overview")
+@router.get("/{project_id}/overview", response_model=S.Overview)
 def overview(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
     """Everything the cockpit needs in one call."""
     p = svc.get(s, project_id)
     spec = svc.spec_for(s, p)
     plan = latest_plan(s, p.id)
     steps = steps_of(s, plan) if plan else []
+    status = derived_statuses(s, p, plan, steps) if plan else {}
     finds = s.exec(select(Finding).where(Finding.project_id == p.id)).all()
     acts = s.exec(select(Action).where(Action.project_id == p.id)).all()
     assets = s.exec(select(Asset).where(Asset.project_id == p.id)).all()
-    last = s.exec(select(Turn).where(Turn.project_id == p.id).order_by(Turn.at.desc())).first()
+    last = s.exec(select(Turn).where(Turn.project_id == p.id).order_by(Turn.at.desc(), literal_column("turn.rowid").desc())).first()
     gates = gates_svc.evaluate(s, p, spec)
     return {
         "project": _project_out(p),
@@ -95,8 +98,8 @@ def overview(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
         "gates": [{k: g[k] for k in ("key", "title", "status", "passed_at")} for g in gates],
         "plan": {"exists": plan is not None, "status": plan.status if plan else None,
                  "version": plan.version if plan else 0,
-                 "steps": dict(Counter(x.status for x in steps if x.kind != "milestone")),
-                 "milestones": [{"key": x.key, "title": x.title} for x in steps if x.kind == "milestone"]},
+                 "steps": dict(Counter(status[x.key] for x in steps if x.kind != "milestone")),
+                 "milestones": milestone_summary(steps, status) if plan else []},
         "findings": {"open": dict(Counter(f.kind for f in finds if f.status == "open")),
                      "total": len(finds)},
         "actions": dict(Counter(a.status for a in acts)),
@@ -105,7 +108,7 @@ def overview(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
     }
 
 
-@router.post("/{project_id}/turn")
+@router.post("/{project_id}/turn", response_model=S.Turn)
 def turn(project_id: str, body: TurnIn, s: Session = Depends(session), llm=Depends(llm_factory)) -> dict[str, Any]:
     """The 4-part co-manager response: state, action, checks, next decision (+ brain reply when enabled)."""
     p = svc.get(s, project_id)
@@ -119,21 +122,21 @@ class BrainIn(BaseModel):
     model: str | None = None
 
 
-@router.get("/{project_id}/brain")
+@router.get("/{project_id}/brain", response_model=S.BrainStatus)
 def brain_status(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
     return brain_svc.status(s, svc.get(s, project_id))
 
 
-@router.put("/{project_id}/brain")
+@router.put("/{project_id}/brain", response_model=S.BrainStatus)
 def brain_set(project_id: str, body: BrainIn, s: Session = Depends(session)) -> dict[str, Any]:
     """Turn the brain on (typed YES + llm_budget > 0) or off. LLM spend is metered against llm_budget."""
     return brain_svc.enable(s, svc.get(s, project_id), body.enabled, body.confirmation, body.llm_budget, body.model)
 
 
-@router.get("/{project_id}/turns")
+@router.get("/{project_id}/turns", response_model=list[S.Turn])
 def list_turns(project_id: str, limit: int = 20, s: Session = Depends(session)) -> list[dict[str, Any]]:
     svc.get(s, project_id)
-    rows = s.exec(select(Turn).where(Turn.project_id == project_id).order_by(Turn.at.desc()).limit(limit)).all()
+    rows = s.exec(select(Turn).where(Turn.project_id == project_id).order_by(Turn.at.desc(), literal_column("turn.rowid").desc()).limit(limit)).all()
     return [{"turn_id": t.id, "at": t.at.isoformat(), "user_message": t.user_message, **t.response} for t in rows]
 
 
