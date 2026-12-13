@@ -12,7 +12,8 @@ from . import audit
 from .errors import Conflict, Invalid, NotFound
 from .packs import PackSpec, merged_spec
 
-DEFAULT_SETTINGS = {"currency": "USD", "budget_ceiling": 0.0, "retry_cap": 3, "approval_ttl_minutes": 30}
+DEFAULT_SETTINGS = {"currency": "USD", "budget_ceiling": 0.0, "retry_cap": 3, "approval_ttl_minutes": 30,
+                    "brain_enabled": False, "brain_model": "claude-opus-5-5", "llm_budget": 0.0}
 SETTINGS_TYPES = {"currency": str, "budget_ceiling": float, "retry_cap": int, "approval_ttl_minutes": int}
 DRY_RUN_MANIFEST = {"tools": [
     {"name": "echo", "side_effect": "read_only", "description": "Returns its parameters (connectivity check).",

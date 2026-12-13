@@ -31,7 +31,7 @@ def _next_step(steps: list[PlanStep], passed: set[str]) -> PlanStep | None:
     return None
 
 
-def compose(s: Session, project: Project, spec: PackSpec, message: str = "") -> dict[str, Any]:
+def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm_factory=None) -> dict[str, Any]:
     plan = latest_plan(s, project.id)
     steps = steps_of(s, plan) if plan else []
     gates = gates_svc.evaluate(s, project, spec)
@@ -121,6 +121,15 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "") -> 
         "checks": {"cost": cost, "risks": risks, "rules": gate_fails, "effort": effort},
         "next_decision": decision,
     }
+    if message.strip() and llm_factory is not None and project.settings.get("brain_enabled"):
+        from . import brain
+        from .errors import DomainError
+        try:
+            prose = brain.turn_prose(s, project, llm_factory, response, message)
+            response["reply"], response["action"]["reasoning"] = prose["reply"], prose["reasoning"]
+            response["checks"]["cost"] += f" This reply cost ${prose['cost_usd']:.4f} of the LLM budget."
+        except DomainError as exc:
+            response["brain_error"] = exc.message
     t = Turn(project_id=project.id, user_message=message, response=response)
     s.add(t)
     s.commit()

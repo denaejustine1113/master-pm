@@ -13,11 +13,11 @@ from sqlmodel import Session, select
 
 from ..config import Settings
 from ..db.tables import Action, Asset, AuditEvent, Finding, Project, Turn
-from ..domain import context, gates as gates_svc, projects as svc, turns
+from ..domain import brain as brain_svc, context, gates as gates_svc, projects as svc, turns
 from ..domain.audit import BUS
 from ..domain.context import latest_plan
 from ..domain.plan import steps_of
-from .deps import session, settings
+from .deps import llm_factory, session, settings
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 
@@ -106,10 +106,28 @@ def overview(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
 
 
 @router.post("/{project_id}/turn")
-def turn(project_id: str, body: TurnIn, s: Session = Depends(session)) -> dict[str, Any]:
-    """The 4-part co-manager response: state, action, checks, next decision."""
+def turn(project_id: str, body: TurnIn, s: Session = Depends(session), llm=Depends(llm_factory)) -> dict[str, Any]:
+    """The 4-part co-manager response: state, action, checks, next decision (+ brain reply when enabled)."""
     p = svc.get(s, project_id)
-    return turns.compose(s, p, svc.spec_for(s, p), body.message)
+    return turns.compose(s, p, svc.spec_for(s, p), body.message, llm_factory=llm)
+
+
+class BrainIn(BaseModel):
+    enabled: bool
+    confirmation: str = ""
+    llm_budget: float | None = None
+    model: str | None = None
+
+
+@router.get("/{project_id}/brain")
+def brain_status(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
+    return brain_svc.status(s, svc.get(s, project_id))
+
+
+@router.put("/{project_id}/brain")
+def brain_set(project_id: str, body: BrainIn, s: Session = Depends(session)) -> dict[str, Any]:
+    """Turn the brain on (typed YES + llm_budget > 0) or off. LLM spend is metered against llm_budget."""
+    return brain_svc.enable(s, svc.get(s, project_id), body.enabled, body.confirmation, body.llm_budget, body.model)
 
 
 @router.get("/{project_id}/turns")

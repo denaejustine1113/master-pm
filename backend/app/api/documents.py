@@ -11,7 +11,7 @@ from ..config import Settings
 from ..db.tables import Document, Finding
 from ..domain import ingestion, kickoff, projects as psvc
 from ..domain.errors import NotFound
-from .deps import session, settings
+from .deps import llm_factory, session, settings
 
 router = APIRouter(prefix="/api/projects/{project_id}", tags=["documents & kickoff"])
 MAX_UPLOAD_BYTES = 200 * 1024 * 1024
@@ -74,10 +74,10 @@ def search(project_id: str, q: str, limit: int = 20, s: Session = Depends(sessio
 
 
 @router.post("/kickoff")
-def run_kickoff(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
-    """Kickoff steps 1-2: inventory & map, synthesize & reconcile. Then draft the plan and pause."""
+def run_kickoff(project_id: str, s: Session = Depends(session), llm=Depends(llm_factory)) -> dict[str, Any]:
+    """Kickoff steps 1-2: inventory & map, synthesize & reconcile (+ brain pass when enabled). Then draft the plan."""
     p = psvc.get(s, project_id)
-    return kickoff.run(s, p, psvc.spec_for(s, p))
+    return kickoff.run(s, p, psvc.spec_for(s, p), llm_factory=llm)
 
 
 @router.get("/findings")

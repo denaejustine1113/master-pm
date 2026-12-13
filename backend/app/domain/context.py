@@ -19,9 +19,13 @@ def budget(s: Session, project: Project) -> dict[str, Any]:
         Action.project_id == project.id, Action.status == "approved", Action.side_effect == "paid")).one()
     simulated = s.exec(select(func.coalesce(func.sum(BudgetEntry.amount), 0.0)).where(
         BudgetEntry.project_id == project.id, BudgetEntry.kind == "simulated")).one()
+    llm = s.exec(select(func.coalesce(func.sum(BudgetEntry.amount), 0.0)).where(
+        BudgetEntry.project_id == project.id, BudgetEntry.kind == "llm")).one()
+    llm_budget = float(st.get("llm_budget", 0) or 0)
     ceiling = float(st.get("budget_ceiling", 0) or 0)
     return {"currency": st.get("currency", "USD"), "ceiling": ceiling, "spent": round(float(spent), 4),
-            "committed": round(float(committed), 4), "simulated": round(float(simulated), 4), "remaining": round(ceiling - float(spent) - float(committed), 4)}
+            "committed": round(float(committed), 4), "simulated": round(float(simulated), 4), "remaining": round(ceiling - float(spent) - float(committed), 4),
+            "llm_budget": llm_budget, "llm_spent": round(float(llm), 6), "llm_remaining": round(llm_budget - float(llm), 6)}
 
 
 def state_validity(spec: PackSpec, docs: dict[str, dict]) -> dict[str, bool]:

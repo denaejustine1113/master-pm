@@ -30,7 +30,7 @@ def _sentences(text: str) -> list[str]:
     return [x.strip() for x in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])", flat) if 20 <= len(x.strip()) <= 400]
 
 
-def run(s: Session, project: Project, spec: PackSpec, actor: str = "pm_agent") -> dict[str, Any]:
+def run(s: Session, project: Project, spec: PackSpec, actor: str = "pm_agent", llm_factory=None) -> dict[str, Any]:
     docs = s.exec(select(Document).where(Document.project_id == project.id)).all()
     goals: dict[str, set] = defaultdict(set)
     cons: dict[str, set] = defaultdict(set)
@@ -113,6 +113,20 @@ def run(s: Session, project: Project, spec: PackSpec, actor: str = "pm_agent") -
     s.add(project)
     audit.record(s, project.id, actor, "kickoff.reconciled", {"counts": summary["counts"], "mode": summary["mode"]})
     s.commit()
+    if llm_factory is not None and project.settings.get("brain_enabled"):
+        from . import brain
+        from .errors import DomainError
+        try:
+            summary["brain"] = brain.kickoff_pass(s, project, llm_factory)
+        except DomainError as exc:
+            summary["brain"] = {"status": "error", "message": exc.message}
+        opened = s.exec(select(Finding).where(Finding.project_id == project.id, Finding.status == "open")).all()
+        summary["counts"] = {k: sum(1 for f in opened if f.kind == k) for k in
+                             ("goal", "constraint", "tool", "contradiction", "deprecated", "missing_input",
+                              "risk", "question")}
+        project.settings = {**project.settings, "kickoff": summary}
+        s.add(project)
+        s.commit()
     return summary
 
 

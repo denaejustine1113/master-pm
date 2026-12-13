@@ -12,7 +12,12 @@ from .domain.errors import DomainError
 from .domain.guard import recover_interrupted
 from .domain.packs import load_builtin_packs
 
-API_VERSION = "0.2.0"
+API_VERSION = "0.3.0"
+
+
+def _claude_factory(model: str):
+    from .agents.llm import ClaudeClient
+    return ClaudeClient(model)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -27,6 +32,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                   description="Stateful co-manager: document ingestion, living state, co-authored Master Execution "
                               "Plan, milestone gates and human-in-the-loop approval for every external or paid action.")
     app.state.settings, app.state.db = settings, db
+    app.state.llm_factory = _claude_factory
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_methods=["*"], allow_headers=["*"])
 

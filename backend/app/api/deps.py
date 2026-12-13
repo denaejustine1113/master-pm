@@ -13,6 +13,10 @@ def settings(request: Request) -> Settings:
     return request.app.state.settings
 
 
+def llm_factory(request: Request):
+    return request.app.state.llm_factory
+
+
 def session(request: Request) -> Iterator[Session]:
     with request.app.state.db.session() as s:
         yield s
