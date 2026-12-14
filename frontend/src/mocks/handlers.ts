@@ -58,6 +58,14 @@ function brainFindings() {
   }));
 }
 
+/** Fixtures are captured once; the mock represents "now". Re-stamp handled cards as minutes old, so screens that
+ *  show recent activity (e.g. "Recently handled" = the last 15 minutes) don't depend on when fixtures were made. */
+function minutesAgo(card: any, minutes: number) {
+  const c = clone(card);
+  c.action.updated_at = new Date(Date.now() - minutes * 60_000).toISOString();
+  return c;
+}
+
 function initial() {
   const awaiting = clone((inboxFx as any).cards[0]);
   const gates = clone(gatesReady as any[]);
@@ -66,8 +74,8 @@ function initial() {
   gates[1].status = "NOT_READY";
   return {
     cards: { [awaiting.action.id]: awaiting, [(cardBlocked as any).action.id]: clone(cardBlocked),
-      [(cardSuperseded as any).action.id]: clone(cardSuperseded), [(cardRejected as any).action.id]: clone(cardRejected),
-      [(cardFailed as any).action.id]: clone(cardFailed) } as Record<string, any>,
+      [(cardSuperseded as any).action.id]: minutesAgo(cardSuperseded, 6), [(cardRejected as any).action.id]: minutesAgo(cardRejected, 5),
+      [(cardFailed as any).action.id]: minutesAgo(cardFailed, 2) } as Record<string, any>,
     brain: { ...clone(brainFx as any), enabled: false, llm_budget: 0, llm_spent: 0, llm_remaining: 0, calls: 0 },
     connectors: clone(connectorsFx as any),
     findings: [...clone(findingsResolved as any[]), ...brainFindings()],

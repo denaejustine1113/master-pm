@@ -38,4 +38,18 @@ def load_settings(home: str | Path | None = None, db_url: str | None = None) -> 
                     cookie_secure=os.environ.get("PM_COOKIE_SECURE", "auto").lower(),
                     trust_proxy=os.environ.get("PM_TRUST_PROXY", "false").lower() == "true",
                     allowed_origins=tuple(origins) or Settings.allowed_origins,
-                    database_url=db_url if db_url is not None else os.environ.get("PM_DB_URL", ""))
+                    database_url=db_url if db_url is not None else _db_url_from_env())
+
+
+def _db_url_from_env() -> str:
+    """PM_DB_URL wins. Otherwise, inside Docker Compose, build the URL from the separate POSTGRES_* settings
+    so a password with special characters never has to be escaped by hand."""
+    if os.environ.get("PM_DB_URL"):
+        return os.environ["PM_DB_URL"]
+    if os.environ.get("POSTGRES_HOST"):
+        from sqlalchemy.engine import URL
+        return URL.create("postgresql+psycopg", username=os.environ.get("POSTGRES_USER", "pm"),
+                          password=os.environ.get("POSTGRES_PASSWORD", ""), host=os.environ["POSTGRES_HOST"],
+                          port=int(os.environ.get("POSTGRES_PORT", "5432")),
+                          database=os.environ.get("POSTGRES_DB", "pm")).render_as_string(hide_password=False)
+    return ""

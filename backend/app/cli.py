@@ -4,6 +4,7 @@
     python -m app.cli reset-password --username <name>      # also signs out every session
     python -m app.cli revoke-sessions                        # sign everyone out
     python -m app.cli status
+    python -m app.cli audit-verify                           # exit 1 if the hash chain is broken
 
 Passwords are typed at a hidden prompt (twice). For automation, --password-stdin reads one line
 from standard input instead. Passwords are never read from .env, arguments or logs.
@@ -45,6 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--password-stdin", action="store_true")
     sub.add_parser("revoke-sessions", help="sign out every session")
     sub.add_parser("status", help="show the owner account and active sessions")
+    sub.add_parser("audit-verify", help="check the audit hash chain (exit 1 if broken)")
     args = ap.parse_args(argv)
 
     db = Database(load_settings().db_url)
@@ -59,6 +61,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Password for '{u.username}' changed; every session was signed out.")
             elif args.cmd == "revoke-sessions":
                 print(f"Signed out {auth.revoke_all(s)} session(s).")
+            elif args.cmd == "audit-verify":
+                from .domain import audit
+                v = audit.verify(s)
+                print(f"audit chain: {'intact' if v['ok'] else 'BROKEN'} · entries: {v['entries']}"
+                      f"{' · ' + v['problem'] if v['problem'] else ''}")
+                return 0 if v["ok"] else 1
             else:
                 o = auth.owner(s)
                 active = len(s.exec(select(AuthSession).where(AuthSession.revoked == False)).all())  # noqa: E712

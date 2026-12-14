@@ -13,6 +13,9 @@ The paused music-video work is kept unchanged in `saved_mv_pipeline_docs/`.
 
 ## Run it
 
+**On a server (Docker): follow [docs/DEPLOY.md](docs/DEPLOY.md)**: `.env`, `docker compose up -d --build`,
+create the owner, verify `/health`, backups and restore. The steps below are for local development.
+
 ```bash
 pip install -r backend/requirements.txt
 ```

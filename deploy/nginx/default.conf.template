@@ -1,0 +1,52 @@
+# Rendered at container start: ${PM_MAX_UPLOAD_MB} and ${API_UPSTREAM} come from the environment.
+server {
+    listen 8080;
+    server_name _;
+    server_tokens off;
+    root /usr/share/nginx/html;
+    client_max_body_size ${PM_MAX_UPLOAD_MB}m;
+
+    # Security headers (server level only: a nested add_header would drop these).
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "same-origin" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+
+    # Health for monitors and the runbook: proxies the API's own health check.
+    location = /health {
+        proxy_pass http://${API_UPSTREAM}/api/health;
+    }
+
+    # Live updates (server-sent events): never buffer, keep the stream open.
+    location ~ ^/api/projects/[^/]+/events$ {
+        proxy_pass http://${API_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $remote_addr;      # overwrite: a client can't inject its own
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 1h;
+    }
+
+    location /api/ {
+        proxy_pass http://${API_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 300s;                          # kickoff with the brain can take a while
+    }
+
+    # Hashed build assets can be cached forever; the app shell never.
+    location /assets/ {
+        expires 1y;
+        try_files $uri =404;
+    }
+    location / {
+        expires -1;
+        try_files $uri /index.html;
+    }
+}

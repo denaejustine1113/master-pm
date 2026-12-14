@@ -1,0 +1,32 @@
+# Deny by default: only what the images need is sent to the Docker daemon, so secrets, local databases and
+# scratch data can never end up in an image layer.
+*
+!backend/requirements.txt
+!backend/alembic.ini
+!backend/app/
+!packs/
+!frontend/
+!docs/design/fixtures/
+!deploy/nginx/
+
+# ...and inside the allowed folders, never these:
+**/.env
+**/.env.*
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.sqlite*
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/.vite/
+**/workspaces/
+**/pgdata/
+**/backups/
+**/*.pem
+**/*.key
+**/*secret*

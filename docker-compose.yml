@@ -1,11 +1,15 @@
-# Co-PM stack. Phase B: Postgres only (local testing and the future server use the same file).
-# Phase C adds the api and web services; networking (proxy / Tailscale / tunnel) and the GPU worker are
-# off-by-default profiles added once the server specs are confirmed. Everything host-specific is in .env.
+# Co-PM: the whole stack. Same file on a laptop and on the server; everything host-specific lives in .env.
+# Step-by-step instructions: docs/DEPLOY.md
 #
-#   cp .env.example .env            # then set POSTGRES_PASSWORD (and nothing else is required)
-#   docker compose up -d db
-#   docker compose ps               # wait for "healthy"
+#   cp .env.example .env        # set POSTGRES_PASSWORD (and paths, if not the defaults)
+#   docker compose up -d --build
+#   docker compose exec api python -m app.cli create-owner --username <name>
+#   curl http://127.0.0.1:8080/health
+#
+# Networking (Tailscale / reverse proxy / tunnel) and the GPU worker are not set up yet: see docs/DEPLOY.md §8.
 name: co-pm
+
+x-pm-user: &pm-user "${PM_UID:-10001}:${PM_GID:-10001}"
 
 services:
   db:
@@ -19,7 +23,7 @@ services:
       PGTZ: UTC
     volumes:
       - ${PM_PG_DIR:-./pgdata}:/var/lib/postgresql/data
-    # Published on localhost only, for local development and tests. Nothing on the network can reach it.
+    # Localhost only, for local development, tests and backups. Nothing on the network can reach it.
     ports:
       - "${PM_PG_BIND:-127.0.0.1}:${PM_PG_PORT:-5432}:5432"
     healthcheck:
@@ -28,3 +32,68 @@ services:
       timeout: 3s
       retries: 20
     shm_size: 256mb
+
+  # One-shot: make the mounted data folder belong to the app's user, so a fresh Linux host never hits
+  # "permission denied". The only step that runs as root; it exits when done.
+  init-data:
+    image: co-pm-api:${PM_IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    user: "0:0"
+    entrypoint: ["sh", "-c", "mkdir -p /data/projects && chown -R ${PM_UID:-10001}:${PM_GID:-10001} /data && chmod 750 /data"]
+    volumes:
+      - ${PM_DATA_DIR:-./data}:/data
+    restart: "no"
+
+  api:
+    image: co-pm-api:${PM_IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    user: *pm-user
+    depends_on:
+      db:
+        condition: service_healthy
+      init-data:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-pm}
+      POSTGRES_USER: ${POSTGRES_USER:-pm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PM_HOME: /data
+      PM_TRUST_PROXY: "true"                     # only the web container (nginx) talks to the API
+      PM_PUBLIC_URL: ${PM_PUBLIC_URL:-http://localhost:8080}
+      PM_ALLOWED_ORIGINS: ${PM_ALLOWED_ORIGINS:-}
+      PM_COOKIE_SECURE: ${PM_COOKIE_SECURE:-auto}
+      PM_SESSION_IDLE_HOURS: ${PM_SESSION_IDLE_HOURS:-12}
+      PM_SESSION_MAX_DAYS: ${PM_SESSION_MAX_DAYS:-7}
+      PM_APPROVAL_TTL_MIN: ${PM_APPROVAL_TTL_MIN:-30}
+      PM_LLM_PROVIDER: ${PM_LLM_PROVIDER:-anthropic}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - ${PM_DATA_DIR:-./data}:/data
+    # No published port: reachable only through the web container.
+
+  web:
+    image: co-pm-web:${PM_IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      PM_MAX_UPLOAD_MB: ${PM_MAX_UPLOAD_MB:-200}
+      API_UPSTREAM: api:8000
+    ports:
+      - "${PM_BIND_ADDR:-127.0.0.1}:${PM_HTTP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6

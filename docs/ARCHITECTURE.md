@@ -143,3 +143,14 @@ published to the SSE bus (`GET /api/projects/{id}/events`).
 - Search: FTS5 on SQLite, a generated `tsvector` + GIN index on Postgres, same AND-of-terms semantics.
 - Connector boundary: adapters run only inside an execution permit that `guard.execute` opens for the approved
   action's tool; `tests/test_guard_boundary.py` checks this statically and at runtime.
+
+
+## Packaging (phase C)
+
+- `docker-compose.yml`: `db` (Postgres 16, localhost-only port), `init-data` (one-shot root `chown` of the data
+  folder), `api` (uid 10001, no published port), `web` (nginx-unprivileged, uid 101: the built UI plus a `/api`
+  proxy with SSE unbuffered, security headers and `/health`). Only `web` publishes a port, on `PM_BIND_ADDR`.
+- Build context is the repository root with a deny-by-default `.dockerignore`.
+- `deploy/backup.sh` / `deploy/restore.sh`: `pg_dump` custom format + a tarball of `/data`, checksummed. Restore
+  refuses damaged backups and non-empty targets (unless `--force`) and ends by verifying the audit hash chain.
+- Operations runbook: `docs/DEPLOY.md`.
