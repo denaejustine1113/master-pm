@@ -17,6 +17,7 @@ import os
 import sys
 from typing import Any
 
+from ..outbound import require_outbound
 from .base import ToolSpec, env_values, require_permit, strip_internal
 
 DEFAULT_TIMEOUT_S = 120.0
@@ -88,6 +89,7 @@ class MCPAdapter:
         return out
 
     def discover(self) -> list[dict[str, Any]]:
+        require_outbound("MCP discovery")
         return _run(asyncio.wait_for(self._discover(), self.timeout))
 
     async def _call(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
@@ -107,4 +109,5 @@ class MCPAdapter:
 
     def run(self, tool: ToolSpec, params: dict[str, Any]) -> dict[str, Any]:
         require_permit(tool)
+        require_outbound(f"MCP tool {tool.name}")
         return _run(asyncio.wait_for(self._call(tool.name, strip_internal(params)), self.timeout))

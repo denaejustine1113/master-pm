@@ -79,6 +79,8 @@ function initial() {
     brain: { ...clone(brainFx as any), enabled: false, llm_budget: 0, llm_spent: 0, llm_remaining: 0, calls: 0 },
     connectors: clone(connectorsFx as any),
     findings: [...clone(findingsResolved as any[]), ...brainFindings()],
+    outbound: { blocked: false, locked_by_env: false, changed_at: "", changed_by: "" },
+    files: {} as Record<string, any[]>,
     signedIn: typeof sessionStorage === "undefined" || sessionStorage.getItem(SIGNED_OUT) !== "1",
     seq: 0,
     gates,
@@ -115,6 +117,24 @@ export const handlers = [
     }
     db.signedIn = true; remember(false);
     return HttpResponse.json(authMe);
+  }),
+  http.get("/api/system/outbound", () => HttpResponse.json(db.outbound)),
+  http.put("/api/system/outbound", async ({ request }) => {
+    const { blocked } = (await request.json()) as { blocked: boolean };
+    db.outbound = { ...db.outbound, blocked, changed_at: new Date().toISOString(), changed_by: "owner" };
+    return HttpResponse.json(db.outbound);
+  }),
+  http.get(`${"/api/projects/:id"}/assets/:key/files`, ({ params }) =>
+    HttpResponse.json({ files: db.files[params.key as string] ?? [], max_upload_mb: 200 })),
+  http.put(`${"/api/projects/:id"}/assets/:key/files`, async ({ params, request }) => {
+    const name = new URL(request.url).searchParams.get("filename") || "file";
+    const body = new Uint8Array(await request.arrayBuffer());
+    const list = (db.files[params.key as string] ??= []);
+    const f = { id: `afl_mock${++db.seq}`, version: list.length + 1, filename: `v${list.length + 1}_${name.replace(/[^A-Za-z0-9._-]/g, "_")}`,
+      original_name: name, size_bytes: body.length, sha256: "0".repeat(64), mime: "application/octet-stream",
+      uploaded_by: "owner", created_at: new Date().toISOString() };
+    list.unshift(f);
+    return HttpResponse.json(f, { status: 201 });
   }),
   http.post("/api/auth/logout", () => { db.signedIn = false; remember(true); return new HttpResponse(null, { status: 204 }); }),
   http.get("/api/projects", () => HttpResponse.json([projectsCreate])),

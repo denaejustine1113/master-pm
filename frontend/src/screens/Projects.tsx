@@ -5,6 +5,7 @@ import { useCreateProject, usePacks, useProjects } from "../api/hooks";
 import { dateUtc } from "../lib/format";
 import { Chip, Empty, ErrorCallout, Loading, PageHead } from "../components/ui";
 import { SignOut } from "../auth/Auth";
+import { OutboundBanner, OutboundToggle } from "../components/Outbound";
 
 export function Projects() {
   const projects = useProjects();
@@ -19,9 +20,10 @@ export function Projects() {
   return (
     <div className="shell">
       <header className="topbar"><div className="brand"><span className="logo" aria-hidden>CP</span><div className="brand-name"><small>Co-PM</small><strong>Projects</strong></div></div></header>
+      <OutboundBanner />
       <main className="main" style={{ maxWidth: 1100, margin: "0 auto", width: "100%" }}>
         <PageHead eyebrow="Projects" title="Your projects" sub="A co-manager per project: kickoff, plan, gates and approvals."
-          right={<div className="row"><SignOut /><button className="btn primary" onClick={() => setOpen(!open)}><Plus size={16} aria-hidden /> New project</button></div>} />
+          right={<div className="row"><OutboundToggle /><SignOut /><button className="btn primary" onClick={() => setOpen(!open)}><Plus size={16} aria-hidden /> New project</button></div>} />
         {open && (
           <form className="panel stack" onSubmit={async (e) => { e.preventDefault(); const p = await create.mutateAsync({ name, description: desc, packs: chosen }); nav(`/p/${p.id}`); }}>
             <h2>Create a project</h2>

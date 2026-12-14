@@ -71,7 +71,7 @@ export function TurnCard({ projectId, turn, index, preview }: { projectId: strin
           {turn.action.step_key && <span className="mono faint">{turn.action.step_key}</span>}
           {turn.action.deliverable && <Chip tone="grey">deliverable · {turn.action.deliverable}</Chip>}</div>
         {turn.action.body && <p className="muted" style={{ marginTop: 6 }}>{turn.action.body}</p>}
-        {turn.action.reasoning && <WhyToggle reasoning={turn.action.reasoning} />}
+        {(turn.action.reasoning || turn.brain_context) && <WhyToggle reasoning={turn.action.reasoning ?? ""} context={turn.brain_context as any} />}
       </section>
       <section>
         <div className="sec-label"><span className="sec-num">3</span>Cost · risk · rules · effort</div>

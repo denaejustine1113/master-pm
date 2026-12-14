@@ -2,7 +2,7 @@
 
 Status: **approved. Phases A (single-owner sign-in, attribution, `/api/approvals`), B (Postgres, row locks,
 guard boundary, data migrations) and C (images, full Compose stack, backup/restore, runbook `docs/DEPLOY.md`)
-are built; D and E are not.**
+and D (brain excerpts, outbound kill switch, streamed asset uploads) are built; E is not.**
 Amended after review: one owner account (the director). The server owner handles hosting only and gets no
 account; if one is ever needed for troubleshooting it is read-only (the middleware already refuses its writes).
 It extends `docs/ARCHITECTURE.md`. Once approved, these sections get folded into that file.
@@ -205,7 +205,7 @@ Profiles keep each option off until it's chosen: `docker compose --profile tunne
 | A ✅ | Single owner account, sessions, sign-in screen, attribution everywhere, `/api/approvals/*` surface, `pending_approval` rename | Every approval row shows the user, time and IP; sign-in, CSRF, throttling, expiry and migration tests |
 | B ✅ | Postgres backend: dialect search, lock removal, `FOR UPDATE` consumption, advisory-locked audit chain, data and layout migration scripts, guard-boundary test, Compose `db` service + `.env.example` | Full suite on SQLite **and** Postgres; concurrency tests (double Execute, double Approve, budget race, parallel audit writes) |
 | C ✅ | Images for api (non-root, uid 10001) and web (nginx-unprivileged), deny-by-default `.dockerignore`, full `docker compose up`, `init-data` ownership step, `deploy/backup.sh` / `deploy/restore.sh`, runbook `docs/DEPLOY.md` | From empty, root-owned folders: stack healthy, owner CLI, UI end to end through nginx; image scan (no `.env`, databases or proxy CA); backup, change, restore into fresh folders: identical counts and files, audit chain intact, refusals for damaged/non-empty targets |
-| D | Brain retrieval (top-k chunks), `PM_ALLOW_OUTBOUND`, asset file uploads | Tests; prompt-size assertions |
+| D ✅ | Brain excerpts per turn (capped, clamped, shown in "Why"), server-wide outbound kill switch (adapter-level, instant block, audited re-allow, persistent, env lock), streamed asset uploads (strict names, size limit, versions, downloads as attachments) | Static + runtime boundary tests; a 300 MB upload through nginx with flat api memory; size limit declared and chunked; kill switch across an api restart; backup/restore with 2 × 300 MB assets byte-identical |
 | E | After the partner's answers: the chosen networking profile, GPU worker, server hardening checklist | On the server, over SSH, with the partner |
 
 **Cost:** no paid calls in any phase. Image pulls come from Docker Hub only.

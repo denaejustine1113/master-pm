@@ -19,6 +19,8 @@ from typing import Any, Protocol, TypeVar
 
 from pydantic import BaseModel
 
+from ..outbound import require_outbound
+
 DEFAULT_MODEL = "claude-opus-5-5"
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
@@ -84,6 +86,7 @@ class ClaudeClient:
 
     def json(self, system: str, user: str, schema: type[T], effort: str = "high",
              max_tokens: int = 16000) -> tuple[T, Usage]:
+        require_outbound(f"LLM call ({self.model})")
         resp = self.client.beta.messages.parse(
             model=self.model, max_tokens=max_tokens, system=system,
             messages=[{"role": "user", "content": user}], output_format=schema,
@@ -95,6 +98,7 @@ class ClaudeClient:
         return resp.parsed_output, _usage(resp)
 
     def text(self, system: str, user: str, effort: str = "medium", max_tokens: int = 4000) -> tuple[str, Usage]:
+        require_outbound(f"LLM call ({self.model})")
         resp = self.client.beta.messages.create(
             model=self.model, max_tokens=max_tokens, system=system,
             messages=[{"role": "user", "content": user}], output_config={"effort": effort},
@@ -144,6 +148,7 @@ class OpenRouterClient:
                                  headers={"Authorization": f"Bearer {key}", "X-Title": "Co-PM"})
 
     def _call(self, system: str, user: str, max_tokens: int, response_format: dict | None) -> tuple[str, Usage]:
+        require_outbound(f"LLM call ({self.model} via OpenRouter)")
         body: dict[str, Any] = {"model": openrouter_model(self.model), "max_tokens": max_tokens,
                                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
         if response_format:

@@ -1,8 +1,13 @@
 {
   "connectors": [
     {
+      "project_id": "aurora-launch",
+      "name": "dry-run",
+      "purpose": "other",
+      "config": {},
+      "status": "connected",
+      "id": "con_d5a174280e4a",
       "kind": "dryrun",
-      "id": "con_2390edee033b",
       "manifest": {
         "tools": [
           {
@@ -45,12 +50,7 @@
         ]
       },
       "approval_policy": "manual",
-      "created_at": "2026-12-13T22:34:49Z",
-      "project_id": "aurora-launch",
-      "name": "dry-run",
-      "purpose": "other",
-      "config": {},
-      "status": "connected",
+      "created_at": "2026-12-14T01:40:46Z",
       "tool_counts": {
         "read_only": 1,
         "paid": 1,
@@ -60,8 +60,18 @@
       "needs_classification": []
     },
     {
+      "project_id": "aurora-launch",
+      "name": "Video API (HTTP)",
+      "purpose": "generation",
+      "config": {
+        "base_url": "https://api.example.com/v1",
+        "headers_from_env": {
+          "Authorization": "VIDEO_API_AUTH"
+        }
+      },
+      "status": "connected",
+      "id": "con_92602e03af72",
       "kind": "http",
-      "id": "con_7ac04cc1dc9b",
       "manifest": {
         "tools": [
           {
@@ -111,17 +121,7 @@
         ]
       },
       "approval_policy": "manual",
-      "created_at": "2026-12-13T22:34:49Z",
-      "project_id": "aurora-launch",
-      "name": "Video API (HTTP)",
-      "purpose": "generation",
-      "config": {
-        "base_url": "https://api.example.com/v1",
-        "headers_from_env": {
-          "Authorization": "VIDEO_API_AUTH"
-        }
-      },
-      "status": "connected",
+      "created_at": "2026-12-14T01:40:47Z",
       "tool_counts": {
         "paid": 1,
         "read_only": 1
@@ -129,13 +129,6 @@
       "needs_classification": []
     },
     {
-      "kind": "mcp",
-      "id": "con_443d08a653f5",
-      "manifest": {
-        "tools": []
-      },
-      "approval_policy": "manual",
-      "created_at": "2026-12-13T22:34:49Z",
       "project_id": "aurora-launch",
       "name": "Tracker (remote MCP)",
       "purpose": "tracking",
@@ -147,12 +140,33 @@
         }
       },
       "status": "disconnected",
+      "id": "con_4611b23881e8",
+      "kind": "mcp",
+      "manifest": {
+        "tools": []
+      },
+      "approval_policy": "manual",
+      "created_at": "2026-12-14T01:40:47Z",
       "tool_counts": {},
       "needs_classification": []
     },
     {
+      "project_id": "aurora-launch",
+      "name": "Local tools (stdio MCP)",
+      "purpose": "knowledge",
+      "config": {
+        "transport": "stdio",
+        "command": "python",
+        "args": [
+          "/home/user/master-pm/backend/tests/support/mcp_server.py"
+        ],
+        "env_from": {
+          "DRIFT": "TEST_MCP_DRIFT"
+        }
+      },
+      "status": "connected",
+      "id": "con_0eee7f2b6731",
       "kind": "mcp",
-      "id": "con_656941795b1b",
       "manifest": {
         "tools": [
           {
@@ -275,21 +289,7 @@
         ]
       },
       "approval_policy": "manual",
-      "created_at": "2026-12-13T22:34:49Z",
-      "project_id": "aurora-launch",
-      "name": "Local tools (stdio MCP)",
-      "purpose": "knowledge",
-      "config": {
-        "transport": "stdio",
-        "command": "python",
-        "args": [
-          "/home/user/master-pm/backend/tests/support/mcp_server.py"
-        ],
-        "env_from": {
-          "DRIFT": "TEST_MCP_DRIFT"
-        }
-      },
-      "status": "connected",
+      "created_at": "2026-12-14T01:40:47Z",
       "tool_counts": {
         "read_only": 1,
         "unclassified": 3

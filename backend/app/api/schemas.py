@@ -83,6 +83,23 @@ class TurnDecision(Open):
     ref: str = ""
 
 
+class BrainExcerpt(Open):
+    document_id: str
+    filename: str
+    chunk_id: int
+    chars: int
+    text: str
+
+
+class BrainContext(Open):
+    """Exactly what the brain was shown for this turn (retrieved document excerpts), and the caps applied."""
+    terms: list[str]
+    excerpts: list[BrainExcerpt]
+    chars: int
+    cap: int
+    k: int
+
+
 class Turn(Open):
     turn_id: str
     at: str
@@ -93,6 +110,7 @@ class Turn(Open):
     next_decision: TurnDecision
     reply: Optional[str] = None
     brain_error: Optional[str] = None
+    brain_context: Optional[BrainContext] = None
 
 
 # ---------------------------------------------------------------- action card
@@ -331,3 +349,27 @@ class AuthUser(Open):
     username: str
     display_name: str
     role: str
+
+
+class AssetFileOut(Open):
+    id: str
+    version: int
+    filename: str
+    original_name: str
+    size_bytes: int
+    sha256: str
+    mime: str
+    uploaded_by: str
+    created_at: str
+
+
+class AssetFileList(Open):
+    files: list[AssetFileOut]
+    max_upload_mb: int
+
+
+class OutboundStatus(Open):
+    blocked: bool
+    locked_by_env: bool
+    changed_at: str = ""
+    changed_by: str = ""

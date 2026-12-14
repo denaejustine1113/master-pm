@@ -175,6 +175,20 @@ This replaces its data with the backup's.
 
 **Test a restore** every few months, on a spare machine or a second checkout pointed at empty folders.
 
+## 7b. Outbound kill switch, uploads and the brain's reading limits
+
+- **Kill switch.** The director can stop every outbound call (Claude and any connector) with one click: **Block
+  outbound** in the top bar. A red banner then shows on every screen until **Allow outbound again** is clicked, and
+  both moments are recorded in the audit log. Dry runs keep working. The block survives restarts.
+  To lock it off from the server side, set `PM_ALLOW_OUTBOUND=false` in `.env` and run `docker compose up -d`.
+  The UI then cannot switch it back on.
+- **Upload size.** `PM_MAX_UPLOAD_MB` (default 200) caps each asset file. nginx and the api both enforce it.
+  Uploads stream straight to `PM_DATA_DIR/projects/<id>/assets/<asset>/`, so memory use stays flat even for
+  multi-GB files. Make sure the disk has room: the api refuses an upload that would leave under 100 MB free.
+- **Brain excerpts.** When the director has turned the brain on, each Co-PM turn includes up to `PM_RETRIEVAL_K`
+  document excerpts (default 6, never more than 12) totalling at most `PM_RETRIEVAL_MAX_CHARS` characters
+  (default 6000, about 1,500 tokens; never more than 20000). Every turn's "Why" shows exactly which excerpts were sent.
+
 ## 8. Networking (to be decided: pick one)
 
 Until then, the app listens on `127.0.0.1` only. Whichever option is chosen:
@@ -270,5 +284,6 @@ docker compose down
 - [ ] `PM_BIND_ADDR` is `127.0.0.1` (or a Tailscale IP) and never `0.0.0.0` without TLS in front.
 - [ ] The director created their own password (step 5); nobody else knows it.
 - [ ] Backups run daily, are copied off the machine, and a restore has been tested.
+- [ ] You know where **Block outbound** is, and that `PM_ALLOW_OUTBOUND=false` locks it off server-side.
 - [ ] `docker compose exec api python -m app.cli audit-verify` reports `intact`.
 - [ ] The host gets OS security updates; Docker images are refreshed with `docker compose up -d --build --pull always` during upgrades.

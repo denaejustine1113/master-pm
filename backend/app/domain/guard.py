@@ -20,6 +20,7 @@ from sqlmodel import Session, func, select
 
 from pathlib import Path
 
+from .. import outbound
 from ..connectors.base import Manifest, adapter_for, estimate, execution_permit
 from ..db.tables import Action, Approval, BudgetEntry, Connector, Project, utcnow
 from . import audit, context
@@ -255,6 +256,9 @@ def execute(s: Session, project: Project, spec: PackSpec, action_id: str, actor:
     conn = s.get(Connector, a.connector_id)
     if digest(a.connector_id, a.tool, a.params, a.asset_key) != a.digest:
         raise Conflict("Parameters changed after approval; propose a revision and approve it again.")
+    if conn is not None and conn.kind != "dryrun" and outbound.is_blocked():
+        raise Conflict("Outbound calls are switched off server-wide. Nothing was sent and the approval is still "
+                       "valid until it expires; allow outbound again to run it.")
     ap = None
     if a.status == "approved":
         ap = _approval(s, a)

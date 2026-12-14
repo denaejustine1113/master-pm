@@ -170,7 +170,7 @@ async def events(project_id: str, request: Request) -> StreamingResponse:
                 except asyncio.TimeoutError:
                     yield ": keep-alive\n\n"
                     continue
-                if ev.get("project_id") == project_id:
+                if ev.get("project_id") == project_id or str(ev.get("event", "")).startswith("outbound."):
                     yield f"event: {ev['event']}\ndata: {json.dumps(ev, default=str)}\n\n"
         finally:
             BUS.unsubscribe(q)

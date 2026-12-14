@@ -161,3 +161,38 @@ test("single owner: sign out, wrong password is refused, sign in returns to the 
   await expect(page).toHaveURL(/\/p\/aurora-launch\/gates$/);
   await expect(page.getByText("Owner", { exact: true })).toBeVisible();
 });
+
+test("kill switch: one click blocks outbound everywhere; allowing it again is a separate, visible step", async ({ page }) => {
+  await page.goto(`${P}`);
+  await page.getByRole("button", { name: /Block outbound/ }).click();          // no dialog, no typed YES
+  const banner = page.getByRole("alert").filter({ hasText: "Outbound calls are off" });
+  await expect(banner).toBeVisible();
+  await expect(banner).toContainText("by owner");
+  await expect(page.getByText("Outbound off", { exact: true })).toBeVisible();
+  await page.getByRole("navigation", { name: "Project" }).getByRole("link", { name: /^Approvals/ }).click();
+  await expect(page.getByRole("heading", { name: "Approval cards" })).toBeVisible();
+  await expect(banner).toBeVisible();                                          // on every screen
+  await banner.getByRole("button", { name: /Allow outbound again/ }).click();
+  await expect(banner).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Block outbound/ })).toBeVisible();
+});
+
+test("Why shows exactly which document excerpts the brain saw", async ({ page }) => {
+  await page.goto(`${P}/brain`);                                               // the latest turn with a brain reply
+  const why = page.getByRole("button", { name: /^Why/ }).first();
+  await expect(why).toContainText("1 excerpt");
+  await why.click();
+  const seen = page.getByLabel("What Claude saw");
+  await expect(seen).toContainText("technical_spec.md");
+  await expect(seen).toContainText("/ 6,000 characters");
+});
+
+test("asset files: upload shows progress, lists the new version and offers a download", async ({ page }) => {
+  await page.goto(`${P}/assets`);
+  await page.getByRole("button", { name: /SH01/ }).first().click();
+  const files = page.getByLabel("Asset files");
+  await expect(files).toContainText("No files yet");
+  await files.locator('input[type="file"]').setInputFiles({ name: "../take 1.wav", mimeType: "audio/wav", buffer: Buffer.alloc(4096, 1) });
+  await expect(files).toContainText("v1_.._take_1.wav");
+  await expect(files.getByRole("link", { name: /Download v1_/ })).toBeVisible();
+});

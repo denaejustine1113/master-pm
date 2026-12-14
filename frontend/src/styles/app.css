@@ -283,3 +283,19 @@ table.t .select { width: 100%; min-height: 32px; padding: 4px 8px; }
 /* ------------------------------------------------------------------ sign-in */
 .login-wrap { min-height: 100%; display: grid; place-items: center; padding: 24px; }
 .login { width: min(400px, 100%); }
+
+/* ------------------------------------------------------------------ asset files */
+.file-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); }
+label.btn { cursor: pointer; }
+label.btn.disabled { opacity: .5; pointer-events: none; }
+
+/* ------------------------------------------------------------------ outbound kill switch */
+.btn.kill { color: var(--red); border-color: rgba(242,124,124,.45); }
+.kill-banner { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; padding: 10px 20px; color: var(--text);
+  background: rgba(242,124,124,.12); border-bottom: 1px solid rgba(242,124,124,.5); position: sticky; top: 0; z-index: 19; }
+.kill-banner > svg { color: var(--red); margin-top: 2px; flex: none; }
+.seen { border: 1px solid var(--border); border-radius: var(--r-card); padding: 10px 12px; background: var(--s2); }
+.excerpt { margin: 8px 0 0; }
+.excerpt figcaption { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+.excerpt blockquote { margin: 4px 0 0; padding: 8px 10px; border-left: 2px solid var(--violet); background: var(--bg);
+  white-space: pre-wrap; font-size: 12.5px; color: var(--muted); max-height: 220px; overflow: auto; }

@@ -1,7 +1,21 @@
 {
   "connector": {
+    "project_id": "aurora-launch",
+    "name": "Local tools (stdio MCP)",
+    "purpose": "knowledge",
+    "config": {
+      "transport": "stdio",
+      "command": "python",
+      "args": [
+        "/home/user/master-pm/backend/tests/support/mcp_server.py"
+      ],
+      "env_from": {
+        "DRIFT": "TEST_MCP_DRIFT"
+      }
+    },
+    "status": "connected",
+    "id": "con_0eee7f2b6731",
     "kind": "mcp",
-    "id": "con_656941795b1b",
     "manifest": {
       "tools": [
         {
@@ -124,21 +138,7 @@
       ]
     },
     "approval_policy": "manual",
-    "created_at": "2026-12-13T22:34:49Z",
-    "project_id": "aurora-launch",
-    "name": "Local tools (stdio MCP)",
-    "purpose": "knowledge",
-    "config": {
-      "transport": "stdio",
-      "command": "python",
-      "args": [
-        "/home/user/master-pm/backend/tests/support/mcp_server.py"
-      ],
-      "env_from": {
-        "DRIFT": "TEST_MCP_DRIFT"
-      }
-    },
-    "status": "connected",
+    "created_at": "2026-12-14T01:40:47Z",
     "tool_counts": {
       "unclassified": 4
     },

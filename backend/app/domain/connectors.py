@@ -14,6 +14,7 @@ from typing import Any
 
 from sqlmodel import Session, select
 
+from .. import outbound
 from ..connectors.base import CLASSIFIED, CostModel, HttpCall, Manifest, ToolSpec, adapter_for, check_config
 from ..connectors.mcp_adapter import fingerprint
 from ..db.tables import Action, Connector, Project, utcnow
@@ -104,6 +105,8 @@ def discover(s: Session, project: Project, connector_id: str, actor: str = "dire
     if c.kind != "mcp":
         raise Invalid("Discovery is for MCP connectors; HTTP and dry-run connectors declare their tools.")
     try:
+        if outbound.is_blocked():        # don't let the kill switch mark the connector "disconnected"
+            raise Conflict("Outbound calls are switched off server-wide; discovery made no connection.")
         s.commit()                       # no transaction (or project lock) held across the network call
         found = adapter_for(c.kind, c.config).discover()
     except Exception as exc:  # connection problems are reported, not raised as 500s

@@ -12,6 +12,7 @@ from typing import Any, Callable
 
 import httpx
 
+from ..outbound import require_outbound
 from .base import ToolSpec, env_values, require_permit, strip_internal
 
 MAX_TEXT = 200_000
@@ -30,6 +31,7 @@ class HTTPAdapter:
 
     def run(self, tool: ToolSpec, params: dict[str, Any]) -> dict[str, Any]:
         require_permit(tool)
+        require_outbound(f"HTTP tool {tool.name}")
         if tool.http is None:
             raise RuntimeError(f"Tool {tool.name} has no http call definition.")
         p = strip_internal(params)

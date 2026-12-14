@@ -1,40 +1,44 @@
 [
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:48Z",
+    "event": "action.executed",
+    "prev_hash": "f43226a594ffa210c8e0722f3033f54fa6e631c3397b0d9e3d2b7a7dba146e2b",
     "actor": "director",
     "seq": 29,
     "data": {
-      "action_id": "act_72c65373c9bb",
+      "action_id": "act_24314b68231b",
       "status": "succeeded",
       "dry_run": true,
       "user": "owner"
     },
-    "hash": "3b1936102eaf082a2b400869e7e29e08f2780a543f6ffc9282b14cf4dbfae23e",
-    "event": "action.executed",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:51Z",
-    "prev_hash": "6b889692eb1bfe71d213cfb0d27cbfc5bd30b8290d669252d0054086e0f8af9a"
+    "hash": "5bdff8530f8b725fd6ca76f70029f949456e885004a69ba757d2298fb5d5c6e4"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:48Z",
+    "event": "action.approved",
+    "prev_hash": "c2ed6b7d758e41bbd92a12e666a34e4bb8f09e5356e12153454c2577c9f5d4b9",
     "actor": "director",
     "seq": 28,
     "data": {
-      "action_id": "act_72c65373c9bb",
-      "digest": "a58eab818fb23973ae00b32d2d7a6c8e4e24cfcd66a9e7f6aad08ef938775e9e",
+      "action_id": "act_24314b68231b",
+      "digest": "d5152e8278de9cdc7d1d01a7e109a09be5ecaa0843eb127f146fc38bbcea4ef8",
       "estimated_cost": 6.0,
       "ttl_minutes": 30,
       "user": "owner"
     },
-    "hash": "6b889692eb1bfe71d213cfb0d27cbfc5bd30b8290d669252d0054086e0f8af9a",
-    "event": "action.approved",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:51Z",
-    "prev_hash": "4b6d478089e2f05a8a5dd5f66849e5e2ec8e25d169b61d0a8ee337e72271683a"
+    "hash": "f43226a594ffa210c8e0722f3033f54fa6e631c3397b0d9e3d2b7a7dba146e2b"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:48Z",
+    "event": "action.proposed",
+    "prev_hash": "6951bbce8c95c902f27f0a979f80eb2ea2a139ade412290c3cf5020ab35356d4",
     "actor": "pm_agent",
     "seq": 27,
     "data": {
-      "action_id": "act_38844668a82b",
+      "action_id": "act_b513bbbd3809",
       "tool": "generate_video",
       "connector": "Video API (HTTP)",
       "side_effect": "paid",
@@ -44,17 +48,17 @@
         "Final-tier actions need Gate 3 (pilot proof) and Gate 4 (budget approval)."
       ]
     },
-    "hash": "4b6d478089e2f05a8a5dd5f66849e5e2ec8e25d169b61d0a8ee337e72271683a",
-    "event": "action.proposed",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:51Z",
-    "prev_hash": "e7ab23da58bb677807546d96074cef6d27401d37000548b7c5a67d95071a99c8"
+    "hash": "c2ed6b7d758e41bbd92a12e666a34e4bb8f09e5356e12153454c2577c9f5d4b9"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:48Z",
+    "event": "action.proposed",
+    "prev_hash": "cf9ee4fbb7071c563b0f3e15eefd56f19a753a8ccfc880bd5bc5f60cea4fe723",
     "actor": "pm_agent",
     "seq": 26,
     "data": {
-      "action_id": "act_72c65373c9bb",
+      "action_id": "act_24314b68231b",
       "tool": "simulate_paid_job",
       "connector": "dry-run",
       "side_effect": "paid",
@@ -62,13 +66,13 @@
       "status": "pending_approval",
       "blocked": []
     },
-    "hash": "e7ab23da58bb677807546d96074cef6d27401d37000548b7c5a67d95071a99c8",
-    "event": "action.proposed",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:50Z",
-    "prev_hash": "296ef52f06bd078c30b4bfe7f04ff5b99879aef4fa5499de831b238e05c0c0cb"
+    "hash": "6951bbce8c95c902f27f0a979f80eb2ea2a139ade412290c3cf5020ab35356d4"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:48Z",
+    "event": "asset.transitioned",
+    "prev_hash": "b3c13c75bc0205c3a2c05dd25f4ca390bb7335339ca894a570cc1493119120ae",
     "actor": "director",
     "seq": 25,
     "data": {
@@ -78,13 +82,13 @@
       "note": "",
       "user": "owner"
     },
-    "hash": "296ef52f06bd078c30b4bfe7f04ff5b99879aef4fa5499de831b238e05c0c0cb",
-    "event": "asset.transitioned",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:50Z",
-    "prev_hash": "f4b8fe380316494467a9bde4c369684b3cf04d448934aa1f0de2899eea1fd173"
+    "hash": "cf9ee4fbb7071c563b0f3e15eefd56f19a753a8ccfc880bd5bc5f60cea4fe723"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:48Z",
+    "event": "asset.created",
+    "prev_hash": "d154b277245ed1300c3e64f622d5423dda9cba702d2ae78c44ef1883ad1a14fd",
     "actor": "director",
     "seq": 24,
     "data": {
@@ -92,13 +96,13 @@
       "status": "planned",
       "user": "owner"
     },
-    "hash": "f4b8fe380316494467a9bde4c369684b3cf04d448934aa1f0de2899eea1fd173",
-    "event": "asset.created",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:50Z",
-    "prev_hash": "65c5528e55f34726938851d916bf44ef8a59c69daa7a2b2fee366412969c9048"
+    "hash": "b3c13c75bc0205c3a2c05dd25f4ca390bb7335339ca894a570cc1493119120ae"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:48Z",
+    "event": "asset.created",
+    "prev_hash": "85063a1b03a65d69ef381bbdd8c83ce0cf083f4965e9a47035f01c82f8534c76",
     "actor": "director",
     "seq": 23,
     "data": {
@@ -106,13 +110,13 @@
       "status": "planned",
       "user": "owner"
     },
-    "hash": "65c5528e55f34726938851d916bf44ef8a59c69daa7a2b2fee366412969c9048",
-    "event": "asset.created",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:50Z",
-    "prev_hash": "7963c2f5186e2b80832b0f332687cb235dcb1ff4c0f30506d7ee833409902c29"
+    "hash": "d154b277245ed1300c3e64f622d5423dda9cba702d2ae78c44ef1883ad1a14fd"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:48Z",
+    "event": "asset.created",
+    "prev_hash": "bd15794901905b766632c6b62d427350a258d789895147cdc1639df3ef5cd523",
     "actor": "director",
     "seq": 22,
     "data": {
@@ -120,13 +124,13 @@
       "status": "planned",
       "user": "owner"
     },
-    "hash": "7963c2f5186e2b80832b0f332687cb235dcb1ff4c0f30506d7ee833409902c29",
-    "event": "asset.created",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:50Z",
-    "prev_hash": "cf199b3b67c449be07202063fe293e1c6a7cb98c1a280c1d887e0db4692f9f71"
+    "hash": "85063a1b03a65d69ef381bbdd8c83ce0cf083f4965e9a47035f01c82f8534c76"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:48Z",
+    "event": "connector.tool_classified",
+    "prev_hash": "cd55d5e9a9ac76b5f59feb0896df795bd34d96e270ee57f690808e730e5fcc2d",
     "actor": "director",
     "seq": 21,
     "data": {
@@ -142,13 +146,13 @@
       "invalidated": [],
       "user": "owner"
     },
-    "hash": "cf199b3b67c449be07202063fe293e1c6a7cb98c1a280c1d887e0db4692f9f71",
-    "event": "connector.tool_classified",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:50Z",
-    "prev_hash": "6a3359bb8050ca5eb5cf024d28d3bb73b99866f423c62237a72be32124f954a6"
+    "hash": "bd15794901905b766632c6b62d427350a258d789895147cdc1639df3ef5cd523"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:48Z",
+    "event": "connector.discovered",
+    "prev_hash": "39822cbc79c8261f2f9006d401f8d72de57baac353ee8c79b5d7c18b98329530",
     "actor": "director",
     "seq": 20,
     "data": {
@@ -163,13 +167,13 @@
       "removed": [],
       "user": "owner"
     },
-    "hash": "6a3359bb8050ca5eb5cf024d28d3bb73b99866f423c62237a72be32124f954a6",
-    "event": "connector.discovered",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:50Z",
-    "prev_hash": "e2924a54ef47f208cda94377f059960c39c642864e27ce7f008978719cf64c7f"
+    "hash": "cd55d5e9a9ac76b5f59feb0896df795bd34d96e270ee57f690808e730e5fcc2d"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:47Z",
+    "event": "connector.registered",
+    "prev_hash": "a791d72c1f2d8135a7e840a869135461a4fc48493617d8430bb7ec5f7a771944",
     "actor": "director",
     "seq": 19,
     "data": {
@@ -180,13 +184,13 @@
       "tools": [],
       "user": "owner"
     },
-    "hash": "e2924a54ef47f208cda94377f059960c39c642864e27ce7f008978719cf64c7f",
-    "event": "connector.registered",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "72f48e092d012976e18b9b1edd249b4fd6f4cb2c624e7acfda182d0645984de3"
+    "hash": "39822cbc79c8261f2f9006d401f8d72de57baac353ee8c79b5d7c18b98329530"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:47Z",
+    "event": "connector.registered",
+    "prev_hash": "fcb99e45f461490e13600dbed435309f854c91b38b2f4c908aede25a27bb5bb8",
     "actor": "director",
     "seq": 18,
     "data": {
@@ -197,13 +201,13 @@
       "tools": [],
       "user": "owner"
     },
-    "hash": "72f48e092d012976e18b9b1edd249b4fd6f4cb2c624e7acfda182d0645984de3",
-    "event": "connector.registered",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "d7e6e845ba5635746946477c984152a70ce1c269d2e7ba2079569fd9c38b9d5f"
+    "hash": "a791d72c1f2d8135a7e840a869135461a4fc48493617d8430bb7ec5f7a771944"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:47Z",
+    "event": "connector.registered",
+    "prev_hash": "475964fe730d7432cc69fffb0310b38cc8d03346ec1e2ed8f4cb84dc49af2e47",
     "actor": "director",
     "seq": 17,
     "data": {
@@ -217,13 +221,13 @@
       ],
       "user": "owner"
     },
-    "hash": "d7e6e845ba5635746946477c984152a70ce1c269d2e7ba2079569fd9c38b9d5f",
-    "event": "connector.registered",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "95aae17e7708df6b31e951b2132eae4df434e1f509a2cdab2e6916415bd961db"
+    "hash": "fcb99e45f461490e13600dbed435309f854c91b38b2f4c908aede25a27bb5bb8"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:47Z",
+    "event": "gate.passed",
+    "prev_hash": "97edb6a4f2c6f921cf3c40ca4df75522903c8b28ca404345b6f5e6db70ecfe8b",
     "actor": "director",
     "seq": 16,
     "data": {
@@ -231,13 +235,13 @@
       "note": "scope agreed",
       "user": "owner"
     },
-    "hash": "95aae17e7708df6b31e951b2132eae4df434e1f509a2cdab2e6916415bd961db",
-    "event": "gate.passed",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "b3586ba28501795d178773e74e86d50ab76c30ad78160764543d3daef09bdc5d"
+    "hash": "475964fe730d7432cc69fffb0310b38cc8d03346ec1e2ed8f4cb84dc49af2e47"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:47Z",
+    "event": "gate.checklist",
+    "prev_hash": "d4c77f46e3a04eb6cefdfd4ad2814bf0f9c5e1931d708e92bc76c992acaa1ee0",
     "actor": "director",
     "seq": 15,
     "data": {
@@ -246,27 +250,27 @@
       "checked": true,
       "user": "owner"
     },
-    "hash": "b3586ba28501795d178773e74e86d50ab76c30ad78160764543d3daef09bdc5d",
-    "event": "gate.checklist",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "d76e6b31b48d4d3ed31ac7faf5cde5ecfa25f8cf265312a18b6578ba4efaf6ae"
+    "hash": "97edb6a4f2c6f921cf3c40ca4df75522903c8b28ca404345b6f5e6db70ecfe8b"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:47Z",
+    "event": "plan.locked",
+    "prev_hash": "82a4aa205d63b6205efb7d94c929547c241930fed5993d7d2dde8702d552d34b",
     "actor": "director",
     "seq": 14,
     "data": {
-      "plan_id": "plan_6a78d1a5fa76",
+      "plan_id": "plan_67d2419979c3",
       "version": 1,
       "user": "owner"
     },
-    "hash": "d76e6b31b48d4d3ed31ac7faf5cde5ecfa25f8cf265312a18b6578ba4efaf6ae",
-    "event": "plan.locked",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "9c8ae65125511eaff1a6dff67d65e45b39fa5fe1d52ca018556d6b8f3abad883"
+    "hash": "d4c77f46e3a04eb6cefdfd4ad2814bf0f9c5e1931d708e92bc76c992acaa1ee0"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:47Z",
+    "event": "state.updated",
+    "prev_hash": "2160f8f4d53f34faf19eba87b16c783efcf3768fae4011ae07cdaad3eb33d50e",
     "actor": "director",
     "seq": 13,
     "data": {
@@ -276,13 +280,13 @@
       "complete": true,
       "user": "owner"
     },
-    "hash": "9c8ae65125511eaff1a6dff67d65e45b39fa5fe1d52ca018556d6b8f3abad883",
-    "event": "state.updated",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "2c9029ff63f928520d2b4a01fad9794d5877957c136f72eaca9f27e7d40c23f6"
+    "hash": "82a4aa205d63b6205efb7d94c929547c241930fed5993d7d2dde8702d552d34b"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:47Z",
+    "event": "project.settings_changed",
+    "prev_hash": "1a376cdbfec11d2f924e93394d91d1f3b79503e6df40b373cba2e2d36dff0361",
     "actor": "director",
     "seq": 12,
     "data": {
@@ -291,72 +295,72 @@
       },
       "user": "owner"
     },
-    "hash": "2c9029ff63f928520d2b4a01fad9794d5877957c136f72eaca9f27e7d40c23f6",
-    "event": "project.settings_changed",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "f9d5965de37b37dedb1ddc60a8e90b69e752439e5a1c6a079f68e0ca3a1d2dfa"
+    "hash": "2160f8f4d53f34faf19eba87b16c783efcf3768fae4011ae07cdaad3eb33d50e"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:47Z",
+    "event": "finding.resolved",
+    "prev_hash": "690f63135c07507b4d3285cd3a7b86a5746072341988fa707f9268256759593f",
     "actor": "director",
     "seq": 11,
     "data": {
-      "finding_id": "fnd_bf31c8a682f0",
+      "finding_id": "fnd_b867442aae78",
       "kind": "missing_input",
       "resolution": "Director: brief value wins",
       "user": "owner"
     },
-    "hash": "f9d5965de37b37dedb1ddc60a8e90b69e752439e5a1c6a079f68e0ca3a1d2dfa",
-    "event": "finding.resolved",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "c5be82268de4c3d2fc4462aa8d0a6d49a5d1e9b47a4744b677f27bdb8f9d9234"
+    "hash": "1a376cdbfec11d2f924e93394d91d1f3b79503e6df40b373cba2e2d36dff0361"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:47Z",
+    "event": "finding.resolved",
+    "prev_hash": "0169d8cc965b8b7e08a1ff7ed72162383d6856ced2e2ed2ff9d200a51a5a775c",
     "actor": "director",
     "seq": 10,
     "data": {
-      "finding_id": "fnd_9a6cebe262dc",
+      "finding_id": "fnd_d2857de4918c",
       "kind": "missing_input",
       "resolution": "Director: brief value wins",
       "user": "owner"
     },
-    "hash": "c5be82268de4c3d2fc4462aa8d0a6d49a5d1e9b47a4744b677f27bdb8f9d9234",
-    "event": "finding.resolved",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "c8654a25c2db03d49f8bca2bceb45588eb975f75abdd8aa415fd6d79ea727834"
+    "hash": "690f63135c07507b4d3285cd3a7b86a5746072341988fa707f9268256759593f"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:47Z",
+    "event": "finding.resolved",
+    "prev_hash": "d2a0e4da656ef15c570aba68014300565513e2c1037bc139cee736190a7e2428",
     "actor": "director",
     "seq": 9,
     "data": {
-      "finding_id": "fnd_9bd6126ad0f6",
+      "finding_id": "fnd_33a8307522bf",
       "kind": "contradiction",
       "resolution": "Director: brief value wins",
       "user": "owner"
     },
-    "hash": "c8654a25c2db03d49f8bca2bceb45588eb975f75abdd8aa415fd6d79ea727834",
-    "event": "finding.resolved",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "5036be3c4d048d45084dd9c2c545029c8bbecd9a68d5e7919d99401ca014ae37"
+    "hash": "0169d8cc965b8b7e08a1ff7ed72162383d6856ced2e2ed2ff9d200a51a5a775c"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:47Z",
+    "event": "plan.drafted",
+    "prev_hash": "1f262e4676b26c74b481a522fbc7ba4e5d23eeda972f2d084daa91cc1525bad4",
     "actor": "pm_agent",
     "seq": 8,
     "data": {
-      "plan_id": "plan_6a78d1a5fa76",
+      "plan_id": "plan_67d2419979c3",
       "version": 1,
       "steps": 32
     },
-    "hash": "5036be3c4d048d45084dd9c2c545029c8bbecd9a68d5e7919d99401ca014ae37",
-    "event": "plan.drafted",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "26c5d221522c377d465de202bf28b226ef666d4403c6354ac1ccac3c009fe72f"
+    "hash": "d2a0e4da656ef15c570aba68014300565513e2c1037bc139cee736190a7e2428"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:47Z",
+    "event": "kickoff.reconciled",
+    "prev_hash": "86b3cb048b1969f0e590e4153b1ae4a50d05dc594fd0fdd3542256c313f4d75b",
     "actor": "pm_agent",
     "seq": 7,
     "data": {
@@ -370,61 +374,61 @@
       },
       "mode": null
     },
-    "hash": "26c5d221522c377d465de202bf28b226ef666d4403c6354ac1ccac3c009fe72f",
-    "event": "kickoff.reconciled",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "a4f1fcc7d97ee2aeabf2686f9999b4d9e1b0ce76ee0fe4e33be849df69084d1d"
+    "hash": "1f262e4676b26c74b481a522fbc7ba4e5d23eeda972f2d084daa91cc1525bad4"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:47Z",
+    "event": "document.ingested",
+    "prev_hash": "7dd44e69b686485b357d97c008906c99afd428e3417e7bfc6c34e8679d3e5f79",
     "actor": "director",
     "seq": 6,
     "data": {
-      "document_id": "doc_fd00c838e15a",
+      "document_id": "doc_2ff1683341b3",
       "filename": "tool_stack.md",
       "role": "Tool Stack",
       "status": "indexed",
       "user": "owner"
     },
-    "hash": "a4f1fcc7d97ee2aeabf2686f9999b4d9e1b0ce76ee0fe4e33be849df69084d1d",
-    "event": "document.ingested",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "cdf27ee8182195cb9ff1919a6d46f63e38eb22d4c98b2876bb964dc9773983c6"
+    "hash": "86b3cb048b1969f0e590e4153b1ae4a50d05dc594fd0fdd3542256c313f4d75b"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:46Z",
+    "event": "document.ingested",
+    "prev_hash": "a274f3429f9709032234b9cb89e22e0cbe28551488629c71a415c6c56723509e",
     "actor": "director",
     "seq": 5,
     "data": {
-      "document_id": "doc_b84397d89af5",
+      "document_id": "doc_625537b611bd",
       "filename": "technical_spec.md",
       "role": "Technical Specification",
       "status": "indexed",
       "user": "owner"
     },
-    "hash": "cdf27ee8182195cb9ff1919a6d46f63e38eb22d4c98b2876bb964dc9773983c6",
-    "event": "document.ingested",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "cb1efbf6cbfb5a5f1089188ff59a24a7dd58872d604783f6b0b00ce23491ea85"
+    "hash": "7dd44e69b686485b357d97c008906c99afd428e3417e7bfc6c34e8679d3e5f79"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:46Z",
+    "event": "document.ingested",
+    "prev_hash": "4ad7f263cee4de3bbe9b5d6e9ba10927f3342920d04e9e1908f3ee1ea8ab701c",
     "actor": "director",
     "seq": 4,
     "data": {
-      "document_id": "doc_f6cf281b9a27",
+      "document_id": "doc_37a43bb2b9c6",
       "filename": "creative_brief.md",
       "role": "Creative Brief",
       "status": "indexed",
       "user": "owner"
     },
-    "hash": "cb1efbf6cbfb5a5f1089188ff59a24a7dd58872d604783f6b0b00ce23491ea85",
-    "event": "document.ingested",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "920cab86801459c0801437d0d9b887ff22c4024e5de616d7ac98125dd4622dfa"
+    "hash": "a274f3429f9709032234b9cb89e22e0cbe28551488629c71a415c6c56723509e"
   },
   {
+    "project_id": "aurora-launch",
+    "at": "2026-12-14T01:40:46Z",
+    "event": "project.created",
+    "prev_hash": "0c5b9db33e4652e3683bc396ef5d0cb53d451ce8a7cab3b9a4015122648f5826",
     "actor": "director",
     "seq": 3,
     "data": {
@@ -434,10 +438,6 @@
       ],
       "user": "owner"
     },
-    "hash": "920cab86801459c0801437d0d9b887ff22c4024e5de616d7ac98125dd4622dfa",
-    "event": "project.created",
-    "project_id": "aurora-launch",
-    "at": "2026-12-13T22:34:49Z",
-    "prev_hash": "26cc84c1664dc13224aad2e45d4719b98e390e0adf5b4d2ed159830824e2b80d"
+    "hash": "4ad7f263cee4de3bbe9b5d6e9ba10927f3342920d04e9e1908f3ee1ea8ab701c"
   }
 ]

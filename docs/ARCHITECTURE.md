@@ -154,3 +154,19 @@ published to the SSE bus (`GET /api/projects/{id}/events`).
 - `deploy/backup.sh` / `deploy/restore.sh`: `pg_dump` custom format + a tarball of `/data`, checksummed. Restore
   refuses damaged backups and non-empty targets (unless `--force`) and ends by verifying the audit hash chain.
 - Operations runbook: `docs/DEPLOY.md`.
+
+
+## Brain excerpts, kill switch, asset files (phase D)
+
+- **Excerpts:** a turn with the brain on retrieves the most relevant chunks for the message (any term matches,
+  best first), capped by `PM_RETRIEVAL_K` / `PM_RETRIEVAL_MAX_CHARS` and clamped to 12 / 20000. They go to the model
+  inside `<data><excerpts>` as untrusted quotations, and the turn stores exactly what was sent (`brain_context`),
+  which the UI shows under "Why".
+- **Outbound kill switch (`app/outbound.py`):** only three modules may import network libraries (LLM client, HTTP
+  adapter, MCP adapter), and every network method in them calls `require_outbound()` first. The guard, brain,
+  discovery and jobs check earlier for clear messages. Blocking writes memory first, then the database; re-allowing
+  is audited; `PM_ALLOW_OUTBOUND=false` locks it.
+- **Asset files:** `PUT /api/projects/{id}/assets/{key}/files?filename=` takes the raw body (not multipart) and
+  streams it to a `.part` file (sha256 and size counted as it arrives), then renames it to `v<n>_<safe name>`.
+  Keys and names are allowlisted, and the final path is checked to stay inside the asset folder. Downloads are
+  always attachments. Uploads skip SQLite's global request lock and take it only to record the file.

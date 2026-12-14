@@ -21,15 +21,39 @@ export function BrainReply({ reply }: { reply: string }) {
   );
 }
 
-/** Collapsible "Why" under section 2 (the brain's reasoning). Closed by default. */
-export function WhyToggle({ reasoning }: { reasoning: string }) {
+export interface BrainContext {
+  terms: string[]; chars: number; cap: number; k: number;
+  excerpts: Array<{ document_id: string; filename: string; chunk_id: number; chars: number; text: string }>;
+}
+
+/** Collapsible "Why" under section 2: the brain's reasoning, and exactly which document excerpts it was shown. */
+export function WhyToggle({ reasoning, context }: { reasoning: string; context?: BrainContext | null }) {
   const [open, setOpen] = useState(false);
+  const n = context?.excerpts.length ?? 0;
   return (
     <div style={{ marginTop: 10 }}>
       <button className="btn sm" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? <ChevronDown size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />} Why
+        {context && <span className="faint" style={{ fontSize: 11.5 }}>· {n} excerpt{n === 1 ? "" : "s"}</span>}
       </button>
-      {open && <p className="why-text">{reasoning}</p>}
+      {open && <div className="stack tight" style={{ marginTop: 8 }}>
+        {reasoning && <p className="why-text" style={{ marginTop: 0 }}>{reasoning}</p>}
+        {context && (
+          <div className="seen" aria-label="What Claude saw">
+            <div className="row between"><span className="label">What Claude saw</span>
+              <span className="faint mono" style={{ fontSize: 11.5 }}>{context.chars.toLocaleString()} / {context.cap.toLocaleString()} characters · up to {context.k} excerpts</span></div>
+            {n === 0
+              ? <p className="faint" style={{ fontSize: 12.5 }}>No document excerpt matched this message, so Claude saw only the project's state.</p>
+              : context.excerpts.map((e) => (
+                <figure key={e.chunk_id} className="excerpt">
+                  <figcaption><FileText size={13} aria-hidden /> <span className="mono">{e.filename || e.document_id}</span>
+                    <span className="faint"> · {e.chars.toLocaleString()} chars</span></figcaption>
+                  <blockquote>{e.text}</blockquote>
+                </figure>
+              ))}
+          </div>
+        )}
+      </div>}
     </div>
   );
 }

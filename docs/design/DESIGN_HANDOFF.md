@@ -354,3 +354,12 @@ These are additions to the Connectors and Approvals screens. The API in `openapi
 - Approval rows carry `decided_by` (username), `decided_by_user_id`, `client_ip`; director audit events carry `data.user`.
 - Global approvals: `GET /api/approvals[?status=&project_id=]`, `GET|POST /api/approvals/{id}[/approve|/reject|/execute]`.
 - Fixtures: `auth_status`, `auth_me`, `approvals_global_pending`. Mock sign-in: `owner` / `fixture-only password`.
+
+## 9f. Addendum: phase D
+
+- Turn: `brain_context: {terms, excerpts: [{document_id, filename, chunk_id, chars, text}], chars, cap, k}` when the
+  brain replied. Shown inside "Why" as "What Claude saw".
+- `GET /api/system/outbound` → `{blocked, locked_by_env, changed_at, changed_by}`; `PUT` with `{blocked}`. Events
+  `outbound.blocked` / `outbound.allowed` reach every project's stream. Top-bar toggle and a red banner.
+- Asset files: `GET /api/projects/{id}/assets/{key}/files` → `{files, max_upload_mb}`; `PUT …/files?filename=` with the
+  raw file as the body; `GET …/files/{file_id}` downloads (attachment).

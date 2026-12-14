@@ -1,11 +1,13 @@
 """Brain service: opt-in (typed YES), metered against an LLM budget, audited, advisory only."""
 from __future__ import annotations
 
+import os
 import uuid
 from typing import Any, Callable
 
 from sqlmodel import Session, func, select
 
+from .. import outbound
 from ..agents import brain as tasks
 from ..agents.llm import DEFAULT_MODEL, PRICES, LLMClient, LLMRefusal, estimate_cost
 from ..db.tables import BudgetEntry, Document, Finding, Project
@@ -68,6 +70,8 @@ def _call(s: Session, project: Project, factory: LLMFactory, purpose: str, kind:
     st = status(s, project)
     if not st["enabled"]:
         raise Conflict("The brain is off for this project.")
+    if outbound.is_blocked():
+        raise Conflict("Outbound calls are switched off server-wide; the brain made no call.")
     est = estimate_cost(st["model"], len(system) + len(user), max_tokens)
     if est > st["llm_remaining"]:
         raise Conflict(f"This call could cost up to ${est:.4f}; only ${st['llm_remaining']:.4f} of the LLM budget "
@@ -143,7 +147,22 @@ def kickoff_pass(s: Session, project: Project, factory: LLMFactory) -> dict[str,
             "model": usage.model}
 
 
+# Excerpts per turn: configurable, but clamped so a setting can never quietly multiply the spend.
+RETRIEVAL_K_MAX, RETRIEVAL_CHARS_MAX = 12, 20_000
+
+
+def retrieval_limits() -> tuple[int, int]:
+    k = int(os.environ.get("PM_RETRIEVAL_K", "6") or 0)
+    chars = int(os.environ.get("PM_RETRIEVAL_MAX_CHARS", "6000") or 0)
+    return max(0, min(k, RETRIEVAL_K_MAX)), max(0, min(chars, RETRIEVAL_CHARS_MAX))
+
+
 def turn_prose(s: Session, project: Project, factory: LLMFactory, turn: dict[str, Any], message: str) -> dict[str, Any]:
-    out, usage = _call(s, project, factory, "turn", "json", tasks.TURN_SYSTEM, tasks.turn_prompt(turn, message),
+    from .ingestion import retrieve
+    k, cap = retrieval_limits()
+    ctx = retrieve(s, project.id, f"{message} {turn['action'].get('title', '')}", k, cap)
+    out, usage = _call(s, project, factory, "turn", "json", tasks.TURN_SYSTEM,
+                       tasks.turn_prompt(turn, message, ctx["excerpts"]),
                        schema=tasks.TurnProse, effort="medium", max_tokens=4000)
-    return {"reply": out.reply[:3000], "reasoning": out.reasoning[:2000], "cost_usd": usage.cost_usd}
+    return {"reply": out.reply[:3000], "reasoning": out.reasoning[:2000], "cost_usd": usage.cost_usd,
+            "context": ctx}

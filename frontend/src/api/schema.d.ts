@@ -167,6 +167,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/system/outbound": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Outbound Status
+         * @description Whether outbound calls (LLM and connector) are currently blocked for the whole server.
+         */
+        get: operations["outbound_status_api_system_outbound_get"];
+        /**
+         * Outbound Set
+         * @description Block: immediate, no confirmation. Allow again: recorded in the audit chain (who and when).
+         */
+        put: operations["outbound_set_api_system_outbound_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects": {
         parameters: {
             query?: never;
@@ -1080,6 +1104,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/assets/{key}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Files */
+        get: operations["list_files_api_projects__project_id__assets__key__files_get"];
+        /**
+         * Upload
+         * @description Stream the raw request body into a new version of this asset's file. Not multipart: the bytes go
+         *     straight to disk, so memory stays flat for large audio/video. The size limit is PM_MAX_UPLOAD_MB.
+         */
+        put: operations["upload_api_projects__project_id__assets__key__files_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/assets/{key}/files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download
+         * @description Always served as a download (attachment), never rendered in the browser.
+         */
+        get: operations["download_api_projects__project_id__assets__key__files__file_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/jobs": {
         parameters: {
             query?: never;
@@ -1357,6 +1423,38 @@ export interface components {
              */
             note: string;
         };
+        /** AssetFileList */
+        AssetFileList: {
+            /** Files */
+            files: components["schemas"]["AssetFileOut"][];
+            /** Max Upload Mb */
+            max_upload_mb: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** AssetFileOut */
+        AssetFileOut: {
+            /** Id */
+            id: string;
+            /** Version */
+            version: number;
+            /** Filename */
+            filename: string;
+            /** Original Name */
+            original_name: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Sha256 */
+            sha256: string;
+            /** Mime */
+            mime: string;
+            /** Uploaded By */
+            uploaded_by: string;
+            /** Created At */
+            created_at: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** AssetIn */
         AssetIn: {
             /** Key */
@@ -1419,6 +1517,39 @@ export interface components {
         Body_upload_documents_api_projects__project_id__documents_post: {
             /** Files */
             files: string[];
+        };
+        /**
+         * BrainContext
+         * @description Exactly what the brain was shown for this turn (retrieved document excerpts), and the caps applied.
+         */
+        BrainContext: {
+            /** Terms */
+            terms: string[];
+            /** Excerpts */
+            excerpts: components["schemas"]["BrainExcerpt"][];
+            /** Chars */
+            chars: number;
+            /** Cap */
+            cap: number;
+            /** K */
+            k: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** BrainExcerpt */
+        BrainExcerpt: {
+            /** Document Id */
+            document_id: string;
+            /** Filename */
+            filename: string;
+            /** Chunk Id */
+            chunk_id: number;
+            /** Chars */
+            chars: number;
+            /** Text */
+            text: string;
+        } & {
+            [key: string]: unknown;
         };
         /** BrainIn */
         BrainIn: {
@@ -1883,6 +2014,30 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** OutboundIn */
+        OutboundIn: {
+            /** Blocked */
+            blocked: boolean;
+        };
+        /** OutboundStatus */
+        OutboundStatus: {
+            /** Blocked */
+            blocked: boolean;
+            /** Locked By Env */
+            locked_by_env: boolean;
+            /**
+             * Changed At
+             * @default
+             */
+            changed_at: string;
+            /**
+             * Changed By
+             * @default
+             */
+            changed_by: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** Overview */
         Overview: {
             /** Project */
@@ -2216,6 +2371,7 @@ export interface components {
             reply?: string | null;
             /** Brain Error */
             brain_error?: string | null;
+            brain_context?: components["schemas"]["BrainContext"] | null;
         } & {
             [key: string]: unknown;
         };
@@ -2646,6 +2802,59 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    outbound_status_api_system_outbound_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutboundStatus"];
+                };
+            };
+        };
+    };
+    outbound_set_api_system_outbound_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutboundIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutboundStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -4643,6 +4852,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActionCard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_files_api_projects__project_id__assets__key__files_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetFileList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_api_projects__project_id__assets__key__files_put: {
+        parameters: {
+            query: {
+                /** @description The original file name. */
+                filename: string;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetFileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_api_projects__project_id__assets__key__files__file_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

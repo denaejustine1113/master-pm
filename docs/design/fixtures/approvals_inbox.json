@@ -13,16 +13,16 @@
   "cards": [
     {
       "action": {
-        "id": "act_72c65373c9bb",
+        "id": "act_24314b68231b",
         "project_id": "aurora-launch",
-        "connector_id": "con_2390edee033b",
+        "connector_id": "con_d5a174280e4a",
         "connector_name": "dry-run",
         "tool": "simulate_paid_job",
         "params": {
           "units": 60,
           "prompt": "Pilot shot SH01, draft tier"
         },
-        "digest": "a58eab818fb23973ae00b32d2d7a6c8e4e24cfcd66a9e7f6aad08ef938775e9e",
+        "digest": "d5152e8278de9cdc7d1d01a7e109a09be5ecaa0843eb127f146fc38bbcea4ef8",
         "side_effect": "paid",
         "estimated_cost": 6.0,
         "cost_basis": "60.0 x 0.1 per units (manifest)",
@@ -70,8 +70,8 @@
         ],
         "result": {},
         "revised_from": null,
-        "created_at": "2026-12-13T22:34:50Z",
-        "updated_at": "2026-12-13T22:34:50Z",
+        "created_at": "2026-12-14T01:40:48Z",
+        "updated_at": "2026-12-14T01:40:48Z",
         "executed_at": null
       },
       "connector": {

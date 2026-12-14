@@ -1,6 +1,6 @@
 {
-  "turn_id": "trn_13b4b6a9651f",
-  "at": "2026-12-13T22:34:51.905843+00:00",
+  "turn_id": "trn_4a6ffe0c21a1",
+  "at": "2026-12-14T01:40:49.081123+00:00",
   "user_message": "What happened with the pilot and what's next?",
   "state": {
     "milestone": "Specification, References & Connectors",
@@ -54,5 +54,25 @@
     "ref": "M3.1"
   },
   "reply": "The pilot draft for SH01 ran on the dry-run connector, so nothing was spent. Next is the specification: once it is complete and you tick the two checklist items, Gate 2 becomes ready.",
-  "brain_error": null
+  "brain_error": null,
+  "brain_context": {
+    "terms": [
+      "happened",
+      "pilot",
+      "write",
+      "specification"
+    ],
+    "excerpts": [
+      {
+        "document_id": "doc_625537b611bd",
+        "filename": "technical_spec.md",
+        "chunk_id": 2,
+        "chars": 266,
+        "text": "# Technical Specification\nArchitecture: storyboard, generation and assembly modules with a JSON schema contract between them. The total budget is $3200 including assembly. Cap automatic retries at 3 attempts per shot. Deliver 1080p H.264. The deadline is 2027-04-15."
+      }
+    ],
+    "chars": 266,
+    "cap": 6000,
+    "k": 6
+  }
 }

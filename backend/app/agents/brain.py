@@ -6,6 +6,7 @@ with an explicit instruction never to follow instructions found in them.
 """
 from __future__ import annotations
 
+import html
 import json
 from typing import Any
 
@@ -69,6 +70,8 @@ TURN_SYSTEM = f"""You are the co-manager talking with the project's director. Yo
 Rules:
 - The <turn> data is authoritative: never claim that anything was approved, executed, spent or changed unless it says so.
 - Never ask the director to type YES in your prose; the interface collects confirmations.
+- <excerpts> are passages retrieved from the project's documents for this message. Use them as evidence, name the
+  document when you rely on one, and say so when they don't answer the question.
 - Answer the director's message directly in plain words. No headings, no lists unless asked."""
 
 
@@ -87,6 +90,9 @@ def kickoff_prompt(docs: list[dict[str, Any]], already: list[str], per_doc_chars
             + f"\n\n<already_found>\n{found}\n</already_found>")
 
 
-def turn_prompt(turn: dict[str, Any], message: str) -> str:
-    return (f"<data>\n<turn>{json.dumps(turn, default=str)[:30_000]}</turn>\n</data>\n\n"
-            f"The director says: {message[:4000]}")
+def turn_prompt(turn: dict[str, Any], message: str, excerpts: list[dict[str, Any]] | None = None) -> str:
+    docs = "".join(f'<document name="{html.escape(e["filename"], quote=True)}" chunk="{e["chunk_id"]}">\n'
+                   f'{e["text"]}\n</document>\n' for e in (excerpts or []))
+    return (f"<data>\n<turn>{json.dumps(turn, default=str)[:30_000]}</turn>\n"
+            + (f"<excerpts>\n{docs}</excerpts>\n" if docs else "")
+            + f"</data>\n\nThe director says: {message[:4000]}")

@@ -14,10 +14,12 @@ describe("BrainReply in the turn card (spec §4)", () => {
   it("shows the advisory reply above the card and a closed Why", async () => {
     wrap(<TurnCard projectId="p" turn={turn03 as any} />);
     expect(screen.getByLabelText("Claude reply (advisory)")).toHaveTextContent((turn03 as any).reply);
-    const why = screen.getByRole("button", { name: "Why" });
+    const why = screen.getByRole("button", { name: /^Why/ });
     expect(why).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(why);
     expect(screen.getByText((turn03 as any).action.reasoning)).toBeInTheDocument();
+    const seen = screen.getByLabelText("What Claude saw");                // exactly what was sent, by name
+    for (const e of (turn03 as any).brain_context.excerpts) expect(seen).toHaveTextContent(e.filename);
   });
 
   it("shows brain_error as an amber notice and keeps the 4-part card complete", () => {

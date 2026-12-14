@@ -31,6 +31,10 @@ def create(s: Session, project: Project, spec: PackSpec, key: str, kind: str = "
            attributes: dict[str, Any] | None = None, actor: str = "director") -> Asset:
     if not key.strip():
         raise Invalid("Assets need a key.")
+    from .asset_files import KEY_RX
+    if not KEY_RX.match(key) or ".." in key:
+        raise Invalid(f"Asset key {key!r}: use letters, digits, dot, dash or underscore (up to 64), starting with "
+                      "a letter or digit. It names the asset's folder.")
     if s.exec(select(Asset).where(Asset.project_id == project.id, Asset.key == key)).first():
         raise Conflict(f"Asset {key} already exists.")
     lc = _lifecycle(spec, lifecycle)

@@ -14,7 +14,7 @@ export const EVENT_NAMES = [
   "document.ingested", "document.role_changed", "finding.resolved", "finding.dismissed", "finding.open",
   "gate.checklist", "gate.passed", "gate.reopened", "job.cancel", "job.failed", "job.full_started", "job.interrupted",
   "job.item", "job.phase_done", "job.proposed", "job.resumed", "job.slice_started", "kickoff.reconciled",
-  "llm.call", "llm.failed", "llm.refused", "pack.registered", "plan.amended", "plan.drafted", "plan.edited", "plan.locked",
+  "llm.call", "llm.failed", "llm.refused", "outbound.allowed", "outbound.blocked", "pack.registered", "plan.amended", "plan.drafted", "plan.edited", "plan.locked",
   "project.created", "project.packs_changed", "project.settings_changed", "state.updated",
 ];
 
@@ -40,6 +40,7 @@ export function invalidationFor(event: string, id: string): readonly unknown[][]
   if (event.startsWith("project.") || event.startsWith("pack.")) add(K.project(id), K.overview(id));
   if (event.startsWith("job.")) add(K.jobs(id), K.brain(id));
   if (event.startsWith("brain.") || event.startsWith("llm.")) add(K.brain(id), K.overview(id));
+  if (event.startsWith("outbound.")) keys.push(["system", "outbound"]);
   return keys;
 }
 

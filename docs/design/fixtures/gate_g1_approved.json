@@ -43,12 +43,12 @@
   "locks": [
     "brief"
   ],
-  "passed_at": "2026-12-13T22:34:49+00:00",
+  "passed_at": "2026-12-14T01:40:47+00:00",
   "approved_by": "owner",
   "approval_note": "scope agreed",
   "history": [
     {
-      "at": "2026-12-13T22:34:49+00:00",
+      "at": "2026-12-14T01:40:47+00:00",
       "event": "passed",
       "by": "owner",
       "note": "scope agreed"

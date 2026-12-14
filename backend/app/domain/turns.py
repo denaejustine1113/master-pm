@@ -171,6 +171,7 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
         try:
             prose = brain.turn_prose(s, project, llm_factory, response, message)
             response["reply"], response["action"]["reasoning"] = prose["reply"], prose["reasoning"]
+            response["brain_context"] = prose["context"]          # exactly what the brain was shown
             response["checks"]["cost"] += f" This reply cost ${prose['cost_usd']:.4f} of the LLM budget."
         except DomainError as exc:
             response["brain_error"] = exc.message

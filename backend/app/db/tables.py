@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from sqlalchemy import JSON, Column, Text
+from sqlalchemy import JSON, BigInteger, Column, Text
 from sqlmodel import Field, SQLModel
 
 
@@ -327,3 +327,27 @@ class AuthSession(SQLModel, table=True):
     revoked: bool = False
     ip: str = ""
     user_agent: str = ""
+
+
+class PlatformSetting(SQLModel, table=True):
+    """Server-wide settings (not per project), e.g. the outbound kill switch."""
+    key: str = Field(primary_key=True)
+    value: dict = J(dict)
+    updated_at: datetime = Field(default_factory=utcnow)
+    updated_by: str = ""
+
+
+class AssetFile(SQLModel, table=True):
+    """A file stored for an asset under projects/<project_id>/assets/<asset_key>/v<version>_<name>."""
+    id: str = Field(default_factory=lambda: new_id("afl"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    asset_id: str = Field(index=True, foreign_key="asset.id")
+    version: int
+    filename: str                                # sanitized name as stored (original kept in original_name)
+    original_name: str = ""
+    rel_path: str                                # relative to the project folder
+    size_bytes: int = Field(sa_column=Column(BigInteger, nullable=False))
+    sha256: str
+    mime: str = "application/octet-stream"
+    uploaded_by: str = ""
+    created_at: datetime = Field(default_factory=utcnow)

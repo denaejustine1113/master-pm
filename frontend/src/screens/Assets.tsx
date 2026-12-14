@@ -4,6 +4,7 @@ import { Plus, X } from "lucide-react";
 import { useAsset, useAssets, useLifecycles, useProjectMutations } from "../api/hooks";
 import type { Asset, Lifecycle } from "../api/types";
 import { AppShell } from "../components/Shell";
+import { AssetFiles } from "../components/AssetFiles";
 import { Chip, ErrorCallout, Label, Loading, PageHead, StatusChip } from "../components/ui";
 import { hhmmUtc } from "../lib/format";
 import { PILOT } from "../lib/status";
@@ -47,6 +48,7 @@ function AssetDrawer({ projectId, assetKey, onClose }: { projectId: string; asse
             <div className="row">{allowed(lcs.data?.[a.lifecycle], a.status).map((to) => <button key={to} className="btn" onClick={() => void m.transition.mutateAsync({ key: a.key, to }).then(() => setErr(null), setErr)}>→ {to.replace("_", " ")}</button>)}</div>
           </div>
           <ErrorCallout error={err} />
+          <AssetFiles projectId={projectId} assetKey={a.key} />
           <div className="stack tight"><Label>Attributes</Label><pre className="json">{JSON.stringify(a.attributes, null, 2)}</pre></div>
           <div className="stack tight"><Label>Events</Label>
             {(a.events ?? []).map((e) => <div key={e.id} className="row" style={{ fontSize: 13 }}><span className="mono faint">{hhmmUtc(e.at)}</span><span>{e.from_status ? `${e.from_status} → ${e.to_status}` : `created · ${e.to_status}`}</span><span className="faint">by {e.actor}{e.note ? ` · ${e.note}` : ""}</span></div>)}

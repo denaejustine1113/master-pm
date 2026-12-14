@@ -1,6 +1,7 @@
 """FastAPI application factory for the Agent Project Manager Platform."""
 from __future__ import annotations
 
+import re
 import threading
 
 import anyio
@@ -8,9 +9,10 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import actions, approvals, auth as auth_api, documents, gates, jobs, plan, projects, state, system
+from .api import actions, approvals, asset_files, auth as auth_api, documents, gates, jobs, plan, projects, state, system
 from .config import Settings, load_settings
 from .db.session import WRITE_LOCK, Database
+from . import outbound
 from .domain import auth
 from .domain.errors import DomainError
 from .domain.guard import recover_interrupted
@@ -19,6 +21,7 @@ from .domain.packs import load_builtin_packs
 
 API_VERSION = "0.5.0"
 PUBLIC_PATHS = {"/api/health", "/api/auth/login", "/api/auth/status"}
+UPLOAD_RX = re.compile(r"^/api/projects/[^/]+/assets/[^/]+/files$")
 
 
 def _deny(status: int, error: str, message: str) -> JSONResponse:
@@ -35,6 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     db = Database(settings.db_url)
     db.migrate()
     with db.session() as s:
+        outbound.load(s)                                  # a blocked kill switch stays blocked across restarts
         load_builtin_packs(s, settings.packs_dir)
         recover_interrupted(s)
         recover_jobs(s)
@@ -90,6 +94,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def _single_writer(request: Request, call_next):  # noqa: ANN202
         if request.url.path.endswith("/events"):           # long-lived SSE stream never holds the lock
             return await _guarded(request, call_next, False)
+        if UPLOAD_RX.match(request.url.path) and request.method == "PUT":
+            return await _guarded(request, call_next, True)  # streams for minutes: locks only to record it
         if not db.global_lock:                             # Postgres: row and advisory locks instead
             return await _guarded(request, call_next, True)
         await anyio.to_thread.run_sync(WRITE_LOCK.acquire)
@@ -104,6 +110,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                             content={"error": exc.__class__.__name__, "message": exc.message, "detail": exc.detail})
 
     for r in (auth_api.router, system.router, projects.router, documents.router, plan.router, gates.router, state.router,
-              actions.router, approvals.router, jobs.router):
+              actions.router, approvals.router, asset_files.router, jobs.router):
         app.include_router(r)
     return app

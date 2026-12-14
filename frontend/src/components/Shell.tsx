@@ -6,6 +6,7 @@ import {
 import { useBrain, useInbox, useOverview } from "../api/hooks";
 import { LlmLine } from "./Brain";
 import { SignOut } from "../auth/Auth";
+import { OutboundBanner, OutboundToggle } from "./Outbound";
 import type { Budget, Overview } from "../api/types";
 import { money, num2 } from "../lib/format";
 import { LiveIndicator, LiveProvider } from "../live/LiveProvider";
@@ -79,8 +80,10 @@ export function AppShell({ children, rail }: { children: ReactNode; rail?: React
           {ov.data && <GateRail gates={ov.data.gates} projectId={id} />}
           {ov.data && <BudgetMeter budget={ov.data.budget} awaiting={awaitingCost} llm={brain.data?.enabled ? <LlmLine b={brain.data} /> : undefined} />}
           <ApprovalsBadge count={awaiting} projectId={id} />
+          <OutboundToggle />
           <SignOut />
         </header>
+        <OutboundBanner />
         <div className={`body${rail ? " with-rail" : ""}`}>
           <nav className="nav" aria-label="Project">
             {NAV.map(([path, label, Icon]) => (

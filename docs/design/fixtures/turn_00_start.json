@@ -1,6 +1,6 @@
 {
-  "turn_id": "trn_4a40880703b6",
-  "at": "2026-12-13T22:34:49.634008+00:00",
+  "turn_id": "trn_45213afcd0f0",
+  "at": "2026-12-14T01:40:46.977398+00:00",
   "user_message": "Let's start",
   "state": {
     "milestone": "Scope & Requirements Lock",
@@ -56,5 +56,6 @@
     "ref": ""
   },
   "reply": null,
-  "brain_error": null
+  "brain_error": null,
+  "brain_context": null
 }

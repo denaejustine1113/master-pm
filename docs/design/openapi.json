@@ -314,6 +314,68 @@
         }
       }
     },
+    "/api/system/outbound": {
+      "get": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Outbound Status",
+        "description": "Whether outbound calls (LLM and connector) are currently blocked for the whole server.",
+        "operationId": "outbound_status_api_system_outbound_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboundStatus"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Outbound Set",
+        "description": "Block: immediate, no confirmation. Allow again: recorded in the audit chain (who and when).",
+        "operationId": "outbound_set_api_system_outbound_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutboundIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboundStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects": {
       "get": {
         "tags": [
@@ -3465,6 +3527,189 @@
         }
       }
     },
+    "/api/projects/{project_id}/assets/{key}/files": {
+      "get": {
+        "tags": [
+          "state & assets"
+        ],
+        "summary": "List Files",
+        "operationId": "list_files_api_projects__project_id__assets__key__files_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetFileList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "state & assets"
+        ],
+        "summary": "Upload",
+        "description": "Stream the raw request body into a new version of this asset's file. Not multipart: the bytes go\nstraight to disk, so memory stays flat for large audio/video. The size limit is PM_MAX_UPLOAD_MB.",
+        "operationId": "upload_api_projects__project_id__assets__key__files_put",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "filename",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "description": "The original file name.",
+              "title": "Filename"
+            },
+            "description": "The original file name."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetFileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/assets/{key}/files/{file_id}": {
+      "get": {
+        "tags": [
+          "state & assets"
+        ],
+        "summary": "Download",
+        "description": "Always served as a download (attachment), never rendered in the browser.",
+        "operationId": "download_api_projects__project_id__assets__key__files__file_id__get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{project_id}/jobs": {
       "get": {
         "tags": [
@@ -4261,6 +4506,82 @@
         ],
         "title": "Approve"
       },
+      "AssetFileList": {
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/AssetFileOut"
+            },
+            "type": "array",
+            "title": "Files"
+          },
+          "max_upload_mb": {
+            "type": "integer",
+            "title": "Max Upload Mb"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "files",
+          "max_upload_mb"
+        ],
+        "title": "AssetFileList"
+      },
+      "AssetFileOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "original_name": {
+            "type": "string",
+            "title": "Original Name"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "mime": {
+            "type": "string",
+            "title": "Mime"
+          },
+          "uploaded_by": {
+            "type": "string",
+            "title": "Uploaded By"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "filename",
+          "original_name",
+          "size_bytes",
+          "sha256",
+          "mime",
+          "uploaded_by",
+          "created_at"
+        ],
+        "title": "AssetFileOut"
+      },
       "AssetIn": {
         "properties": {
           "key": {
@@ -4380,6 +4701,81 @@
           "files"
         ],
         "title": "Body_upload_documents_api_projects__project_id__documents_post"
+      },
+      "BrainContext": {
+        "properties": {
+          "terms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Terms"
+          },
+          "excerpts": {
+            "items": {
+              "$ref": "#/components/schemas/BrainExcerpt"
+            },
+            "type": "array",
+            "title": "Excerpts"
+          },
+          "chars": {
+            "type": "integer",
+            "title": "Chars"
+          },
+          "cap": {
+            "type": "integer",
+            "title": "Cap"
+          },
+          "k": {
+            "type": "integer",
+            "title": "K"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "terms",
+          "excerpts",
+          "chars",
+          "cap",
+          "k"
+        ],
+        "title": "BrainContext",
+        "description": "Exactly what the brain was shown for this turn (retrieved document excerpts), and the caps applied."
+      },
+      "BrainExcerpt": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "chunk_id": {
+            "type": "integer",
+            "title": "Chunk Id"
+          },
+          "chars": {
+            "type": "integer",
+            "title": "Chars"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "document_id",
+          "filename",
+          "chunk_id",
+          "chars",
+          "text"
+        ],
+        "title": "BrainExcerpt"
       },
       "BrainIn": {
         "properties": {
@@ -5291,6 +5687,48 @@
         ],
         "title": "MilestoneSummary"
       },
+      "OutboundIn": {
+        "properties": {
+          "blocked": {
+            "type": "boolean",
+            "title": "Blocked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "blocked"
+        ],
+        "title": "OutboundIn"
+      },
+      "OutboundStatus": {
+        "properties": {
+          "blocked": {
+            "type": "boolean",
+            "title": "Blocked"
+          },
+          "locked_by_env": {
+            "type": "boolean",
+            "title": "Locked By Env"
+          },
+          "changed_at": {
+            "type": "string",
+            "title": "Changed At",
+            "default": ""
+          },
+          "changed_by": {
+            "type": "string",
+            "title": "Changed By",
+            "default": ""
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "blocked",
+          "locked_by_env"
+        ],
+        "title": "OutboundStatus"
+      },
       "Overview": {
         "properties": {
           "project": {
@@ -6118,6 +6556,16 @@
               }
             ],
             "title": "Brain Error"
+          },
+          "brain_context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrainContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": true,

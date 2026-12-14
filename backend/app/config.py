@@ -18,7 +18,8 @@ class Settings:
     trust_proxy: bool = False           # trust X-Forwarded-For/-Proto only behind the bundled reverse proxy
     cookie_secure: str = "auto"         # auto (Secure when the request came over https) | true | false
     allowed_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
-    database_url: str = ""              # PM_DB_URL (postgresql+psycopg://...); empty = SQLite file under home
+    database_url: str = ""
+    max_upload_mb: int = 200            # PM_MAX_UPLOAD_MB: asset uploads (nginx enforces the same limit)              # PM_DB_URL (postgresql+psycopg://...); empty = SQLite file under home
 
     @property
     def db_url(self) -> str:
@@ -38,7 +39,8 @@ def load_settings(home: str | Path | None = None, db_url: str | None = None) -> 
                     cookie_secure=os.environ.get("PM_COOKIE_SECURE", "auto").lower(),
                     trust_proxy=os.environ.get("PM_TRUST_PROXY", "false").lower() == "true",
                     allowed_origins=tuple(origins) or Settings.allowed_origins,
-                    database_url=db_url if db_url is not None else _db_url_from_env())
+                    database_url=db_url if db_url is not None else _db_url_from_env(),
+                    max_upload_mb=int(os.environ.get("PM_MAX_UPLOAD_MB", "200") or 200))
 
 
 def _db_url_from_env() -> str:

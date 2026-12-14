@@ -158,7 +158,7 @@ export function ApprovalCard({ projectId, card, previous: prevProp, retryCap }: 
             {a.status === "expired" && (
               <>
                 <p className="muted">{card.approval?.decided_at
-                  ? <>Approved {hhmmUtc(card.approval.decided_at)} UTC, not executed before {hhmmUtc(card.approval.expires_at)} UTC. Approvals are single use and time-boxed ({ttlMinutes(card.approval.decided_at, card.approval.expires_at)} min).</>
+                  ? <>Approved {hhmmUtc(card.approval.decided_at)}, not executed before {hhmmUtc(card.approval.expires_at)}. Approvals are single use and time-boxed ({ttlMinutes(card.approval.decided_at, card.approval.expires_at)} min).</>
                   : "The approval window passed before execution. Approvals are single use and time-boxed."}</p>
                 <button className="btn" disabled={m.reviseAction.isPending}
                   onClick={() => void run(m.reviseAction.mutateAsync({ aid: a.id, params: card.params })).catch(() => undefined)}><Pencil size={15} aria-hidden /> Ask for a new YES</button>

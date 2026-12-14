@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 
 from ..agents.brain import UNTRUSTED
+from .. import outbound
 from ..agents.llm import estimate_cost
 from ..db.tables import Asset, BudgetEntry, Document, Job, JobItem, Project, utcnow
 from . import audit, brain as brain_svc, projects as psvc
@@ -180,6 +181,9 @@ def propose(s: Session, project: Project, spec: PackSpec, kind: str, title: str,
 def _launch_checks(s: Session, project: Project, job: Job, confirmation: str, what: str) -> None:
     if confirmation.strip() != CONFIRM:
         raise ConfirmationRequired(f'{what} needs the exact confirmation "YES".')
+    if outbound.is_blocked():
+        raise Conflict("Outbound calls are switched off server-wide, so jobs can't call the model. "
+                       "Allow outbound again first.")
     st = brain_svc.status(s, project)
     if not st["enabled"]:
         raise Conflict("Jobs run on the brain; enable it (with an LLM budget) first.")
@@ -303,6 +307,9 @@ def run(db, home: Path, project_id: str, job_id: str, phase: str, factory) -> No
                     if s.get(Job, job_id).cancel_requested:
                         stop_reason = "cancelled"
                         break
+                if outbound.is_blocked():               # kill switch: stop sending, keep the rest pending
+                    stop_reason = "outbound_blocked"
+                    break
                 item_id, key, label, text = queue[0]
                 est = estimate_cost(model, len(sys_p) + len(text) + 200, ITEM_MAX_TOKENS) * (2 if critic else 1)
                 if reserved + est > headroom:
@@ -350,7 +357,9 @@ def run(db, home: Path, project_id: str, job_id: str, phase: str, factory) -> No
                 if it.phase == phase and it.status == "pending":
                     it.status, it.error = "skipped", "LLM cap reached"
                     s.add(it)
-        if stop_reason:
+        if stop_reason == "outbound_blocked":
+            job.status = "interrupted"                   # resumable with YES once outbound is allowed again
+        elif stop_reason:
             job.status = "cancelled" if stop_reason == "cancelled" else "budget_stopped"
         elif phase == "slice":
             job.status = "slice_review" if any(i.phase == "full" for i in its) else "completed"

@@ -4,12 +4,15 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, Depends
+from pydantic import BaseModel
 from sqlmodel import Session, select
 
+from .. import outbound
 from ..db.tables import Pack
 from ..domain import audit as audit_svc
 from ..domain.effort import EffortAdvice, EffortRequest, advise
 from ..domain.packs import register_pack
+from . import schemas as S
 from .deps import session
 
 router = APIRouter(prefix="/api", tags=["platform"])
@@ -53,3 +56,20 @@ def effort_advise(req: EffortRequest) -> EffortAdvice:
 @router.get("/audit/verify")
 def audit_verify(s: Session = Depends(session)) -> dict[str, Any]:
     return audit_svc.verify(s)
+
+
+# ------------------------------------------------------------------ outbound kill switch (server-wide)
+class OutboundIn(BaseModel):
+    blocked: bool
+
+
+@router.get("/system/outbound", response_model=S.OutboundStatus)
+def outbound_status() -> dict[str, Any]:
+    """Whether outbound calls (LLM and connector) are currently blocked for the whole server."""
+    return outbound.status()
+
+
+@router.put("/system/outbound", response_model=S.OutboundStatus)
+def outbound_set(body: OutboundIn, s: Session = Depends(session)) -> dict[str, Any]:
+    """Block: immediate, no confirmation. Allow again: recorded in the audit chain (who and when)."""
+    return outbound.set_blocked(s, body.blocked)

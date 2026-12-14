@@ -202,3 +202,45 @@ def search(s: Session, project_id: str, q: str, limit: int = 20) -> list[dict[st
 
 def _dialect(s: Session) -> str:
     return s.get_bind().dialect.name
+
+
+
+# ------------------------------------------------------------------ retrieval for the brain
+STOPWORDS = set("""a an and are as at be but by can do does for from has have how i if in into is it its me my no not
+of on or our should so than that the their them then there these they this to was we were what when where which who
+why will with would you your next now about please tell show give get let us also any all just more most""".split())
+
+
+def retrieve(s: Session, project_id: str, query: str, k: int, max_chars: int,
+             per_excerpt: int = 1500) -> dict[str, Any]:
+    """The most relevant chunks for `query` (any term may match, best first), capped at `max_chars` in total.
+    Returns what would be sent, so the caller can show it."""
+    terms = []
+    for w in re.findall(r"[A-Za-z0-9]+", query.lower()):
+        if len(w) >= 3 and w not in STOPWORDS and w not in terms:
+            terms.append(w)
+    terms = terms[:12]
+    out: dict[str, Any] = {"terms": terms, "excerpts": [], "chars": 0, "cap": max_chars, "k": k}
+    if not terms or k <= 0 or max_chars <= 0:
+        return out
+    if _dialect(s) == "postgresql":
+        rows = s.connection().execute(sql(
+            "SELECT id AS chunk_id, document_id, text FROM chunk, to_tsquery('english', :q) AS q "
+            "WHERE project_id = :p AND tsv @@ q ORDER BY ts_rank_cd(tsv, q) DESC, id LIMIT :n"),
+            {"q": " | ".join(terms), "p": project_id, "n": k}).all()
+    else:
+        rows = s.connection().execute(sql(
+            "SELECT f.chunk_id AS chunk_id, f.document_id AS document_id, c.text AS text FROM chunk_fts f "
+            "JOIN chunk c ON c.id = f.chunk_id WHERE chunk_fts MATCH :m AND f.project_id = :p "
+            "ORDER BY bm25(chunk_fts) LIMIT :n"),
+            {"m": " OR ".join(f'"{x}"' for x in terms), "p": project_id, "n": k}).all()
+    names = {d.id: d.filename for d in s.exec(select(Document).where(Document.project_id == project_id))}
+    for r in rows:
+        room = max_chars - out["chars"]
+        if room < 200:                                    # not worth a fragment
+            break
+        text = r.text.strip()[:min(per_excerpt, room)]
+        out["excerpts"].append({"document_id": r.document_id, "filename": names.get(r.document_id, ""),
+                                "chunk_id": r.chunk_id, "chars": len(text), "text": text})
+        out["chars"] += len(text)
+    return out
