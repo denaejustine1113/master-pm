@@ -159,7 +159,7 @@ test("single owner: sign out, wrong password is refused, sign in returns to the 
   await page.getByLabel("Password").fill("fixture-only password");
   await page.getByRole("button", { name: /Sign in/ }).click();
   await expect(page).toHaveURL(/\/p\/aurora-launch\/gates$/);
-  await expect(page.getByText("Owner", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out (signed in as Owner)" })).toBeVisible();
 });
 
 test("kill switch: one click blocks outbound everywhere; allowing it again is a separate, visible step", async ({ page }) => {

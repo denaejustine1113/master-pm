@@ -48,7 +48,7 @@ export function BudgetMeter({ budget, awaiting, llm }: { budget: Budget; awaitin
 
 export function ApprovalsBadge({ count, projectId }: { count: number; projectId: string }) {
   return (
-    <Link to={`/p/${projectId}/approvals`} className="btn" style={count ? { borderColor: "rgba(110,168,255,.55)", color: "var(--blue)" } : undefined}>
+    <Link to={`/p/${projectId}/approvals`} className="btn sm" style={count ? { borderColor: "rgba(110,168,255,.55)", color: "var(--blue)" } : undefined}>
       <Inbox size={16} aria-hidden /> {count ? `${count} awaiting YES` : "Inbox clear"}
     </Link>
   );
@@ -71,6 +71,7 @@ export function AppShell({ children, rail }: { children: ReactNode; rail?: React
   return (
     <LiveProvider projectId={id}>
       <div className="shell">
+        <div className="top-stack">
         <header className="topbar">
           <div className="brand">
             <Link to="/" className="logo" aria-label="All projects">CP</Link>
@@ -81,9 +82,10 @@ export function AppShell({ children, rail }: { children: ReactNode; rail?: React
           {ov.data && <BudgetMeter budget={ov.data.budget} awaiting={awaitingCost} llm={brain.data?.enabled ? <LlmLine b={brain.data} /> : undefined} />}
           <ApprovalsBadge count={awaiting} projectId={id} />
           <OutboundToggle />
-          <SignOut />
+          <SignOut compact />
         </header>
         <OutboundBanner />
+        </div>
         <div className={`body${rail ? " with-rail" : ""}`}>
           <nav className="nav" aria-label="Project">
             {NAV.map(([path, label, Icon]) => (

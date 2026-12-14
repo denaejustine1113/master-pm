@@ -19,8 +19,10 @@ export function Projects() {
 
   return (
     <div className="shell">
-      <header className="topbar"><div className="brand"><span className="logo" aria-hidden>CP</span><div className="brand-name"><small>Co-PM</small><strong>Projects</strong></div></div></header>
-      <OutboundBanner />
+      <div className="top-stack">
+        <header className="topbar"><div className="brand"><span className="logo" aria-hidden>CP</span><div className="brand-name"><small>Co-PM</small><strong>Projects</strong></div></div></header>
+        <OutboundBanner />
+      </div>
       <main className="main" style={{ maxWidth: 1100, margin: "0 auto", width: "100%" }}>
         <PageHead eyebrow="Projects" title="Your projects" sub="A co-manager per project: kickoff, plan, gates and approvals."
           right={<div className="row"><OutboundToggle /><SignOut /><button className="btn primary" onClick={() => setOpen(!open)}><Plus size={16} aria-hidden /> New project</button></div>} />

@@ -59,6 +59,7 @@ describe("LLM amounts never round a real spend to zero", () => {
     const { llmUsd } = await import("../lib/format");
     expect(llmUsd(0)).toBe("0.00");
     expect(llmUsd(0.001085)).toBe("0.001085");
+    expect(llmUsd(0.0002679)).toBe("0.0002679");                   // the exact OpenRouter charge
     expect(llmUsd(0.498915)).toBe("0.4989");
     expect(llmUsd(12.5)).toBe("12.50");
   });

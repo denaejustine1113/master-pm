@@ -1,9 +1,13 @@
 /** Plain-words one-liners for audit events (used by the Audit log and by toasts). */
 import type { AuditEvent } from "../api/types";
+import { llmUsd } from "./format";
 
 type D = Record<string, any>;
 
 const RULES: Record<string, (d: D) => string> = {
+  "outbound.blocked": (d) => `Outbound calls blocked server-wide${d.user ? ` by ${d.user}` : ""}: no model or connector call can leave.`,
+  "outbound.allowed": (d) => `Outbound calls allowed again server-wide${d.user ? ` by ${d.user}` : ""}.`,
+  "asset.file_uploaded": (d) => `File ${d.filename} uploaded to asset ${d.key} (v${d.version}, ${Math.round((d.size_bytes || 0) / 1024)} KB).`,
   "project.created": (d) => `Project “${d.name}” created with packs ${(d.packs || []).join(", ")}.`,
   "project.settings_changed": (d) => `Settings changed: ${Object.keys(d.changes || {}).join(", ")}.`,
   "project.packs_changed": (d) => `Active packs set to ${(d.packs || []).join(", ")}.`,
@@ -42,7 +46,7 @@ const RULES: Record<string, (d: D) => string> = {
   "action.interrupted": (d) => `Action ${short(d.action_id)} was interrupted and marked failed (not retried).`,
   "brain.enabled": (d) => `Brain enabled (${d.model}, LLM budget ${num(d.llm_budget)}).`,
   "brain.disabled": () => "Brain disabled.",
-  "llm.call": (d) => `LLM ${d.purpose}: ${d.input_tokens}→${d.output_tokens} tokens, ${num(d.cost_usd, 4)}.`,
+  "llm.call": (d) => `LLM ${d.purpose}: ${d.input_tokens}→${d.output_tokens} tokens, $${llmUsd(d.cost_usd)}.`,
   "llm.refused": (d) => `The model declined (${d.purpose}).`,
   "llm.failed": (d) => `LLM call failed (${d.purpose}).`,
   "job.proposed": (d) => `Job proposed: ${d.items} items, slice of ${d.slice}.`,

@@ -45,7 +45,7 @@ class Usage:
     @property
     def cost_usd(self) -> float:
         if self.charged_usd is not None:
-            return round(self.charged_usd, 6)
+            return round(self.charged_usd, 10)          # the provider's own figure, unrounded (it bills sub-cent)
         pin, pout = PRICES.get(self.model, PRICES[DEFAULT_MODEL])
         return round((self.input_tokens * pin + self.output_tokens * pout + self.cache_read_tokens * pin * 0.1
                       + self.cache_write_tokens * pin * 1.25) / 1_000_000, 6)

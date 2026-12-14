@@ -121,6 +121,8 @@ def test_switch_api_guard_brain_discover_and_audit(client, kicked_off, fake, mon
                      .order_by(AuditEvent.seq)).all()
     assert [(e.event, e.data["user"], e.project_id) for e in evs] == [
         ("outbound.blocked", "owner", None), ("outbound.allowed", "owner", None)]
+    shown = [e["event"] for e in client.get(P(pid, "/audit")).json() if e["event"].startswith("outbound.")]
+    assert shown == ["outbound.allowed", "outbound.blocked"]                 # visible in the project's audit log
     assert client.get("/api/audit/verify").json()["ok"] is True
 
 

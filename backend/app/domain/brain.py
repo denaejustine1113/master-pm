@@ -21,7 +21,7 @@ CONFIRM = "YES"
 
 def spent(s: Session, project_id: str) -> float:
     return round(float(s.exec(select(func.coalesce(func.sum(BudgetEntry.amount), 0.0)).where(
-        BudgetEntry.project_id == project_id, BudgetEntry.kind == "llm")).one()), 6)
+        BudgetEntry.project_id == project_id, BudgetEntry.kind == "llm")).one()), 10)
 
 
 def status(s: Session, project: Project) -> dict[str, Any]:
@@ -31,7 +31,7 @@ def status(s: Session, project: Project) -> dict[str, Any]:
     budget = float(st.get("llm_budget", 0) or 0)
     used = spent(s, project.id)
     return {"enabled": bool(st.get("brain_enabled")), "model": st.get("brain_model") or DEFAULT_MODEL,
-            "llm_budget": budget, "llm_spent": used, "llm_remaining": round(budget - used, 6), "calls": calls,
+            "llm_budget": budget, "llm_spent": used, "llm_remaining": round(budget - used, 10), "calls": calls,
             "fallbacks": "server-side refusal fallback enabled (fallbacks=default)",
             "models": [{"id": m, "input_per_mtok": p[0], "output_per_mtok": p[1], "default": m == DEFAULT_MODEL}
                        for m, p in PRICES.items()]}

@@ -44,10 +44,18 @@ export function SignOut({ compact }: { compact?: boolean }) {
     onSettled: () => { qc.clear(); nav("/login", { replace: true }); },
   });
   if (!me.data) return null;
+  if (compact) {
+    return (
+      <button className="btn ghost sm" onClick={() => out.mutate()} disabled={out.isPending}
+        aria-label={`Sign out (signed in as ${me.data.display_name})`} title={`Signed in as ${me.data.display_name} · Sign out`}>
+        <LogOut size={15} aria-hidden />
+      </button>
+    );
+  }
   return (
     <div className="row" style={{ gap: 6 }}>
-      {!compact && <span className="faint" style={{ fontSize: 12 }} title={`Signed in as ${me.data.username} (owner)`}>
-        <ShieldCheck size={13} aria-hidden style={{ verticalAlign: "-2px" }} /> {me.data.display_name}</span>}
+      <span className="faint" style={{ fontSize: 12 }} title={`Signed in as ${me.data.username} (owner)`}>
+        <ShieldCheck size={13} aria-hidden style={{ verticalAlign: "-2px" }} /> {me.data.display_name}</span>
       <button className="btn ghost sm" onClick={() => out.mutate()} disabled={out.isPending}><LogOut size={14} aria-hidden /> Sign out</button>
     </div>
   );

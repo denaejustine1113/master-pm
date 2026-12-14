@@ -192,6 +192,7 @@ def test_openrouter_client_meters_the_charged_cost(monkeypatch):
     c = OpenRouterClient("claude-haiku-5-5", transport=httpx.MockTransport(handler))
     out, usage = c.json("sys", "user", TurnProse, max_tokens=500)
     assert out.reply == "ok" and usage.cost_usd == 0.00016          # the charged amount, not the price table
+    assert Usage("m", charged_usd=0.0002679).cost_usd == 0.0002679    # kept exact, not rounded to 6 places
     assert seen["body"]["model"] == "anthropic/claude-haiku-5.5"
     assert seen["body"]["response_format"]["json_schema"]["strict"] is True
     assert seen["auth"] == "Bearer placeholder"

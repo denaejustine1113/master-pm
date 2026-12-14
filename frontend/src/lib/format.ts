@@ -40,5 +40,6 @@ export function llmUsd(n: number | null | undefined): string {
   const v = Number(n ?? 0);
   if (v === 0) return "0.00";
   const a = Math.abs(v);
-  return v.toFixed(a < 0.01 ? 6 : a < 1 ? 4 : 2);
+  if (a < 0.01) return String(Number(v.toPrecision(4)));       // sub-cent: 4 significant digits, e.g. 0.0002679
+  return v.toFixed(a < 1 ? 4 : 2);
 }

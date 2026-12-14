@@ -151,7 +151,9 @@ def list_turns(project_id: str, limit: int = 20, s: Session = Depends(session)) 
 @router.get("/{project_id}/audit")
 def audit_log(project_id: str, limit: int = 200, s: Session = Depends(session)) -> list[dict[str, Any]]:
     svc.get(s, project_id)
-    rows = s.exec(select(AuditEvent).where(AuditEvent.project_id == project_id)
+    # Server-wide kill-switch events affect every project, so every project's log shows them.
+    server_wide = (AuditEvent.project_id == None) & AuditEvent.event.startswith("outbound.")  # noqa: E711
+    rows = s.exec(select(AuditEvent).where((AuditEvent.project_id == project_id) | server_wide)
                   .order_by(AuditEvent.seq.desc()).limit(limit)).all()
     return [r.model_dump(mode="json") for r in rows]
 
