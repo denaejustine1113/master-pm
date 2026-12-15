@@ -95,6 +95,7 @@
           "auth"
         ],
         "summary": "Me",
+        "description": "The signed-in account, plus the address and scheme the server sees for this request (what approvals and\nthe audit log will record). Use it to check the proxy setup: client_ip should be your device's address.",
         "operationId": "me_api_auth_me_get",
         "responses": {
           "200": {
@@ -2821,6 +2822,133 @@
         }
       }
     },
+    "/api/projects/{project_id}/connectors/{connector_id}/health": {
+      "get": {
+        "tags": [
+          "connectors & approvals"
+        ],
+        "summary": "Connector Health",
+        "description": "GPU worker connectors: is the remote worker reachable and accepting jobs? Short timeouts, cached for 15 s\n(fresh=true skips the cache). Never fails because the worker is down: that is reported as state=offline.",
+        "operationId": "connector_health_api_projects__project_id__connectors__connector_id__health_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "connector_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Connector Id"
+            }
+          },
+          {
+            "name": "fresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Fresh"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Connector Health Api Projects  Project Id  Connectors  Connector Id  Health Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/connectors/{connector_id}/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "connectors & approvals"
+        ],
+        "summary": "Connector Job",
+        "description": "GPU worker connectors: a submitted job's state and output file names (read-only).",
+        "operationId": "connector_job_api_projects__project_id__connectors__connector_id__jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "connector_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Connector Id"
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Connector Job Api Projects  Project Id  Connectors  Connector Id  Jobs  Job Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{project_id}/actions": {
       "get": {
         "tags": [
@@ -4672,6 +4800,28 @@
           "role": {
             "type": "string",
             "title": "Role"
+          },
+          "client_ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Ip"
+          },
+          "https": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Https"
           }
         },
         "additionalProperties": true,
@@ -5169,7 +5319,8 @@
             "enum": [
               "dryrun",
               "mcp",
-              "http"
+              "http",
+              "gpu_worker"
             ],
             "title": "Kind",
             "default": "mcp"

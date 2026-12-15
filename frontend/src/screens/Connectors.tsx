@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { AlertTriangle, Check, Clock, Lock, Minus, Plug, Plus, Shield, Sparkles } from "lucide-react";
+import { AlertTriangle, Check, Clock, Cpu, Lock, Minus, Plug, Plus, RefreshCw, Shield, Sparkles } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../api/client";
-import { useConnectors, useProjectMutations } from "../api/hooks";
-import type { Connector, ToolSpec } from "../api/types";
+import { K, fetchWorkerHealthFresh, useConnectors, useProjectMutations, useWorkerHealth } from "../api/hooks";
+import type { Connector, ToolSpec, WorkerHealth } from "../api/types";
+import type { Tone } from "../lib/status";
 import { AppShell } from "../components/Shell";
 import { Chip, ErrorCallout, Loading, PageHead, StatusChip, Warn } from "../components/ui";
 import { YesField } from "../components/YesField";
@@ -15,6 +17,7 @@ type Discovery = { connector: Connector; added: string[]; drifted: string[]; rem
 export function kindLabel(c: Pick<Connector, "kind" | "config">): string {
   if (c.kind === "dryrun") return "dry-run";
   if (c.kind === "http") return "HTTP (REST)";
+  if (c.kind === "gpu_worker") return "GPU worker · Tailscale";
   return c.config?.transport === "stdio" ? "MCP · stdio" : "MCP · http";
 }
 
@@ -24,8 +27,42 @@ function costLabel(t: ToolSpec) {
   return "manual estimate";
 }
 
+export const WORKER_STATE: Record<WorkerHealth["state"], { tone: Tone; label: string }> = {
+  online: { tone: "green", label: "online · accepting jobs" },
+  busy: { tone: "blue", label: "busy · new jobs queue" },
+  paused: { tone: "amber", label: "not accepting jobs" },
+  offline: { tone: "grey", label: "offline" },
+  unauthorized: { tone: "red", label: "token or address refused" },
+  misconfigured: { tone: "red", label: "token not set on the server" },
+  outbound_blocked: { tone: "red", label: "outbound blocked · not contacted" },
+};
+
+/** Live availability of a remote GPU worker. The rest of Co-PM never waits on it. */
+function WorkerHealthLine({ projectId, c }: { projectId: string; c: Connector }) {
+  const q = useWorkerHealth(projectId, c.id);
+  const qc = useQueryClient();
+  const [checking, setChecking] = useState(false);
+  const check = () => { setChecking(true); fetchWorkerHealthFresh(projectId, c.id)
+    .then((h) => qc.setQueryData(K.workerHealth(projectId, c.id), h)).catch(() => undefined).finally(() => setChecking(false)); };
+  const h = q.data;
+  const st = h ? WORKER_STATE[h.state] : null;
+  return (
+    <div className="stack tight">
+      <div className="conn-line"><span className="label">Worker</span>
+        {st ? <Chip tone={st.tone} icon={Cpu}>{st.label}</Chip> : <Chip icon={Clock}>checking…</Chip>}
+        {h?.gpu && <span className="mono faint" style={{ fontSize: 12 }}>{h.gpu.name} · {Math.round(h.gpu.memory_used_mb / 1024 * 10) / 10}/{Math.round(h.gpu.memory_total_mb / 1024)} GB · {h.gpu.utilization_pct}%</span>}
+        {h?.queue && <span className="faint" style={{ fontSize: 12 }}>{h.queue.running} running · {h.queue.pending} waiting</span>}
+        <button className="btn sm ghost" disabled={checking} onClick={check}><RefreshCw size={13} aria-hidden /> {checking ? "Checking…" : "Check now"}</button>
+      </div>
+      {h && !h.available && h.detail && <p className="faint" style={{ fontSize: 12 }}>{h.detail}</p>}
+      <p className="faint" style={{ fontSize: 12 }}>Optional: everything else works while it is off. Every GPU job still needs your YES, and an approved job waits (approval kept) until the worker is back.</p>
+    </div>
+  );
+}
+
 function CredentialChips({ c }: { c: Connector }) {
-  const pairs = Object.entries({ ...(c.config?.headers_from_env ?? {}), ...(c.config?.env_from ?? {}) }) as Array<[string, string]>;
+  const pairs = Object.entries({ ...(c.config?.headers_from_env ?? {}), ...(c.config?.env_from ?? {}),
+    ...(c.kind === "gpu_worker" ? { token: c.config?.auth_env || "PM_GPU_WORKER_TOKEN" } : {}) }) as Array<[string, string]>;
   if (!pairs.length) return null;
   return (
     <div className="conn-line"><span className="label">Credentials</span>
@@ -61,7 +98,7 @@ function ConnectorCard({ projectId, c, selected, onClassify, onDiscovered }: {
       <div className="row between">
         <div className="row">
           <h2 id={`c-${c.id}`}>{c.name}</h2>
-          <Chip mono tone={c.kind === "dryrun" ? "violet" : c.kind === "http" ? "teal" : "blue"}>{kindLabel(c)}</Chip>
+          <Chip mono tone={c.kind === "dryrun" ? "violet" : c.kind === "http" ? "teal" : c.kind === "gpu_worker" ? "indigo" : "blue"}>{kindLabel(c)}</Chip>
           <Chip>purpose · {c.purpose}</Chip>
           {need > 0 && <Chip tone="amber" icon={AlertTriangle}>{need} tool{need === 1 ? "" : "s"} need classifying</Chip>}
         </div>
@@ -82,6 +119,7 @@ function ConnectorCard({ projectId, c, selected, onClassify, onDiscovered }: {
           <span className="mono code-box">{[c.config.command, ...(c.config.args ?? [])].join(" ")}</span><span className="faint" style={{ fontSize: 12 }}>runs on this machine</span></div>
       )}
       <CredentialChips c={c} />
+      {c.kind === "gpu_worker" && !off && <WorkerHealthLine projectId={projectId} c={c} />}
       <ErrorCallout error={err} />
       {tools.length === 0 ? (
         <div className="callout amber dashed"><div className="title"><AlertTriangle size={16} aria-hidden />
@@ -189,7 +227,7 @@ export function parseEnvLines(text: string): { map: Record<string, string>; bad:
   return { map, bad };
 }
 
-type Tab = "stdio" | "http" | "rest";
+type Tab = "stdio" | "http" | "rest" | "gpu";
 const REST_TOOLS = JSON.stringify([{ name: "generate_video", side_effect: "paid", cost: { type: "per_unit", amount: 0.24, unit_param: "seconds" },
   http: { method: "POST", path: "/videos" } }], null, 2);
 
@@ -208,7 +246,7 @@ function RegisterConnectorForm({ projectId }: { projectId: string }) {
   const [done, setDone] = useState<string | null>(null);
 
   const build = (): Record<string, unknown> | null => {
-    const { map, bad } = parseEnvLines(env);
+    const { map, bad } = tab === "gpu" ? { map: {}, bad: [] as string[] } : parseEnvLines(env);
     if (bad.length) { setLocal(`Use environment-variable names only, one per line like “Authorization ← $API_TOKEN”. Not understood: ${bad.join("; ")}`); return null; }
     if (!name.trim()) { setLocal("Give the connector a name."); return null; }
     const base = { name: name.trim(), purpose: purpose.trim() || "other" };
@@ -216,7 +254,12 @@ function RegisterConnectorForm({ projectId }: { projectId: string }) {
       if (!command.trim()) { setLocal("Name the command to run."); return null; }
       return { ...base, kind: "mcp", config: { transport: "stdio", command: command.trim(), args: args.trim() ? args.trim().split(/\s+/) : [], env_from: map } };
     }
-    if (!url.trim()) { setLocal(tab === "http" ? "Give the MCP server URL." : "Give the API base URL."); return null; }
+    if (!url.trim()) { setLocal(tab === "http" ? "Give the MCP server URL." : tab === "gpu" ? "Give the worker URL, e.g. http://100.101.102.103:8765." : "Give the API base URL."); return null; }
+    if (tab === "gpu") {
+      const authEnv = env.trim().replace(/^\$/, "") || "PM_GPU_WORKER_TOKEN";
+      if (!ENV_NAME.test(authEnv)) { setLocal("Token: give the environment variable's NAME (e.g. PM_GPU_WORKER_TOKEN), never the token."); return null; }
+      return { ...base, kind: "gpu_worker", config: { url: url.trim(), auth_env: authEnv } };
+    }
     if (tab === "http") return { ...base, kind: "mcp", config: { transport: "http", url: url.trim(), headers_from_env: map } };
     let parsed: unknown; try { parsed = JSON.parse(tools); } catch { setLocal("Tools must be valid JSON (a list)."); return null; }
     return { ...base, kind: "http", config: { base_url: url.trim(), headers_from_env: map }, manifest: { tools: parsed } };
@@ -226,7 +269,7 @@ function RegisterConnectorForm({ projectId }: { projectId: string }) {
     const body = build(); if (!body) return;
     try {
       await m.registerConnector.mutateAsync({ ...body, confirmation: confirmation ?? "" });
-      setNeedsYes(null); setDone(`${body.name} registered. ${tab === "rest" ? "" : "Run Discover to list its tools; new tools start blocked."}`);
+      setNeedsYes(null); setDone(`${body.name} registered. ${tab === "rest" ? "" : tab === "gpu" ? "Its one tool, submit_workflow, always needs your YES." : "Run Discover to list its tools; new tools start blocked."}`);
     } catch (e) {
       if (e instanceof ApiError && e.status === 428) { setNeedsYes(e.message); return; }
       throw e;
@@ -238,7 +281,7 @@ function RegisterConnectorForm({ projectId }: { projectId: string }) {
     <section className="panel stack" id="register" aria-labelledby="reg-h">
       <h2 id="reg-h">Register a connector</h2>
       <div role="tablist" className="seg" aria-label="Connector type">
-        {([["stdio", "MCP · stdio"], ["http", "MCP · http"], ["rest", "HTTP (REST)"]] as const).map(([k, l]) => (
+        {([["stdio", "MCP · stdio"], ["http", "MCP · http"], ["rest", "HTTP (REST)"], ["gpu", "GPU worker"]] as const).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { setTab(k); setNeedsYes(null); setLocal(null); }}>{l}</button>
         ))}
       </div>
@@ -252,10 +295,15 @@ function RegisterConnectorForm({ projectId }: { projectId: string }) {
           <label className="field"><span>Args</span><input className="input mono" value={args} onChange={(e) => { setArgs(e.target.value); setNeedsYes(null); }} placeholder="/path/to/server.py" /></label>
         </div>
       ) : (
-        <label className="field"><span>{tab === "http" ? "MCP server URL" : "Base URL"}</span><input className="input mono" value={url} onChange={(e) => setUrl(e.target.value)} placeholder={tab === "http" ? "https://mcp.example.com/tracker" : "https://api.example.com/v1"} /></label>
+        <label className="field"><span>{tab === "http" ? "MCP server URL" : tab === "gpu" ? "Worker URL (Tailscale)" : "Base URL"}</span><input className="input mono" value={url} onChange={(e) => setUrl(e.target.value)} placeholder={tab === "http" ? "https://mcp.example.com/tracker" : tab === "gpu" ? "http://100.101.102.103:8765" : "https://api.example.com/v1"} /></label>
       )}
+      {tab === "gpu" ? (
+        <label className="field"><span>Token environment variable (name only)</span>
+          <input className="input mono" value={env} onChange={(e) => setEnv(e.target.value)} placeholder="PM_GPU_WORKER_TOKEN" /></label>
+      ) : (
       <label className="field"><span>{tab === "stdio" ? "Environment variables (names only)" : "Headers from environment variables (names only)"}</span>
         <textarea className="textarea mono" rows={2} value={env} onChange={(e) => setEnv(e.target.value)} placeholder={tab === "stdio" ? "DRIFT ← $TEST_MCP_DRIFT" : "Authorization ← $API_TOKEN"} /></label>
+      )}
       {tab === "rest" && <label className="field"><span>Tools (REST has no discovery: declare each endpoint)</span>
         <textarea className="textarea mono" rows={7} value={tools} onChange={(e) => setTools(e.target.value)} /></label>}
       <p className="faint" style={{ fontSize: 12 }}><Lock size={12} aria-hidden style={{ verticalAlign: "-1px", color: "var(--amber)" }} /> Secrets never go in this form. Name the environment variable; the server reads it at call time.</p>

@@ -131,6 +131,10 @@ class _Permit:
 _PERMIT: ContextVar[_Permit | None] = ContextVar("pm_execution_permit", default=None)
 
 
+class TargetUnavailable(RuntimeError):
+    """The remote end could not be reached or refused before doing anything: nothing ran, the call may be retried."""
+
+
 class GuardBypass(RuntimeError):
     """A connector tool was called without passing through the approval guard."""
 
@@ -172,6 +176,9 @@ def adapter_for(kind: str, config: dict[str, Any]) -> Adapter:
     if kind == "http":
         from .http_adapter import HTTPAdapter
         return HTTPAdapter(config)
+    if kind == "gpu_worker":
+        from .gpu_worker import GPUWorkerAdapter
+        return GPUWorkerAdapter(config)
     raise RuntimeError(f"No adapter for connector kind {kind!r}.")
 
 

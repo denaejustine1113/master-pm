@@ -15,14 +15,14 @@ from typing import Any
 from sqlmodel import Session, select
 
 from .. import outbound
-from ..connectors.base import CLASSIFIED, CostModel, HttpCall, Manifest, ToolSpec, adapter_for, check_config
+from ..connectors.base import CLASSIFIED, ENV_NAME_RX, CostModel, HttpCall, Manifest, ToolSpec, adapter_for, check_config
 from ..connectors.mcp_adapter import fingerprint
 from ..db.tables import Action, Connector, Project, utcnow
 from . import audit
 from .errors import ConfirmationRequired, Conflict, Invalid, NotFound
 
 PURPOSES = {"generation", "assembly", "tracking", "storage", "knowledge", "other"}
-KINDS = {"dryrun", "mcp", "http"}
+KINDS = {"dryrun", "mcp", "http", "gpu_worker"}
 CONFIRM = "YES"
 PENDING = ("pending_approval", "approved", "auto_approved")
 
@@ -54,6 +54,15 @@ def _validate(kind: str, purpose: str, config: dict[str, Any], manifest: Manifes
             raise Invalid("HTTP connectors need an https base_url.")
         if not manifest.tools or any(t.http is None for t in manifest.tools):
             raise Invalid("HTTP connectors declare every tool with an http call definition.")
+    if kind == "gpu_worker":
+        from ..connectors.gpu_worker import url_problem
+        problem = url_problem(str(config.get("url", "")))
+        if problem:
+            raise Invalid(f"GPU worker url: {problem}.")
+        if config.get("auth_env") and not ENV_NAME_RX.match(str(config["auth_env"])):
+            raise Invalid("auth_env must be an ENVIRONMENT_VARIABLE name, never the token itself.")
+        if {t.name for t in manifest.tools} != {"submit_workflow"}:
+            raise Invalid("A GPU worker connector has exactly one tool, submit_workflow (filled in for you).")
     if kind in ("dryrun", "http") and not manifest.tools:
         raise Invalid("A connector manifest must declare its tools.")
     if approval_policy == "auto" and any(t.side_effect != "read_only" for t in manifest.tools):
@@ -64,6 +73,9 @@ def register(s: Session, project: Project, name: str, kind: str, purpose: str, m
              config: dict[str, Any] | None = None, approval_policy: str = "manual", confirmation: str = "",
              actor: str = "director") -> Connector:
     config = config or {}
+    if kind == "gpu_worker" and not (manifest or {}).get("tools"):
+        from ..connectors.gpu_worker import TOOLS
+        manifest = {"tools": TOOLS}                    # fixed, pre-classified: submit = dispatch (needs YES)
     m = Manifest.model_validate(manifest or {"tools": []})
     _validate(kind, purpose, config, m, approval_policy)
     if s.exec(select(Connector).where(Connector.project_id == project.id, Connector.name == name)).first():
@@ -159,6 +171,8 @@ def classify(s: Session, project: Project, connector_id: str, tool_name: str, si
     t = m.tool(tool_name)
     if t is None:
         raise NotFound(f"{c.name} has no tool {tool_name}.")
+    if c.kind == "gpu_worker" and side_effect == "read_only":
+        raise Invalid("GPU worker jobs always need the director's approval; they cannot be classified read-only.")
     if c.approval_policy == "auto" and side_effect != "read_only":
         raise Invalid("This connector auto-approves; it may only hold read-only tools. Switch it to manual first.")
     previous = t.side_effect

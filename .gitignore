@@ -20,3 +20,10 @@ backend/_alembic_dev.db
 pgdata/
 data/
 backups/
+
+# GPU worker (on the workstation): its settings, job ids and pause flag stay local
+gpu_worker/.env
+gpu_worker/jobs.json
+gpu_worker/jobs.tmp
+gpu_worker/PAUSED
+gpu_worker/.venv/

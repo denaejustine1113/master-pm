@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlmodel import Session
 
+from .. import proxy
 from ..domain import auth
 from . import schemas as S
 from .deps import session, settings
@@ -21,11 +22,17 @@ class LoginIn(BaseModel):
 
 
 def client_ip(request: Request) -> str:
-    direct = request.client.host if request.client else ""
-    if request.app.state.settings.trust_proxy:               # only behind the bundled reverse proxy
-        fwd = request.headers.get("x-forwarded-for", "")
-        return fwd.split(",")[0].strip() or direct
-    return direct
+    """The real client address (see app/proxy.py): recorded on sessions, approvals and the audit log."""
+    cfg = request.app.state.settings
+    peer = request.client.host if request.client else ""
+    return proxy.client_ip(peer, request.headers.get("x-forwarded-for", ""), cfg.trust_proxy, cfg.trusted_proxies)
+
+
+def is_https(request: Request) -> bool:
+    cfg = request.app.state.settings
+    peer = request.client.host if request.client else ""
+    return request.url.scheme == "https" or proxy.forwarded_https(
+        peer, request.headers.get("x-forwarded-proto", ""), cfg.trust_proxy, cfg.trusted_proxies)
 
 
 def _user_out(u) -> dict[str, Any]:
@@ -35,8 +42,7 @@ def _user_out(u) -> dict[str, Any]:
 def _secure(request: Request, mode: str) -> bool:
     if mode in ("true", "false"):
         return mode == "true"
-    proxied_https = request.app.state.settings.trust_proxy and request.headers.get("x-forwarded-proto") == "https"
-    return request.url.scheme == "https" or proxied_https
+    return is_https(request)
 
 
 @router.get("/status", response_model=S.AuthStatus)
@@ -45,7 +51,7 @@ def status(s: Session = Depends(session)) -> dict[str, Any]:
     return {"owner_exists": auth.owner(s) is not None}
 
 
-@router.post("/login", response_model=S.AuthUser, responses={401: {}, 429: {}})
+@router.post("/login", response_model=S.AuthUser, response_model_exclude_none=True, responses={401: {}, 429: {}})
 def login(body: LoginIn, request: Request, response: Response, s: Session = Depends(session),
           cfg=Depends(settings)) -> Any:
     ip = client_ip(request)
@@ -75,6 +81,9 @@ def logout(request: Request, s: Session = Depends(session)) -> Response:
 
 
 @router.get("/me", response_model=S.AuthUser)
-def me() -> dict[str, Any]:
+def me(request: Request) -> dict[str, Any]:
+    """The signed-in account, plus the address and scheme the server sees for this request (what approvals and
+    the audit log will record). Use it to check the proxy setup: client_ip should be your device's address."""
     u = auth.current()
-    return {"id": u.id, "username": u.username, "display_name": u.display_name, "role": u.role}
+    return {"id": u.id, "username": u.username, "display_name": u.display_name, "role": u.role,
+            "client_ip": u.ip, "https": is_https(request)}

@@ -196,3 +196,26 @@ test("asset files: upload shows progress, lists the new version and offers a dow
   await expect(files).toContainText("v1_.._take_1.wav");
   await expect(files.getByRole("link", { name: /Download v1_/ })).toBeVisible();
 });
+
+test("GPU worker: register by URL and token NAME; an asleep worker shows offline and nothing else is affected", async ({ page }) => {
+  await page.goto(`${P}/connectors`);
+  const reg = page.locator("#register");
+  await reg.getByRole("tab", { name: "GPU worker" }).click();
+  await reg.getByLabel("Name", { exact: true }).fill("RTX 4070 box");
+  await reg.getByLabel("Worker URL (Tailscale)").fill("http://100.101.102.103:8765");
+  await reg.getByLabel(/Token environment variable/).fill("3f9a2c 77b1");               // a value, not a name
+  await reg.getByRole("button", { name: /^Register$/ }).click();
+  await expect(reg.getByText(/never the token/)).toBeVisible();
+  await reg.getByLabel(/Token environment variable/).fill("");                          // default name
+  await reg.getByRole("button", { name: /^Register$/ }).click();
+  await expect(reg.getByText(/always needs your YES/)).toBeVisible();
+  const card = page.locator("section.conn", { has: page.getByRole("heading", { name: "RTX 4070 box" }) });
+  await expect(card.getByText("GPU worker · Tailscale")).toBeVisible();
+  await expect(card.getByText("token ← $PM_GPU_WORKER_TOKEN")).toBeVisible();
+  await expect(card.getByText("offline", { exact: true })).toBeVisible();
+  await expect(card.getByText(/approval kept/)).toBeVisible();
+  await card.getByRole("button", { name: /Check now/ }).click();
+  await expect(card.getByText("offline", { exact: true })).toBeVisible();
+  await page.goto(`${P}/approvals`);                                                       // the rest still works
+  await expect(page.locator("article.acard").first()).toBeVisible();
+});

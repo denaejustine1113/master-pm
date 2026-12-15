@@ -60,10 +60,17 @@ export interface ToolSpec {
   cost_result_path?: string; suggested_side_effect?: string; available?: boolean; annotations?: Record<string, unknown>;
 }
 export interface Connector {
-  id: string; project_id: string; name: string; kind: "dryrun" | "mcp" | "http"; purpose: string;
+  id: string; project_id: string; name: string; kind: "dryrun" | "mcp" | "http" | "gpu_worker"; purpose: string;
   manifest: { tools: ToolSpec[] }; config: Record<string, any>; approval_policy: "manual" | "auto";
   status: "connected" | "disconnected" | "disabled"; created_at: string;
   tool_counts?: Record<string, number>; needs_classification?: string[];
+}
+/** GET /connectors/{id}/health (GPU worker connectors only). Offline is a state, never an error. */
+export interface WorkerHealth {
+  state: "online" | "busy" | "paused" | "offline" | "unauthorized" | "misconfigured" | "outbound_blocked";
+  available: boolean; detail: string; checked_at: string; cached?: boolean;
+  gpu: { name: string; memory_used_mb: number; memory_total_mb: number; utilization_pct: number } | null;
+  queue: { running: number; pending: number } | null;
 }
 export interface ConnectorList { connectors: Connector[]; overlap_warnings: string[] }
 export interface AuditEvent { seq: number; project_id: string | null; at: string; actor: string; event: string; data: Record<string, any>; prev_hash: string; hash: string }
