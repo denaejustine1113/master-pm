@@ -247,6 +247,9 @@ export const handlers = [
     db.connectors.connectors.push(c);
     return HttpResponse.json(c, { status: 201 });
   }),
+  // Mock mode has no GPU workstation: a GPU worker connector always reads as offline (the real "asleep" case).
+  http.get(`${B}/connectors/:cid/health`, () => HttpResponse.json({ state: "offline", available: false, gpu: null, queue: null,
+    detail: "No answer from the worker (mock mode).", checked_at: new Date().toISOString(), cached: false })),
   http.put(`${B}/connectors/:cid/status`, async ({ params, request }) => {
     const c = db.connectors.connectors.find((x: any) => x.id === params.cid);
     c.status = ((await request.json()) as any).status;

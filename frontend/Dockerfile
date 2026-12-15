@@ -14,6 +14,7 @@ RUN cd frontend && npm run build
 # nginx-unprivileged runs as uid 101 and listens on 8080: no root in this container either.
 FROM nginxinc/nginx-unprivileged:1.27-alpine
 COPY deploy/nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY --chmod=755 deploy/nginx/15-copm-proxy.sh /docker-entrypoint.d/15-copm-proxy.sh
 COPY --from=build /src/frontend/dist/ /usr/share/nginx/html/
-ENV PM_MAX_UPLOAD_MB=200 API_UPSTREAM=api:8000
+ENV PM_MAX_UPLOAD_MB=200 API_UPSTREAM=api:8000 PM_TRUSTED_PROXIES= PM_BIND_ADDR=127.0.0.1
 EXPOSE 8080

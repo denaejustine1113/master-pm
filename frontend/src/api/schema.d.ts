@@ -65,7 +65,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Me */
+        /**
+         * Me
+         * @description The signed-in account, plus the address and scheme the server sees for this request (what approvals and
+         *     the audit log will record). Use it to check the proxy setup: client_ip should be your device's address.
+         */
         get: operations["me_api_auth_me_get"];
         put?: never;
         post?: never;
@@ -890,6 +894,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/connectors/{connector_id}/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Connector Health
+         * @description GPU worker connectors: is the remote worker reachable and accepting jobs? Short timeouts, cached for 15 s
+         *     (fresh=true skips the cache). Never fails because the worker is down: that is reported as state=offline.
+         */
+        get: operations["connector_health_api_projects__project_id__connectors__connector_id__health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/connectors/{connector_id}/jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Connector Job
+         * @description GPU worker connectors: a submitted job's state and output file names (read-only).
+         */
+        get: operations["connector_job_api_projects__project_id__connectors__connector_id__jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/actions": {
         parameters: {
             query?: never;
@@ -1510,6 +1555,10 @@ export interface components {
             display_name: string;
             /** Role */
             role: string;
+            /** Client Ip */
+            client_ip?: string | null;
+            /** Https */
+            https?: boolean | null;
         } & {
             [key: string]: unknown;
         };
@@ -1742,7 +1791,7 @@ export interface components {
              * @default mcp
              * @enum {string}
              */
-            kind: "dryrun" | "mcp" | "http";
+            kind: "dryrun" | "mcp" | "http" | "gpu_worker";
             /**
              * Purpose
              * @default other
@@ -4405,6 +4454,77 @@ export interface operations {
                 "application/json": components["schemas"]["ConnectorStatus"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connector_health_api_projects__project_id__connectors__connector_id__health_get: {
+        parameters: {
+            query?: {
+                fresh?: boolean;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+                connector_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connector_job_api_projects__project_id__connectors__connector_id__jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                connector_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

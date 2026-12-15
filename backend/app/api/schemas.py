@@ -349,6 +349,8 @@ class AuthUser(Open):
     username: str
     display_name: str
     role: str
+    client_ip: str | None = None        # /me only: the address approvals and the audit log record for you
+    https: bool | None = None           # /me only: whether the server sees this request as HTTPS
 
 
 class AssetFileOut(Open):

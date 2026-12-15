@@ -5,6 +5,8 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from .proxy import parse_networks
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -16,10 +18,11 @@ class Settings:
     session_idle_hours: float = 12
     session_max_days: float = 7
     trust_proxy: bool = False           # trust X-Forwarded-For/-Proto only behind the bundled reverse proxy
+    trusted_proxies: tuple = ()         # PM_TRUSTED_PROXIES: CIDRs of our proxies; empty = the direct peer only
     cookie_secure: str = "auto"         # auto (Secure when the request came over https) | true | false
     allowed_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
-    database_url: str = ""
-    max_upload_mb: int = 200            # PM_MAX_UPLOAD_MB: asset uploads (nginx enforces the same limit)              # PM_DB_URL (postgresql+psycopg://...); empty = SQLite file under home
+    database_url: str = ""              # PM_DB_URL (postgresql+psycopg://...); empty = SQLite file under home
+    max_upload_mb: int = 200            # PM_MAX_UPLOAD_MB: asset uploads (nginx enforces the same limit)
 
     @property
     def db_url(self) -> str:
@@ -38,6 +41,7 @@ def load_settings(home: str | Path | None = None, db_url: str | None = None) -> 
                     session_max_days=float(os.environ.get("PM_SESSION_MAX_DAYS", "7")),
                     cookie_secure=os.environ.get("PM_COOKIE_SECURE", "auto").lower(),
                     trust_proxy=os.environ.get("PM_TRUST_PROXY", "false").lower() == "true",
+                    trusted_proxies=parse_networks(os.environ.get("PM_TRUSTED_PROXIES", "")),
                     allowed_origins=tuple(origins) or Settings.allowed_origins,
                     database_url=db_url if db_url is not None else _db_url_from_env(),
                     max_upload_mb=int(os.environ.get("PM_MAX_UPLOAD_MB", "200") or 200))

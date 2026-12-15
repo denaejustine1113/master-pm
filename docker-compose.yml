@@ -6,8 +6,16 @@
 #   docker compose exec api python -m app.cli create-owner --username <name>
 #   curl http://127.0.0.1:8080/health
 #
-# Networking (Tailscale / reverse proxy / tunnel) and the GPU worker are not set up yet: see docs/DEPLOY.md §8.
+# Networking: Tailscale HTTPS (`tailscale serve` on the host in front of 127.0.0.1:8080), docs/DEPLOY.md §8.
+# The optional GPU worker runs on a separate workstation, not in this file: docs/DEPLOY.md §9.
 name: co-pm
+
+# A fixed subnet so the proxy settings can name it. Change PM_DOCKER_SUBNET only if it clashes with a LAN.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${PM_DOCKER_SUBNET:-172.30.231.0/24}
 
 x-pm-user: &pm-user "${PM_UID:-10001}:${PM_GID:-10001}"
 
@@ -41,7 +49,23 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     user: "0:0"
-    entrypoint: ["sh", "-c", "mkdir -p /data/projects && chown -R ${PM_UID:-10001}:${PM_GID:-10001} /data && chmod 750 /data"]
+    # chown what isn't owned yet (cheap on a big NAS share), then prove the app user can write. On an NFS share
+    # with root squash the chown is refused; that's fine as long as the share already belongs to PM_UID.
+    entrypoint:
+      - sh
+      - -c
+      - |
+        U=${PM_UID:-10001}; G=${PM_GID:-10001}
+        mkdir -p /data/projects 2>/dev/null
+        find /data -xdev \( ! -user $$U -o ! -group $$G \) -exec chown $$U:$$G {} + 2>/dev/null \
+          || echo "init-data: could not change ownership under /data (NFS root squash?); checking access instead"
+        chmod 750 /data 2>/dev/null
+        if setpriv --reuid=$$U --regid=$$G --clear-groups sh -c 'mkdir -p /data/projects && touch /data/.copm-write-test && rm -f /data/.copm-write-test'; then
+          echo "init-data: /data is writable by uid $$U"
+        else
+          echo "init-data: ERROR: uid $$U cannot write to PM_DATA_DIR. Give the folder (or NAS dataset) to uid/gid $$U:$$G (docs/DEPLOY.md §3b)."
+          exit 1
+        fi
     volumes:
       - ${PM_DATA_DIR:-./data}:/data
     restart: "no"
@@ -65,6 +89,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       PM_HOME: /data
       PM_TRUST_PROXY: "true"                     # only the web container (nginx) talks to the API
+      PM_TRUSTED_PROXIES: ${PM_DOCKER_SUBNET:-172.30.231.0/24}
       PM_PUBLIC_URL: ${PM_PUBLIC_URL:-http://localhost:8080}
       PM_ALLOWED_ORIGINS: ${PM_ALLOWED_ORIGINS:-}
       PM_COOKIE_SECURE: ${PM_COOKIE_SECURE:-auto}
@@ -78,6 +103,7 @@ services:
       PM_LLM_PROVIDER: ${PM_LLM_PROVIDER:-anthropic}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      PM_GPU_WORKER_TOKEN: ${PM_GPU_WORKER_TOKEN:-}  # optional remote GPU worker (docs/DEPLOY.md §9)
     volumes:
       - ${PM_DATA_DIR:-./data}:/data
     # No published port: reachable only through the web container.
@@ -94,6 +120,8 @@ services:
     environment:
       PM_MAX_UPLOAD_MB: ${PM_MAX_UPLOAD_MB:-200}
       API_UPSTREAM: api:8000
+      PM_TRUSTED_PROXIES: ${PM_TRUSTED_PROXIES:-}   # the host proxy (tailscale serve), as seen from this container
+      PM_BIND_ADDR: ${PM_BIND_ADDR:-127.0.0.1}        # checked: trusted proxies only with a localhost-only port
     ports:
       - "${PM_BIND_ADDR:-127.0.0.1}:${PM_HTTP_PORT:-8080}:8080"
     healthcheck:

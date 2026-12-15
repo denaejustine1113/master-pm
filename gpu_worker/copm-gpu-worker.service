@@ -1,0 +1,18 @@
+# Linux (systemd) service for the Co-PM GPU worker. Edit User and the paths, then:
+#   sudo cp copm-gpu-worker.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#   sudo systemctl enable --now copm-gpu-worker
+[Unit]
+Description=Co-PM GPU worker (ComfyUI bridge over Tailscale)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+User=CHANGE_ME
+WorkingDirectory=/opt/copm-gpu-worker
+ExecStart=/opt/copm-gpu-worker/.venv/bin/python copm_worker.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

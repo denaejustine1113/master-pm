@@ -18,7 +18,7 @@ from app.connectors.base import (DryRunAdapter, GuardBypass, ToolSpec, adapter_f
                                  require_permit)
 
 APP = Path(__file__).resolve().parents[1] / "app"
-ADAPTER_CLASSES = {"DryRunAdapter", "MCPAdapter", "HTTPAdapter"}
+ADAPTER_CLASSES = {"DryRunAdapter", "MCPAdapter", "HTTPAdapter", "GPUWorkerAdapter"}
 
 
 def _modules():
@@ -68,7 +68,10 @@ def test_adapters_are_only_built_by_adapter_for_and_used_elsewhere_only_to_disco
                 if callee == "adapter_for" and name != "connectors/base.py":
                     parent_attr = next((p.attr for p in ast.walk(tree) if isinstance(p, ast.Attribute)
                                         and p.value is n), None)
-                    assert (name, parent_attr) in {("domain/guard.py", "run"), ("domain/connectors.py", "discover")}, \
+                    # tool calls only in the guard; elsewhere only read-only status calls (discovery, worker health)
+                    assert (name, parent_attr) in {("domain/guard.py", "run"), ("domain/connectors.py", "discover"),
+                                                   ("domain/gpu_worker.py", "health"),
+                                                   ("domain/gpu_worker.py", "job_status")}, \
                         (name, parent_attr)
 
 
@@ -85,8 +88,9 @@ def test_every_adapter_checks_the_permit_before_anything_else():
             first = run.body[0]
             if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant):   # skip a docstring
                 first = run.body[1]
-            assert isinstance(first, ast.Expr) and isinstance(first.value, ast.Call) and \
-                getattr(first.value.func, "id", "") == "require_permit", f"{cls.name}.run must call require_permit first"
+            call = first.value if isinstance(first, (ast.Expr, ast.Assign)) else None    # require_permit(...) or p = …
+            assert isinstance(call, ast.Call) and getattr(call.func, "id", "") == "require_permit", \
+                f"{cls.name}.run must call require_permit first"
     assert found == ADAPTER_CLASSES
 
 
@@ -98,6 +102,7 @@ TOOL = ToolSpec(name="simulate_paid_job", side_effect="paid")
     ("dryrun", {}),
     ("mcp", {"transport": "http", "url": "http://127.0.0.1:9/never-contacted"}),
     ("http", {"base_url": "http://127.0.0.1:9"}),
+    ("gpu_worker", {"url": "http://127.0.0.1:9"}),
 ])
 def test_running_a_tool_outside_the_guard_is_refused_before_any_io(kind, config):
     tool = TOOL if kind != "http" else ToolSpec(name="t", side_effect="paid", http={"method": "POST", "path": "/x"})

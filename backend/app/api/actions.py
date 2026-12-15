@@ -9,7 +9,7 @@ from sqlmodel import Session, select
 
 from ..config import Settings
 from ..db.tables import Action, Connector
-from ..domain import connectors as csvc, context, guard, projects as psvc
+from ..domain import connectors as csvc, context, gpu_worker, guard, projects as psvc
 from . import schemas as S
 from .deps import session, settings
 
@@ -18,7 +18,7 @@ router = APIRouter(prefix="/api/projects/{project_id}", tags=["connectors & appr
 
 class ConnectorIn(BaseModel):
     name: str
-    kind: Literal["dryrun", "mcp", "http"] = "mcp"
+    kind: Literal["dryrun", "mcp", "http", "gpu_worker"] = "mcp"
     purpose: str = "other"
     manifest: dict[str, Any] = Field(default_factory=lambda: {"tools": []})
     config: dict[str, Any] = Field(default_factory=dict, description="Non-secret settings; credentials only as "
@@ -92,6 +92,24 @@ def classify(project_id: str, connector_id: str, tool_name: str, body: Classify,
 def connector_status(project_id: str, connector_id: str, body: ConnectorStatus,
                      s: Session = Depends(session)) -> dict[str, Any]:
     return csvc.summary(csvc.set_status(s, psvc.get(s, project_id), connector_id, body.status))
+
+
+@router.get("/connectors/{connector_id}/health")
+def connector_health(project_id: str, connector_id: str, fresh: bool = False,
+                     s: Session = Depends(session)) -> dict[str, Any]:
+    """GPU worker connectors: is the remote worker reachable and accepting jobs? Short timeouts, cached for 15 s
+    (fresh=true skips the cache). Never fails because the worker is down: that is reported as state=offline."""
+    c = csvc.get(s, psvc.get(s, project_id), connector_id)
+    s.commit()                                       # no transaction held across the network call
+    return gpu_worker.health(c, fresh=fresh)
+
+
+@router.get("/connectors/{connector_id}/jobs/{job_id}")
+def connector_job(project_id: str, connector_id: str, job_id: str, s: Session = Depends(session)) -> dict[str, Any]:
+    """GPU worker connectors: a submitted job's state and output file names (read-only)."""
+    c = csvc.get(s, psvc.get(s, project_id), connector_id)
+    s.commit()
+    return gpu_worker.job_status(c, job_id)
 
 
 @router.get("/actions")

@@ -22,10 +22,12 @@ from test_connectors import http_con
 APP = Path(__file__).resolve().parents[1] / "app"
 P = lambda pid, path="": f"/api/projects/{pid}{path}"  # noqa: E731
 NET_LIBS = {"httpx", "anthropic", "mcp", "requests", "urllib.request", "socket", "aiohttp", "http.client"}
-NET_MODULES = {"agents/llm.py", "connectors/http_adapter.py", "connectors/mcp_adapter.py"}
+NET_MODULES = {"agents/llm.py", "connectors/http_adapter.py", "connectors/mcp_adapter.py", "connectors/gpu_worker.py"}
 # (module, class, method): every method that can open a network connection
 NET_METHODS = {("connectors/mcp_adapter.py", "MCPAdapter", "run"), ("connectors/mcp_adapter.py", "MCPAdapter", "discover"),
-               ("connectors/http_adapter.py", "HTTPAdapter", "run"), ("agents/llm.py", "ClaudeClient", "json"),
+               ("connectors/http_adapter.py", "HTTPAdapter", "run"), ("connectors/gpu_worker.py", "GPUWorkerAdapter", "run"),
+               ("connectors/gpu_worker.py", "GPUWorkerAdapter", "health"),
+               ("connectors/gpu_worker.py", "GPUWorkerAdapter", "job_status"), ("agents/llm.py", "ClaudeClient", "json"),
                ("agents/llm.py", "ClaudeClient", "text"), ("agents/llm.py", "OpenRouterClient", "_call")}
 
 
@@ -36,7 +38,7 @@ def block(client, on=True):
 
 
 # ------------------------------------------------------------------ static: where network I/O can happen
-def test_only_three_modules_import_network_libraries():
+def test_only_the_network_modules_import_network_libraries():
     found = set()
     for f in APP.rglob("*.py"):
         tree = ast.parse(f.read_text(encoding="utf-8"))

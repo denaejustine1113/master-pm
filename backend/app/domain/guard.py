@@ -21,7 +21,7 @@ from sqlmodel import Session, func, select
 from pathlib import Path
 
 from .. import outbound
-from ..connectors.base import Manifest, adapter_for, estimate, execution_permit
+from ..connectors.base import Manifest, TargetUnavailable, adapter_for, estimate, execution_permit
 from ..db.tables import Action, Approval, BudgetEntry, Connector, Project, utcnow
 from . import audit, context
 from .auth import approval_fields
@@ -250,6 +250,7 @@ def reject(s: Session, project: Project, action_id: str, reason: str, actor: str
 def execute(s: Session, project: Project, spec: PackSpec, action_id: str, actor: str = "director",
             home: Path | None = None) -> Action:
     sweep_expired(s, project)                    # may commit, so lock afterwards
+    _preflight_remote(s, project, action_id)     # network check before any lock is taken
     a = _locked(s, project, action_id)           # a second Execute waits here, then sees "executing"
     if a.status not in ("approved", "auto_approved"):
         raise Conflict(f"Action is {a.status}; it must be approved (or auto-approved read-only) to run.")
@@ -273,6 +274,7 @@ def execute(s: Session, project: Project, spec: PackSpec, action_id: str, actor:
         audit.record(s, project.id, actor, "action.blocked_at_execution", {"action_id": a.id, "reasons": reasons})
         s.commit()
         raise Conflict("The action no longer passes its checks.", reasons=reasons)
+    ready_status = a.status
     a.status = "executing"
     s.add(a)
     if ap:
@@ -289,6 +291,15 @@ def execute(s: Session, project: Project, spec: PackSpec, action_id: str, actor:
         if isinstance(reported, (int, float)):
             actual, actual_note = float(reported), f"reported by the tool at '{tool_spec.cost_result_path}'"
         a.result = _store_result(home, project.id, a.id, result)
+    except TargetUnavailable as exc:  # nothing reached the remote end: hand the approval back, untouched
+        a.status, a.updated_at = ready_status, utcnow()
+        s.add(a)
+        if ap:
+            ap.consumed = False
+            s.add(ap)
+        audit.record(s, project.id, actor, "action.deferred", {"action_id": a.id, "reason": str(exc)[:300]})
+        s.commit()
+        raise Conflict(f"{exc} Nothing was sent and the approval is still valid until it expires.") from exc
     except Exception as exc:  # adapter failures are recorded, not raised
         a.status, a.result = "failed", {"error": str(exc)[:2000]}
     a.executed_at = a.updated_at = utcnow()
@@ -302,6 +313,19 @@ def execute(s: Session, project: Project, spec: PackSpec, action_id: str, actor:
                  {"action_id": a.id, "status": a.status, "dry_run": conn.kind == "dryrun"})
     s.commit()
     return a
+
+
+def _preflight_remote(s: Session, project: Project, action_id: str) -> None:
+    """A GPU worker job is only attempted when the worker says it will take it (fresh health check). When it is
+    offline, asleep, paused or busy, the director gets a clear refusal and the approval stays unspent."""
+    a = get(s, project, action_id)
+    if a.status not in ("approved", "auto_approved") or outbound.is_blocked():
+        return                                   # the normal checks below give the right message
+    conn = s.get(Connector, a.connector_id)
+    if conn is not None and conn.kind == "gpu_worker":
+        from . import gpu_worker
+        s.commit()                               # hold no transaction across the network call
+        gpu_worker.require_available(conn)
 
 
 def revise(s: Session, project: Project, spec: PackSpec, action_id: str, params: dict[str, Any],

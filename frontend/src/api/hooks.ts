@@ -3,6 +3,7 @@ import { api, P } from "./client";
 import type {
   ActionCard, Asset, AuditEvent, BrainStatus, ChainStatus, ConnectorList, DocumentRow, Finding, Gate, Inbox, JobCard,
   Kickoff, Lifecycle, Overview, Pack, PlanView, Project, SearchHit, StateDoc, StateVersion, Turn, UploadResult, ActionRow,
+  WorkerHealth,
 } from "./types";
 
 export const K = {
@@ -25,6 +26,7 @@ export const K = {
   state: (id: string) => ["state", id] as const,
   stateHistory: (id: string, name: string) => ["state", id, "history", name] as const,
   connectors: (id: string) => ["connectors", id] as const,
+  workerHealth: (id: string, cid: string) => ["workerHealth", id, cid] as const,
   audit: (id: string) => ["audit", id] as const,
   chain: ["chain"] as const,
   brain: (id: string) => ["brain", id] as const,
@@ -65,6 +67,10 @@ export const useState_ = (id: string) => useQuery({ queryKey: K.state(id), query
 export const useStateHistory = (id: string, name: string, enabled: boolean) =>
   useQuery({ queryKey: K.stateHistory(id, name), queryFn: () => api<StateVersion[]>(P(id, `/state/${name}/history`)), enabled });
 export const useConnectors = (id: string) => useQuery({ queryKey: K.connectors(id), queryFn: () => api<ConnectorList>(P(id, "/connectors")) });
+/** GPU worker availability: cheap (cached 15 s on the server), refreshed every 30 s while the page is open. */
+export const useWorkerHealth = (id: string, cid: string) => useQuery({ queryKey: K.workerHealth(id, cid), refetchInterval: 30_000,
+  queryFn: () => api<WorkerHealth>(P(id, `/connectors/${cid}/health`)) });
+export const fetchWorkerHealthFresh = (id: string, cid: string) => api<WorkerHealth>(P(id, `/connectors/${cid}/health?fresh=true`));
 export const useAudit = (id: string) => useQuery({ queryKey: K.audit(id), queryFn: () => api<AuditEvent[]>(P(id, "/audit?limit=300")) });
 export const useChain = () => useQuery({ queryKey: K.chain, queryFn: () => api<ChainStatus>("/api/audit/verify") });
 export const useBrain = (id: string) => useQuery({ queryKey: K.brain(id), queryFn: () => api<BrainStatus>(P(id, "/brain")) });

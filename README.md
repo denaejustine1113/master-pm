@@ -52,7 +52,7 @@ cd backend && export PM_DB_URL="$(grep '^PM_DB_URL=' ../.env | cut -d= -f2-)" &&
 
 Moving existing data: `scripts/migrate_layout.py` (files into `projects/<id>/docs/`, dry run unless `--apply`) and
 `scripts/migrate_sqlite_to_pg.py --from sqlite:///…/pm.db --to <PM_DB_URL>` (verifies counts and the audit chain).
-Host paths, networking and the GPU worker stay as placeholders in `.env` until the server is confirmed. Run the UI from `frontend/` (`npm install && npm run dev`, or `npm run dev:mock` without a backend; mock sign-in is `owner` / `fixture-only password`) and sign in there; the API docs at http://localhost:8000/docs then work in the same browser. See [frontend/README.md](frontend/README.md). Data goes to `./workspaces` (override with `PM_HOME`).
+The production layout (Proxmox VM, TrueNAS storage, Tailscale HTTPS, optional remote GPU worker in `gpu_worker/`) is in [docs/DEPLOY.md](docs/DEPLOY.md). Run the UI from `frontend/` (`npm install && npm run dev`, or `npm run dev:mock` without a backend; mock sign-in is `owner` / `fixture-only password`) and sign in there; the API docs at http://localhost:8000/docs then work in the same browser. See [frontend/README.md](frontend/README.md). Data goes to `./workspaces` (override with `PM_HOME`).
 
 ## Test
 
@@ -64,6 +64,12 @@ The same suite against Postgres (each test gets a fresh database on the Compose 
 
 ```bash
 cd backend && PM_TEST_PG_URL="$(grep '^PM_DB_URL=' ../.env | cut -d= -f2-)" python -m pytest -q
+```
+
+The web container's proxy handling (real nginx, real Docker networking, simulating `tailscale serve`):
+
+```bash
+deploy/tests/proxy-e2e.sh
 ```
 
 ## Regenerate the design contract
