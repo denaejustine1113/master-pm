@@ -203,14 +203,15 @@ def test_busy_worker_still_accepts_and_full_queue_refuses(client, kicked_off, st
     assert h["state"] == "paused" and "queue full" in h["detail"]
 
 
-def test_worker_vanishing_between_check_and_send_hands_the_approval_back(client, kicked_off, monkeypatch):
+@pytest.mark.parametrize("failure", [httpx.ConnectError, httpx.ConnectTimeout])   # refused, or a sleeping peer
+def test_worker_vanishing_between_check_and_send_hands_the_approval_back(client, kicked_off, monkeypatch, failure):
     pid = kicked_off
     monkeypatch.setenv("PM_GPU_WORKER_TOKEN", TOKEN)
 
     def handler(req: httpx.Request) -> httpx.Response:
         if req.url.path == "/v1/health":
             return httpx.Response(200, json={"worker": "copm-gpu-worker", "accepting": True, "busy": False})
-        raise httpx.ConnectError("connection refused", request=req)
+        raise failure("no connection", request=req)
     monkeypatch.setattr(gw_adapter, "TRANSPORT_FACTORY", lambda: httpx.MockTransport(handler))
     con = register(client, pid, "http://100.101.102.103:8765")
     pass_g1(client, pid)
@@ -220,6 +221,37 @@ def test_worker_vanishing_between_check_and_send_hands_the_approval_back(client,
     assert client.get(P(pid, f"/actions/{aid}")).json()["action"]["status"] == "approved"
     with client.app.state.db.session() as s:
         assert s.exec(select(AuditEvent).where(AuditEvent.event == "action.deferred")).first() is not None
+
+
+@pytest.mark.parametrize("failure", [httpx.ConnectError, httpx.ConnectTimeout])
+def test_comfyui_closing_between_check_and_submit_is_a_503_and_the_approval_is_kept(client, kicked_off, tmp_path,
+                                                                                      monkeypatch, failure):
+    """The worker is up, its health check saw ComfyUI, then ComfyUI went away before /prompt."""
+    def comfy(req: httpx.Request) -> httpx.Response:
+        if req.url.path == "/queue":
+            return httpx.Response(200, json={"queue_running": [], "queue_pending": []})
+        raise failure("ComfyUI closed", request=req)
+    cfg = copm_worker.Config(token=TOKEN, pause_file=tmp_path / "PAUSED", state_file=tmp_path / "jobs.json")
+    worker = Served(copm_worker.create_app(cfg, transport=httpx.MockTransport(comfy)))
+    try:
+        direct = httpx.post(f"{worker.url}/v1/jobs", json={"workflow": WORKFLOW, "client_ref": "act_x"},
+                            headers={"Authorization": f"Bearer {TOKEN}"})
+        assert direct.status_code == 503 and "ComfyUI stopped answering" in direct.json()["message"]
+        assert not (tmp_path / "jobs.json").exists()                       # nothing recorded as queued
+        pid = kicked_off
+        monkeypatch.setenv("PM_GPU_WORKER_TOKEN", TOKEN)
+        gpu_worker.clear_cache()
+        con = register(client, pid, worker.url)
+        pass_g1(client, pid)
+        aid = propose_and_approve(client, pid, con["id"])
+        r = client.post(P(pid, f"/actions/{aid}/execute"))
+        assert r.status_code == 409 and "still valid" in r.json()["message"], r.text
+        assert client.get(P(pid, f"/actions/{aid}")).json()["action"]["status"] == "approved"
+        with client.app.state.db.session() as s:
+            assert s.exec(select(Approval).where(Approval.target_id == aid)).one().consumed is False
+    finally:
+        worker.stop()
+        gpu_worker.clear_cache()
 
 
 # ------------------------------------------------------------------ kill switch and credentials

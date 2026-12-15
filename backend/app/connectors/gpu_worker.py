@@ -90,7 +90,7 @@ class GPUWorkerAdapter:
         try:
             with self._client(httpx.Timeout(self.timeout, connect=3.0)) as c:
                 r = c.post("/v1/jobs", json=body)
-        except httpx.ConnectError as exc:            # nothing reached the worker: safe to try again later
+        except (httpx.ConnectError, httpx.ConnectTimeout) as exc:   # never connected (asleep, off): nothing was sent
             raise TargetUnavailable(f"The GPU worker at {self.base} is offline or unreachable ({exc}).") from exc
         if r.status_code == 503:                     # refused before queueing (paused, busy, ComfyUI down)
             raise TargetUnavailable(f"The GPU worker is not accepting jobs: {_message(r)}")

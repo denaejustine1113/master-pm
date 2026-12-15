@@ -186,8 +186,11 @@ def create_app(cfg: Config, transport: httpx.BaseTransport | None = None) -> Fas
         h = health()
         if not h["accepting"]:
             return err(503, "Unavailable", f"Not accepting jobs: {h['reason']}.")
-        with comfy() as c:
-            r = c.post("/prompt", json={"prompt": body.workflow, "client_id": "copm-" + (body.client_ref or "manual")})
+        try:
+            with comfy() as c:
+                r = c.post("/prompt", json={"prompt": body.workflow, "client_id": "copm-" + (body.client_ref or "manual")})
+        except (httpx.ConnectError, httpx.ConnectTimeout):  # ComfyUI closed since the check: nothing was queued
+            return err(503, "Unavailable", "Not accepting jobs: ComfyUI stopped answering.")
         if r.status_code >= 400:
             return err(422, "Rejected", f"ComfyUI refused the workflow: {r.text[:500]}")
         job_id = jobs.add(r.json()["prompt_id"], body.client_ref)
