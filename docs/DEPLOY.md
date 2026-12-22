@@ -387,8 +387,8 @@ It checks the checksums (a damaged backup changes nothing), restores the databas
 starts everything and verifies the audit hash chain. The last lines should read `audit chain: intact` and
 `owner: <name>`. The director signs in with the password they had when the backup was made.
 
-To overwrite an install that already has data (for example, rolling back, or a new one you already started), add `--force` as the last argument.
-This replaces its data with the backup's.
+To overwrite an install that already has data (for example, rolling back, or a new one you already
+started), add `--force` as the last argument. This replaces its data with the backup's.
 
 **Test a restore** before launch and every few months after. Rent a small server for an hour, restore the off-site copy
 onto it, check the last lines, then delete it. Don't test in a second checkout on the live server: both would use the
@@ -426,7 +426,8 @@ sudo tailscale up --hostname=copm --ssh
 
 Open the link it prints and approve the machine. (`--ssh` turns on Tailscale SSH, which becomes the only SSH way in
 after §8.5.) In the admin console, open this machine's menu and choose **Disable key expiry**. Otherwise its login runs
-out (after 180 days by default) and you lose access to both the app and SSH. In the Tailscale admin console, under **DNS**, turn on **MagicDNS** and **HTTPS Certificates**.
+out (after 180 days by default) and you lose access to both the app and SSH. Also in the
+admin console, under **DNS**, turn on **MagicDNS** and **HTTPS Certificates**.
 Then get the VM's full name:
 
 ```bash

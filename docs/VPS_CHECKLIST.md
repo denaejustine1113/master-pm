@@ -1,7 +1,7 @@
 # Rented server (VPS) checklist
 
-Work top to bottom. Each line points to the section of [DEPLOY.md](DEPLOY.md) with the commands. Everything here is
-owned by Denae: the accounts, the bill, `.env`, the keys and every deploy. Never paste a key or password into this file.
+Work top to bottom. Each line points to the section of [DEPLOY.md](DEPLOY.md) with the commands. The
+server owner holds all of it: the accounts, the bill, `.env`, the keys and every deploy. Never paste a key or password into this file.
 
 ## What it costs
 
