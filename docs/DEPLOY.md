@@ -1,20 +1,29 @@
 # Co-PM deployment runbook
 
-For the people running the server. Follow it top to bottom; every step says what you should see.
+For the person running the server. Follow it top to bottom; every step says what you should see.
+A tick-list version with accounts, costs and the order of work is in [VPS_CHECKLIST.md](VPS_CHECKLIST.md).
 
-**The target (Phase E)**
+**The target: a rented server (VPS)**
 
-- **PM VM:** Ubuntu Server 24.04 LTS on Proxmox VE. 4 vCPU, 16 GB RAM, 60 GB SSD system disk, Docker + Compose.
-- **Storage:** a TrueNAS share (500 GB to 1 TB) for project files and backups. Postgres stays on the VM's disk (§3b).
-- **Access:** Tailscale only. `tailscale serve` on the VM gives `https://<vm>.<tailnet>.ts.net`. No router ports open.
-- **GPU (optional):** a separate workstation on the same tailnet (RTX 4070, ComfyUI) runs a small worker. Co-PM
-  works fully when it is off, asleep or busy (§9).
+- **PM server:** an x86 VPS with Ubuntu Server 24.04 LTS, 4 vCPU, 16 GB RAM, 60 GB or more of system disk,
+  Docker + Compose. Hetzner Cloud, DigitalOcean or similar. This guide calls it "the VM".
+- **Storage:** a 500 GB block volume from the same provider, for project files, Postgres and the newest backup (§3b).
+- **Off-site backups:** nightly, encrypted, to object storage at a *different* company (§7).
+- **Access:** Tailscale only. `tailscale serve` on the VM gives `https://<vm>.<tailnet>.ts.net`. The VPS has a public
+  IP, so its firewalls must block everything inbound from the internet except Tailscale's own UDP port (§8.5).
+- **GPU: not active at launch.** `PM_GPU_WORKER_TOKEN` stays empty. A separate workstation on the same tailnet can be
+  added later (§9). Co-PM works fully without it.
+
+> **Pending (hosting partner):** the earlier plan ran this on a partner's Proxmox VM with TrueNAS storage. Nothing in
+> the main steps depends on it any more. Those instructions are kept in [Appendix A](#appendix-a-partner-hosted-vm-with-truenas-pending),
+> and every line there is pending the partner's confirmation.
 
 **Who does what**
 
-- **Server owner:** the VM, Docker, `.env`, `git pull`, backups, networking, `create-owner`. Works over SSH.
+- **Server owner:** the VPS account and its bill, Docker, `.env` and every key, `git pull`, backups, networking,
+  `create-owner`. Works over SSH.
 - **Director:** the only Co-PM account. They choose its password (step 5) and make every approval in the app.
-  The server owner never needs that password, and the platform has no other account.
+  The platform has no other account. On the rented server both roles can be the same person.
 
 **What runs**
 
@@ -27,7 +36,7 @@ For the people running the server. Follow it top to bottom; every step says what
 | VM, `init-data` | the api image, one-shot | root, only to fix data-folder ownership, then exits | — |
 | GPU workstation | `gpu_worker/copm_worker.py` in front of ComfyUI (optional) | a normal user | the VM's Tailscale IP only |
 
-Nothing listens on the LAN or the internet. The only way in is the tailnet.
+No Co-PM port listens on the internet. The only way in is the tailnet.
 
 ```
 browser (tailnet device) --HTTPS--> tailscale serve (VM) --> 127.0.0.1:8080 web/nginx --> api --> db
@@ -38,15 +47,38 @@ browser (tailnet device) --HTTPS--> tailscale serve (VM) --> 127.0.0.1:8080 web/
 
 ## 1. Prerequisites
 
-**The VM (Proxmox).** Create it with Ubuntu Server 24.04 LTS, 4 vCPU (CPU type `host`), 16 GB RAM and a 60 GB disk
-(VirtIO SCSI, Discard and SSD emulation on). Turn on the QEMU guest agent in the VM's Options and install it inside:
+**The server.** In the provider's console create an **x86** server (the images are untested on Arm) with Ubuntu 24.04,
+4 vCPU and 16 GB RAM, in the region closest to you. Add your SSH **public** key while creating it, so there is never
+a root password. Create a 500 GB volume in the **same region** and attach it, but don't let the provider format or
+mount it; §3b does that.
+
+**Provider firewall.** Create one in the provider's console and attach it to the server before anything else. For now
+allow inbound **TCP 22 from your own IP address only** and **UDP 41641 from anywhere** (Tailscale). Leave outbound
+open. The SSH rule goes away in §8.5.
+
+**First login.** Some providers (Hetzner, DigitalOcean) give you `root`. Make a normal user with sudo and work as that
+user from here on:
 
 ```bash
-sudo apt update && sudo apt install -y qemu-guest-agent git openssl nfs-common jq && sudo systemctl enable --now qemu-guest-agent
+ssh root@<server-public-ip>
 ```
 
-**SSH.** The server owner works over SSH (key login). Either the LAN (`ssh <user>@<vm-lan-ip>`) or, once §8 is
-done, Tailscale SSH (`sudo tailscale up --ssh`), which needs no open port at all.
+```bash
+adduser copm && usermod -aG sudo copm && install -d -m 700 -o copm -g copm /home/copm/.ssh && install -m 600 -o copm -g copm /root/.ssh/authorized_keys /home/copm/.ssh/authorized_keys
+```
+
+`adduser` asks for a password: it is for `sudo` and the provider's web console. Keep it in your password manager.
+Log out, then log in as `copm` and check that sudo works before going on:
+
+```bash
+ssh copm@<server-public-ip>
+```
+
+```bash
+sudo apt update && sudo apt full-upgrade -y && sudo apt install -y git openssl jq restic unattended-upgrades
+```
+
+If `/var/run/reboot-required` exists afterwards, run `sudo reboot` and log in again.
 
 **Docker Engine 24+ with the Compose plugin**, from Docker's own apt repository
 (https://docs.docker.com/engine/install/ubuntu/):
@@ -75,10 +107,15 @@ docker --version && docker compose version
 
 You should see `Docker version 2x` and `Docker Compose version v2.x`.
 
-Outbound internet is needed while building (Docker Hub, PyPI, npm). The running app needs none unless the
-director turns on the optional brain.
+Outbound internet is needed while building (Docker Hub, PyPI, npm) and for the nightly off-site backup. The running
+app needs none unless the director turns on the optional brain.
 
 ## 2. Get the code
+
+If the repository is private, give the server read-only access with a deploy key: run
+`ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N ""`, add the contents of `~/.ssh/id_ed25519.pub` under the GitHub
+repository's Settings → Deploy keys (leave "Allow write access" off), and clone
+`git@github.com:denaejustine1113/master-pm.git` instead.
 
 ```bash
 git clone https://github.com/denaejustine1113/master-pm.git
@@ -100,18 +137,19 @@ Generate a database password (hex, so it needs no escaping) and write it into `.
 PW=$(openssl rand -hex 32) && sed -i "s/change-me-to-a-long-random-string/$PW/g" .env && unset PW
 ```
 
-Choose where data lives. On the Proxmox VM use the paths from §3b; the defaults put everything inside this folder.
+Choose where data lives. On the VPS use the paths from §3b; the defaults put everything inside this folder.
 
 | Key | Default | What it holds |
 |---|---|---|
 | `PM_DATA_DIR` | `./data` | Project files: `projects/<id>/docs`, `assets`, … |
 | `PM_PG_DIR` | `./pgdata` | Postgres data |
 | `PM_BACKUP_DIR` | `./backups` | Backups (§7) |
-| `PM_UID` / `PM_GID` | `10001` | The api's user. Keep 10001 with the TrueNAS share (§3b). |
+| `PM_BACKUP_KEEP` | `14` | How many backups stay on the server. Use `1` on the VPS; older ones are kept off-site (§7). |
+| `PM_UID` / `PM_GID` | `10001` | The api's user. Keep 10001. |
 | `PM_BIND_ADDR` / `PM_HTTP_PORT` | `127.0.0.1` / `8080` | Where the web UI listens. Always localhost; Tailscale fronts it (§8). |
 | `PM_PUBLIC_URL` | `http://localhost:8080` | The address people type in the browser. Sign-in checks it; set in §8. |
 | `PM_TRUSTED_PROXIES` | empty | Set in §8 so logs record real client IPs. |
-| `PM_GPU_WORKER_TOKEN` | empty | Only for the optional GPU worker (§9). |
+| `PM_GPU_WORKER_TOKEN` | empty | Leave empty at launch. Only for the optional GPU worker (§9). |
 
 Then lock the file down. `.env` holds the database password; it is already excluded from git and from images.
 
@@ -119,79 +157,78 @@ Then lock the file down. `.env` holds the database password; it is already exclu
 chmod 600 .env
 ```
 
-Do §3b (storage) next. §8 (Tailscale) and §9 (GPU worker) come after the app runs.
+Do §3b (storage) next. §8 (Tailscale) comes after the app runs. §9 (GPU worker) is not part of the launch.
 
-## 3b. Storage: TrueNAS for files and backups, VM disk for Postgres
+## 3b. Storage: the block volume
 
 | What | Where | Why |
 |---|---|---|
-| Project files (`PM_DATA_DIR`) | TrueNAS NFS share, e.g. `/mnt/copm-nas/data` | Large (assets, renders); grows to 1 TB. |
-| Backups (`PM_BACKUP_DIR`) | TrueNAS NFS share, e.g. `/mnt/copm-nas/backups` | Off the VM; TrueNAS snapshots them. |
-| Postgres (`PM_PG_DIR`) | VM disk, `/srv/copm/pgdata` | Small (metadata only). See the note below. |
+| Project files (`PM_DATA_DIR`) | `/mnt/copm/data` | Large (assets, renders). The volume can grow later. |
+| Postgres (`PM_PG_DIR`) | `/mnt/copm/pgdata` | Small. Safe here because the volume is a block disk, not a network share. |
+| Newest backup (`PM_BACKUP_DIR`) | `/mnt/copm/backups` | Quick rollback. The copies that protect you are off-site (§7). |
 
-**Why not Postgres on the NAS share?** Postgres over NFS is a classic source of corruption after a network blip
-or NAS reboot, and the Postgres image can't `chown` its folder on a root-squashed share. The database is small, it
-is copied to the NAS every night by `deploy/backup.sh`, and TrueNAS snapshots those copies. If you want the live
-database on TrueNAS anyway, give the VM an **iSCSI** zvol (a block disk), format it ext4 and mount it at
-`/srv/copm`. Never use NFS or SMB for `PM_PG_DIR`.
+Everything that matters is on one volume, so a broken server can be replaced by attaching the volume to a new one.
+Never put `PM_PG_DIR` on NFS, SMB or a mounted object-storage bucket: that is a classic way to corrupt Postgres.
 
-**On TrueNAS** (web UI):
-
-1. Credentials → Local Users: add user `copm` with **UID 10001**, and its group `copm` with **GID 10001**
-   (no login, no home). The numbers must match `PM_UID` / `PM_GID`.
-2. Datasets: create `copm/data` and `copm/backups` on your pool. For each: Edit Permissions → owner `copm`,
-   group `copm`, mode `750` (Unix permissions).
-3. Shares → NFS: add one share per dataset. Under **Networks/Hosts**, allow only the VM's LAN IP. Under Advanced,
-   set **Mapall User** `copm` and **Mapall Group** `copm`. Every file the VM writes then belongs to 10001,
-   whoever writes it (the api, `backup.sh` run by you, a restore), so there are no permission surprises.
-4. Data Protection: add a periodic snapshot task for `copm` (for example hourly, keep 2 weeks).
-
-**On the VM**, create the mount points and make them **immutable while unmounted**, so a missing mount can never
-fill the VM's own disk silently (Docker would bind the empty folder; with `+i` the app refuses to start instead):
+**Find the volume.** It is the 500G disk with no partitions, no `FSTYPE` and no mount point:
 
 ```bash
-sudo mkdir -p /mnt/copm-nas/data /mnt/copm-nas/backups /srv/copm/pgdata && sudo chattr +i /mnt/copm-nas/data /mnt/copm-nas/backups
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL
 ```
 
-Add the mounts to `/etc/fstab` (`hard` = wait for the NAS instead of returning errors to the app):
+**Format it. This erases the disk**, so check the name twice, and never do it to a volume that already holds Co-PM
+data. Replace `<sdX>` with the name you found:
 
 ```bash
-echo "<truenas-ip>:/mnt/<pool>/copm/data /mnt/copm-nas/data nfs4 rw,hard,noatime,_netdev 0 0" | sudo tee -a /etc/fstab
+sudo mkfs.ext4 -L copm /dev/<sdX>
+```
+
+`mkfs` stops and asks if it finds an existing filesystem. Answer yes only if this is the brand-new volume and the
+provider already formatted it. In any other case answer no and look again.
+
+**Mount it**, with the empty mount point made immutable first. If the volume is ever missing, the app then refuses to
+start instead of quietly writing to the system disk:
+
+```bash
+sudo mkdir -p /mnt/copm && sudo chattr +i /mnt/copm
 ```
 
 ```bash
-echo "<truenas-ip>:/mnt/<pool>/copm/backups /mnt/copm-nas/backups nfs4 rw,hard,noatime,_netdev 0 0" | sudo tee -a /etc/fstab
+echo "LABEL=copm /mnt/copm ext4 defaults,noatime,nofail 0 2" | sudo tee -a /etc/fstab
 ```
 
 ```bash
-sudo systemctl daemon-reload && sudo mount -a && df -h /mnt/copm-nas/data /mnt/copm-nas/backups
+sudo systemctl daemon-reload && sudo mount -a && findmnt /mnt/copm && df -h /mnt/copm
 ```
 
-You should see both shares with the NAS's size. Make Docker wait for them at boot:
+You should see the volume's device and about 490G. (`nofail` lets the server boot, so you can still log in, if the
+volume is missing.) Create the folders and make Docker wait for the volume at boot:
 
 ```bash
-sudo mkdir -p /etc/systemd/system/docker.service.d && printf '[Unit]\nRequiresMountsFor=/mnt/copm-nas/data /mnt/copm-nas/backups\n' | sudo tee /etc/systemd/system/docker.service.d/copm-mounts.conf && sudo systemctl daemon-reload
+sudo mkdir -p /mnt/copm/data /mnt/copm/pgdata /mnt/copm/backups && sudo chown "$USER": /mnt/copm/backups && sudo chmod 700 /mnt/copm/backups
 ```
 
-Check that uid 10001 can write (with Mapall it always can):
-
 ```bash
-sudo -u '#10001' touch /mnt/copm-nas/data/.probe && sudo rm /mnt/copm-nas/data/.probe && echo writable
+sudo mkdir -p /etc/systemd/system/docker.service.d && printf '[Unit]\nRequiresMountsFor=/mnt/copm\n' | sudo tee /etc/systemd/system/docker.service.d/copm-mounts.conf && sudo systemctl daemon-reload
 ```
 
 Then in `.env`:
 
 ```
-PM_DATA_DIR=/mnt/copm-nas/data
-PM_BACKUP_DIR=/mnt/copm-nas/backups
-PM_PG_DIR=/srv/copm/pgdata
+PM_DATA_DIR=/mnt/copm/data
+PM_PG_DIR=/mnt/copm/pgdata
+PM_BACKUP_DIR=/mnt/copm/backups
+PM_BACKUP_KEEP=1
 PM_UID=10001
 PM_GID=10001
 ```
 
-On every start the one-shot `init-data` step fixes ownership of anything not yet owned by 10001 (skipping what it
-isn't allowed to change on the share), then proves uid 10001 can write. `docker compose ps -a` shows it
-`Exited (0)`; if it exits with `1`, its log (`docker compose logs init-data`) says which folder is wrong.
+On every start the one-shot `init-data` step gives anything under `PM_DATA_DIR` to uid 10001, then proves that user can
+write. `docker compose ps -a` shows it `Exited (0)`; if it exits with `1`, its log (`docker compose logs init-data`)
+says why.
+
+**Growing it later.** Enlarge the volume in the provider's console, then run `sudo resize2fs /dev/disk/by-label/copm`.
+Volumes can grow but not shrink, so starting smaller than 500 GB and growing is the cheaper direction.
 
 ## 4. Build and start
 
@@ -259,30 +296,103 @@ It writes `PM_BACKUP_DIR/<UTC time>/` with `db.dump`, `data.tgz`, `audit.txt`, `
 keeps the newest 14 (set `PM_BACKUP_KEEP` in `.env` to change that). For a perfectly consistent copy, add
 `--stop-app`: api and web stop for the few seconds it takes and start again by themselves.
 
-**Schedule it** daily. Run `crontab -e` and add this line, with your real path:
+**Send it off-site.** A backup on the same volume does not survive a deleted volume, a closed account or a hacked
+server. The provider's own server backups may not help either: Hetzner's, for one, leave out attached volumes. So each
+night's backup also goes, encrypted by [restic](https://restic.readthedocs.io/), to object storage at a different
+company. The example uses Backblaze B2; any S3-compatible storage works.
+
+1. In Backblaze, create a **private** bucket. Under its Lifecycle Settings keep prior versions for 7 days, so a backup
+   deleted by mistake can still be recovered.
+2. Create an application key limited to that bucket, with read and write access. The secret is shown once.
+3. On the VM, make the restic password and **copy it to your password manager, off this server**. Without it the
+   backups cannot be opened by anyone, including you:
+
+   ```bash
+   (umask 077; openssl rand -base64 32 > ~/.copm-restic-password) && cat ~/.copm-restic-password
+   ```
+
+4. Create the settings file, then fill in the values from Backblaze. It holds keys, so it stays outside the repository:
+
+   ```bash
+   install -m 600 /dev/null ~/.copm-offsite.env && nano ~/.copm-offsite.env
+   ```
+
+   ```
+   export AWS_ACCESS_KEY_ID=<keyID>
+   export AWS_SECRET_ACCESS_KEY=<applicationKey>
+   export RESTIC_REPOSITORY=s3:<bucket endpoint>/<bucket name>
+   export RESTIC_PASSWORD_FILE=$HOME/.copm-restic-password
+   ```
+
+5. Set up the empty backup store, once:
+
+   ```bash
+   . ~/.copm-offsite.env && restic init
+   ```
+
+6. Send the first copy and look at it:
+
+   ```bash
+   . ~/.copm-offsite.env && restic backup --tag copm /mnt/copm/backups && restic snapshots
+   ```
+
+   You should see one snapshot of `/mnt/copm/backups`.
+
+**Schedule both** nightly. Run `crontab -e` and add these two lines (server time, normally UTC; adjust the path if the
+code isn't in `~/master-pm`). The first makes the backup and sends it; the second, on Sundays, thins out old copies and
+checks the store:
 
 ```
-17 3 * * * cd /path/to/master-pm && deploy/backup.sh >> backups/backup.log 2>&1
+17 3 * * * (cd ~/master-pm && deploy/backup.sh && . ~/.copm-offsite.env && restic backup --tag copm /mnt/copm/backups) >> ~/copm-backup.log 2>&1
+17 6 * * 0 (. ~/.copm-offsite.env && restic forget --tag copm --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune && restic check) >> ~/copm-backup.log 2>&1
 ```
 
-**Copy backups off this machine** (another disk or host). They contain every document and the database,
-including the director's password hash, so keep them private.
-
-**Restore** into a fresh install: the same steps 2–4 on the new machine (a new `.env` is fine). Copy the backup
-folder over, then run:
+Nothing alerts you if a night fails. Once a week, check that the newest snapshot is from last night:
 
 ```bash
-deploy/restore.sh backups/<UTC time>
+. ~/.copm-offsite.env && restic snapshots --latest 1
+```
+
+**Know the limit.** Every backup is a full compressed copy of the project files. While a new one is being made, the volume
+holds the files plus two copies, and media barely compresses. A 500 GB volume therefore fits about 150 GB of project
+files, not 500. Off-site, plan for about 30 full copies: the schedule above, plus up to a week of new and just-deleted
+ones. Before project files pass 100 GB, change the backup to an incremental one or grow the volume.
+
+Backups contain every document and the database, including the director's password hash. They do **not** contain
+`.env`: keep its API keys in your password manager too.
+
+**Fetch a backup from off-site** (skip this if the folder you want is still in `/mnt/copm/backups`). On a new server,
+first recreate `~/.copm-offsite.env` and `~/.copm-restic-password` from your password manager:
+
+```bash
+. ~/.copm-offsite.env && restic snapshots && restic restore latest --target ~/copm-restore && ls ~/copm-restore/mnt/copm/backups
+```
+
+If the system disk is too small for it, use a folder on the volume as the target. To pick an older night, replace
+`latest` with a snapshot ID from the list.
+
+**Restore** into a fresh install: do steps 1 to 3b on the new machine (a new `.env` is fine) but **not** step 4, because
+the restore starts the app itself. Build the images, then run the restore with the path of the backup folder, for
+example `~/copm-restore/mnt/copm/backups/<UTC time>`:
+
+```bash
+docker compose build
+```
+
+```bash
+deploy/restore.sh <backup folder>
 ```
 
 It checks the checksums (a damaged backup changes nothing), restores the database and files, fixes file ownership,
 starts everything and verifies the audit hash chain. The last lines should read `audit chain: intact` and
 `owner: <name>`. The director signs in with the password they had when the backup was made.
 
-To overwrite an install that already has data (for example, rolling back), add `--force` as the last argument.
-This replaces its data with the backup's.
+To overwrite an install that already has data (for example, rolling back, or a new one you already
+started), add `--force` as the last argument. This replaces its data with the backup's.
 
-**Test a restore** every few months, on a spare machine or a second checkout pointed at empty folders.
+**Test a restore** before launch and every few months after. Rent a small server for an hour, restore the off-site copy
+onto it, check the last lines, then delete it. Don't test in a second checkout on the live server: both would use the
+same Compose project name.
 
 ## 7b. Outbound kill switch, uploads and the brain's reading limits
 
@@ -314,8 +424,10 @@ curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up --hostname=copm --ssh
 ```
 
-Open the link it prints and approve the machine. (`--ssh` turns on Tailscale SSH; leave it out to keep using
-plain SSH.) In the Tailscale admin console, under **DNS**, turn on **MagicDNS** and **HTTPS Certificates**.
+Open the link it prints and approve the machine. (`--ssh` turns on Tailscale SSH, which becomes the only SSH way in
+after §8.5.) In the admin console, open this machine's menu and choose **Disable key expiry**. Otherwise its login runs
+out (after 180 days by default) and you lose access to both the app and SSH. Also in the
+admin console, under **DNS**, turn on **MagicDNS** and **HTTPS Certificates**.
 Then get the VM's full name:
 
 ```bash
@@ -382,16 +494,35 @@ If `client_ip` shows `172.30.231.1`, the proxy isn't trusted (check `PM_TRUSTED_
 `docker network inspect co-pm_default | grep Gateway`). The repository's `deploy/tests/proxy-e2e.sh` runs this
 whole chain against real nginx in Docker.
 
-**8.5 Firewall the VM** (inbound: SSH from your LAN admin network and everything on `tailscale0`; nothing else):
+**8.5 Close the public door.** The VPS has a public IP, so this step is not optional. Do it in this order, so you
+can't lock yourself out:
 
-```bash
-sudo ufw default deny incoming && sudo ufw default allow outgoing && sudo ufw allow in on tailscale0 && sudo ufw allow from <lan-admin-subnet> to any port 22 proto tcp && sudo ufw enable
-```
+1. From your own computer, signed in to the tailnet, open a **new** terminal and check that Tailscale SSH works. Keep
+   your existing session open meanwhile:
 
-Docker-published ports bypass ufw, which is why every Co-PM port is bound to `127.0.0.1`. Keep it that way.
+   ```bash
+   ssh copm@copm
+   ```
 
-**8.6 Tailnet access control (recommended).** In the admin console's Access controls, tag the VM `tag:copm` and the
-GPU workstation `tag:gpu`, and allow only what's needed:
+2. In the provider's firewall, delete the **TCP 22** rule. The only inbound rule left is **UDP 41641**, which carries
+   Tailscale's encrypted traffic. (Tailscale still works without it, sometimes slower.)
+3. Add the same rules on the VM as a second layer:
+
+   ```bash
+   sudo ufw default deny incoming && sudo ufw default allow outgoing && sudo ufw allow in on tailscale0 && sudo ufw allow 41641/udp && sudo ufw enable
+   ```
+
+4. From a device that is **not** on the tailnet (a phone on mobile data with Tailscale off), check that
+   `http://<server-public-ip>`, `http://<server-public-ip>:8080` and `ssh copm@<server-public-ip>` all time out.
+
+If you are ever locked out, use the provider's web console, or add the TCP 22 rule back for your own IP and run
+`sudo ufw allow 22/tcp` from that console.
+
+Docker-published ports bypass ufw, which is why every Co-PM port is bound to `127.0.0.1` and why the provider's
+firewall matters. Keep both that way.
+
+**8.6 Tailnet access control (recommended).** In the admin console's Access controls, tag the VM `tag:copm` (and,
+if it is ever added, the GPU workstation `tag:gpu`), and allow only what's needed:
 
 ```json
 {
@@ -405,7 +536,8 @@ GPU workstation `tag:gpu`, and allow only what's needed:
 }
 ```
 
-Merge this into your existing policy rather than replacing it.
+Merge this into your existing policy rather than replacing it, and keep a session open while you do: a mistake in the
+`ssh` part blocks Tailscale SSH. Then repeat step 1 of §8.5.
 
 **Future option, not active: Cloudflare Tunnel.** If Co-PM ever needs to be reached from outside the tailnet,
 `cloudflared` on the VM can tunnel to `http://127.0.0.1:8080` with Cloudflare Access in front, and
@@ -413,6 +545,8 @@ Merge this into your existing policy rather than replacing it.
 alongside Tailscale without one.
 
 ## 9. Optional: remote GPU worker over Tailscale
+
+> **Not active at launch.** Skip this section and leave `PM_GPU_WORKER_TOKEN` empty. Come back when you want it.
 
 The VM has no GPU. Heavy generation runs on the workstation (RTX 4070 12 GB, Ryzen 7 5800X3D, 80 GB RAM) through
 a small worker in front of its ComfyUI. The worker is **optional and independent**:
@@ -560,8 +694,11 @@ service. Old and new versions of the PM and the worker talk the same `/v1` proto
 | `Set POSTGRES_PASSWORD in .env` | Step 3 was skipped: `.env` is missing or has no password. |
 | `api` not healthy | `docker compose logs api --tail 50`. Common causes: a database password mismatch (next row), or permissions (row after). |
 | Changed `POSTGRES_PASSWORD` after the first start and now the api can't connect | Postgres keeps the password it was created with. Either put the old one back, or change it inside the database too: `docker compose exec db psql -U pm -c "ALTER USER pm PASSWORD '<new>'"`, then `docker compose up -d`. |
-| `Permission denied` under `/data`, or `init-data` exited with 1 | `docker compose logs init-data`. On the NAS share: owner/group 10001 and Mapall `copm` (§3b). Is the share mounted (`df -h /mnt/copm-nas/data`)? |
-| Everything stopped after a NAS reboot | `hard` mounts wait for the NAS and resume by themselves. If not: `sudo mount -a`, then `docker compose up -d`. |
+| `Permission denied` under `/data`, or `init-data` exited with 1 | `docker compose logs init-data`. Is the volume mounted (`findmnt /mnt/copm`)? |
+| Docker won't start after a reboot | The volume isn't mounted, and Docker waits for it on purpose (§3b). Check that it is attached in the provider's console, then `sudo mount -a && sudo systemctl start docker`. |
+| The disk is full | `df -h` and `sudo du -xsh /mnt/copm/*`. Usually backups: see "Know the limit" (§7). |
+| Off-site backup fails | `tail -50 ~/copm-backup.log`. Usual causes: a wrong or expired key, a wrong bucket endpoint, or a stale lock after a crash (`. ~/.copm-offsite.env && restic unlock`). |
+| Can't reach the server at all | Is your own device on the tailnet? Did the VM's Tailscale key expire (§8.1)? Then use the provider's web console (§8.5). |
 | `https://…ts.net` doesn't load | `tailscale serve status` shows the proxy? `curl http://127.0.0.1:8080/health` on the VM works? Is the device signed in to the tailnet and allowed by the ACL (§8.6)? |
 | Signed in, but every click says `Sign in to continue` | The cookie is Secure but the page was opened over `http://`. Use the `https://…ts.net` address. |
 | Approvals or the audit log show `172.30.231.1` instead of `100.x.y.z` | `PM_TRUSTED_PROXIES` is empty or not the gateway: compare with the `Gateway` in `docker network inspect co-pm_default`, then `docker compose up -d` (§8.4). |
@@ -590,12 +727,96 @@ docker compose down
 - [ ] `.env` is `chmod 600` and never copied into git, tickets or chat.
 - [ ] `PM_BIND_ADDR` is `127.0.0.1`. The only way in is `tailscale serve` (tailnet only, never `funnel`).
 - [ ] `/api/auth/me` from a tailnet device shows its `100.x.y.z` address and `"https": true` (§8.4).
-- [ ] ufw allows inbound only on `tailscale0` and SSH from the LAN admin network (§8.5); the tailnet ACL is set (§8.6).
-- [ ] The NAS shares are restricted to the VM's IP, snapshotted, and the mount points are `chattr +i` (§3b).
-- [ ] GPU worker (if used): bound to the workstation's Tailscale IP, allow-list = the VM only, 64-character token,
+- [ ] The provider firewall allows inbound UDP 41641 only, ufw is on, and the public IP answers nothing (§8.5).
+- [ ] The tailnet ACL is set (§8.6) and key expiry is off for the VM (§8.1).
+- [ ] The VPS, Backblaze, Tailscale and GitHub accounts all use two-factor sign-in. Whoever controls the VPS account
+      controls the server.
+- [ ] `/mnt/copm` is the block volume, and its mount point is `chattr +i` underneath (§3b).
+- [ ] GPU worker: `PM_GPU_WORKER_TOKEN` is empty at launch. If added later: bound to the workstation's Tailscale IP, allow-list = the VM only, 64-character token,
       firewall rule limited to the VM. `gpu-worker-check` reports `online`.
 - [ ] The director created their own password (step 5); nobody else knows it.
-- [ ] Backups run daily, are copied off the machine, and a restore has been tested.
+- [ ] Backups run nightly, reach the off-site store, and a restore from off-site has been tested.
+- [ ] The restic password, the storage key and `.env`'s API keys are in a password manager, not only on the server.
 - [ ] You know where **Block outbound** is, and that `PM_ALLOW_OUTBOUND=false` locks it off server-side.
 - [ ] `docker compose exec api python -m app.cli audit-verify` reports `intact`.
 - [ ] The host gets OS security updates; Docker images are refreshed with `docker compose up -d --build --pull always` during upgrades.
+
+## Appendix A: partner-hosted VM with TrueNAS (pending)
+
+> **PENDING, not the current plan.** Kept in case the hosting partner's server is used after all. Every line below
+> depends on the partner and is unconfirmed: the VM itself, whether the 500 GB is a block disk or an NFS share, and
+> their backup setup. If it turns out to be a block disk, ignore this appendix and follow §3b.
+
+**The VM (Proxmox).** Ubuntu Server 24.04 LTS, 4 vCPU (CPU type `host`), 16 GB RAM and a 60 GB disk (VirtIO SCSI,
+Discard and SSD emulation on). Turn on the QEMU guest agent in the VM's Options, then inside the VM:
+
+```bash
+sudo apt install -y qemu-guest-agent nfs-common && sudo systemctl enable --now qemu-guest-agent
+```
+
+**What differs from the main guide:** files and backups go on TrueNAS NFS shares, Postgres stays on the VM's disk
+(`/srv/copm/pgdata`), and the ufw rules also allow SSH from the LAN admin network
+(`sudo ufw allow from <lan-admin-subnet> to any port 22 proto tcp`). The rest is the same.
+
+**Why not Postgres on the NAS share?** Postgres over NFS is a classic source of corruption after a network blip
+or NAS reboot, and the Postgres image can't `chown` its folder on a root-squashed share. The database is small, it
+is copied to the NAS every night by `deploy/backup.sh`, and TrueNAS snapshots those copies. If you want the live
+database on TrueNAS anyway, give the VM an **iSCSI** zvol (a block disk), format it ext4 and mount it at
+`/srv/copm`. Never use NFS or SMB for `PM_PG_DIR`.
+
+**On TrueNAS** (web UI):
+
+1. Credentials → Local Users: add user `copm` with **UID 10001**, and its group `copm` with **GID 10001**
+   (no login, no home). The numbers must match `PM_UID` / `PM_GID`.
+2. Datasets: create `copm/data` and `copm/backups` on your pool. For each: Edit Permissions → owner `copm`,
+   group `copm`, mode `750` (Unix permissions).
+3. Shares → NFS: add one share per dataset. Under **Networks/Hosts**, allow only the VM's LAN IP. Under Advanced,
+   set **Mapall User** `copm` and **Mapall Group** `copm`. Every file the VM writes then belongs to 10001,
+   whoever writes it (the api, `backup.sh` run by you, a restore), so there are no permission surprises.
+4. Data Protection: add a periodic snapshot task for `copm` (for example hourly, keep 2 weeks).
+
+**On the VM**, create the mount points and make them **immutable while unmounted**, so a missing mount can never
+fill the VM's own disk silently (Docker would bind the empty folder; with `+i` the app refuses to start instead):
+
+```bash
+sudo mkdir -p /mnt/copm-nas/data /mnt/copm-nas/backups /srv/copm/pgdata && sudo chattr +i /mnt/copm-nas/data /mnt/copm-nas/backups
+```
+
+Add the mounts to `/etc/fstab` (`hard` = wait for the NAS instead of returning errors to the app):
+
+```bash
+echo "<truenas-ip>:/mnt/<pool>/copm/data /mnt/copm-nas/data nfs4 rw,hard,noatime,_netdev 0 0" | sudo tee -a /etc/fstab
+```
+
+```bash
+echo "<truenas-ip>:/mnt/<pool>/copm/backups /mnt/copm-nas/backups nfs4 rw,hard,noatime,_netdev 0 0" | sudo tee -a /etc/fstab
+```
+
+```bash
+sudo systemctl daemon-reload && sudo mount -a && df -h /mnt/copm-nas/data /mnt/copm-nas/backups
+```
+
+You should see both shares with the NAS's size. Make Docker wait for them at boot:
+
+```bash
+sudo mkdir -p /etc/systemd/system/docker.service.d && printf '[Unit]\nRequiresMountsFor=/mnt/copm-nas/data /mnt/copm-nas/backups\n' | sudo tee /etc/systemd/system/docker.service.d/copm-mounts.conf && sudo systemctl daemon-reload
+```
+
+Check that uid 10001 can write (with Mapall it always can):
+
+```bash
+sudo -u '#10001' touch /mnt/copm-nas/data/.probe && sudo rm /mnt/copm-nas/data/.probe && echo writable
+```
+
+Then in `.env`:
+
+```
+PM_DATA_DIR=/mnt/copm-nas/data
+PM_BACKUP_DIR=/mnt/copm-nas/backups
+PM_PG_DIR=/srv/copm/pgdata
+PM_UID=10001
+PM_GID=10001
+```
+
+If the NAS reboots, `hard` mounts wait for it and resume by themselves. If not: `sudo mount -a`, then
+`docker compose up -d`.
