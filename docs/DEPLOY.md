@@ -6,11 +6,11 @@ A tick-list version with accounts, costs and the order of work is in [VPS_CHECKL
 **The target: a rented server (VPS)**
 
 - **PM server:** an x86 VPS with Ubuntu Server 24.04 LTS, 4 vCPU, 8 GB RAM and Docker + Compose. The choice is
-  Hetzner Cloud in Helsinki ([costs](VPS_CHECKLIST.md#what-it-costs)). This guide calls it "the VM".
-- **Storage:** the server's own disk (160 GB on Hetzner's CPX32). A block volume can be added when it fills up (§3b).
+  OVHcloud's VPS-2 in a US data center ([costs](VPS_CHECKLIST.md#what-it-costs)). This guide calls it "the VM".
+- **Storage:** the server's own disk (75 GB on the VPS-2). It can grow later (§3b).
 - **Off-site backups:** nightly, encrypted, to object storage at a *different* company (§7).
 - **Access:** Tailscale only. `tailscale serve` on the VM gives `https://<vm>.<tailnet>.ts.net`. The VPS has a public
-  IP, so its firewalls must block everything inbound from the internet except Tailscale's own UDP port (§8.5).
+  IP, so its firewall must block everything inbound from the internet except Tailscale's own UDP port (§8.5).
 - **GPU: not active at launch.** `PM_GPU_WORKER_TOKEN` stays empty. A separate workstation on the same tailnet can be
   added later (§9). Co-PM works fully without it.
 
@@ -47,32 +47,22 @@ browser (tailnet device) --HTTPS--> tailscale serve (VM) --> 127.0.0.1:8080 web/
 
 ## 1. Prerequisites
 
-**The server.** In the provider's console create an **x86** server (the images are untested on Arm) with Ubuntu 24.04,
-4 vCPU and 8 GB RAM. Add your SSH **public** key while creating it, so there is never a root password. No extra volume
-is needed. 8 GB has not been measured under real use; if memory runs short (`free -h`), move to a bigger plan in the
-provider's console.
+**The server.** Order an OVHcloud **VPS-2** (4 vCPU, 8 GB RAM, 75 GB disk) with **Ubuntu 24.04**, in Virginia or Oregon,
+whichever is closer to you. Another provider works too: pick an x86 server (the images are untested on Arm) of about
+the same size. 8 GB has not been measured under real use; if memory runs short (`free -h`), move to a bigger plan.
 
-**Provider firewall.** Create one in the provider's console and attach it to the server before anything else. For now
-allow inbound **TCP 22 from your own IP address only** and **UDP 41641 from anywhere** (Tailscale). Leave outbound
-open. The SSH rule goes away in §8.5.
-
-**First login.** Some providers (Hetzner, DigitalOcean) give you `root`. Make a normal user with sudo and work as that
-user from here on:
+**First login.** OVHcloud's delivery email gives the server's IP address, the user name `ubuntu` and a link to a temporary
+password. Connect from your own computer:
 
 ```bash
-ssh root@<server-public-ip>
+ssh ubuntu@<server-public-ip>
 ```
 
-```bash
-adduser copm && usermod -aG sudo copm && install -d -m 700 -o copm -g copm /home/copm/.ssh && install -m 600 -o copm -g copm /root/.ssh/authorized_keys /home/copm/.ssh/authorized_keys
-```
+It makes you choose a new password and then disconnects. Use a long random one from your password manager: until §8.5
+is done, this password is what protects the server. Connect again with the new password.
 
-`adduser` asks for a password: it is for `sudo` and the provider's web console. Keep it in your password manager.
-Log out, then log in as `copm` and check that sudo works before going on:
-
-```bash
-ssh copm@<server-public-ip>
-```
+(If your provider only gives you `root`, make a normal user with sudo first, and use its name wherever this guide says
+`ubuntu`.)
 
 ```bash
 sudo apt update && sudo apt full-upgrade -y && sudo apt install -y git openssl jq restic unattended-upgrades
@@ -191,7 +181,7 @@ On every start the one-shot `init-data` step gives anything under `PM_DATA_DIR` 
 write. `docker compose ps -a` shows it `Exited (0)`; if it exits with `1`, its log (`docker compose logs init-data`)
 says why.
 
-**When the disk fills up.** Either move to a plan with a bigger disk, or attach a block volume from the same provider,
+**When the disk fills up.** Either move to a plan with a bigger disk, or attach an extra disk from the same provider,
 format it ext4, stop the app, copy `/srv/copm` onto it with `rsync -aHAX`, and mount it at `/srv/copm`. The paths in
 `.env` stay the same. Take an off-site backup first.
 
@@ -262,9 +252,8 @@ keeps the newest 14 (set `PM_BACKUP_KEEP` in `.env` to change that). For a perfe
 `--stop-app`: api and web stop for the few seconds it takes and start again by themselves.
 
 **Send it off-site.** A backup on the same disk does not survive a deleted server, a closed account or a hacked
-server. So each
-night's backup also goes, encrypted by [restic](https://restic.readthedocs.io/), to object storage at a different
-company. The example uses Backblaze B2; any S3-compatible storage works.
+server. So each night's backup also goes, encrypted by [restic](https://restic.readthedocs.io/), to object storage at a
+different company. The example uses Backblaze B2; any S3-compatible storage works.
 
 1. In Backblaze, create a **private** bucket. Under its Lifecycle Settings keep prior versions for 7 days, so a backup
    deleted by mistake can still be recovered.
@@ -319,9 +308,9 @@ Nothing alerts you if a night fails. Once a week, check that the newest snapshot
 ```
 
 **Know the limit.** Every backup is a full compressed copy of the project files. While a new one is being made, the disk
-holds the files plus two copies, and media barely compresses. A 160 GB disk therefore fits about 40 GB of project files.
+holds the files plus two copies, and media barely compresses. A 75 GB disk therefore fits about 20 GB of project files.
 Off-site, plan for about 30 full copies: the schedule above, plus up to a week of new and just-deleted ones. Before
-project files pass 30 GB, change the backup to an incremental one or add storage (§3b).
+project files pass 15 GB, change the backup to an incremental one or add storage (§3b).
 
 Backups contain every document and the database, including the director's password hash. They do **not** contain
 `.env`: keep its API keys in your password manager too.
@@ -466,25 +455,28 @@ can't lock yourself out:
    your existing session open meanwhile:
 
    ```bash
-   ssh copm@copm
+   ssh ubuntu@copm
    ```
 
-2. In the provider's firewall, delete the **TCP 22** rule. The only inbound rule left is **UDP 41641**, which carries
-   Tailscale's encrypted traffic. (Tailscale still works without it, sometimes slower.)
-3. Add the same rules on the VM as a second layer:
+2. Turn on the VM's firewall. The only thing it lets in from the internet is **UDP 41641**, Tailscale's encrypted traffic:
 
    ```bash
    sudo ufw default deny incoming && sudo ufw default allow outgoing && sudo ufw allow in on tailscale0 && sudo ufw allow 41641/udp && sudo ufw enable
    ```
 
+3. Check the rules with `sudo ufw status verbose`. Port 22 must not be listed. If it is, run
+   `sudo ufw delete allow 22/tcp` (or `sudo ufw delete allow OpenSSH`).
 4. From a device that is **not** on the tailnet (a phone on mobile data with Tailscale off), check that
-   `http://<server-public-ip>`, `http://<server-public-ip>:8080` and `ssh copm@<server-public-ip>` all time out.
+   `http://<server-public-ip>`, `http://<server-public-ip>:8080` and `ssh ubuntu@<server-public-ip>` all time out.
 
-If you are ever locked out, use the provider's web console, or add the TCP 22 rule back for your own IP and run
-`sudo ufw allow 22/tcp` from that console.
+If you are ever locked out, open the **KVM Console** tab on the VPS's page in the OVHcloud control panel, sign in as
+`ubuntu`, and run `sudo ufw allow 22/tcp`. Remove that rule again afterwards.
 
-Docker-published ports bypass ufw, which is why every Co-PM port is bound to `127.0.0.1` and why the provider's
-firewall matters. Keep both that way.
+Leave OVHcloud's own Edge Network Firewall off. It is stateless, so a simple "block everything" rule there also blocks
+replies to the server's own traffic, such as DNS. (On a provider with a stateful firewall, such as Hetzner or DigitalOcean,
+do add one with the same single rule.)
+
+Docker-published ports bypass ufw, which is why every Co-PM port is bound to `127.0.0.1`. Keep it that way.
 
 **8.6 Tailnet access control (recommended).** In the admin console's Access controls, tag the VM `tag:copm` (and,
 if it is ever added, the GPU workstation `tag:gpu`), and allow only what's needed:
@@ -662,7 +654,7 @@ service. Old and new versions of the PM and the worker talk the same `/v1` proto
 | `Permission denied` under `/data`, or `init-data` exited with 1 | `docker compose logs init-data`. It names the problem. Check that `PM_DATA_DIR` in `.env` is `/srv/copm/data`. |
 | The disk is full | `df -h` and `sudo du -xsh /srv/copm/*`. Usually backups: see "Know the limit" (§7). |
 | Off-site backup fails | `tail -50 ~/copm-backup.log`. Usual causes: a wrong or expired key, a wrong bucket endpoint, or a stale lock after a crash (`. ~/.copm-offsite.env && restic unlock`). |
-| Can't reach the server at all | Is your own device on the tailnet? Did the VM's Tailscale key expire (§8.1)? Then use the provider's web console (§8.5). |
+| Can't reach the server at all | Is your own device on the tailnet? Did the VM's Tailscale key expire (§8.1)? Then use the KVM console (§8.5). |
 | `https://…ts.net` doesn't load | `tailscale serve status` shows the proxy? `curl http://127.0.0.1:8080/health` on the VM works? Is the device signed in to the tailnet and allowed by the ACL (§8.6)? |
 | Signed in, but every click says `Sign in to continue` | The cookie is Secure but the page was opened over `http://`. Use the `https://…ts.net` address. |
 | Approvals or the audit log show `172.30.231.1` instead of `100.x.y.z` | `PM_TRUSTED_PROXIES` is empty or not the gateway: compare with the `Gateway` in `docker network inspect co-pm_default`, then `docker compose up -d` (§8.4). |
@@ -691,7 +683,7 @@ docker compose down
 - [ ] `.env` is `chmod 600` and never copied into git, tickets or chat.
 - [ ] `PM_BIND_ADDR` is `127.0.0.1`. The only way in is `tailscale serve` (tailnet only, never `funnel`).
 - [ ] `/api/auth/me` from a tailnet device shows its `100.x.y.z` address and `"https": true` (§8.4).
-- [ ] The provider firewall allows inbound UDP 41641 only, ufw is on, and the public IP answers nothing (§8.5).
+- [ ] ufw is on and allows only `tailscale0` and UDP 41641, and the public IP answers nothing (§8.5).
 - [ ] The tailnet ACL is set (§8.6) and key expiry is off for the VM (§8.1).
 - [ ] The VPS, Backblaze, Tailscale and GitHub accounts all use two-factor sign-in. Whoever controls the VPS account
       controls the server.

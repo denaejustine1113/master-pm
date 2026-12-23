@@ -5,48 +5,43 @@ server owner holds all of it: the accounts, the bill, `.env`, the keys and every
 
 ## What it costs
 
-**The choice: one Hetzner Cloud server in Helsinki, plus Backblaze B2 for backups.** Checked 22 December 2026, before tax:
+**The choice: an OVHcloud VPS-2 in the US, plus Backblaze B2 for backups. About $10 to $12 a month.** Checked 22 December
+2026, in US dollars, before tax. Backups are $0 at first (10 GB free, then $6.95 per TB) and about $2 once there are
+10 GB of project files.
 
-| Item | Per month |
-|---|---|
-| Hetzner CPX32, Helsinki: 4 vCPU, 8 GB RAM, 160 GB disk | €29.99 |
-| Public IPv4 address | €0.50 |
-| **Server total** | **€30.49** |
-| Backblaze B2 backups: first 10 GB free, then $6.95 per TB | $0 at first, about $2 with 10 GB of project files |
+| Option (all 8 GB RAM) | Server | Backups | Total per month |
+|---|---|---|---|
+| **OVHcloud VPS-2, Virginia or Oregon:** 4 vCPU, 75 GB disk | $10.00 | $0 to $2 | **$10 to $12** |
+| Hetzner CPX32, Helsinki: 4 vCPU, 160 GB disk | $36.08 | $0 to $2 | $36 to $38 |
+| DigitalOcean Basic, US: 4 vCPU, 160 GB disk | $48.00 | $0 to $2 | $48 to $50 |
+| Hetzner CCX13, US: 2 dedicated vCPU, 80 GB disk | $51.58 | $0 to $2 | $52 to $54 |
 
-**Cheaper if you can get it:** the CX33 (also 4 vCPU and 8 GB, with an 80 GB disk) is €8.49, or €8.99 with IPv4. It
-was sold out when checked. If the console offers it in Helsinki, take it. Its disk fits about 20 GB of project files.
+The Hetzner figures include about $0.59 for the public IPv4 address. The OVHcloud price is month to month; paying for a
+year brings it to $8.50.
 
-**Confirm the price in Hetzner's console before ordering.** Prices rose sharply in 2026. The Helsinki CPX32 price comes
-from two price trackers; Hetzner's own June list says €35.49 for Germany and Finland.
+**Confirm the price at checkout.** OVHcloud's own page shows the $8.50 yearly price; the $10 monthly price comes from two
+trackers. The Hetzner figures come from a tracker dated November. DigitalOcean and Backblaze are from their own pages.
 
-Why these:
+What you give up at this price: a smaller disk (about 20 GB of project files, and it can grow), and billing by the
+month rather than the hour. OVHcloud includes a backup of the server's disk, but it stays with OVHcloud, so the Backblaze
+copy is still needed.
 
-- **No separate volume.** The server's disk is included, bigger than the 100 GB volume first considered, and skips
-  the formatting and mounting steps. Storage can be added later.
-- **Backblaze rather than Hetzner's own storage.** It is cheapest while the backups are small (Hetzner Storage Box about
-  €3.20, Hetzner Object Storage €6.49), and it survives a problem with the Hetzner account.
-- **Hetzner's server backups are off.** They add 20% (about €6) and would not survive the account being closed.
-
-Sources: [Hetzner price list, June 2026](https://docs.hetzner.com/general/infrastructure-and-availability/price-adjustment/),
-[CloudTally](https://cloudtally.eu/hetzner-cloud-prices), [TrackVPS](https://trackvps.com/hetzner-cloud-pricing),
-[Storage Box (CloudTier)](https://cloudtier.io/storage/hetzner/hetzner-storage-box-bx11/),
-[Hetzner Object Storage](https://www.hetzner.com/storage/object-storage/),
-[Backblaze B2](https://www.backblaze.com/cloud-storage/pricing).
+Sources: [OVHcloud US](https://us.ovhcloud.com/vps/), [Kuraberu](https://kuraberu.app/vps/offer/ovh-vps-2027-model2),
+[Best USA VPS](https://bestusavps.com/reviews/ovh/), [CloudTally (Hetzner)](https://cloudtally.eu/hetzner-cloud-prices),
+[DigitalOcean](https://www.digitalocean.com/pricing/droplets), [Backblaze B2](https://www.backblaze.com/cloud-storage/pricing).
 
 ## 1. Accounts
 
-- [ ] Hetzner account created, with two-factor sign-in and a billing alert if the provider offers one.
+- [ ] OVHcloud US account created, with two-factor sign-in.
 - [ ] Backblaze account created, with two-factor sign-in.
 - [ ] Tailscale account ready, and Tailscale installed on your own computer and phone.
 - [ ] Password manager ready for: the server user's password, database password, restic password, storage key, API keys.
-- [ ] An SSH key on your computer (`ssh-keygen -t ed25519`). Only the `.pub` half ever leaves it.
 
 ## 2. Server (DEPLOY.md §1)
 
-- [ ] CPX32 (or CX33) server created in Helsinki with Ubuntu 24.04 and your SSH public key.
-- [ ] Provider firewall attached: inbound TCP 22 from your IP only, UDP 41641 from anywhere, nothing else.
-- [ ] Logged in as `copm`, not root, and `sudo` works.
+- [ ] VPS-2 ordered with Ubuntu 24.04, month to month, in Virginia or Oregon.
+- [ ] Temporary password replaced with a long random one.
+- [ ] Logged in as `ubuntu`, not root, and `sudo` works.
 - [ ] Updates installed. Docker and Compose installed.
 
 ## 3. Storage and settings (§2, §3, §3b)
@@ -70,7 +65,7 @@ Sources: [Hetzner price list, June 2026](https://docs.hetzner.com/general/infras
 - [ ] `PM_PUBLIC_URL`, `PM_TRUSTED_PROXIES` and `PM_COOKIE_SECURE` set, then `docker compose up -d`.
 - [ ] `tailscale serve` running (never `funnel`), and sign-in works at `https://<vm>.<tailnet>.ts.net`.
 - [ ] `/api/auth/me` shows your device's `100.x.y.z` address and `"https": true`.
-- [ ] Tailscale SSH works in a **new** terminal. Only then: TCP 22 rule deleted and ufw on.
+- [ ] Tailscale SSH works in a **new** terminal. Only then: ufw on, with port 22 closed.
 - [ ] From a phone with Tailscale off, the public IP answers nothing.
 
 ## 6. Backups (§7)
@@ -93,7 +88,7 @@ Sources: [Hetzner price list, June 2026](https://docs.hetzner.com/general/infras
 - **Weekly:** the newest off-site snapshot is from last night, and `df -h /srv/copm` shows room.
 - **Monthly:** upgrade (§10) and look at the bill.
 - **Every few months:** test a restore.
-- **Before project files reach 30 GB (15 GB on a CX33):** revisit the backup method (§7, "Know the limit").
+- **Before project files reach 15 GB:** revisit the backup method (§7, "Know the limit").
 
 ## Pending: hosting partner
 
