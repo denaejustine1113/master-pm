@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { api, P } from "./client";
 import type {
-  ActionCard, Asset, AuditEvent, BrainStatus, ChainStatus, ConnectorList, DocumentRow, Finding, Gate, Inbox, JobCard,
-  Kickoff, Lifecycle, Overview, Pack, PlanBuild, PlanView, Project, SearchHit, StateDoc, StateVersion, Turn, UploadResult, ActionRow,
+  ActionCard, AssignmentsView, AssignmentView, Asset, AuditEvent, BrainStatus, ChainStatus, ConnectorList, DocumentRow, Finding, Gate, Inbox, JobCard,
+  Kickoff, Lifecycle, Overview, Pack, PlanBuild, PlanView, Project, ReportText, SearchHit, StateDoc, StateVersion, Turn, UploadResult, ActionRow,
   WorkerHealth,
 } from "./types";
 
@@ -17,6 +17,8 @@ export const K = {
   search: (id: string, q: string) => ["search", id, q] as const,
   plan: (id: string) => ["plan", id] as const,
   planBuild: (id: string) => ["plan", id, "build"] as const,
+  assignments: (id: string) => ["assignments", id] as const,
+  assignment: (id: string, key: string) => ["assignments", id, key] as const,
   gates: (id: string) => ["gates", id] as const,
   inbox: (id: string) => ["inbox", id] as const,
   actions: (id: string) => ["actions", id] as const,
@@ -59,6 +61,9 @@ export const usePlan = (id: string) => useQuery({ queryKey: K.plan(id), retry: f
 /** Live events refresh this too; polling while it runs covers a missed event or a dropped live connection. */
 export const usePlanBuild = (id: string) => useQuery({ queryKey: K.planBuild(id), queryFn: () => api<PlanBuild | null>(P(id, "/plan-builds/latest")),
   refetchInterval: (q) => (q.state.data?.status === "full_running" ? 3000 : false) });
+export const useAssignments = (id: string) => useQuery({ queryKey: K.assignments(id), queryFn: () => api<AssignmentsView>(P(id, "/assignments")) });
+export const useAssignment = (id: string, key: string) =>
+  useQuery({ queryKey: K.assignment(id, key), queryFn: () => api<AssignmentView>(P(id, `/assignments/${key}`)) });
 export const useGates = (id: string) => useQuery({ queryKey: K.gates(id), queryFn: () => api<Gate[]>(P(id, "/gates")) });
 export const useInbox = (id: string) => useQuery({ queryKey: K.inbox(id), queryFn: () => api<Inbox>(P(id, "/approvals/inbox")) });
 export const useActions = (id: string) => useQuery({ queryKey: K.actions(id), queryFn: () => api<ActionRow[]>(P(id, "/actions")) });
@@ -160,6 +165,18 @@ export function useProjectMutations(id: string) {
     cancelBuild: useMut((bid: string) => api<PlanBuild>(P(id, `/plan-builds/${bid}/cancel`), { method: "POST" }), () => [K.planBuild(id)], "plan."),
     applyBuild: useMut((v: { bid: string; replace: boolean }) => api<PlanView>(P(id, `/plan-builds/${v.bid}/apply`), { body: { replace: v.replace } }),
       () => [K.plan(id), o, K.gates(id)], "plan."),
+    saveAssignment: useMut(({ key, ...body }: { key: string; platform: string; goal: string; deliverables: string[]; off_limits: string[]; done_when: string;
+      generates: boolean; reason: string }) => api<AssignmentView>(P(id, `/assignments/${key}`), { method: "PUT", body }), () => [K.assignments(id)], "assignment."),
+    lockAssignment: useMut((v: { key: string; confirmation: string }) =>
+      api<AssignmentView>(P(id, `/assignments/${v.key}/lock`), { body: { confirmation: v.confirmation } }), () => [K.assignments(id)], "assignment."),
+    readReport: useMut((file: File) => { const f = new FormData(); f.append("file", file); return api<ReportText>(P(id, "/assignments/read-file"), { form: f }); },
+      () => [], "checkin."),
+    addReport: useMut((v: { key: string; text: string; filename: string }) =>
+      api<AssignmentView>(P(id, `/assignments/${v.key}/check-ins`), { body: { text: v.text, filename: v.filename } }), () => [K.assignments(id)], "checkin."),
+    checkReport: useMut((v: { key: string; cid: string }) => api<AssignmentView>(P(id, `/assignments/${v.key}/check-ins/${v.cid}/check`), { method: "POST" }),
+      () => [K.assignments(id), K.brain(id), o], "checkin."),
+    progress: useMut((v: { key: string; status: "todo" | "in_progress" | "done" }) => api<AssignmentView>(P(id, `/assignments/${v.key}/progress`), { body: { status: v.status } }),
+      () => [K.assignments(id), K.plan(id), o], "step."),
     proposeJob: useMut((b: { kind: string; title: string; instructions: string; item_source: Record<string, unknown>; critic: boolean;
       llm_cap: number; slice_size: number; max_parallel: number }) => api<JobCard>(P(id, "/jobs"), { body: b }), () => [K.jobs(id)], "job."),
     jobStep: useMut((v: { jid: string; action: "start" | "approve-full" | "resume"; confirmation: string; accept_failures?: boolean }) =>

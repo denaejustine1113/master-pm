@@ -269,7 +269,8 @@ def derived_statuses(s: Session, project: Project, plan: Plan, steps: list[PlanS
     passed = {g.key for g in s.exec(select(Gate).where(Gate.project_id == project.id)) if g.passed_at}
     horizon = max((x.order_index for x in steps if x.kind == "gate" and x.key in passed), default=0)
     conds = {"documents_present": s.exec(select(Document.id).where(Document.project_id == project.id)).first() is not None,
-             "kickoff_run": bool(project.settings.get("kickoff")), "plan_drafted": True,
+             "kickoff_run": bool(project.settings.get("kickoff") or plan.source.get("built_from")),   # the builder read them all
+             "plan_drafted": True,
              "plan_locked": plan.status == "locked"}
     out: dict[str, str] = {}
     for x in steps:

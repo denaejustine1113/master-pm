@@ -4620,6 +4620,458 @@
           }
         }
       }
+    },
+    "/api/projects/{project_id}/assignments": {
+      "get": {
+        "tags": [
+          "assignments"
+        ],
+        "summary": "Overview",
+        "operationId": "overview_api_projects__project_id__assignments_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentsView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/assignments/read-file": {
+      "post": {
+        "tags": [
+          "assignments"
+        ],
+        "summary": "Read File",
+        "description": "The text inside a report file, to look over before saving it as a check-in. Nothing is stored.",
+        "operationId": "read_file_api_projects__project_id__assignments_read_file_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_read_file_api_projects__project_id__assignments_read_file_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportText"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/assignments/{key}": {
+      "get": {
+        "tags": [
+          "assignments"
+        ],
+        "summary": "Detail",
+        "description": "One step's assignment. Before one exists, `fields` is a first version taken from the plan step.",
+        "operationId": "detail_api_projects__project_id__assignments__key__get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "assignments"
+        ],
+        "summary": "Save",
+        "operationId": "save_api_projects__project_id__assignments__key__put",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignmentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/assignments/{key}/lock": {
+      "post": {
+        "tags": [
+          "assignments"
+        ],
+        "summary": "Lock",
+        "operationId": "lock_api_projects__project_id__assignments__key__lock_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__assignments__Confirm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/assignments/{key}/check-ins": {
+      "post": {
+        "tags": [
+          "assignments"
+        ],
+        "summary": "Add Check In",
+        "description": "Save a report. Free; checking it is a separate call.",
+        "operationId": "add_check_in_api_projects__project_id__assignments__key__check_ins_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckInIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/assignments/{key}/check-ins/{check_in_id}/check": {
+      "post": {
+        "tags": [
+          "assignments"
+        ],
+        "summary": "Check",
+        "description": "Compare a saved report with the assignment (one metered Brain call).",
+        "operationId": "check_api_projects__project_id__assignments__key__check_ins__check_in_id__check_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "check_in_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Check In Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/assignments/{key}/progress": {
+      "post": {
+        "tags": [
+          "assignments"
+        ],
+        "summary": "Progress",
+        "description": "The director marks where a step stands. Not an amendment: the plan doesn't change.",
+        "operationId": "progress_api_projects__project_id__assignments__key__progress_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgressIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5181,6 +5633,483 @@
         ],
         "title": "AssetPatch"
       },
+      "AssignmentChange": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "title": "At"
+          },
+          "by": {
+            "type": "string",
+            "title": "By"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "before": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Before"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "at",
+          "by",
+          "reason",
+          "version",
+          "before"
+        ],
+        "title": "AssignmentChange"
+      },
+      "AssignmentFields": {
+        "properties": {
+          "platform": {
+            "type": "string",
+            "title": "Platform"
+          },
+          "goal": {
+            "type": "string",
+            "title": "Goal"
+          },
+          "deliverables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Deliverables"
+          },
+          "off_limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Off Limits"
+          },
+          "done_when": {
+            "type": "string",
+            "title": "Done When"
+          },
+          "generates": {
+            "type": "boolean",
+            "title": "Generates"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "platform",
+          "goal",
+          "deliverables",
+          "off_limits",
+          "done_when",
+          "generates"
+        ],
+        "title": "AssignmentFields"
+      },
+      "AssignmentIn": {
+        "properties": {
+          "platform": {
+            "type": "string",
+            "title": "Platform",
+            "default": ""
+          },
+          "goal": {
+            "type": "string",
+            "title": "Goal"
+          },
+          "deliverables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Deliverables"
+          },
+          "off_limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Off Limits"
+          },
+          "done_when": {
+            "type": "string",
+            "title": "Done When"
+          },
+          "generates": {
+            "type": "boolean",
+            "title": "Generates",
+            "default": false
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "Required once the assignment is locked.",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "goal",
+          "done_when"
+        ],
+        "title": "AssignmentIn"
+      },
+      "AssignmentRow": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "milestone": {
+            "type": "string",
+            "title": "Milestone"
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "me",
+              "pm_agent",
+              "tool"
+            ],
+            "title": "Owner"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "in_progress",
+              "blocked",
+              "done"
+            ],
+            "title": "Status"
+          },
+          "generates": {
+            "type": "boolean",
+            "title": "Generates"
+          },
+          "waiting_on": {
+            "items": {
+              "$ref": "#/components/schemas/StepRef"
+            },
+            "type": "array",
+            "title": "Waiting On"
+          },
+          "held": {
+            "type": "boolean",
+            "title": "Held"
+          },
+          "assignment": {
+            "type": "string",
+            "enum": [
+              "none",
+              "draft",
+              "locked"
+            ],
+            "title": "Assignment"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "platform": {
+            "type": "string",
+            "title": "Platform"
+          },
+          "check_ins": {
+            "type": "integer",
+            "title": "Check Ins"
+          },
+          "last_verdict": {
+            "type": "string",
+            "enum": [
+              "",
+              "on_track",
+              "drifting",
+              "cant_tell"
+            ],
+            "title": "Last Verdict"
+          },
+          "last_check_in_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Check In At"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "description",
+          "milestone",
+          "owner",
+          "status",
+          "generates",
+          "waiting_on",
+          "held",
+          "assignment",
+          "version",
+          "platform",
+          "check_ins",
+          "last_verdict"
+        ],
+        "title": "AssignmentRow"
+      },
+      "AssignmentView": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "milestone": {
+            "type": "string",
+            "title": "Milestone"
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "me",
+              "pm_agent",
+              "tool"
+            ],
+            "title": "Owner"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "in_progress",
+              "blocked",
+              "done"
+            ],
+            "title": "Status"
+          },
+          "generates": {
+            "type": "boolean",
+            "title": "Generates"
+          },
+          "waiting_on": {
+            "items": {
+              "$ref": "#/components/schemas/StepRef"
+            },
+            "type": "array",
+            "title": "Waiting On"
+          },
+          "held": {
+            "type": "boolean",
+            "title": "Held"
+          },
+          "assignment": {
+            "type": "string",
+            "enum": [
+              "none",
+              "draft",
+              "locked"
+            ],
+            "title": "Assignment"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "platform": {
+            "type": "string",
+            "title": "Platform"
+          },
+          "check_ins": {
+            "type": "integer",
+            "title": "Check Ins"
+          },
+          "last_verdict": {
+            "type": "string",
+            "enum": [
+              "",
+              "on_track",
+              "drifting",
+              "cant_tell"
+            ],
+            "title": "Last Verdict"
+          },
+          "last_check_in_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Check In At"
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "locked"
+            ],
+            "title": "Plan"
+          },
+          "fixed_generates": {
+            "type": "boolean",
+            "title": "Fixed Generates"
+          },
+          "fields": {
+            "$ref": "#/components/schemas/AssignmentFields"
+          },
+          "locked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locked At"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/AssignmentChange"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "step_changed": {
+            "type": "boolean",
+            "title": "Step Changed"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/CheckInRow"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "brain_enabled": {
+            "type": "boolean",
+            "title": "Brain Enabled"
+          },
+          "llm_remaining": {
+            "type": "number",
+            "title": "Llm Remaining"
+          },
+          "check_cost": {
+            "$ref": "#/components/schemas/CheckCost"
+          },
+          "max_report": {
+            "type": "integer",
+            "title": "Max Report"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "description",
+          "milestone",
+          "owner",
+          "status",
+          "generates",
+          "waiting_on",
+          "held",
+          "assignment",
+          "version",
+          "platform",
+          "check_ins",
+          "last_verdict",
+          "plan",
+          "fixed_generates",
+          "fields",
+          "changes",
+          "step_changed",
+          "text",
+          "history",
+          "brain_enabled",
+          "llm_remaining",
+          "check_cost",
+          "max_report"
+        ],
+        "title": "AssignmentView"
+      },
+      "AssignmentsView": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "none",
+              "draft",
+              "locked"
+            ],
+            "title": "Plan"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StepRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "milestones": {
+            "items": {
+              "$ref": "#/components/schemas/MilestoneRef"
+            },
+            "type": "array",
+            "title": "Milestones"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/AssignmentRow"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "plan",
+          "milestones",
+          "steps"
+        ],
+        "title": "AssignmentsView"
+      },
       "AuthStatus": {
         "properties": {
           "owner_exists": {
@@ -5245,6 +6174,21 @@
           "role"
         ],
         "title": "AuthUser"
+      },
+      "Body_read_file_api_projects__project_id__assignments_read_file_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_read_file_api_projects__project_id__assignments_read_file_post"
       },
       "Body_upload_documents_api_projects__project_id__documents_post": {
         "properties": {
@@ -6149,6 +7093,219 @@
         ],
         "title": "CardTool"
       },
+      "CheckCost": {
+        "properties": {
+          "base": {
+            "type": "number",
+            "title": "Base"
+          },
+          "per_1000_chars": {
+            "type": "number",
+            "title": "Per 1000 Chars"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "base",
+          "per_1000_chars"
+        ],
+        "title": "CheckCost"
+      },
+      "CheckInIn": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "CheckInIn"
+      },
+      "CheckInRow": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "assignment_version": {
+            "type": "integer",
+            "title": "Assignment Version"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "",
+              "on_track",
+              "drifting",
+              "cant_tell"
+            ],
+            "title": "Verdict"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CheckResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "type": "string",
+            "title": "Error"
+          },
+          "cost": {
+            "type": "number",
+            "title": "Cost"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "assignment_version",
+          "text",
+          "filename",
+          "verdict",
+          "error",
+          "cost",
+          "created_at"
+        ],
+        "title": "CheckInRow"
+      },
+      "CheckPoint": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "matches",
+              "outside",
+              "missing",
+              "unclear"
+            ],
+            "title": "Kind"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "assignment_part": {
+            "type": "string",
+            "title": "Assignment Part"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "kind",
+          "note",
+          "assignment_part",
+          "quote"
+        ],
+        "title": "CheckPoint"
+      },
+      "CheckResult": {
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "on_track",
+              "drifting",
+              "cant_tell"
+            ],
+            "title": "Verdict"
+          },
+          "adjusted": {
+            "type": "string",
+            "title": "Adjusted"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/CheckPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "done_when_met": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "cant_tell"
+            ],
+            "title": "Done When Met"
+          },
+          "questions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Questions"
+          },
+          "next_move": {
+            "type": "string",
+            "title": "Next Move"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "verdict",
+          "adjusted",
+          "summary",
+          "points",
+          "done_when_met",
+          "questions",
+          "next_move",
+          "message"
+        ],
+        "title": "CheckResult"
+      },
       "ChecklistItem": {
         "properties": {
           "id": {
@@ -6752,6 +7909,25 @@
         ],
         "title": "LongPromptPrice",
         "description": "The price of a whole request once its prompt reaches this many tokens."
+      },
+      "MilestoneRef": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "key",
+          "title"
+        ],
+        "title": "MilestoneRef"
       },
       "MilestoneSummary": {
         "properties": {
@@ -7501,6 +8677,29 @@
         ],
         "title": "PlanView"
       },
+      "ProgressIn": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "in_progress",
+              "done"
+            ],
+            "title": "Status"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ProgressIn"
+      },
       "ProjectIn": {
         "properties": {
           "name": {
@@ -7576,6 +8775,25 @@
           "keys"
         ],
         "title": "Reorder"
+      },
+      "ReportText": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "filename",
+          "text"
+        ],
+        "title": "ReportText"
       },
       "Revise": {
         "properties": {
@@ -7811,6 +9029,34 @@
           "changes"
         ],
         "title": "StepPatch"
+      },
+      "StepRef": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "step",
+              "gate"
+            ],
+            "title": "Kind"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "kind"
+        ],
+        "title": "StepRef"
       },
       "Tick": {
         "properties": {
@@ -8204,6 +9450,19 @@
         },
         "type": "object",
         "title": "Reason"
+      },
+      "app__api__assignments__Confirm": {
+        "properties": {
+          "confirmation": {
+            "type": "string",
+            "title": "Confirmation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "confirmation"
+        ],
+        "title": "Confirm"
       },
       "app__api__jobs__Confirm": {
         "properties": {

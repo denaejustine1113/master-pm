@@ -120,6 +120,43 @@ class PlanStep(SQLModel, table=True):
     completes_on: str = ""                       # documents_present | kickoff_run | plan_drafted | plan_locked
 
 
+class Assignment(SQLModel, table=True):
+    """What one outside AI agent or tool is asked to do: exactly one step of the locked plan."""
+    id: str = Field(default_factory=lambda: new_id("asg"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    plan_id: str = Field(index=True, foreign_key="plan.id")
+    step_key: str                                # one assignment per step
+    version: int = 1                             # bumped by every change after the lock
+    status: str = "draft"                        # draft | locked
+    platform: str = ""                           # where the agent runs: "ChatGPT", "Midjourney", ...
+    goal: str = Field(default="", sa_column=Column(Text, nullable=False))
+    deliverables: list = J(list)
+    off_limits: list = J(list)
+    done_when: str = Field(default="", sa_column=Column(Text, nullable=False))
+    generates: bool = False                      # makes content: held back until everything before it is done
+    step_text: str = Field(default="", sa_column=Column(Text, nullable=False))   # the plan step as it was at the lock
+    changes: list = J(list)                      # [{at, by, reason, version, before}]
+    locked_at: Optional[datetime] = None
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class CheckIn(SQLModel, table=True):
+    """A report pasted back from an outside agent, and what the check against its assignment found."""
+    id: str = Field(default_factory=lambda: new_id("chk"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    assignment_id: str = Field(index=True, foreign_key="assignment.id")
+    assignment_version: int
+    text: str = Field(sa_column=Column(Text, nullable=False))
+    filename: str = ""
+    verdict: str = ""                            # "" (not checked) | on_track | drifting | cant_tell
+    result: dict = J(dict)
+    error: str = ""
+    cost: float = 0.0
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))   # microseconds: keeps their order
+    checked_at: Optional[datetime] = None
+
+
 class Gate(SQLModel, table=True):
     id: str = Field(default_factory=lambda: new_id("gate"), primary_key=True)
     project_id: str = Field(index=True, foreign_key="project.id")

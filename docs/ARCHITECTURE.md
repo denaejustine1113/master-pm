@@ -102,6 +102,21 @@ Read-only tools are auto-approved. Gates and the plan lock also need typed YES f
 - **Storage:** the existing job tables (kind `plan_build`, hidden from the Jobs screen), so restart recovery is shared.
   Per-step sources sit in `plan.source.steps`.
 
+## Assignments and check-ins
+
+`domain/assignments.py` keeps AI agents that work elsewhere on one step of the locked plan (screens:
+`frontend/src/screens/Assignments.tsx` and `AssignmentStep.tsx`, prompt: `agents/checkin.py`, tables: `assignment`,
+`checkin`).
+
+- **Assignment:** one per plan step, filled in from the step for free, locked with YES. Later changes need a reason and
+  make a new version. The director copies its text into the outside tool. Co-PM contacts no agent.
+- **Held back:** if a step makes content, the API withholds its text until every step and gate before it is done.
+- **Check-in:** a pasted report or the text of a file. Saving is free. A check is one metered Brain call that compares the
+  report with the assignment: on track, drifting or can't tell, with quotes, a next move and a message for the agent.
+- **Quotes are verified in code.** One that isn't in the report is dropped, and a verdict without a real quote behind it
+  becomes "can't tell". "On track" becomes "drifting" when the reply itself quotes work outside the assignment.
+- **Progress:** only the director marks a step done. That is a `step.progress` event, not a plan amendment.
+
 ## Jobs (Milestone 4)
 - **What they are:** parallel subagent runs for wide text work, limited to the pack's `subagent_task_kinds`.
 - **Isolation:** runners hold only an LLM client: no connectors, tools or approvals.

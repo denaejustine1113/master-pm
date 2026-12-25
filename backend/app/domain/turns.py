@@ -10,7 +10,7 @@ from typing import Any
 from sqlmodel import Session, func, select
 
 from ..db.tables import Action, Connector, Document, Finding, Job, PlanStep, Project, Turn
-from . import context, effort as effort_policy, gates as gates_svc
+from . import assignments, context, effort as effort_policy, gates as gates_svc
 from .connectors import overlap_warnings
 from .context import latest_plan
 from .jobs import PLAN_BUILD
@@ -62,6 +62,8 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
         pending.append(f"{len(awaiting)} action{'s' if len(awaiting) > 1 else ''} awaiting your YES")
     if jobs_waiting:
         pending.append(f"{len(jobs_waiting)} job{'s' if len(jobs_waiting) > 1 else ''} waiting on you")
+    if off := assignments.drifting(s, project, plan, status):
+        pending.append(f"Agent drifting on {', '.join(off)}")
     if current_gate:
         pending.append(f"{current_gate['key']} is {current_gate['status']}")
 
@@ -89,6 +91,8 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
     title = nxt.title if nxt else (pre[1] if pre else "All plan steps complete")
     owner = {"me": "you", "pm_agent": "the PM agent", "tool": "an automated tool"}.get(nxt.owner, "") if nxt else ""
     body = (f"{title} - owner: {owner}." if nxt else "") + (f" {nxt.description}" if nxt and nxt.description else "")
+    if nxt and nxt.owner == "tool" and plan.status == "locked":
+        body += " If an outside AI does it, give it the assignment from the Assignments page."
     if pre:
         body = pre[2]
 

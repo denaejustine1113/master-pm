@@ -206,6 +206,14 @@ def test_documents_that_never_say_what_is_wanted_fall_back_to_directions(client,
     assert begin(client, project, answers={"goal": "A persona"})["status"] == "draft_ready"
 
 
+def test_a_built_plan_needs_no_separate_kickoff(client, project, brain):
+    upload(client, project, DOCS)
+    brain_on(client, project)
+    c = begin(client, project, answers={"goal": "x"})
+    v = client.post(P(project, f"/plan-builds/{c['id']}/apply"), json={}).json()
+    assert [x["status"] for x in v["steps"] if x["completes_on"] == "kickoff_run"] == ["done"]
+
+
 def test_existing_plan_is_sent_whole_and_leftovers_are_shown(client, project, brain):
     brain_on(client, project)
     bad = client.post(P(project, "/plan-builds"), json={"mode": "existing_plan", "plan_text": " "})
