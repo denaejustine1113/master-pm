@@ -147,7 +147,7 @@ def strict_schema(node: Any) -> Any:
 class OpenRouterClient:
     def __init__(self, model: str = DEFAULT_MODEL, transport: Any = None, timeout: float = 120.0):
         import httpx
-        self.model = model
+        self.model, self.timeout = model, timeout
         key = os.environ.get("OPENROUTER_API_KEY", "")
         if not key:
             raise RuntimeError("OPENROUTER_API_KEY is not set (a placeholder is enough when an egress proxy injects it).")
@@ -160,7 +160,8 @@ class OpenRouterClient:
                                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
         if response_format:
             body["response_format"] = response_format
-        r = self.http.post(OPENROUTER_URL, json=body)
+        # The reply arrives only once it is complete, so a long one needs longer than the default to come back.
+        r = self.http.post(OPENROUTER_URL, json=body, timeout=max(self.timeout, max_tokens / 40))
         if r.status_code >= 400:
             try:
                 msg = r.json().get("error", {}).get("message", r.text)

@@ -1778,6 +1778,406 @@
         }
       }
     },
+    "/api/projects/{project_id}/plan-builds/latest": {
+      "get": {
+        "tags": [
+          "plan builder"
+        ],
+        "summary": "Latest",
+        "operationId": "latest_api_projects__project_id__plan_builds_latest_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlanBuild"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Latest Api Projects  Project Id  Plan Builds Latest Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/plan-builds": {
+      "post": {
+        "tags": [
+          "plan builder"
+        ],
+        "summary": "Propose",
+        "description": "Set up a build and get its cost estimate. Nothing is sent or charged yet.",
+        "operationId": "propose_api_projects__project_id__plan_builds_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuildIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanBuild"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/plan-builds/{build_id}/start": {
+      "post": {
+        "tags": [
+          "plan builder"
+        ],
+        "summary": "Start",
+        "description": "Typed YES: start the build, or continue one that stopped, up to a spending cap.",
+        "operationId": "start_api_projects__project_id__plan_builds__build_id__start_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "build_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Build Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanBuild"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/plan-builds/{build_id}/unread": {
+      "post": {
+        "tags": [
+          "plan builder"
+        ],
+        "summary": "Unread",
+        "operationId": "unread_api_projects__project_id__plan_builds__build_id__unread_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "build_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Build Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnreadIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanBuild"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/plan-builds/{build_id}/choose": {
+      "post": {
+        "tags": [
+          "plan builder"
+        ],
+        "summary": "Choose",
+        "operationId": "choose_api_projects__project_id__plan_builds__build_id__choose_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "build_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Build Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChooseIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanBuild"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/plan-builds/{build_id}/cancel": {
+      "post": {
+        "tags": [
+          "plan builder"
+        ],
+        "summary": "Cancel",
+        "operationId": "cancel_api_projects__project_id__plan_builds__build_id__cancel_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "build_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Build Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanBuild"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/plan-builds/{build_id}/apply": {
+      "post": {
+        "tags": [
+          "plan builder"
+        ],
+        "summary": "Apply",
+        "description": "Use the proposal as the draft plan. The director still edits it and locks it with YES.",
+        "operationId": "apply_api_projects__project_id__plan_builds__build_id__apply_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "build_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Build Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{project_id}/gates": {
       "get": {
         "tags": [
@@ -4542,6 +4942,18 @@
         ],
         "title": "ActionRow"
       },
+      "ApplyIn": {
+        "properties": {
+          "replace": {
+            "type": "boolean",
+            "title": "Replace",
+            "description": "Needed when a draft plan exists: it is replaced, edits included.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "ApplyIn"
+      },
       "ApprovalRow": {
         "properties": {
           "id": {
@@ -5137,6 +5549,481 @@
         ],
         "title": "Budget"
       },
+      "BuildCoverage": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sections": {
+            "type": "integer",
+            "title": "Sections"
+          },
+          "read": {
+            "type": "integer",
+            "title": "Read"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "full",
+              "part",
+              "not_read",
+              "unreadable"
+            ],
+            "title": "State"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "document_id",
+          "name",
+          "sections",
+          "read",
+          "state"
+        ],
+        "title": "BuildCoverage"
+      },
+      "BuildDated": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "text",
+          "sources"
+        ],
+        "title": "BuildDated"
+      },
+      "BuildDirection": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
+          "tradeoffs": {
+            "type": "string",
+            "title": "Tradeoffs"
+          },
+          "first_moves": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "First Moves"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "title",
+          "summary",
+          "why",
+          "tradeoffs",
+          "first_moves",
+          "sources"
+        ],
+        "title": "BuildDirection"
+      },
+      "BuildDirections": {
+        "properties": {
+          "directions": {
+            "items": {
+              "$ref": "#/components/schemas/BuildDirection"
+            },
+            "type": "array",
+            "title": "Directions"
+          },
+          "recommended": {
+            "type": "integer",
+            "title": "Recommended"
+          },
+          "why_recommended": {
+            "type": "string",
+            "title": "Why Recommended"
+          },
+          "disagreements": {
+            "items": {
+              "$ref": "#/components/schemas/BuildDisagreement"
+            },
+            "type": "array",
+            "title": "Disagreements"
+          },
+          "dated": {
+            "items": {
+              "$ref": "#/components/schemas/BuildDated"
+            },
+            "type": "array",
+            "title": "Dated"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "directions",
+          "recommended",
+          "why_recommended",
+          "disagreements",
+          "dated",
+          "assumptions"
+        ],
+        "title": "BuildDirections"
+      },
+      "BuildDisagreement": {
+        "properties": {
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "positions": {
+            "items": {
+              "$ref": "#/components/schemas/BuildPosition"
+            },
+            "type": "array",
+            "title": "Positions"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "topic",
+          "positions"
+        ],
+        "title": "BuildDisagreement"
+      },
+      "BuildIn": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "documents",
+              "research",
+              "existing_plan"
+            ],
+            "title": "Mode"
+          },
+          "doc_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Ids",
+            "description": "Documents to read; leave out for every readable one."
+          },
+          "answers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Answers",
+            "description": "Optional: goal, budget, time, limits."
+          },
+          "plan_doc_id": {
+            "type": "string",
+            "title": "Plan Doc Id",
+            "default": ""
+          },
+          "plan_text": {
+            "type": "string",
+            "title": "Plan Text",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "title": "BuildIn"
+      },
+      "BuildPosition": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "says": {
+            "type": "string",
+            "title": "Says"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "source",
+          "says"
+        ],
+        "title": "BuildPosition"
+      },
+      "BuildProposal": {
+        "properties": {
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/BuildStage"
+            },
+            "type": "array",
+            "title": "Stages"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/BuildQuestion"
+            },
+            "type": "array",
+            "title": "Questions"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "not_placed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Placed"
+          },
+          "moved": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Moved"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "summary",
+          "stages",
+          "questions",
+          "assumptions",
+          "not_placed",
+          "moved"
+        ],
+        "title": "BuildProposal"
+      },
+      "BuildQuestion": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "question",
+          "why",
+          "sources"
+        ],
+        "title": "BuildQuestion"
+      },
+      "BuildReading": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "failed": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Failed"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "total",
+          "done",
+          "failed"
+        ],
+        "title": "BuildReading"
+      },
+      "BuildStage": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "gate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gate"
+          },
+          "gate_title": {
+            "type": "string",
+            "title": "Gate Title"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/BuildStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "title",
+          "description",
+          "gate_title",
+          "steps"
+        ],
+        "title": "BuildStage"
+      },
+      "BuildStep": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "done_when": {
+            "type": "string",
+            "title": "Done When"
+          },
+          "deliverables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Deliverables"
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "me",
+              "pm_agent",
+              "tool"
+            ],
+            "title": "Owner"
+          },
+          "generates": {
+            "type": "boolean",
+            "title": "Generates"
+          },
+          "fixed": {
+            "type": "boolean",
+            "title": "Fixed"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "documents",
+              "plan",
+              "suggestion",
+              "copm"
+            ],
+            "title": "Origin"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "title",
+          "description",
+          "done_when",
+          "deliverables",
+          "owner",
+          "generates",
+          "fixed",
+          "origin",
+          "sources"
+        ],
+        "title": "BuildStep"
+      },
       "CardConnector": {
         "properties": {
           "name": {
@@ -5285,6 +6172,28 @@
           "checked"
         ],
         "title": "ChecklistItem"
+      },
+      "ChooseIn": {
+        "properties": {
+          "index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index"
+          },
+          "comment": {
+            "type": "string",
+            "title": "Comment",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "ChooseIn"
       },
       "Classify": {
         "properties": {
@@ -6169,6 +7078,177 @@
         ],
         "title": "PacksIn"
       },
+      "PlanBuild": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "full_running",
+              "read_review",
+              "directions_ready",
+              "draft_ready",
+              "interrupted",
+              "budget_stopped",
+              "completed",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "read",
+              "merge",
+              "write"
+            ],
+            "title": "Stage"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "documents",
+              "research",
+              "existing_plan"
+            ],
+            "title": "Mode"
+          },
+          "answers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Answers"
+          },
+          "cancel_requested": {
+            "type": "boolean",
+            "title": "Cancel Requested"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error"
+          },
+          "llm_cap": {
+            "type": "number",
+            "title": "Llm Cap"
+          },
+          "spent": {
+            "type": "number",
+            "title": "Spent"
+          },
+          "estimate": {
+            "type": "number",
+            "title": "Estimate"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "reading": {
+            "$ref": "#/components/schemas/BuildReading"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/BuildCoverage"
+            },
+            "type": "array",
+            "title": "Coverage"
+          },
+          "not_picked": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Picked"
+          },
+          "directions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BuildDirections"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "chosen": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chosen"
+          },
+          "comment": {
+            "type": "string",
+            "title": "Comment"
+          },
+          "fell_back": {
+            "type": "boolean",
+            "title": "Fell Back"
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BuildProposal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_draft_plan": {
+            "type": "boolean",
+            "title": "Has Draft Plan"
+          },
+          "brain": {
+            "$ref": "#/components/schemas/BrainStatus"
+          },
+          "confirm_phrase": {
+            "type": "string",
+            "title": "Confirm Phrase"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "stage",
+          "mode",
+          "answers",
+          "cancel_requested",
+          "error",
+          "llm_cap",
+          "spent",
+          "estimate",
+          "warnings",
+          "created_at",
+          "reading",
+          "coverage",
+          "not_picked",
+          "comment",
+          "fell_back",
+          "has_draft_plan",
+          "brain",
+          "confirm_phrase"
+        ],
+        "title": "PlanBuild"
+      },
       "PlanRow": {
         "properties": {
           "id": {
@@ -6617,6 +7697,25 @@
         "type": "object",
         "title": "SettingsIn"
       },
+      "StartIn": {
+        "properties": {
+          "confirmation": {
+            "type": "string",
+            "title": "Confirmation"
+          },
+          "llm_cap": {
+            "type": "number",
+            "title": "Llm Cap",
+            "description": "Most this build may spend in total, in USD."
+          }
+        },
+        "type": "object",
+        "required": [
+          "confirmation",
+          "llm_cap"
+        ],
+        "title": "StartIn"
+      },
       "StatePut": {
         "properties": {
           "data": {
@@ -7027,6 +8126,20 @@
           "pending"
         ],
         "title": "TurnState"
+      },
+      "UnreadIn": {
+        "properties": {
+          "retry": {
+            "type": "boolean",
+            "title": "Retry",
+            "description": "true: read the failed sections again; false: go on without them."
+          }
+        },
+        "type": "object",
+        "required": [
+          "retry"
+        ],
+        "title": "UnreadIn"
       },
       "ValidationError": {
         "properties": {

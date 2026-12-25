@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/
 import { api, P } from "./client";
 import type {
   ActionCard, Asset, AuditEvent, BrainStatus, ChainStatus, ConnectorList, DocumentRow, Finding, Gate, Inbox, JobCard,
-  Kickoff, Lifecycle, Overview, Pack, PlanView, Project, SearchHit, StateDoc, StateVersion, Turn, UploadResult, ActionRow,
+  Kickoff, Lifecycle, Overview, Pack, PlanBuild, PlanView, Project, SearchHit, StateDoc, StateVersion, Turn, UploadResult, ActionRow,
   WorkerHealth,
 } from "./types";
 
@@ -16,6 +16,7 @@ export const K = {
   findings: (id: string) => ["findings", id] as const,
   search: (id: string, q: string) => ["search", id, q] as const,
   plan: (id: string) => ["plan", id] as const,
+  planBuild: (id: string) => ["plan", id, "build"] as const,
   gates: (id: string) => ["gates", id] as const,
   inbox: (id: string) => ["inbox", id] as const,
   actions: (id: string) => ["actions", id] as const,
@@ -55,6 +56,9 @@ export const useSearch = (id: string, q: string) =>
   useQuery({ queryKey: K.search(id, q), queryFn: () => api<SearchHit[]>(P(id, `/search?q=${encodeURIComponent(q)}`)), enabled: q.trim().length > 1 });
 export const usePlan = (id: string) => useQuery({ queryKey: K.plan(id), retry: false,
   queryFn: () => api<PlanView>(P(id, "/plan")) });
+/** Live events refresh this too; polling while it runs covers a missed event or a dropped live connection. */
+export const usePlanBuild = (id: string) => useQuery({ queryKey: K.planBuild(id), queryFn: () => api<PlanBuild | null>(P(id, "/plan-builds/latest")),
+  refetchInterval: (q) => (q.state.data?.status === "full_running" ? 3000 : false) });
 export const useGates = (id: string) => useQuery({ queryKey: K.gates(id), queryFn: () => api<Gate[]>(P(id, "/gates")) });
 export const useInbox = (id: string) => useQuery({ queryKey: K.inbox(id), queryFn: () => api<Inbox>(P(id, "/approvals/inbox")) });
 export const useActions = (id: string) => useQuery({ queryKey: K.actions(id), queryFn: () => api<ActionRow[]>(P(id, "/actions")) });
@@ -144,6 +148,18 @@ export function useProjectMutations(id: string) {
     discover: useMut((cid: string) => api(P(id, `/connectors/${cid}/discover`), { method: "POST" }), () => [K.connectors(id)], "connector."),
     brain: useMut((b: { enabled: boolean; confirmation?: string; llm_budget?: number; model?: string }) =>
       api<BrainStatus>(P(id, "/brain"), { method: "PUT", body: b }), () => [K.brain(id), o, K.project(id)], "brain."),
+    proposeBuild: useMut((b: { mode: string; doc_ids: string[]; answers: Record<string, string>; plan_doc_id: string; plan_text: string }) =>
+      api<PlanBuild>(P(id, "/plan-builds"), { body: b }), () => [K.planBuild(id)], "plan."),
+    startBuild: useMut((v: { bid: string; confirmation: string; llm_cap: number }) =>
+      api<PlanBuild>(P(id, `/plan-builds/${v.bid}/start`), { body: { confirmation: v.confirmation, llm_cap: v.llm_cap } }),
+      () => [K.planBuild(id), K.brain(id)], "plan."),
+    buildUnread: useMut((v: { bid: string; retry: boolean }) => api<PlanBuild>(P(id, `/plan-builds/${v.bid}/unread`), { body: { retry: v.retry } }),
+      () => [K.planBuild(id)], "plan."),
+    chooseDirection: useMut((v: { bid: string; index: number | null; comment: string }) =>
+      api<PlanBuild>(P(id, `/plan-builds/${v.bid}/choose`), { body: { index: v.index, comment: v.comment } }), () => [K.planBuild(id)], "plan."),
+    cancelBuild: useMut((bid: string) => api<PlanBuild>(P(id, `/plan-builds/${bid}/cancel`), { method: "POST" }), () => [K.planBuild(id)], "plan."),
+    applyBuild: useMut((v: { bid: string; replace: boolean }) => api<PlanView>(P(id, `/plan-builds/${v.bid}/apply`), { body: { replace: v.replace } }),
+      () => [K.plan(id), o, K.gates(id)], "plan."),
     proposeJob: useMut((b: { kind: string; title: string; instructions: string; item_source: Record<string, unknown>; critic: boolean;
       llm_cap: number; slice_size: number; max_parallel: number }) => api<JobCard>(P(id, "/jobs"), { body: b }), () => [K.jobs(id)], "job."),
     jobStep: useMut((v: { jid: string; action: "start" | "approve-full" | "resume"; confirmation: string; accept_failures?: boolean }) =>

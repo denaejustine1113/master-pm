@@ -11,6 +11,7 @@ import { Gates } from "./screens/Gates";
 import { Jobs } from "./screens/Jobs";
 import { Kickoff } from "./screens/Kickoff";
 import { Plan } from "./screens/Plan";
+import { PlanBuild } from "./screens/PlanBuild";
 import { Projects } from "./screens/Projects";
 import { StateScreen } from "./screens/State";
 
@@ -33,6 +34,7 @@ function Protected() {
       <Route path="/p/:id/kickoff/findings" element={<Kickoff tab="findings" />} />
       <Route path="/p/:id/kickoff/search" element={<Kickoff tab="search" />} />
       <Route path="/p/:id/plan" element={<Plan />} />
+      <Route path="/p/:id/plan/build" element={<PlanBuild />} />
       <Route path="/p/:id/gates" element={<Gates />} />
       <Route path="/p/:id/approvals" element={<Approvals />} />
       <Route path="/p/:id/assets" element={<Assets />} />

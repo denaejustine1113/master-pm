@@ -161,7 +161,7 @@ def kickoff_pass(s: Session, project: Project, factory: LLMFactory) -> dict[str,
                  "quotes": {v.doc_id: v.quote[:300] for v in vals}, "why": c.why_it_matters})
     s.commit()
     return {"status": "ok", "summary": out.summary[:2000], "added": added, "cost_usd": usage.cost_usd,
-            "model": usage.model}
+            "model": usage.model, **tasks.kickoff_unread(payload)}
 
 
 # Excerpts per turn: configurable, but clamped so a setting can never quietly multiply the spend.

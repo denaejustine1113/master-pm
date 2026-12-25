@@ -358,6 +358,116 @@ class JobCard(Open):
     items: Optional[list[dict[str, Any]]] = None
 
 
+# ---------------------------------------------------------------- plan builder
+class BuildReading(Open):
+    total: int
+    done: int
+    failed: list[dict[str, str]]
+
+
+class BuildCoverage(Open):
+    document_id: str
+    name: str
+    sections: int
+    read: int
+    state: Literal["full", "part", "not_read", "unreadable"]
+
+
+class BuildDirection(Open):
+    title: str
+    summary: str
+    why: str
+    tradeoffs: str
+    first_moves: list[str]
+    sources: list[str]
+
+
+class BuildDated(Open):
+    text: str
+    sources: list[str]
+
+
+class BuildPosition(Open):
+    source: str
+    says: str
+
+
+class BuildDisagreement(Open):
+    topic: str
+    positions: list[BuildPosition]
+
+
+class BuildDirections(Open):
+    directions: list[BuildDirection]
+    recommended: int
+    why_recommended: str
+    disagreements: list[BuildDisagreement]
+    dated: list[BuildDated]
+    assumptions: list[str]
+
+
+class BuildStep(Open):
+    title: str
+    description: str
+    done_when: str
+    deliverables: list[str]
+    owner: Literal["me", "pm_agent", "tool"]
+    generates: bool
+    fixed: bool                              # added by Co-PM because a checkpoint needs it
+    origin: Literal["documents", "plan", "suggestion", "copm"]
+    sources: list[str]
+
+
+class BuildStage(Open):
+    title: str
+    description: str
+    gate: Optional[str] = None
+    gate_title: str
+    steps: list[BuildStep]
+
+
+class BuildQuestion(Open):
+    question: str
+    why: str
+    sources: list[str]
+
+
+class BuildProposal(Open):
+    summary: str
+    stages: list[BuildStage]
+    questions: list[BuildQuestion]
+    assumptions: list[str]
+    not_placed: list[str]
+    moved: list[str]                         # generating steps held back until after the first checkpoint
+
+
+class PlanBuild(Open):
+    id: str
+    status: Literal["proposed", "full_running", "read_review", "directions_ready", "draft_ready", "interrupted",
+                    "budget_stopped", "completed", "cancelled"]
+    stage: Literal["read", "merge", "write"]
+    mode: Literal["documents", "research", "existing_plan"]
+    answers: dict[str, str]
+    cancel_requested: bool
+    error: str
+    llm_cap: float
+    spent: float
+    estimate: float                          # upper bound for what is left to do
+    warnings: list[str]
+    created_at: str
+    reading: BuildReading
+    coverage: list[BuildCoverage]
+    not_picked: list[str]
+    directions: Optional[BuildDirections] = None
+    chosen: Optional[int] = None             # position in `directions`; -1 when the director described their own
+    comment: str
+    fell_back: bool                          # the documents didn't say what is wanted, so directions were suggested
+    proposal: Optional[BuildProposal] = None
+    has_draft_plan: bool
+    brain: BrainStatus
+    confirm_phrase: str
+
+
 class AuthStatus(Open):
     owner_exists: bool
 
