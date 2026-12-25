@@ -4985,6 +4985,16 @@
             "type": "boolean",
             "title": "Default",
             "default": false
+          },
+          "long_prompt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LongPromptPrice"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": true,
@@ -5040,6 +5050,24 @@
             "type": "array",
             "title": "Models",
             "default": []
+          },
+          "models_source": {
+            "$ref": "#/components/schemas/ModelsSource"
+          },
+          "model_available": {
+            "type": "boolean",
+            "title": "Model Available",
+            "default": true
+          },
+          "upgrade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrainModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": true,
@@ -5050,7 +5078,8 @@
           "llm_spent",
           "llm_remaining",
           "calls",
-          "fallbacks"
+          "fallbacks",
+          "models_source"
         ],
         "title": "BrainStatus"
       },
@@ -5790,6 +5819,31 @@
         ],
         "title": "LoginIn"
       },
+      "LongPromptPrice": {
+        "properties": {
+          "from_tokens": {
+            "type": "integer",
+            "title": "From Tokens"
+          },
+          "input_per_mtok": {
+            "type": "number",
+            "title": "Input Per Mtok"
+          },
+          "output_per_mtok": {
+            "type": "number",
+            "title": "Output Per Mtok"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "from_tokens",
+          "input_per_mtok",
+          "output_per_mtok"
+        ],
+        "title": "LongPromptPrice",
+        "description": "The price of a whole request once its prompt reaches this many tokens."
+      },
       "MilestoneSummary": {
         "properties": {
           "key": {
@@ -5837,6 +5891,37 @@
           "counts"
         ],
         "title": "MilestoneSummary"
+      },
+      "ModelsSource": {
+        "properties": {
+          "live": {
+            "type": "boolean",
+            "title": "Live"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "live",
+          "provider"
+        ],
+        "title": "ModelsSource",
+        "description": "live: the provider's own list for this account. Otherwise the list built into this version of the app."
       },
       "OutboundIn": {
         "properties": {

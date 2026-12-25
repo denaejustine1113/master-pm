@@ -18,6 +18,7 @@ export type Overview = S["Overview"];
 export type Budget = S["Budget"];
 export type RuleResult = S["RuleResult"];
 export type BrainStatus = S["BrainStatus"];
+export type BrainModel = S["BrainModel"];
 export type JobCard = S["JobCard"];
 
 export interface Project {

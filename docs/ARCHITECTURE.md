@@ -70,10 +70,16 @@ Read-only tools are auto-approved. Gates and the plan lock also need typed YES f
 - **Crash safety:** actions left `executing` by a crash are marked failed on startup and never retried automatically.
 
 ## Brain (Milestone 5)
-- `LLMClient` interface; `ClaudeClient` uses the Anthropic SDK: `claude-opus-5-5` by default, structured outputs
+- `LLMClient` interface; `ClaudeClient` uses the Anthropic SDK: structured outputs
   (`beta.messages.parse`), explicit effort, and the server-side refusal fallback (`fallbacks="default"`).
 - **Off by default.** Enabling needs typed YES and `llm_budget > 0`. Every call is pre-checked against the remaining
   LLM budget (upper-bound estimate), metered from actual token usage into the ledger (`kind=llm`) and audited.
+- **Models stay current** (`agents/catalog.py`). With an API key set, the server reads the provider's own model list at
+  start-up and every 12 hours, and saves the last good one. OpenRouter's list holds only what the account may use under
+  its privacy settings, with prices. Anthropic's has no prices, so a brand-new model there waits until its price is
+  added to `BUILT_IN`. New projects start on the newest Opus in the list; without a list, on `DEFAULT_MODEL`.
+  An existing project never changes by itself: the Brain page offers a newer version in the same tier, and the
+  director decides, because a new version can change price or data retention.
 - **Advisory only.** It proposes kickoff findings (validated: unknown document ids and one-sided contradictions are
   dropped) and writes turn replies and reasoning. The deterministic card and decision stay authoritative. It can't
   approve, execute or call tools.
@@ -113,7 +119,7 @@ published to the SSE bus (`GET /api/projects/{id}/events`).
 2. **Frontend** (done): React + TypeScript from the Claude Design build spec (`frontend/`).
 3. **Connectors** (done): MCP client (stdio + streamable HTTP) and HTTP adapters behind the same guard.
 4. **Jobs** (done): parallel text-only subagent runs (slice test, concurrency cap, LLM cap).
-5. **Brain** (done): Claude (Opus 5.5) for synthesis and turn prose, metered, off by default.
+5. **Brain** (done): Claude for synthesis and turn prose, metered, off by default.
 6. **Domain packs:** e.g. convert `saved_mv_pipeline_docs/` into a music-video pack (data only).
 
 

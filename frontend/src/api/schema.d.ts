@@ -1627,6 +1627,7 @@ export interface components {
              * @default false
              */
             default: boolean;
+            long_prompt?: components["schemas"]["LongPromptPrice"] | null;
         } & {
             [key: string]: unknown;
         };
@@ -1651,6 +1652,13 @@ export interface components {
              * @default []
              */
             models: components["schemas"]["BrainModel"][];
+            models_source: components["schemas"]["ModelsSource"];
+            /**
+             * Model Available
+             * @default true
+             */
+            model_available: boolean;
+            upgrade?: components["schemas"]["BrainModel"] | null;
         } & {
             [key: string]: unknown;
         };
@@ -2043,6 +2051,20 @@ export interface components {
             /** Password */
             password: string;
         };
+        /**
+         * LongPromptPrice
+         * @description The price of a whole request once its prompt reaches this many tokens.
+         */
+        LongPromptPrice: {
+            /** From Tokens */
+            from_tokens: number;
+            /** Input Per Mtok */
+            input_per_mtok: number;
+            /** Output Per Mtok */
+            output_per_mtok: number;
+        } & {
+            [key: string]: unknown;
+        };
         /** MilestoneSummary */
         MilestoneSummary: {
             /** Key */
@@ -2060,6 +2082,20 @@ export interface components {
             };
             /** Gate Key */
             gate_key?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * ModelsSource
+         * @description live: the provider's own list for this account. Otherwise the list built into this version of the app.
+         */
+        ModelsSource: {
+            /** Live */
+            live: boolean;
+            /** Provider */
+            provider: string;
+            /** Checked At */
+            checked_at?: string | null;
         } & {
             [key: string]: unknown;
         };

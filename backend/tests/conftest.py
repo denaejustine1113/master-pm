@@ -62,6 +62,15 @@ def app_settings(home):
 
 
 @pytest.fixture(autouse=True)
+def _no_live_model_list(monkeypatch):
+    """No test reaches a provider, whatever keys this shell has; each starts from the built-in model list."""
+    from app.agents import catalog
+    for k in ("OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "PM_LLM_PROVIDER"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr(catalog, "_live", None)
+
+
+@pytest.fixture(autouse=True)
 def _drop_test_databases():
     yield
     while _DBS:

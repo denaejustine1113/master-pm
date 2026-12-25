@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 
 from .api import actions, approvals, asset_files, auth as auth_api, documents, gates, jobs, plan, projects, state, system
 from .config import Settings, load_settings
+from .agents import catalog
 from .db.session import WRITE_LOCK, Database
 from . import outbound
 from .domain import auth
@@ -39,9 +40,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     db.migrate()
     with db.session() as s:
         outbound.load(s)                                  # a blocked kill switch stays blocked across restarts
+        catalog.load(s)
         load_builtin_packs(s, settings.packs_dir)
         recover_interrupted(s)
         recover_jobs(s)
+    catalog.start(db)
 
     app = FastAPI(title="Agent Project Manager Platform", version=API_VERSION,
                   description="Stateful co-manager: document ingestion, living state, co-authored Master Execution "

@@ -311,11 +311,26 @@ class Overview(Open):
 
 
 # ---------------------------------------------------------------- brain + jobs
+class LongPromptPrice(Open):
+    """The price of a whole request once its prompt reaches this many tokens."""
+    from_tokens: int
+    input_per_mtok: float
+    output_per_mtok: float
+
+
 class BrainModel(Open):
     id: str
     input_per_mtok: float
     output_per_mtok: float
     default: bool = False
+    long_prompt: Optional[LongPromptPrice] = None
+
+
+class ModelsSource(Open):
+    """live: the provider's own list for this account. Otherwise the list built into this version of the app."""
+    live: bool
+    provider: str
+    checked_at: Optional[str] = None
 
 
 class BrainStatus(Open):
@@ -327,6 +342,9 @@ class BrainStatus(Open):
     calls: int
     fallbacks: str
     models: list[BrainModel] = []
+    models_source: ModelsSource
+    model_available: bool = True             # false: the provider no longer offers the saved model to this account
+    upgrade: Optional[BrainModel] = None     # a newer version in the saved model's tier; never applied by itself
 
 
 class JobCard(Open):

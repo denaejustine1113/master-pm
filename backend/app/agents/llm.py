@@ -1,4 +1,4 @@
-"""LLM client abstraction + Claude implementations (Anthropic SDK, or OpenRouter) + token pricing.
+"""LLM client abstraction + Claude implementations (Anthropic SDK, or OpenRouter) + cost estimates.
 
 The platform talks to models only through `LLMClient`. `ClaudeClient` uses the
 official SDK with structured outputs (`beta.messages.parse`) and the server-side
@@ -20,18 +20,11 @@ from typing import Any, Protocol, TypeVar
 from pydantic import BaseModel
 
 from ..outbound import require_outbound
+from . import catalog
+from .catalog import DEFAULT_MODEL
 
-# Opus 5.5 stays the default although 5.6 costs the same: Opus 5.6 (like Fable 5.2) requires 30-day data retention,
-# so accounts set to zero data retention, on Anthropic or OpenRouter, can't call it.
-DEFAULT_MODEL = "claude-opus-5-5"
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
-# USD per million tokens (input, output). Cache reads bill at 0.1x input, cache writes at 1.25x.
-PRICES: dict[str, tuple[float, float]] = {
-    "claude-fable-5-2": (8.0, 40.0), "claude-opus-5-6": (4.0, 20.0), "claude-opus-5-5": (4.0, 20.0),
-    "claude-opus-5": (5.0, 25.0), "claude-opus-4-8": (5.0, 25.0), "claude-sonnet-5-6": (2.0, 10.0),
-    "claude-sonnet-5-5": (2.0, 10.0), "claude-sonnet-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50),
-}
 T = TypeVar("T", bound=BaseModel)
 
 
@@ -48,7 +41,8 @@ class Usage:
     def cost_usd(self) -> float:
         if self.charged_usd is not None:
             return round(self.charged_usd, 10)          # the provider's own figure, unrounded (it bills sub-cent)
-        pin, pout = PRICES.get(self.model, PRICES[DEFAULT_MODEL])
+        # Cache reads bill at 0.1x input or less, cache writes at 1.25x.
+        pin, pout = catalog.price(self.model, self.input_tokens + self.cache_read_tokens + self.cache_write_tokens)
         return round((self.input_tokens * pin + self.output_tokens * pout + self.cache_read_tokens * pin * 0.1
                       + self.cache_write_tokens * pin * 1.25) / 1_000_000, 6)
 
@@ -59,7 +53,8 @@ class LLMRefusal(RuntimeError):
 
 def estimate_cost(model: str, input_chars: int, max_output_tokens: int) -> float:
     """Upper-bound pre-call estimate (~4 chars per token; full output budget)."""
-    pin, pout = PRICES.get(model, PRICES[DEFAULT_MODEL])
+    # Dense text can run at 3 characters per token, so switch to a model's long-prompt price early rather than late.
+    pin, pout = catalog.price(model, input_chars / 3)
     return round(((input_chars / 4) * pin + max_output_tokens * pout) / 1_000_000, 6)
 
 
@@ -191,7 +186,6 @@ class OpenRouterClient:
 
 
 def make_client(model: str) -> LLMClient:
-    """PM_LLM_PROVIDER: anthropic (default) or openrouter."""
-    if os.environ.get("PM_LLM_PROVIDER", "anthropic").lower() == "openrouter":
+    if catalog.provider() == "openrouter":
         return OpenRouterClient(model)
     return ClaudeClient(model)
