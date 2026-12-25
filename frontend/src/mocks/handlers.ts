@@ -37,6 +37,8 @@ import cardRejected from "@fixtures/action_card_rejected.json";
 import cardFailed from "@fixtures/action_card_failed.json";
 import connDiscovered from "@fixtures/connector_discovered.json";
 import jobReview from "@fixtures/job_slice_review.json";
+import buildDirections from "@fixtures/plan_build_directions.json";
+import buildDraft from "@fixtures/plan_build_draft.json";
 import authMe from "@fixtures/auth_me.json";
 
 /** Mock-only sign-in (the real server checks a scrypt hash; this never leaves the browser). */
@@ -87,6 +89,7 @@ function initial() {
     seq: 0,
     gates,
     plan: clone(planAfterG1 as any),
+    build: null as any,
     state: clone(stateAfterG1 as any[]),
     assets: clone(assetsFx as any[]),
     turns: [clone(turn02), clone(turn03), clone(turn01), clone(turn00)] as any[],
@@ -190,6 +193,32 @@ export const handlers = [
   http.post(`${B}/kickoff`, () => HttpResponse.json(kickoffFx)),
   http.get(`${B}/plan`, () => HttpResponse.json(db.plan)),
   http.post(`${B}/plan/draft`, () => { db.plan = clone(planDraft as any); return HttpResponse.json(db.plan, { status: 201 }); }),
+  http.get(`${B}/plan-builds/latest`, () => HttpResponse.json(db.build)),
+  http.post(`${B}/plan-builds`, async ({ request }) => {
+    const b = (await request.json()) as any;
+    if (db.plan.plan.status === "locked") return err(409, "The plan is locked. Change it on the Plan page instead of building a new one.");
+    db.build = { ...clone(buildDirections as any), ...{ mode: b.mode, answers: b.answers }, status: "proposed", stage: "read", spent: 0, llm_cap: 0, directions: null,
+      reading: { total: 2, done: 0, failed: [] }, has_draft_plan: true, brain: db.brain };
+    return HttpResponse.json(db.build, { status: 201 });
+  }),
+  http.post(`${B}/plan-builds/:bid/:step`, async ({ params, request }) => {
+    const b = params.step === "cancel" ? {} as any : (await request.json()) as any;
+    if (params.step === "cancel") db.build = { ...db.build, status: "cancelled" };
+    if (params.step === "start") {
+      if (b.confirmation !== "YES") return err(428, 'Building the plan needs the exact confirmation "YES".');
+      if (!db.brain.enabled) return err(409, "Building a plan uses the Brain; turn it on (with a budget) first.");
+      const ready = db.build.mode === "research" ? buildDirections : buildDraft;
+      db.build = { ...clone(ready as any), mode: db.build.mode, llm_cap: b.llm_cap, has_draft_plan: true, brain: db.brain };
+    }
+    if (params.step === "choose") db.build = { ...clone(buildDraft as any), chosen: b.index ?? -1, comment: b.comment, has_draft_plan: true, brain: db.brain };
+    if (params.step === "apply") {
+      if (!b.replace) return err(409, "This replaces your current draft plan and any edits in it. Confirm that first.");
+      db.build = { ...db.build, status: "completed" };
+      db.plan = clone(planDraft as any);
+      return HttpResponse.json(db.plan);
+    }
+    return HttpResponse.json(db.build);
+  }),
   http.post(`${B}/plan/lock`, async ({ request }) => {
     const { confirmation } = (await request.json()) as { confirmation: string };
     if (db.plan.plan.status === "locked") return err(409, "The plan is already locked.");

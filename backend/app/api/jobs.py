@@ -48,7 +48,8 @@ def _card(s: Session, project_id: str, job: Job, with_items: bool = False) -> di
 @router.get("", response_model=list[S.JobCard])
 def list_jobs(project_id: str, s: Session = Depends(session)) -> list[dict[str, Any]]:
     psvc.get(s, project_id)
-    rows = s.exec(select(Job).where(Job.project_id == project_id).order_by(Job.created_at.desc())).all()
+    rows = s.exec(select(Job).where(Job.project_id == project_id, Job.kind != svc.PLAN_BUILD)
+                  .order_by(Job.created_at.desc())).all()
     return [_card(s, project_id, j) for j in rows]
 
 

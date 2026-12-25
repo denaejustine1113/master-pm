@@ -50,7 +50,7 @@ test("every screen renders from the fixtures without console errors", async ({ p
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   for (const r of ["/", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/kickoff/search`, `${P}/plan`,
-    `${P}/gates`, `${P}/approvals`, `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/brain`, `${P}/jobs`, `${P}/jobs?new=`, `${P}/jobs?job=job_297b5d79d56b`, `${P}/audit`]) {
+    `${P}/plan/build`, `${P}/gates`, `${P}/approvals`, `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/brain`, `${P}/jobs`, `${P}/jobs?new=`, `${P}/jobs?job=job_297b5d79d56b`, `${P}/audit`]) {
     await page.goto(r);
     await expect(page.locator("h1").first()).toBeVisible();
   }
@@ -257,4 +257,32 @@ test("jobs: agents can't start while the brain is off, and Stop needs no YES", a
   await expect(page.getByRole("button", { name: "Run the rest" })).toBeDisabled();
   await page.getByRole("button", { name: "Stop job" }).click();
   await expect(page.getByText("stopped", { exact: true })).toBeVisible();
+});
+
+test("plan builder: research to directions to a draft plan, with one exact YES and no silent overwrite", async ({ page }) => {
+  await page.goto(`${P}/plan/build`);
+  await expect(page.getByText(/plan is locked/)).toBeVisible();              // never offered over a locked plan
+  await page.goto(`${P}/brain`);                                             // a fresh mock server, plan not loaded yet
+  await expect(page.locator("h1").first()).toBeVisible();
+  await page.evaluate(() => fetch("/api/projects/aurora-launch/plan/draft", { method: "POST" }));
+  await page.evaluate(() => fetch("/api/projects/aurora-launch/brain", { method: "PUT", body: JSON.stringify({ enabled: true, confirmation: "YES", llm_budget: 5 }) }));
+  await page.getByRole("link", { name: "Plan", exact: true }).first().click();
+  await page.getByRole("link", { name: /Build from what I have/ }).click();
+  await page.getByLabel(/I only have research/).check();
+  await page.getByRole("button", { name: "See the cost" }).click();
+  const go = page.getByRole("button", { name: "Build the plan" });
+  await page.getByLabel(/Type YES/).fill("yes");
+  await expect(go).toBeDisabled();
+  await page.getByLabel(/Type YES/).fill("YES");
+  await go.click();
+  await expect(page.getByRole("heading", { name: "Pick a direction" })).toBeVisible();
+  await page.getByLabel(/Something else/).check();
+  await expect(page.getByRole("button", { name: "Plan this direction" })).toBeDisabled();
+  await page.getByLabel(/An entertainment persona/).check();
+  await page.getByRole("button", { name: "Plan this direction" }).click();
+  const use = page.getByRole("button", { name: "Use this as my draft plan" });
+  await expect(use).toBeDisabled();
+  await page.getByLabel(/Replace my current draft plan/).check();
+  await use.click();
+  await expect(page).toHaveURL(/\/plan$/);
 });

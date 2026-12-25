@@ -630,6 +630,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/plan-builds/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest */
+        get: operations["latest_api_projects__project_id__plan_builds_latest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/plan-builds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose
+         * @description Set up a build and get its cost estimate. Nothing is sent or charged yet.
+         */
+        post: operations["propose_api_projects__project_id__plan_builds_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/plan-builds/{build_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start
+         * @description Typed YES: start the build, or continue one that stopped, up to a spending cap.
+         */
+        post: operations["start_api_projects__project_id__plan_builds__build_id__start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/plan-builds/{build_id}/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unread */
+        post: operations["unread_api_projects__project_id__plan_builds__build_id__unread_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/plan-builds/{build_id}/choose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Choose */
+        post: operations["choose_api_projects__project_id__plan_builds__build_id__choose_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/plan-builds/{build_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel */
+        post: operations["cancel_api_projects__project_id__plan_builds__build_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/plan-builds/{build_id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply
+         * @description Use the proposal as the draft plan. The director still edits it and locks it with YES.
+         */
+        post: operations["apply_api_projects__project_id__plan_builds__build_id__apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/gates": {
         parameters: {
             query?: never;
@@ -1419,6 +1547,15 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** ApplyIn */
+        ApplyIn: {
+            /**
+             * Replace
+             * @description Needed when a draft plan exists: it is replaced, edits included.
+             * @default false
+             */
+            replace: boolean;
+        };
         /** ApprovalRow */
         ApprovalRow: {
             /** Id */
@@ -1697,6 +1834,200 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** BuildCoverage */
+        BuildCoverage: {
+            /** Document Id */
+            document_id: string;
+            /** Name */
+            name: string;
+            /** Sections */
+            sections: number;
+            /** Read */
+            read: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "full" | "part" | "not_read" | "unreadable";
+        } & {
+            [key: string]: unknown;
+        };
+        /** BuildDated */
+        BuildDated: {
+            /** Text */
+            text: string;
+            /** Sources */
+            sources: string[];
+        } & {
+            [key: string]: unknown;
+        };
+        /** BuildDirection */
+        BuildDirection: {
+            /** Title */
+            title: string;
+            /** Summary */
+            summary: string;
+            /** Why */
+            why: string;
+            /** Tradeoffs */
+            tradeoffs: string;
+            /** First Moves */
+            first_moves: string[];
+            /** Sources */
+            sources: string[];
+        } & {
+            [key: string]: unknown;
+        };
+        /** BuildDirections */
+        BuildDirections: {
+            /** Directions */
+            directions: components["schemas"]["BuildDirection"][];
+            /** Recommended */
+            recommended: number;
+            /** Why Recommended */
+            why_recommended: string;
+            /** Disagreements */
+            disagreements: components["schemas"]["BuildDisagreement"][];
+            /** Dated */
+            dated: components["schemas"]["BuildDated"][];
+            /** Assumptions */
+            assumptions: string[];
+        } & {
+            [key: string]: unknown;
+        };
+        /** BuildDisagreement */
+        BuildDisagreement: {
+            /** Topic */
+            topic: string;
+            /** Positions */
+            positions: components["schemas"]["BuildPosition"][];
+        } & {
+            [key: string]: unknown;
+        };
+        /** BuildIn */
+        BuildIn: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "documents" | "research" | "existing_plan";
+            /**
+             * Doc Ids
+             * @description Documents to read; leave out for every readable one.
+             */
+            doc_ids?: string[] | null;
+            /**
+             * Answers
+             * @description Optional: goal, budget, time, limits.
+             */
+            answers?: {
+                [key: string]: string;
+            };
+            /**
+             * Plan Doc Id
+             * @default
+             */
+            plan_doc_id: string;
+            /**
+             * Plan Text
+             * @default
+             */
+            plan_text: string;
+        };
+        /** BuildPosition */
+        BuildPosition: {
+            /** Source */
+            source: string;
+            /** Says */
+            says: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** BuildProposal */
+        BuildProposal: {
+            /** Summary */
+            summary: string;
+            /** Stages */
+            stages: components["schemas"]["BuildStage"][];
+            /** Questions */
+            questions: components["schemas"]["BuildQuestion"][];
+            /** Assumptions */
+            assumptions: string[];
+            /** Not Placed */
+            not_placed: string[];
+            /** Moved */
+            moved: string[];
+        } & {
+            [key: string]: unknown;
+        };
+        /** BuildQuestion */
+        BuildQuestion: {
+            /** Question */
+            question: string;
+            /** Why */
+            why: string;
+            /** Sources */
+            sources: string[];
+        } & {
+            [key: string]: unknown;
+        };
+        /** BuildReading */
+        BuildReading: {
+            /** Total */
+            total: number;
+            /** Done */
+            done: number;
+            /** Failed */
+            failed: {
+                [key: string]: string;
+            }[];
+        } & {
+            [key: string]: unknown;
+        };
+        /** BuildStage */
+        BuildStage: {
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Gate */
+            gate?: string | null;
+            /** Gate Title */
+            gate_title: string;
+            /** Steps */
+            steps: components["schemas"]["BuildStep"][];
+        } & {
+            [key: string]: unknown;
+        };
+        /** BuildStep */
+        BuildStep: {
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Done When */
+            done_when: string;
+            /** Deliverables */
+            deliverables: string[];
+            /**
+             * Owner
+             * @enum {string}
+             */
+            owner: "me" | "pm_agent" | "tool";
+            /** Generates */
+            generates: boolean;
+            /** Fixed */
+            fixed: boolean;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "documents" | "plan" | "suggestion" | "copm";
+            /** Sources */
+            sources: string[];
+        } & {
+            [key: string]: unknown;
+        };
         /** CardConnector */
         CardConnector: {
             /** Name */
@@ -1764,6 +2095,16 @@ export interface components {
             checked: boolean;
         } & {
             [key: string]: unknown;
+        };
+        /** ChooseIn */
+        ChooseIn: {
+            /** Index */
+            index?: number | null;
+            /**
+             * Comment
+             * @default
+             */
+            comment: string;
         };
         /** Classify */
         Classify: {
@@ -2202,6 +2543,64 @@ export interface components {
             /** Packs */
             packs: string[];
         };
+        /** PlanBuild */
+        PlanBuild: {
+            /** Id */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "full_running" | "read_review" | "directions_ready" | "draft_ready" | "interrupted" | "budget_stopped" | "completed" | "cancelled";
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "read" | "merge" | "write";
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "documents" | "research" | "existing_plan";
+            /** Answers */
+            answers: {
+                [key: string]: string;
+            };
+            /** Cancel Requested */
+            cancel_requested: boolean;
+            /** Error */
+            error: string;
+            /** Llm Cap */
+            llm_cap: number;
+            /** Spent */
+            spent: number;
+            /** Estimate */
+            estimate: number;
+            /** Warnings */
+            warnings: string[];
+            /** Created At */
+            created_at: string;
+            reading: components["schemas"]["BuildReading"];
+            /** Coverage */
+            coverage: components["schemas"]["BuildCoverage"][];
+            /** Not Picked */
+            not_picked: string[];
+            directions?: components["schemas"]["BuildDirections"] | null;
+            /** Chosen */
+            chosen?: number | null;
+            /** Comment */
+            comment: string;
+            /** Fell Back */
+            fell_back: boolean;
+            proposal?: components["schemas"]["BuildProposal"] | null;
+            /** Has Draft Plan */
+            has_draft_plan: boolean;
+            brain: components["schemas"]["BrainStatus"];
+            /** Confirm Phrase */
+            confirm_phrase: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** PlanRow */
         PlanRow: {
             /** Id */
@@ -2377,6 +2776,16 @@ export interface components {
             retry_cap?: number | null;
             /** Approval Ttl Minutes */
             approval_ttl_minutes?: number | null;
+        };
+        /** StartIn */
+        StartIn: {
+            /** Confirmation */
+            confirmation: string;
+            /**
+             * Llm Cap
+             * @description Most this build may spend in total, in USD.
+             */
+            llm_cap: number;
         };
         /** StatePut */
         StatePut: {
@@ -2561,6 +2970,14 @@ export interface components {
             pending: string[];
         } & {
             [key: string]: unknown;
+        };
+        /** UnreadIn */
+        UnreadIn: {
+            /**
+             * Retry
+             * @description true: read the failed sections again; false: go on without them.
+             */
+            retry: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -3846,6 +4263,248 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["app__api__plan__Confirm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    latest_api_projects__project_id__plan_builds_latest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanBuild"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_api_projects__project_id__plan_builds_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuildIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanBuild"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_api_projects__project_id__plan_builds__build_id__start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanBuild"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unread_api_projects__project_id__plan_builds__build_id__unread_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnreadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanBuild"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    choose_api_projects__project_id__plan_builds__build_id__choose_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChooseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanBuild"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_api_projects__project_id__plan_builds__build_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanBuild"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_api_projects__project_id__plan_builds__build_id__apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyIn"];
             };
         };
         responses: {

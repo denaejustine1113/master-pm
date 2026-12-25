@@ -13,6 +13,7 @@ export type Inbox = S["Inbox"];
 export type Gate = S["Gate"];
 export type PlanView = S["PlanView"];
 export type PlanStep = S["PlanStep"];
+export type PlanBuild = S["PlanBuild"];
 export type MilestoneSummary = S["MilestoneSummary"];
 export type Overview = S["Overview"];
 export type Budget = S["Budget"];
@@ -47,7 +48,8 @@ export interface UploadResult { added: DocumentRow[]; duplicates: Array<Document
 export interface Kickoff {
   at: string; documents: number; roles: Record<string, number>; counts: Record<string, number>;
   mode: { id: string; label: string; note: string } | null; ultracode_recommended: boolean;
-  effort: S["EffortAdvice"]; brain?: { status: string; summary?: string; added?: Record<string, number>; cost_usd?: number; model?: string; message?: string; reason?: string };
+  effort: S["EffortAdvice"]; brain?: { status: string; summary?: string; added?: Record<string, number>; cost_usd?: number; model?: string; message?: string; reason?: string;
+    partly_read?: string[]; not_read?: string[] };
 }
 export interface Finding {
   id: string; project_id: string; kind: string; text: string; detail: Record<string, any>; source_doc_ids: string[];

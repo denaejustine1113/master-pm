@@ -34,6 +34,7 @@ from .ingestion import document_text
 from .packs import PackSpec
 
 CONFIRM = "YES"
+PLAN_BUILD = "plan_build"            # kept in the same table, but run and shown by domain/planner.py
 RUNNING = ("slice_running", "full_running")
 MAX_ITEMS, MAX_ITEM_CHARS, ITEM_MAX_TOKENS = 500, 40_000, 4000
 KIND_TO_EFFORT = {"doc_reconciliation": ("doc_reconciliation", "doc_count"),
@@ -110,7 +111,7 @@ def critic_prompt(job: Job, rules: list[str]) -> str:
 
 def get(s: Session, project: Project, job_id: str) -> Job:
     j = s.get(Job, job_id)
-    if j is None or j.project_id != project.id:
+    if j is None or j.project_id != project.id or j.kind == PLAN_BUILD:
         raise NotFound(f"No job {job_id}.")
     return j
 

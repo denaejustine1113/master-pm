@@ -221,10 +221,11 @@ tr.drag-over td { box-shadow: inset 0 2px 0 var(--accent); }
 .legend dt::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--dot); }
 .legend dd { margin: 0; font-family: var(--mono); text-align: right; }
 
-table.plan { table-layout: fixed; min-width: 860px; }
+table.plan { table-layout: fixed; min-width: 760px; }
 table.plan col.c-drag { width: 30px; } table.plan col.c-key { width: 64px; } table.plan col.c-owner { width: 128px; }
-table.plan col.c-effort { width: 178px; } table.plan col.c-appr { width: 160px; } table.plan col.c-prio { width: 110px; }
-table.plan col.c-status { width: 96px; } table.plan col.c-act { width: 48px; }
+table.plan col.c-prio { width: 110px; }
+table.plan col.c-status { width: 96px; } table.plan col.c-act { width: 88px; }
+table.plan td.acts { white-space: nowrap; }
 table.t .select { width: 100%; min-height: 32px; padding: 4px 8px; }
 
 .stack > *, .panel, .grid2 > *, .grid3 > * { min-width: 0; }
@@ -313,4 +314,6 @@ label.btn.disabled { opacity: .5; pointer-events: none; }
 .piece-name { flex: 1 1 160px; }
 .piece-cost { min-width: 84px; text-align: right; }
 .piece-body { padding: 0 0 14px 23px; }
+.mode-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.build-step { padding: 10px 0; }
 details > summary { cursor: pointer; color: var(--muted); }

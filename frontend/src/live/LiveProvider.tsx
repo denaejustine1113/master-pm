@@ -14,7 +14,8 @@ export const EVENT_NAMES = [
   "document.ingested", "document.role_changed", "finding.resolved", "finding.dismissed", "finding.open",
   "gate.checklist", "gate.passed", "gate.reopened", "job.cancel", "job.failed", "job.full_started", "job.interrupted",
   "job.item", "job.phase_done", "job.proposed", "job.resumed", "job.slice_started", "kickoff.reconciled",
-  "llm.call", "llm.failed", "llm.refused", "outbound.allowed", "outbound.blocked", "pack.registered", "plan.amended", "plan.drafted", "plan.edited", "plan.locked",
+  "llm.call", "llm.failed", "llm.refused", "outbound.allowed", "outbound.blocked", "pack.registered", "plan.amended",
+  "plan.build_continued", "plan.build_direction", "plan.build_paused", "plan.build_proposed", "plan.build_read", "plan.build_started", "plan.build_stopped", "plan.drafted", "plan.edited", "plan.locked",
   "project.created", "project.packs_changed", "project.settings_changed", "state.updated",
 ];
 
@@ -24,14 +25,15 @@ const Ctx = createContext<{ state: Live }>({ state: "connecting" });
 export const useLive = () => useContext(Ctx);
 
 const OK_EVENTS = /\.(approved|executed|passed|locked|enabled|registered|classified|discovered|reconciled|created)$/;
-const QUIET = new Set(["job.item", "llm.call", "gate.checklist"]);
+const QUIET = new Set(["job.item", "plan.build_read", "llm.call", "gate.checklist"]);
 
 export function invalidationFor(event: string, id: string): readonly unknown[][] {
   const keys: unknown[][] = [[...K.audit(id)], [...K.chain]];
   const add = (...k: (readonly unknown[])[]) => k.forEach((x) => keys.push([...x]));
   if (event.startsWith("action")) add(K.inbox(id), K.actions(id), K.overview(id));
   if (event.startsWith("gate.")) add(K.gates(id), K.overview(id), K.plan(id));
-  if (event.startsWith("plan.")) add(K.plan(id), K.overview(id));
+  if (event.startsWith("plan.")) add(K.plan(id), K.overview(id));                 // K.plan covers the plan build too
+  if (event.startsWith("plan.build_")) add(K.brain(id));
   if (event.startsWith("finding.") || event.startsWith("kickoff.")) add(K.findings(id), K.overview(id));
   if (event.startsWith("document.")) add(K.documents(id), K.overview(id));
   if (event.startsWith("asset.")) add(K.assets(id), K.overview(id));

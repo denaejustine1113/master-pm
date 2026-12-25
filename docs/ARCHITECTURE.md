@@ -86,6 +86,22 @@ Read-only tools are auto-approved. Gates and the plan lock also need typed YES f
 - **Untrusted text.** Document text and job items go to the model inside tags, with an instruction never to follow
   instructions found in them.
 
+## Plan builder
+
+`domain/planner.py` turns documents, research or an existing plan into a proposed plan
+(screen: `frontend/src/screens/PlanBuild.tsx`, prompts and reply schemas: `agents/planner.py`).
+
+- **Flow:** set up (free) → typed YES with a spending cap → read → pick a direction, when the documents don't say what
+  is wanted → proposal → the director makes it the draft plan. It never locks a plan or replaces a locked one, and it
+  replaces a draft only when told to.
+- **Whole documents:** each is read in sections of 40,000 characters, up to 400 sections a build. Notes too long for one
+  prompt are condensed in groups. A failed section stops the build until the director retries or goes on without it, and
+  the plan records what wasn't read.
+- **Checkpoints stay:** the model places stages before the project's gates, and code adds the steps each gate needs. Any
+  step marked as generating content is moved after the first gate.
+- **Storage:** the existing job tables (kind `plan_build`, hidden from the Jobs screen), so restart recovery is shared.
+  Per-step sources sit in `plan.source.steps`.
+
 ## Jobs (Milestone 4)
 - **What they are:** parallel subagent runs for wide text work, limited to the pack's `subagent_task_kinds`.
 - **Isolation:** runners hold only an LLM client: no connectors, tools or approvals.

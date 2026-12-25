@@ -5,8 +5,9 @@ import { useDocuments, useFindings, useProject, useProjectMutations, usePacks, u
 import type { DocumentRow, Finding, Kickoff as KickoffT, UploadResult } from "../api/types";
 import { FromClaude } from "../components/Brain";
 import { llmUsd } from "../lib/format";
+import { uploadBatches } from "../lib/upload";
 import { AppShell } from "../components/Shell";
-import { Chip, Empty, ErrorCallout, Label, Loading, PageHead, StatusChip } from "../components/ui";
+import { Chip, Empty, ErrorCallout, Label, Loading, PageHead, StatusChip, Warn } from "../components/ui";
 
 const ROLES = ["Research Report", "Technical Specification", "Creative Brief", "Tool Stack", "Budget Constraint", "Asset", "Data", "Other"];
 
@@ -30,12 +31,16 @@ function UploadZone({ projectId, onResult }: { projectId: string; onResult: (r: 
   const send = async (files: File[]) => {
     if (!files.length) return;
     setRows(files.map((f) => ({ name: f.name, state: "uploading…" })));
-    try {
-      const r = await m.upload.mutateAsync(files);
-      const dupNames = new Set(r.duplicates.map((d: any) => d.filename));
-      setRows(files.map((f) => ({ name: f.name, state: dupNames.has(f.name) ? "already in the library" : "added and indexed" })));
-      onResult(r);
-    } catch { setRows(files.map((f) => ({ name: f.name, state: "failed" }))); }
+    const mark = (batch: File[], state: (f: File) => string) =>
+      setRows((old) => old.map((r, i) => (batch.includes(files[i]) ? { ...r, state: state(files[i]) } : r)));
+    for (const batch of uploadBatches(files)) {        // a big drop goes up in parts, so one failure doesn't lose the rest
+      try {
+        const r = await m.upload.mutateAsync(batch);
+        const skipped = new Map(r.duplicates.map((d: any) => [d.filename, d.skipped ? `skipped: ${d.skipped}` : "already in the library"]));
+        mark(batch, (f) => skipped.get(f.name) ?? "added and indexed");
+        onResult(r);
+      } catch { mark(batch, () => "failed"); }
+    }
   };
   return (
     <div className="stack tight">
@@ -62,7 +67,9 @@ function KickoffSummary({ k }: { k: KickoffT }) {
         <div className="row"><Label>Brain pass</Label><FromClaude /><span className="faint" style={{ fontSize: 12 }}>{k.brain.status}
           {k.brain.added && Object.keys(k.brain.added).length > 0 && <> · added {Object.entries(k.brain.added).map(([kind, n]) => `${n} ${kind.replace("_", " ")}`).join(", ")}</>}
           {k.brain.cost_usd != null && <> · USD {llmUsd(k.brain.cost_usd)}</>}{k.brain.model && <> · <span className="mono">{k.brain.model}</span></>}</span></div>
-        <p style={{ marginTop: 6 }}>{k.brain.status === "ok" ? k.brain.summary : k.brain.message || k.brain.status}</p></div>}
+        <p style={{ marginTop: 6 }}>{k.brain.status === "ok" ? k.brain.summary : k.brain.message || k.brain.status}</p>
+        {!!k.brain.partly_read?.length && <Warn>Claude read only the first part of: {k.brain.partly_read.join(", ")}</Warn>}
+        {!!k.brain.not_read?.length && <Warn>Claude didn’t read: {k.brain.not_read.join(", ")}. Building a plan reads every document in full.</Warn>}</div>}
     </div>
   );
 }
@@ -92,6 +99,7 @@ function DocumentsTab({ id }: { id: string }) {
           <p className="muted">Inventory and reconcile every document: goals, constraints, tools, contradictions, deprecated APIs and missing inputs. Re-running keeps your resolutions.</p>
           <div><button className="btn primary" disabled={!docs.data?.length || m.kickoff.isPending} onClick={() => void m.kickoff.mutateAsync()}>{m.kickoff.isPending ? "Reconciling…" : k ? "Re-run kickoff" : "Run kickoff"}</button></div>
           {k && <Link to={`/p/${id}/kickoff/findings`}>Review findings →</Link>}
+          <p className="muted">Kickoff is optional if you only want a plan. <Link to={`/p/${id}/plan/build`}>Build a plan from these documents →</Link></p>
           <ErrorCallout error={m.kickoff.error} />
         </section>
       </div>

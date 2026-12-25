@@ -22,6 +22,13 @@ const RULES: Record<string, (d: D) => string> = {
   "plan.edited": (d) => `Plan edited: ${d.change}.`,
   "plan.amended": (d) => `Plan amended: ${d.change} — reason: ${d.reason}.`,
   "plan.locked": (d) => `Plan v${d.version} locked with YES (Milestone 1).`,
+  "plan.build_proposed": (d) => `Plan build set up: ${d.documents} documents, ${d.sections} sections to read.`,
+  "plan.build_started": (d) => `Plan build started with YES (cap $${llmUsd(d.llm_cap)}).`,
+  "plan.build_continued": (d) => (d.retry ? "Plan build is reading the failed sections again." : "Plan build went on without the unread sections."),
+  "plan.build_direction": (d) => `Direction chosen for the plan: ${d.direction === "own" ? "your own" : d.direction}.`,
+  "plan.build_read": (d) => `${d.label}: ${d.status === "succeeded" ? "read" : "couldn’t be read"}.`,
+  "plan.build_paused": (d) => BUILD_NOW[d.status] ?? "Plan build paused.",
+  "plan.build_stopped": () => "Plan build stopped by you.",
   "gate.checklist": (d) => `${d.gate} checklist item ${d.item} ${d.checked ? "ticked" : "unticked"}.`,
   "gate.passed": (d) => `${d.gate} passed with YES${d.note ? ` — “${d.note}”` : ""}.`,
   "gate.reopened": (d) => `${d.gate} reopened (${d.reason}); reset ${(d.reset || []).join(", ") || "nothing"}.`,
@@ -58,6 +65,12 @@ const RULES: Record<string, (d: D) => string> = {
   "job.resumed": (d) => `Job resumed (${d.phase}).`,
   "job.interrupted": () => "Job interrupted by a restart; resume needs YES.",
   "job.failed": () => "Job runner failed.",
+};
+
+const BUILD_NOW: Record<string, string> = {
+  draft_ready: "Your proposed plan is ready to review.", directions_ready: "Directions are ready. Pick one to plan.",
+  read_review: "Some sections couldn’t be read. The plan build needs you.", budget_stopped: "Plan build stopped at its budget.",
+  interrupted: "Plan build was interrupted.", cancelled: "Plan build stopped.",
 };
 
 function label(kind?: string) { return (kind || "finding").replace("_", " ").replace(/^./, (c) => c.toUpperCase()); }

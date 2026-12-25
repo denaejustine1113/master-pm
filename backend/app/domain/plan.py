@@ -35,19 +35,36 @@ def require_plan(s: Session, project: Project) -> Plan:
     return p
 
 
-def draft(s: Session, project: Project, spec: PackSpec, actor: str = "pm_agent") -> Plan:
+def replace_draft(s: Session, project: Project) -> int:
+    """Remove the current draft, if any, and return the next version number. A locked plan is never replaced."""
     old = latest_plan(s, project.id)
     if old and old.status == "locked":
         raise Conflict("The plan is locked. Amend it instead of re-drafting.")
+    if not old:
+        return 1
+    for st in steps_of(s, old):
+        s.delete(st)
+    s.flush()                          # steps first: they reference the plan
+    s.delete(old)
+    s.flush()
+    return old.version + 1
+
+
+def finding_steps(findings: list[Finding], parent: str) -> list[dict[str, Any]]:
+    """Open gaps and contradictions become the director's own steps in the first milestone."""
+    out = []
+    for letter, kind, verb in (("P", "missing_input", "Provide"), ("R", "contradiction", "Resolve")):
+        for j, f in enumerate([f for f in findings if f.kind == kind], 1):
+            out.append({"key": f"{parent}.{letter}{j}", "parent_key": parent, "kind": "step", "title": f"{verb}: {f.text}",
+                        "owner": "me", "priority": "high", "notes": f"finding {f.id}",
+                        "deliverables": [f.text] if letter == "P" else ["Chosen value recorded on the finding"]})
+    return out
+
+
+def draft(s: Session, project: Project, spec: PackSpec, actor: str = "pm_agent") -> Plan:
     if not spec.plan_template:
         raise Invalid("The active packs define no plan template.")
-    version = (old.version + 1) if old else 1
-    if old:
-        for st in steps_of(s, old):
-            s.delete(st)
-        s.flush()                      # steps first: they reference the plan
-        s.delete(old)
-        s.flush()
+    version = replace_draft(s, project)
     findings = s.exec(select(Finding).where(Finding.project_id == project.id, Finding.status == "open")).all()
     kickoff = project.settings.get("kickoff") or {}
     gate_titles = {g.key: g.title for g in spec.gates}
@@ -77,16 +94,9 @@ def draft(s: Session, project: Project, spec: PackSpec, actor: str = "pm_agent")
                 mandatory=t.mandatory, priority=t.priority, gate_key=m.gate, completes_on=t.completes_on,
                 depends_on=[prev_gate] if (prev_gate and i == 1) else ([keys[-2]] if i > 1 else []))
         if mi == 0:                                    # tailoring lands in the first milestone
-            for j, f in enumerate([f for f in findings if f.kind == "missing_input"], 1):
-                k = f"{m.key}.P{j}"
-                keys.append(k)
-                add(key=k, parent_key=m.key, kind="step", title=f"Provide: {f.text}", owner="me", priority="high",
-                    deliverables=[f.text], notes=f"finding {f.id}")
-            for j, f in enumerate([f for f in findings if f.kind == "contradiction"], 1):
-                k = f"{m.key}.R{j}"
-                keys.append(k)
-                add(key=k, parent_key=m.key, kind="step", title=f"Resolve: {f.text}", owner="me", priority="high",
-                    deliverables=["Chosen value recorded on the finding"], notes=f"finding {f.id}")
+            for row in finding_steps(findings, m.key):
+                keys.append(row["key"])
+                add(**row)
             if kickoff.get("ultracode_recommended"):
                 add(key=f"{m.key}.U", parent_key=m.key, kind="step",
                     title="Optional: single-task parallel read-and-reconcile pass", owner="me",

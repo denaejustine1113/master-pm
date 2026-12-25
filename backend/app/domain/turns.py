@@ -13,6 +13,7 @@ from ..db.tables import Action, Connector, Document, Finding, Job, PlanStep, Pro
 from . import context, effort as effort_policy, gates as gates_svc
 from .connectors import overlap_warnings
 from .context import latest_plan
+from .jobs import PLAN_BUILD
 from .packs import PackSpec
 from .plan import derived_statuses, steps_of
 
@@ -37,7 +38,7 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
                                            Action.status == "pending_approval")).all()
     blocked = s.exec(select(Action).where(Action.project_id == project.id, Action.status == "blocked")).all()
     budget = context.budget(s, project)
-    jobs_waiting = s.exec(select(Job).where(Job.project_id == project.id,
+    jobs_waiting = s.exec(select(Job).where(Job.project_id == project.id, Job.kind != PLAN_BUILD,
                                             Job.status.in_(("slice_review", "proposed", "interrupted")))
                           .order_by(Job.created_at)).all()
     status = derived_statuses(s, project, plan, steps) if plan else {}

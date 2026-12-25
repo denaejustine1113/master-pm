@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import actions, approvals, asset_files, auth as auth_api, documents, gates, jobs, plan, projects, state, system
+from .api import actions, approvals, asset_files, auth as auth_api, documents, gates, jobs, plan, planner, projects, state, system
 from .config import Settings, load_settings
 from .agents import catalog
 from .db.session import WRITE_LOCK, Database
@@ -19,6 +19,7 @@ from .domain.errors import DomainError
 from .domain.guard import recover_interrupted
 from .domain.jobs import recover_interrupted as recover_jobs, run_safe
 from .domain.packs import load_builtin_packs
+from .domain.planner import run_safe as run_plan_build
 
 API_VERSION = "0.5.0"
 PUBLIC_PATHS = {"/api/health", "/api/auth/login", "/api/auth/status"}
@@ -58,6 +59,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         th.start()
         return th
     app.state.job_launcher = _launch
+
+    def _launch_plan(project_id: str, job_id: str) -> threading.Thread:
+        th = threading.Thread(target=run_plan_build, name=f"plan-{job_id}", daemon=True,
+                              args=(db, project_id, job_id, app.state.llm_factory))
+        th.start()
+        return th
+    app.state.plan_launcher = _launch_plan
     app.state.login_throttle = auth.Throttle()
     app.add_middleware(CORSMiddleware, allow_origins=list(settings.allowed_origins),
                        allow_methods=["*"], allow_headers=["*"])
@@ -112,7 +120,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return JSONResponse(status_code=exc.status_code,
                             content={"error": exc.__class__.__name__, "message": exc.message, "detail": exc.detail})
 
-    for r in (auth_api.router, system.router, projects.router, documents.router, plan.router, gates.router, state.router,
+    for r in (auth_api.router, system.router, projects.router, documents.router, plan.router, planner.router, gates.router, state.router,
               actions.router, approvals.router, asset_files.router, jobs.router):
         app.include_router(r)
     return app

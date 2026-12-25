@@ -75,8 +75,22 @@ Rules:
 - Answer the director's message directly in plain words. No headings, no lists unless asked."""
 
 
-def kickoff_prompt(docs: list[dict[str, Any]], already: list[str], per_doc_chars: int = 40_000,
-                   total_chars: int = 200_000) -> str:
+KICKOFF_DOC_CHARS, KICKOFF_TOTAL_CHARS = 40_000, 200_000
+
+
+def kickoff_unread(docs: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """Which documents the kickoff pass reads only in part, or not at all, under the limits below."""
+    out, used = {"partly_read": [], "not_read": []}, 0
+    for d in docs:
+        n = min(len(d["text"]), KICKOFF_DOC_CHARS, KICKOFF_TOTAL_CHARS - used)
+        used += n
+        if n < len(d["text"]):
+            out["partly_read" if n else "not_read"].append(d["name"])
+    return out
+
+
+def kickoff_prompt(docs: list[dict[str, Any]], already: list[str], per_doc_chars: int = KICKOFF_DOC_CHARS,
+                   total_chars: int = KICKOFF_TOTAL_CHARS) -> str:
     parts, used = [], 0
     for d in docs:
         if used >= total_chars:
