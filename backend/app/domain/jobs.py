@@ -12,7 +12,9 @@ Rules enforced here (platform policy, not pack data):
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import uuid
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
@@ -73,14 +75,24 @@ def _items_from_source(s: Session, project: Project, src: dict[str, Any]) -> lis
 
 
 def _item_text(s: Session, project: Project, job: Job, key: str) -> str:
+    return _full_text(s, project, job, key)[:MAX_ITEM_CHARS]
+
+
+def _full_text(s: Session, project: Project, job: Job, key: str) -> str:
     t = job.item_source.get("type")
     if t == "documents":
-        return document_text(s, key)[:MAX_ITEM_CHARS]
+        return document_text(s, key)
     if t == "assets":
         a = s.exec(select(Asset).where(Asset.project_id == project.id, Asset.key == key)).first()
         return json.dumps({"key": a.key, "kind": a.kind, "title": a.title, "status": a.status,
-                           "attributes": a.attributes}, default=str)[:MAX_ITEM_CHARS] if a else ""
+                           "attributes": a.attributes}, default=str) if a else ""
     return next((str(i.get("text", "")) for i in job.item_source.get("items", []) if str(i["key"]) == key), "")
+
+
+def staged_name(key: str) -> str:
+    """File name for an item's staged output. Keys can be any text, so nothing in one may name a path."""
+    safe = re.sub(r"[^A-Za-z0-9._-]", "_", key)[:80].lstrip(".")
+    return f"{key}.json" if safe == key else f"{safe or 'item'}-{hashlib.sha256(key.encode()).hexdigest()[:8]}.json"
 
 
 def system_prompt(job: Job) -> str:
@@ -117,12 +129,15 @@ def card(s: Session, project: Project, job: Job) -> dict[str, Any]:
     model = st["model"] or DEFAULT_MODEL
     sys_len = len(system_prompt(job)) + 200
     calls = 2 if job.critic else 1
-    est = {i.key: estimate_cost(model, sys_len + len(_item_text(s, project, job, i.key)), ITEM_MAX_TOKENS) * calls
-           for i in its}
+    size = {i.key: len(_full_text(s, project, job, i.key)) for i in its}
+    est = {k: estimate_cost(model, sys_len + min(n, MAX_ITEM_CHARS), ITEM_MAX_TOKENS) * calls for k, n in size.items()}
     slice_ub = round(sum(v for k, v in est.items() if any(i.key == k and i.phase == "slice" for i in its)), 4)
     remaining_ub = round(sum(est[i.key] for i in its if i.status in ("pending", "skipped")), 4)
     full_ub = round(sum(est.values()), 4)
     warnings = []
+    if cut := [i.label or i.key for i in its if size[i.key] > MAX_ITEM_CHARS]:
+        warnings.append(f"Only the first {MAX_ITEM_CHARS:,} characters are read of: {', '.join(cut[:5])}"
+                        f"{f' and {len(cut) - 5} more' if len(cut) > 5 else ''}.")
     if full_ub > job.llm_cap:
         warnings.append(f"Upper-bound estimate ${full_ub:.2f} exceeds this job's cap ${job.llm_cap:.2f}; the run "
                         "stops when the cap is reached (actual cost is usually far lower).")
@@ -261,6 +276,13 @@ def cancel(s: Session, project: Project, job_id: str, actor: str = "director") -
 def recover_interrupted(s: Session) -> list[str]:
     ids = []
     for j in s.exec(select(Job).where(Job.status.in_(RUNNING))):
+        if j.cancel_requested:                           # the director had already stopped it: never offer to resume
+            j.status, j.updated_at, j.finished_at = "cancelled", utcnow(), utcnow()
+            s.add(j)
+            audit.record(s, j.project_id, "system", "job.phase_done",
+                         {"job_id": j.id, "phase": "restart", "status": "cancelled", "spent": j.spent})
+            ids.append(j.id)
+            continue
         j.status, j.updated_at, j.error = "interrupted", utcnow(), "Process stopped mid-run; resume needs a new YES."
         s.add(j)
         audit.record(s, j.project_id, "system", "job.interrupted", {"job_id": j.id})
@@ -286,14 +308,22 @@ def run(db, home: Path, project_id: str, job_id: str, phase: str, factory) -> No
         critic, parallel = job.critic, job.max_parallel
 
     def work(key: str, label: str, text: str):
-        client = factory(model)
-        user = f'<data>\n<item key="{key}" label="{label}">\n{text}\n</item>\n</data>'
-        out, usage = client.json(sys_p, user, JobItemOutput, effort="medium", max_tokens=ITEM_MAX_TOKENS)
-        verdict, u2 = None, None
-        if critic:
-            cu = f"{user}\n<data>\n<output>{out.model_dump_json()}</output>\n</data>"
-            verdict, u2 = client.json(crit_p, cu, CriticVerdict, effort="medium", max_tokens=2000)
-        return out, verdict, [u for u in (usage, u2) if u]
+        """One item. Never raises: whatever was charged before a failure comes back with it, so it is always metered."""
+        out, verdict, usages, error = None, None, [], ""
+        try:
+            client = factory(model)
+            user = f'<data>\n<item key="{key}" label="{label}">\n{text}\n</item>\n</data>'
+            out, usage = client.json(sys_p, user, JobItemOutput, effort="medium", max_tokens=ITEM_MAX_TOKENS)
+            usages.append(usage)
+            if critic:
+                cu = f"{user}\n<data>\n<output>{out.model_dump_json()}</output>\n</data>"
+                verdict, usage = client.json(crit_p, cu, CriticVerdict, effort="medium", max_tokens=2000)
+                usages.append(usage)
+        except Exception as exc:  # item failure is recorded, the job continues
+            if charged := getattr(exc, "usage", None):   # billed, but the reply was unusable
+                usages.append(charged)
+            error = f"The work finished but its check failed: {exc}" if out else str(exc) or type(exc).__name__
+        return out, verdict, [u for u in usages if u], error[:500]
 
     stop_reason, reserved = "", 0.0
     stage = psvc.project_dir(home, project_id) / "staging" / "jobs" / job_id
@@ -327,16 +357,17 @@ def run(db, home: Path, project_id: str, job_id: str, phase: str, factory) -> No
                 with db.write() as s:
                     it = s.get(JobItem, item_id)
                     job = s.get(Job, job_id)
-                    try:
-                        out, verdict, usages = fut.result()
-                        cost = round(sum(u.cost_usd for u in usages), 6)
-                        it.status, it.output = "succeeded", out.model_dump()
-                        it.critic = verdict.model_dump() if verdict else {}
-                        (stage / f"{key}.json").write_text(json.dumps(
-                            {"key": key, "label": it.label, "output": it.output, "critic": it.critic}, indent=2))
-                    except Exception as exc:  # item failure is recorded, the job continues
-                        cost, usages = 0.0, []
-                        it.status, it.error = "failed", str(exc)[:500]
+                    out, verdict, usages, error = fut.result()
+                    cost = round(sum(u.cost_usd for u in usages), 6)
+                    it.status, it.error = ("failed", error) if error else ("succeeded", "")
+                    it.output = out.model_dump() if out else {}
+                    it.critic = verdict.model_dump() if verdict else {}
+                    if out:
+                        try:
+                            (stage / staged_name(key)).write_text(json.dumps(
+                                {"key": key, "label": it.label, "output": it.output, "critic": it.critic}, indent=2))
+                        except OSError as exc:           # the result is safe in the database; the spend still counts
+                            it.status, it.error = "failed", f"Could not save the staged copy: {exc}"[:500]
                     it.cost, it.updated_at = cost, utcnow()
                     job.spent = round(job.spent + cost, 6)
                     headroom -= cost
@@ -352,6 +383,8 @@ def run(db, home: Path, project_id: str, job_id: str, phase: str, factory) -> No
     with db.write() as s:
         job = s.get(Job, job_id)
         its = items(s, job)
+        if not stop_reason and job.cancel_requested and any(i.status in ("pending", "skipped") for i in its):
+            stop_reason = "cancelled"                    # stopped while the phase's last items were already running
         if stop_reason == "budget_stopped":
             for it in its:
                 if it.phase == phase and it.status == "pending":

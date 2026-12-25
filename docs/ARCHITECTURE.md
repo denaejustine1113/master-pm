@@ -93,7 +93,10 @@ Read-only tools are auto-approved. Gates and the plan lock also need typed YES f
   second YES runs the rest. Critic objections need an explicit accept.
 - **Concurrency:** 1–8 workers. Forced to 1 when the effort policy says the job is below the parallel threshold.
 - **Cost:** a per-job LLM cap, reserved per item before submission against both the job cap and the project's
-  remaining LLM budget.
+  remaining LLM budget. A failed item is still metered for whatever its calls were charged, including a reply that
+  was billed but unusable (`LLMError.usage`).
+- **Stop:** needs no YES. Items already running finish and are metered; a stopped job can't be resumed.
+- **Screen:** `frontend/src/screens/Jobs.tsx`. It says "pieces" and "test batch" where the API says items and slice.
 - **Outputs:** staged in the database and in `workspaces/<p>/staging/jobs/<job>/<item>.json`. Nothing is applied
   automatically.
 - **Recovery:** after a crash, jobs come back as `interrupted`; resuming needs YES.

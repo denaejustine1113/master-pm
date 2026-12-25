@@ -47,7 +47,15 @@ class Usage:
                       + self.cache_write_tokens * pin * 1.25) / 1_000_000, 6)
 
 
-class LLMRefusal(RuntimeError):
+class LLMError(RuntimeError):
+    """The provider answered, but the reply can't be used. `usage` is what that reply cost, so callers still meter it."""
+
+    def __init__(self, message: str, usage: Usage | None = None):
+        super().__init__(message)
+        self.usage = usage
+
+
+class LLMRefusal(LLMError):
     pass
 
 
@@ -89,9 +97,10 @@ class ClaudeClient:
             messages=[{"role": "user", "content": user}], output_format=schema,
             output_config={"effort": effort}, betas=[FALLBACK_BETA], fallbacks="default")
         if resp.stop_reason == "refusal":
-            raise LLMRefusal(getattr(resp.stop_details, "explanation", "") or "The model declined this request.")
+            raise LLMRefusal(getattr(resp.stop_details, "explanation", "") or "The model declined this request.",
+                             _usage(resp))
         if resp.parsed_output is None:
-            raise RuntimeError(f"No structured output (stop_reason={resp.stop_reason}).")
+            raise LLMError(f"No structured output (stop_reason={resp.stop_reason}).", _usage(resp))
         return resp.parsed_output, _usage(resp)
 
     def text(self, system: str, user: str, effort: str = "medium", max_tokens: int = 4000) -> tuple[str, Usage]:
@@ -101,7 +110,8 @@ class ClaudeClient:
             messages=[{"role": "user", "content": user}], output_config={"effort": effort},
             betas=[FALLBACK_BETA], fallbacks="default")
         if resp.stop_reason == "refusal":
-            raise LLMRefusal(getattr(resp.stop_details, "explanation", "") or "The model declined this request.")
+            raise LLMRefusal(getattr(resp.stop_details, "explanation", "") or "The model declined this request.",
+                             _usage(resp))
         return "".join(b.text for b in resp.content if b.type == "text"), _usage(resp)
 
 
@@ -159,16 +169,17 @@ class OpenRouterClient:
             raise RuntimeError(f"OpenRouter {r.status_code}: {str(msg)[:300]}")
         data = r.json()
         choice = (data.get("choices") or [{}])[0]
-        if choice.get("finish_reason") in ("content_filter",) or choice.get("message", {}).get("refusal"):
-            raise LLMRefusal(choice.get("message", {}).get("refusal") or "The model declined this request.")
-        if choice.get("finish_reason") == "length" and response_format:
-            raise RuntimeError(f"The model's reply was cut off at max_tokens={max_tokens} before the JSON was complete.")
         u = data.get("usage") or {}
         cached = (u.get("prompt_tokens_details") or {}).get("cached_tokens", 0) or 0
         usage = Usage(model=self.model, input_tokens=u.get("prompt_tokens", 0) or 0,
                       output_tokens=u.get("completion_tokens", 0) or 0, cache_read_tokens=0,
                       charged_usd=float(u["cost"]) if isinstance(u.get("cost"), (int, float)) else None)
         usage.cache_read_tokens = cached  # informational; cost comes from charged_usd when reported
+        if choice.get("finish_reason") in ("content_filter",) or choice.get("message", {}).get("refusal"):
+            raise LLMRefusal(choice.get("message", {}).get("refusal") or "The model declined this request.", usage)
+        if choice.get("finish_reason") == "length" and response_format:
+            raise LLMError(f"The model's reply was cut off at max_tokens={max_tokens} before the JSON was complete.",
+                           usage)
         return choice.get("message", {}).get("content") or "", usage
 
     def json(self, system: str, user: str, schema: type[T], effort: str = "high",
@@ -179,7 +190,7 @@ class OpenRouterClient:
         try:
             return schema.model_validate(json.loads(content)), usage
         except (ValueError, TypeError) as exc:
-            raise RuntimeError(f"No valid structured output: {str(exc)[:200]}") from exc
+            raise LLMError(f"No valid structured output: {str(exc)[:200]}", usage) from exc
 
     def text(self, system: str, user: str, effort: str = "medium", max_tokens: int = 4000) -> tuple[str, Usage]:
         return self._call(system, user, max_tokens, None)

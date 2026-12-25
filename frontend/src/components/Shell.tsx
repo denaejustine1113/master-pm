@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, NavLink, useParams } from "react-router-dom";
 import {
-  Boxes, Braces, ClipboardList, FileText, FolderOpen, Gauge, Inbox, MessageSquare, Plug, ScrollText, Shield, Sparkles,
+  Bot, Boxes, Braces, ClipboardList, FileText, FolderOpen, Gauge, Inbox, MessageSquare, Plug, ScrollText, Shield, Sparkles,
 } from "lucide-react";
 import { useBrain, useInbox, useOverview } from "../api/hooks";
 import { LlmLine } from "./Brain";
@@ -57,7 +57,7 @@ export function ApprovalsBadge({ count, projectId }: { count: number; projectId:
 const NAV = [
   ["", "Cockpit", Gauge], ["copm", "Co-PM", MessageSquare], ["kickoff", "Kickoff", FolderOpen], ["plan", "Plan", ClipboardList],
   ["gates", "Gates", Shield], ["approvals", "Approvals", Inbox], ["assets", "Assets", Boxes], ["state", "State", Braces],
-  ["connectors", "Connectors", Plug], ["brain", "Brain", Sparkles], ["audit", "Audit log", ScrollText],
+  ["connectors", "Connectors", Plug], ["brain", "Brain", Sparkles], ["jobs", "Jobs", Bot], ["audit", "Audit log", ScrollText],
 ] as const;
 
 export function AppShell({ children, rail }: { children: ReactNode; rail?: ReactNode }) {
@@ -94,7 +94,6 @@ export function AppShell({ children, rail }: { children: ReactNode; rail?: React
                 {label === "Approvals" && awaiting > 0 && <span className="count">{awaiting}</span>}
               </NavLink>
             ))}
-            <div className="nav-later"><strong>Coming later</strong>Jobs · parallel text-only runs</div>
           </nav>
           <main className="main" id="main">{children}</main>
           {rail && <aside className="rail" aria-label="Approvals inbox">{rail}</aside>}

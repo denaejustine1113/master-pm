@@ -31,6 +31,7 @@ export const K = {
   chain: ["chain"] as const,
   brain: (id: string) => ["brain", id] as const,
   jobs: (id: string) => ["jobs", id] as const,
+  job: (id: string, jid: string) => ["jobs", id, jid] as const,
 };
 
 /* ---------------------------------------------------------------- self-caused events (toast suppression) */
@@ -143,6 +144,12 @@ export function useProjectMutations(id: string) {
     discover: useMut((cid: string) => api(P(id, `/connectors/${cid}/discover`), { method: "POST" }), () => [K.connectors(id)], "connector."),
     brain: useMut((b: { enabled: boolean; confirmation?: string; llm_budget?: number; model?: string }) =>
       api<BrainStatus>(P(id, "/brain"), { method: "PUT", body: b }), () => [K.brain(id), o, K.project(id)], "brain."),
+    proposeJob: useMut((b: { kind: string; title: string; instructions: string; item_source: Record<string, unknown>; critic: boolean;
+      llm_cap: number; slice_size: number; max_parallel: number }) => api<JobCard>(P(id, "/jobs"), { body: b }), () => [K.jobs(id)], "job."),
+    jobStep: useMut((v: { jid: string; action: "start" | "approve-full" | "resume"; confirmation: string; accept_failures?: boolean }) =>
+      api<JobCard>(P(id, `/jobs/${v.jid}/${v.action}`), { body: { confirmation: v.confirmation, accept_failures: !!v.accept_failures } }),
+      () => [K.jobs(id), K.brain(id)], "job."),
+    cancelJob: useMut((jid: string) => api<JobCard>(P(id, `/jobs/${jid}/cancel`), { method: "POST" }), () => [K.jobs(id)], "job."),
     proposeAction: useMut((b: { connector_id: string; tool: string; params: Record<string, unknown>; asset_key?: string | null; note?: string }) =>
       api<ActionCard>(P(id, "/actions"), { body: b }), () => [K.inbox(id), K.actions(id), o], "action."),
     classify: useMut((v: { cid: string; tool: string; body: Record<string, unknown> }) =>
@@ -150,4 +157,9 @@ export function useProjectMutations(id: string) {
   };
 }
 
-export const useJobs = (id: string) => useQuery({ queryKey: K.jobs(id), queryFn: () => api<JobCard[]>(P(id, "/jobs")) });
+/** Live events refresh these too; polling while a job runs covers a missed event or a dropped live connection. */
+const running = (c?: JobCard) => !!c && (c.job.status === "slice_running" || c.job.status === "full_running");
+export const useJobs = (id: string) => useQuery({ queryKey: K.jobs(id), queryFn: () => api<JobCard[]>(P(id, "/jobs")),
+  refetchInterval: (q) => (q.state.data?.some(running) ? 4000 : false) });
+export const useJob = (id: string, jid: string) => useQuery({ queryKey: K.job(id, jid), queryFn: () => api<JobCard>(P(id, `/jobs/${jid}`)),
+  refetchInterval: (q) => (running(q.state.data) ? 3000 : false) });

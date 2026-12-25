@@ -38,6 +38,6 @@ npm run e2e
 - `src/lib/status.ts`: the one status vocabulary (icon + text; no colors inline on screens)
 - `src/components/YesField.tsx`: the single typed-YES control (exact, case-sensitive; Enter only when exact)
 - `src/components/ApprovalCard.tsx`, `TurnCard.tsx`, `Shell.tsx`, `ui.tsx`: shared components
-- `src/screens/`: Projects, Cockpit, Co-PM, Kickoff (documents, findings, search), Plan, Gates, Approvals, Assets, State, Connectors, Audit
+- `src/screens/`: Projects, Cockpit, Co-PM, Kickoff (documents, findings, search), Plan, Gates, Approvals, Assets, State, Connectors, Brain, Jobs, Audit
 - `src/live/LiveProvider.tsx`: SSE → query invalidation, toasts, reconnect bar
 - `src/mocks/`: MSW handlers over the fixtures

@@ -8,6 +8,7 @@ import { Connectors } from "./screens/Connectors";
 import { Brain } from "./screens/Brain";
 import { CoPM } from "./screens/CoPM";
 import { Gates } from "./screens/Gates";
+import { Jobs } from "./screens/Jobs";
 import { Kickoff } from "./screens/Kickoff";
 import { Plan } from "./screens/Plan";
 import { Projects } from "./screens/Projects";
@@ -38,6 +39,7 @@ function Protected() {
       <Route path="/p/:id/state" element={<StateScreen />} />
       <Route path="/p/:id/connectors" element={<Connectors />} />
       <Route path="/p/:id/brain" element={<Brain />} />
+      <Route path="/p/:id/jobs" element={<Jobs />} />
       <Route path="/p/:id/audit" element={<Audit />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

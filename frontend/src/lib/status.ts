@@ -47,11 +47,15 @@ export const STATUS = {
   owner: { me: d("blue", "Me"), pm_agent: d("violet", "PM Agent"), tool: d("orange", "Tool") },
   actor: { director: d("blue", "director"), pm_agent: d("violet", "pm_agent"), subagent: d("magenta", "subagent"),
            system: d("grey", "system"), background: d("grey", "background") },
+  piece: {
+    pending: d("grey", "not started", Clock), succeeded: d("green", "done", Check), failed: d("red", "failed", XCircle),
+    skipped: d("grey", "not started", Clock),
+  },
   job: {
-    proposed: d("blue", "proposed", Clock), slice_running: d("blue", "slice running", Loader2, { spin: true }),
-    slice_review: d("amber", "slice review", Clock), full_running: d("blue", "full run", Loader2, { spin: true }),
+    proposed: d("blue", "waiting for your YES", Clock), slice_running: d("blue", "running test batch", Loader2, { spin: true }),
+    slice_review: d("amber", "test batch ready", Clock), full_running: d("blue", "running the rest", Loader2, { spin: true }),
     completed: d("green", "completed", Check), failed: d("red", "failed", XCircle), budget_stopped: d("amber", "budget stopped", Clock),
-    cancelled: d("grey", "cancelled", X), interrupted: d("amber", "interrupted", Clock),
+    cancelled: d("grey", "stopped", X), interrupted: d("amber", "interrupted", Clock),
   },
 } as const;
 

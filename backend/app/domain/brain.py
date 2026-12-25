@@ -10,7 +10,7 @@ from sqlmodel import Session, func, select
 from .. import outbound
 from ..agents import brain as tasks
 from ..agents import catalog
-from ..agents.llm import DEFAULT_MODEL, LLMClient, LLMRefusal, estimate_cost
+from ..agents.llm import DEFAULT_MODEL, LLMClient, LLMRefusal, Usage, estimate_cost
 from ..db.tables import BudgetEntry, Document, Finding, Project
 from . import audit
 from .errors import ConfirmationRequired, Conflict, Invalid
@@ -74,6 +74,15 @@ def enable(s: Session, project: Project, enabled: bool, confirmation: str = "", 
     return status(s, project)
 
 
+def _meter(s: Session, project: Project, purpose: str, usage: Usage | None) -> None:
+    if usage is None:
+        return
+    s.add(BudgetEntry(project_id=project.id, action_id=f"llm:{purpose}:{uuid.uuid4().hex[:8]}", kind="llm",
+                      amount=usage.cost_usd, currency="USD",
+                      note=f"{usage.model} in={usage.input_tokens} out={usage.output_tokens} "
+                           f"cache_r={usage.cache_read_tokens} cache_w={usage.cache_write_tokens}"))
+
+
 def _call(s: Session, project: Project, factory: LLMFactory, purpose: str, kind: str, system: str, user: str,
           schema=None, effort: str = "high", max_tokens: int = 16000):
     st = status(s, project)
@@ -92,17 +101,16 @@ def _call(s: Session, project: Project, factory: LLMFactory, purpose: str, kind:
         else:
             out, usage = client.text(system, user, effort=effort, max_tokens=max_tokens)
     except LLMRefusal as exc:
+        _meter(s, project, purpose, exc.usage)           # a declined or unusable reply can still be billed
         audit.record(s, project.id, "pm_agent", "llm.refused", {"purpose": purpose, "reason": str(exc)[:300]})
         s.commit()
         raise Conflict(f"The model declined: {exc}") from exc
     except Exception as exc:  # network/auth/etc.
+        _meter(s, project, purpose, getattr(exc, "usage", None))
         audit.record(s, project.id, "pm_agent", "llm.failed", {"purpose": purpose, "error": str(exc)[:300]})
         s.commit()
         raise Conflict(f"LLM call failed: {str(exc)[:300]}") from exc
-    s.add(BudgetEntry(project_id=project.id, action_id=f"llm:{purpose}:{uuid.uuid4().hex[:8]}", kind="llm",
-                      amount=usage.cost_usd, currency="USD",
-                      note=f"{usage.model} in={usage.input_tokens} out={usage.output_tokens} "
-                           f"cache_r={usage.cache_read_tokens} cache_w={usage.cache_write_tokens}"))
+    _meter(s, project, purpose, usage)
     audit.record(s, project.id, "pm_agent", "llm.call",
                  {"purpose": purpose, "model": usage.model, "input_tokens": usage.input_tokens,
                   "output_tokens": usage.output_tokens, "cost_usd": usage.cost_usd})

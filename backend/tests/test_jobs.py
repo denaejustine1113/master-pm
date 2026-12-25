@@ -9,7 +9,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from app.agents.llm import Usage
+from app.agents.llm import LLMError, Usage
 from app.config import load_settings
 from app.db.tables import Job
 from app.domain.jobs import CriticVerdict, JobItemOutput
@@ -172,3 +172,92 @@ def test_job_kinds_come_from_packs(client, project, box):
     no = client.post(P(project, "/jobs"), json={"kind": "codebase_audit", "instructions": "x",
                                                 "item_source": items(2), "llm_cap": 1})
     assert no.status_code == 422
+
+
+# ---------------------------------------------------------------- spend is counted even when an item fails
+class Flaky:
+    """First call per item works and costs $0.01; the critic call fails, with or without a charge of its own."""
+
+    def __init__(self, critic_usage):
+        self.critic_usage = critic_usage
+
+    def __call__(self, model):
+        self.model = model
+        return self
+
+    def json(self, system, user, schema, effort="medium", max_tokens=4000):
+        if schema is CriticVerdict:
+            raise LLMError("reply was cut off", self.critic_usage)
+        return JobItemOutput(result="done"), Usage(self.model, 10, 10, charged_usd=0.01)
+
+
+@pytest.mark.parametrize("critic_usage,per_item", [(None, 0.01), (Usage("m", 1, 1, charged_usd=0.02), 0.03)])
+def test_money_spent_before_a_failed_check_still_counts(client, project, critic_usage, per_item):
+    client.app.state.llm_factory = Flaky(critic_usage)
+    brain_on(client, project)
+    jid = client.post(P(project, "/jobs"), json={"kind": "bulk_compilation", "instructions": "x", "critic": True,
+                                                 "item_source": items(2), "llm_cap": 5}).json()["job"]["id"]
+    client.post(P(project, f"/jobs/{jid}/start"), json={"confirmation": "YES"})
+    c = wait_done(client, project, jid)
+    assert c["counts"] == {"slice": {"failed": 2}}
+    assert c["job"]["spent"] == pytest.approx(2 * per_item)
+    assert client.get(P(project, "/brain")).json()["llm_spent"] == pytest.approx(2 * per_item)
+    it = client.get(P(project, f"/jobs/{jid}")).json()["items"][0]
+    assert it["output"]["result"] == "done" and "check failed" in it["error"]          # the paid-for work is kept
+
+
+def test_item_keys_cannot_escape_the_staging_folder(client, project, box):
+    brain_on(client, project)
+    src = {"type": "items", "items": [{"key": "../../../evil", "text": "a"}, {"key": "a/b", "text": "b"}, {"key": "a_b", "text": "c"}]}
+    jid = client.post(P(project, "/jobs"), json={"kind": "bulk_compilation", "instructions": "x",
+                                                 "item_source": src, "llm_cap": 5}).json()["job"]["id"]
+    client.post(P(project, f"/jobs/{jid}/start"), json={"confirmation": "YES"})
+    assert wait_done(client, project, jid)["counts"] == {"slice": {"succeeded": 3}}
+    home = client.app.state.settings.home
+    assert len(list((home / "projects" / project / "staging" / "jobs" / jid).glob("*.json"))) == 3
+    assert not list(home.rglob("evil.json"))
+
+
+def test_stop_during_the_last_running_items_sticks(client, project):
+    """All test-batch items are already running when Stop is pressed: the job must not come back asking for a YES."""
+    go, started = threading.Event(), threading.Event()
+
+    class Slow:
+        def __init__(self, model):
+            self.model = model
+
+        def json(self, system, user, schema, effort="medium", max_tokens=4000):
+            started.set()
+            assert go.wait(10)
+            return JobItemOutput(result="done"), Usage(self.model, 10, 10, charged_usd=0.01)
+
+    client.app.state.llm_factory = Slow
+    brain_on(client, project)
+    jid = client.post(P(project, "/jobs"), json={"kind": "bulk_compilation", "instructions": "x", "slice_size": 1,
+                                                 "item_source": items(3), "llm_cap": 5}).json()["job"]["id"]
+    client.post(P(project, f"/jobs/{jid}/start"), json={"confirmation": "YES"})
+    assert started.wait(10)
+    assert client.post(P(project, f"/jobs/{jid}/cancel")).json()["job"]["cancel_requested"]
+    go.set()
+    c = wait_done(client, project, jid)
+    assert c["job"]["status"] == "cancelled" and c["counts"] == {"slice": {"succeeded": 1}, "full": {"pending": 2}}
+    assert c["job"]["spent"] == pytest.approx(0.01)                                     # the running piece still counts
+
+
+def test_restart_after_stop_does_not_offer_resume(client, project, box):
+    jid = client.post(P(project, "/jobs"), json={"kind": "bulk_compilation", "instructions": "x",
+                                                 "item_source": items(3), "llm_cap": 1}).json()["job"]["id"]
+    with client.app.state.db.session() as s:
+        j = s.get(Job, jid)
+        j.status, j.cancel_requested = "slice_running", True
+        s.add(j)
+        s.commit()
+    c2 = signed_in(client.app.state.settings.home)
+    assert c2.get(P(project, f"/jobs/{jid}")).json()["job"]["status"] == "cancelled"
+
+
+def test_long_documents_warn_that_only_the_start_is_read(client, project, box):
+    client.post(P(project, "/documents"), files=[("files", ("long.md", b"word " * 9000, "text/markdown"))])
+    c = client.post(P(project, "/jobs"), json={"kind": "doc_reconciliation", "instructions": "x",
+                                               "item_source": {"type": "documents"}, "llm_cap": 1}).json()
+    assert any("first 40,000 characters" in w and "long.md" in w for w in c["warnings"])

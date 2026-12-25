@@ -384,5 +384,5 @@ Toasts stay sticky for `connector.discovery_failed`, `actions.invalidated`, `llm
 
 ## 11. Later milestones (leave the slots)
 
-- **Jobs:** parallel text-only subagent runs with slice-test status, token burn and a confirmation step. They can never touch paid connectors. The left nav already has a "Coming later" slot.
+- **Jobs:** parallel text-only subagent runs with slice-test status, token burn and a confirmation step. They can never touch paid connectors. Built: `frontend/src/screens/Jobs.tsx`.
 - **Live MCP health:** a dashed slot on Connectors (latency, last call, live cost models).

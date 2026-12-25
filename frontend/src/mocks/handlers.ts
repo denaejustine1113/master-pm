@@ -36,6 +36,7 @@ import cardSuperseded from "@fixtures/action_card_superseded.json";
 import cardRejected from "@fixtures/action_card_rejected.json";
 import cardFailed from "@fixtures/action_card_failed.json";
 import connDiscovered from "@fixtures/connector_discovered.json";
+import jobReview from "@fixtures/job_slice_review.json";
 import authMe from "@fixtures/auth_me.json";
 
 /** Mock-only sign-in (the real server checks a scrypt hash; this never leaves the browser). */
@@ -77,6 +78,7 @@ function initial() {
       [(cardSuperseded as any).action.id]: minutesAgo(cardSuperseded, 6), [(cardRejected as any).action.id]: minutesAgo(cardRejected, 5),
       [(cardFailed as any).action.id]: minutesAgo(cardFailed, 2) } as Record<string, any>,
     brain: { ...clone(brainFx as any), enabled: false, llm_budget: 0, llm_spent: 0, llm_remaining: 0, calls: 0 },
+    jobs: [clone(jobReview as any)] as any[],
     connectors: clone(connectorsFx as any),
     findings: [...clone(findingsResolved as any[]), ...brainFindings()],
     outbound: { blocked: false, locked_by_env: false, changed_at: "", changed_by: "" },
@@ -107,6 +109,23 @@ function overview() {
 }
 
 const B = "/api/projects/:id";
+
+/** Same phases as the server's runner, finished instantly with canned results. */
+function jobView(c: any) {
+  const counts: Record<string, Record<string, number>> = {};
+  c.items.forEach((i: any) => { (counts[i.phase] ??= {})[i.status] = (counts[i.phase][i.status] ?? 0) + 1; });
+  c.job.spent = Number(c.items.reduce((s: number, i: any) => s + i.cost, 0).toFixed(6));
+  return { ...c, counts, brain: db.brain };
+}
+function runPhase(c: any, phase: "slice" | "full") {
+  c.items.filter((i: any) => i.phase === phase && i.status === "pending").forEach((i: any) => {
+    Object.assign(i, { status: "succeeded", cost: 0.01, output: { result: `Result for ${i.label}`, flags: [], confidence: 0.8 },
+      critic: c.job.critic ? { passes: true, issues: [] } : {} });
+  });
+  c.job.status = phase === "slice" && c.items.some((i: any) => i.phase === "full") ? "slice_review" : "completed";
+}
+const findJob = (jid: unknown) => db.jobs.find((c: any) => c.job.id === jid);
+
 export const handlers = [
   http.get("/api/auth/status", () => HttpResponse.json({ owner_exists: true })),
   http.get("/api/auth/me", () => (db.signedIn ? HttpResponse.json(authMe) : HttpResponse.json({ error: "Unauthorized", message: "Sign in to continue.", detail: {} }, { status: 401 }))),
@@ -290,6 +309,32 @@ export const handlers = [
     db.cards[id] = { ...clone(old), superseded_by: null, rejection: null, approval: null, params: p,
       action: { ...clone(old.action), id, status: "pending_approval", params: p, revised_from: old.action.id } };
     return HttpResponse.json(db.cards[id], { status: 201 });
+  }),
+  http.get(`${B}/jobs`, () => HttpResponse.json(db.jobs.map((c: any) => ({ ...jobView(c), items: null })))),
+  http.post(`${B}/jobs`, async ({ request }) => {
+    const b = (await request.json()) as any;
+    const src = b.item_source.type === "items" ? b.item_source.items
+      : (documentsList as any[]).filter((d) => (b.item_source.doc_ids ?? []).includes(d.id)).map((d) => ({ key: d.id, label: d.filename }));
+    if (!src.length) return err(422, "The item source matched nothing.");
+    const id = `job_mock${++db.seq}`;
+    const c = { ...clone(jobReview as any), warnings: [], estimate: { slice_upper_bound: 0.2, remaining_upper_bound: 0.4, full_upper_bound: 0.4 },
+      job: { ...clone((jobReview as any).job), ...b, id, status: "proposed", spent: 0, cancel_requested: false, error: "" },
+      items: src.map((x: any, n: number) => ({ id: n + 1, job_id: id, key: x.key, label: x.label, phase: n < b.slice_size ? "slice" : "full",
+        status: "pending", output: {}, critic: {}, cost: 0, error: "", updated_at: "" })) };
+    db.jobs.unshift(c);
+    return HttpResponse.json(jobView(c), { status: 201 });
+  }),
+  http.get(`${B}/jobs/:jid`, ({ params }) => (findJob(params.jid) ? HttpResponse.json(jobView(findJob(params.jid))) : err(404, "No job."))),
+  http.post(`${B}/jobs/:jid/cancel`, ({ params }) => { const c = findJob(params.jid); c.job.status = "cancelled"; return HttpResponse.json(jobView(c)); }),
+  http.post(`${B}/jobs/:jid/:step`, async ({ params, request }) => {
+    const c = findJob(params.jid);
+    const b = (await request.json()) as { confirmation: string; accept_failures?: boolean };
+    if (b.confirmation !== "YES") return err(428, 'This needs the exact confirmation "YES".');
+    if (!db.brain.enabled) return err(409, "Jobs run on the brain; enable it (with an LLM budget) first.");
+    const bad = c.items.filter((i: any) => i.phase === "slice" && (i.status === "failed" || i.critic?.passes === false)).map((i: any) => i.key);
+    if (params.step === "approve-full" && bad.length && !b.accept_failures) return err(409, "The slice has failures or critic objections.", { items: bad });
+    runPhase(c, params.step === "start" ? "slice" : "full");
+    return HttpResponse.json(jobView(c));
   }),
   http.get(`${B}/audit`, () => HttpResponse.json(auditFx)),
 ];
