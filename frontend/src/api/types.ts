@@ -19,7 +19,17 @@ export type Budget = S["Budget"];
 export type RuleResult = S["RuleResult"];
 export type BrainStatus = S["BrainStatus"];
 export type BrainModel = S["BrainModel"];
-export type JobCard = S["JobCard"];
+/** The job row and items are plain objects in the schema; these are the fields the UI relies on. */
+export type JobCard = S["JobCard"] & {
+  job: { id: string; kind: string; title: string; instructions: string; status: string; critic: boolean; cancel_requested: boolean;
+    max_parallel: number; llm_cap: number; spent: number; error: string; created_at: string; [k: string]: unknown };
+  items?: JobItem[] | null;
+};
+export interface JobItem {
+  id: number; job_id: string; key: string; label: string; phase: "slice" | "full"; status: "pending" | "succeeded" | "failed" | "skipped";
+  output: { result?: string; flags?: string[]; confidence?: number }; critic: { passes?: boolean; issues?: string[] };
+  cost: number; error: string; updated_at: string;
+}
 
 export interface Project {
   id: string; name: string; description: string; status: string; packs: string[];

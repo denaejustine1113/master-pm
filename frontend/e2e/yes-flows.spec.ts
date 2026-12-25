@@ -50,7 +50,7 @@ test("every screen renders from the fixtures without console errors", async ({ p
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   for (const r of ["/", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/kickoff/search`, `${P}/plan`,
-    `${P}/gates`, `${P}/approvals`, `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/brain`, `${P}/audit`]) {
+    `${P}/gates`, `${P}/approvals`, `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/brain`, `${P}/jobs`, `${P}/jobs?new=`, `${P}/jobs?job=job_297b5d79d56b`, `${P}/audit`]) {
     await page.goto(r);
     await expect(page.locator("h1").first()).toBeVisible();
   }
@@ -60,7 +60,7 @@ test("every screen renders from the fixtures without console errors", async ({ p
 test("every screen wraps cleanly at phone width (390px)", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const r of ["/", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/plan`, `${P}/gates`, `${P}/approvals`,
-    `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/brain`, `${P}/audit`]) {
+    `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/brain`, `${P}/jobs`, `${P}/jobs?new=`, `${P}/jobs?job=job_297b5d79d56b`, `${P}/audit`]) {
     await page.goto(r);
     await expect(page.locator("h1").first()).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -218,4 +218,43 @@ test("GPU worker: register by URL and token NAME; an asleep worker shows offline
   await expect(card.getByText("offline", { exact: true })).toBeVisible();
   await page.goto(`${P}/approvals`);                                                       // the rest still works
   await expect(page.locator("article.acard").first()).toBeVisible();
+});
+
+test("jobs: create, test batch, review, run the rest; each run needs its own exact YES", async ({ page }) => {
+  await page.goto(`${P}/brain`);
+  await page.getByLabel("Type YES to turn it on").fill("YES");
+  await page.getByRole("button", { name: /Turn on/ }).click();
+  const nav = page.getByRole("navigation", { name: "Project" });
+  await nav.getByRole("link", { name: "Jobs" }).click();
+  await page.getByRole("button", { name: "New job" }).click();
+  const create = page.getByRole("button", { name: "Create job" });
+  await expect(create).toBeDisabled();
+  await page.getByLabel("Name", { exact: true }).fill("Summaries");
+  await page.getByLabel("Instructions for the agents").fill("Summarize each piece.");
+  await page.getByRole("button", { name: "Pasted text" }).click();
+  await page.getByRole("textbox", { name: /Pasted text/ }).fill("Alpha\n\nBeta\n\nGamma\nmore");
+  await expect(page.getByText("3 pieces so far")).toBeVisible();
+  await page.getByLabel(/Test batch size/).fill("2");
+  await create.click();
+  const run = page.getByRole("button", { name: "Run test batch" });
+  await page.getByLabel("Type YES to run the test batch").fill("yes");
+  await expect(run).toBeDisabled();
+  await page.getByLabel("Type YES to run the test batch").fill("YES");
+  await run.click();
+  await expect(page.getByText("test batch ready")).toBeVisible();
+  await page.getByRole("button", { name: /^Alpha/ }).click();
+  await expect(page.getByText("Result for Alpha")).toBeVisible();
+  await page.getByLabel("Type YES to run the rest").fill("YES");
+  await page.getByRole("button", { name: "Run the rest" }).click();
+  await expect(page.getByText("completed", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Stop job" })).toHaveCount(0);
+});
+
+test("jobs: agents can't start while the brain is off, and Stop needs no YES", async ({ page }) => {
+  await page.goto(`${P}/jobs?job=job_297b5d79d56b`);
+  await expect(page.getByText(/Agents need the Brain/)).toBeVisible();
+  await page.getByLabel("Type YES to run the rest").fill("YES");
+  await expect(page.getByRole("button", { name: "Run the rest" })).toBeDisabled();
+  await page.getByRole("button", { name: "Stop job" }).click();
+  await expect(page.getByText("stopped", { exact: true })).toBeVisible();
 });

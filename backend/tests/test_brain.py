@@ -218,3 +218,18 @@ def test_openrouter_client_meters_the_charged_cost(monkeypatch):
 
     monkeypatch.setenv("PM_LLM_PROVIDER", "openrouter")
     assert isinstance(make_client("claude-haiku-5-5"), OpenRouterClient)
+
+
+def test_an_unusable_but_billed_reply_is_still_metered(client, project, monkeypatch):
+    """OpenRouter charges for a reply that is cut off; that money must count against the LLM budget."""
+    import httpx
+    from app.agents.llm import OpenRouterClient
+    monkeypatch.setenv("OPENROUTER_API_KEY", "x")
+    body = {"choices": [{"finish_reason": "length", "message": {"content": "{"}}],
+            "usage": {"prompt_tokens": 10, "completion_tokens": 10, "cost": 0.02}}
+    client.app.state.llm_factory = lambda m: OpenRouterClient(
+        m, transport=httpx.MockTransport(lambda r: httpx.Response(200, json=body)))
+    base = f"/api/projects/{project}"
+    client.put(f"{base}/brain", json={"enabled": True, "confirmation": "YES", "llm_budget": 5})
+    assert "cut off" in client.post(f"{base}/turn", json={"message": "hi"}).json()["brain_error"]
+    assert client.get(f"{base}/brain").json()["llm_spent"] == pytest.approx(0.02)

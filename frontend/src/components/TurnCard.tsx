@@ -42,7 +42,8 @@ export function DecisionBlock({ projectId, decision, onChoice }: { projectId: st
       {decision.kind === "approve_job" && (
         <YesField button="Confirm" label="Type YES to confirm this job step (exact, case-sensitive)"
           onConfirm={(typed) => run(api(P(projectId, `/jobs/${decision.ref}/${decision.question.includes("remaining items") ? "approve-full" : decision.question.includes("resume") ? "resume" : "start"}`),
-            { body: { confirmation: typed } }))} />
+            { body: { confirmation: typed } }))}
+          extra={<Link className="btn" to={`/p/${projectId}/jobs?job=${decision.ref}`}><ArrowRight size={15} aria-hidden /> Open job</Link>} />
       )}
       <ErrorCallout error={err} />
     </div>
