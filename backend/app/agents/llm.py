@@ -21,14 +21,16 @@ from pydantic import BaseModel
 
 from ..outbound import require_outbound
 
+# Opus 5.5 stays the default although 5.6 costs the same: Opus 5.6 (like Fable 5.2) requires 30-day data retention,
+# so accounts set to zero data retention, on Anthropic or OpenRouter, can't call it.
 DEFAULT_MODEL = "claude-opus-5-5"
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 # USD per million tokens (input, output). Cache reads bill at 0.1x input, cache writes at 1.25x.
 PRICES: dict[str, tuple[float, float]] = {
-    "claude-fable-5-2": (8.0, 40.0), "claude-opus-5-5": (4.0, 20.0), "claude-opus-5": (5.0, 25.0),
-    "claude-opus-4-8": (5.0, 25.0), "claude-sonnet-5-5": (2.0, 10.0), "claude-sonnet-5": (2.0, 10.0),
-    "claude-haiku-5-5": (0.10, 0.50),
+    "claude-fable-5-2": (8.0, 40.0), "claude-opus-5-6": (4.0, 20.0), "claude-opus-5-5": (4.0, 20.0),
+    "claude-opus-5": (5.0, 25.0), "claude-opus-4-8": (5.0, 25.0), "claude-sonnet-5-6": (2.0, 10.0),
+    "claude-sonnet-5-5": (2.0, 10.0), "claude-sonnet-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50),
 }
 T = TypeVar("T", bound=BaseModel)
 
