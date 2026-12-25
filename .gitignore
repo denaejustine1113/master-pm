@@ -27,3 +27,6 @@ gpu_worker/jobs.json
 gpu_worker/jobs.tmp
 gpu_worker/PAUSED
 gpu_worker/.venv/
+
+# local preview (scripts/preview.sh)
+.preview/
