@@ -50,7 +50,7 @@ test("every screen renders from the fixtures without console errors", async ({ p
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   for (const r of ["/", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/kickoff/search`, `${P}/plan`,
-    `${P}/plan/build`, `${P}/gates`, `${P}/approvals`, `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/brain`, `${P}/jobs`, `${P}/jobs?new=`, `${P}/jobs?job=job_297b5d79d56b`, `${P}/audit`]) {
+    `${P}/plan/build`, `${P}/assignments`, `${P}/assignments/M4.2`, `${P}/gates`, `${P}/approvals`, `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/brain`, `${P}/jobs`, `${P}/jobs?new=`, `${P}/jobs?job=job_297b5d79d56b`, `${P}/audit`]) {
     await page.goto(r);
     await expect(page.locator("h1").first()).toBeVisible();
   }
@@ -59,7 +59,7 @@ test("every screen renders from the fixtures without console errors", async ({ p
 
 test("every screen wraps cleanly at phone width (390px)", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const r of ["/", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/plan`, `${P}/gates`, `${P}/approvals`,
+  for (const r of ["/", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/plan`, `${P}/plan/build`, `${P}/assignments`, `${P}/assignments/M4.2`, `${P}/gates`, `${P}/approvals`,
     `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/brain`, `${P}/jobs`, `${P}/jobs?new=`, `${P}/jobs?job=job_297b5d79d56b`, `${P}/audit`]) {
     await page.goto(r);
     await expect(page.locator("h1").first()).toBeVisible();
@@ -285,4 +285,52 @@ test("plan builder: research to directions to a draft plan, with one exact YES a
   await page.getByLabel(/Replace my current draft plan/).check();
   await use.click();
   await expect(page).toHaveURL(/\/plan$/);
+});
+
+test("assignments: locked with one exact YES, checked against the report, and only the director finishes a step", async ({ page }) => {
+  await page.goto(`${P}/brain`);
+  await expect(page.locator("h1").first()).toBeVisible();
+  await page.evaluate(() => fetch("/api/projects/aurora-launch/brain", { method: "PUT", body: JSON.stringify({ enabled: true, confirmation: "YES", llm_budget: 5 }) }));
+  await page.getByRole("link", { name: "Assignments", exact: true }).click();
+  await page.getByRole("link", { name: /Open this step/ }).click();
+  const give = page.getByRole("button", { name: "Give it to an outside AI" });
+  const save = page.getByRole("button", { name: "Save the assignment" });
+  await expect(give.or(save).first()).toBeVisible();
+  if (await give.isVisible()) await give.click();
+  await expect(save).toBeDisabled();                                        // no finish line, nothing to check against
+  await page.getByLabel(/Which AI/).fill("ChatGPT");
+  await page.getByLabel("Done when").fill("The document is finished");
+  await save.click();
+  await expect(page.getByRole("button", { name: "Copy the assignment" })).toHaveCount(0);
+  const lock = page.getByRole("button", { name: "Lock the assignment" });
+  await page.getByLabel(/Type YES/).fill("yes");
+  await expect(lock).toBeDisabled();
+  await page.getByLabel(/Type YES/).fill("YES");
+  await lock.click();
+  await expect(page.getByLabel("Assignment text")).toContainText("Do only this step");
+  await page.getByLabel(/What did ChatGPT report/).fill("The document is finished. I also made five posts.");
+  await page.getByRole("button", { name: "Check it against the assignment" }).click();
+  await expect(page.getByText("outside the assignment", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Message to the agent")).toContainText("Stop making posts");
+  await page.getByRole("button", { name: "Mark this step done" }).click();
+  await expect(page.getByText(/drifting. Mark it done anyway/)).toBeVisible();
+  await page.getByRole("button", { name: "Yes, mark it done" }).click();
+  await expect(page.getByRole("heading", { name: "This step is done" })).toBeVisible();
+});
+
+test("assignments: a step that makes content is held until the steps before it are done", async ({ page }) => {
+  await page.goto(`${P}/assignments`);
+  await expect(page.getByRole("heading", { name: "Do this next" })).toBeVisible();
+  const give = page.getByRole("button", { name: "Give it to an outside AI" });
+  const save = page.getByRole("button", { name: "Save the assignment" });
+  const later = await page.evaluate(async () => (await (await fetch("/api/projects/aurora-launch/assignments")).json()).steps.find((s: { held: boolean }) => s.held).key as string);
+  await page.goto(`${P}/assignments/${later}`);
+  await expect(give.or(save).first()).toBeVisible();
+  if (await give.isVisible()) await give.click();
+  await page.getByLabel("Done when").fill("Finished");
+  await save.click();
+  await page.getByLabel(/Type YES/).fill("YES");
+  await page.getByRole("button", { name: "Lock the assignment" }).click();
+  await expect(page.getByText(/Held back, because this step makes content/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy the assignment" })).toHaveCount(0);
 });

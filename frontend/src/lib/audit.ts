@@ -29,6 +29,11 @@ const RULES: Record<string, (d: D) => string> = {
   "plan.build_read": (d) => `${d.label}: ${d.status === "succeeded" ? "read" : "couldn’t be read"}.`,
   "plan.build_paused": (d) => BUILD_NOW[d.status] ?? "Plan build paused.",
   "plan.build_stopped": () => "Plan build stopped by you.",
+  "assignment.locked": (d) => `Assignment for ${d.step} locked with YES${d.platform ? ` (${d.platform})` : ""}.`,
+  "assignment.changed": (d) => `Assignment for ${d.step} changed to version ${d.version}. Reason: ${d.reason}.`,
+  "checkin.saved": (d) => `Report saved for ${d.step}.`,
+  "checkin.checked": (d) => `Report for ${d.step} checked: ${d.verdict === "on_track" ? "on track" : d.verdict === "drifting" ? "drifting" : "can’t tell"}.`,
+  "step.progress": (d) => `${d.step} marked ${d.status === "in_progress" ? "in progress" : d.status === "done" ? "done" : "to do"} by you.`,
   "gate.checklist": (d) => `${d.gate} checklist item ${d.item} ${d.checked ? "ticked" : "unticked"}.`,
   "gate.passed": (d) => `${d.gate} passed with YES${d.note ? ` — “${d.note}”` : ""}.`,
   "gate.reopened": (d) => `${d.gate} reopened (${d.reason}); reset ${(d.reset || []).join(", ") || "nothing"}.`,
@@ -88,4 +93,4 @@ export function summarize(ev: Pick<AuditEvent, "event" | "data">): string {
 
 export const STICKY_EVENTS = (name: string, data: D) =>
   name.includes(".blocked_") || name === "action.expired" || (name === "action.executed" && data?.status === "failed") ||
-  name === "llm.refused" || name === "job.failed";
+  name === "llm.refused" || (name === "checkin.checked" && data?.verdict === "drifting") || name === "job.failed";

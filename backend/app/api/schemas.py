@@ -503,3 +503,113 @@ class OutboundStatus(Open):
     locked_by_env: bool
     changed_at: str = ""
     changed_by: str = ""
+
+
+# ---------------------------------------------------------------- assignments + check-ins
+class StepRef(Open):
+    key: str
+    title: str
+    kind: Literal["step", "gate"]
+
+
+class MilestoneRef(Open):
+    key: str
+    title: str
+
+
+class AssignmentRow(Open):
+    key: str
+    title: str
+    description: str
+    milestone: str
+    owner: Literal["me", "pm_agent", "tool"]
+    status: Literal["todo", "in_progress", "blocked", "done"]
+    generates: bool
+    waiting_on: list[StepRef]                # every step and checkpoint before this one that isn't done
+    held: bool                               # makes content and something before it isn't done: its text is withheld
+    assignment: Literal["none", "draft", "locked"]
+    version: int
+    platform: str
+    check_ins: int
+    last_verdict: Literal["", "on_track", "drifting", "cant_tell"]
+    last_check_in_at: Optional[str] = None
+
+
+class AssignmentsView(Open):
+    plan: Literal["none", "draft", "locked"]
+    next: Optional[StepRef] = None
+    milestones: list[MilestoneRef]
+    steps: list[AssignmentRow]
+
+
+class AssignmentFields(Open):
+    platform: str
+    goal: str
+    deliverables: list[str]
+    off_limits: list[str]
+    done_when: str
+    generates: bool
+
+
+class AssignmentChange(Open):
+    at: str
+    by: str
+    reason: str
+    version: int
+    before: dict[str, Any]
+
+
+class CheckPoint(Open):
+    kind: Literal["matches", "outside", "missing", "unclear"]
+    note: str
+    assignment_part: str
+    quote: str                               # verified to be in the report; empty if it wasn't
+
+
+class CheckResult(Open):
+    verdict: Literal["on_track", "drifting", "cant_tell"]
+    adjusted: str                            # why Co-PM changed Claude's overall answer, if it did
+    summary: str
+    points: list[CheckPoint]
+    done_when_met: Literal["yes", "no", "cant_tell"]
+    questions: list[str]
+    next_move: str
+    message: str
+
+
+class CheckInRow(Open):
+    id: str
+    assignment_version: int
+    text: str
+    filename: str
+    verdict: Literal["", "on_track", "drifting", "cant_tell"]
+    result: Optional[CheckResult] = None
+    error: str
+    cost: float
+    created_at: str
+    checked_at: Optional[str] = None
+
+
+class CheckCost(Open):
+    base: float
+    per_1000_chars: float
+
+
+class AssignmentView(AssignmentRow):
+    plan: Literal["draft", "locked"]
+    fixed_generates: bool                    # the plan itself says this step makes content
+    fields: AssignmentFields
+    locked_at: Optional[str] = None
+    changes: list[AssignmentChange]
+    step_changed: bool                       # the plan step was amended after the assignment was locked
+    text: str                                # what to paste into the outside tool; empty until locked and released
+    history: list[CheckInRow]
+    brain_enabled: bool
+    llm_remaining: float
+    check_cost: CheckCost
+    max_report: int
+
+
+class ReportText(Open):
+    filename: str
+    text: str

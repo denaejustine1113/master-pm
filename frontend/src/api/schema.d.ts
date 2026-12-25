@@ -1428,6 +1428,141 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_projects__project_id__assignments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/assignments/read-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read File
+         * @description The text inside a report file, to look over before saving it as a check-in. Nothing is stored.
+         */
+        post: operations["read_file_api_projects__project_id__assignments_read_file_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/assignments/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Detail
+         * @description One step's assignment. Before one exists, `fields` is a first version taken from the plan step.
+         */
+        get: operations["detail_api_projects__project_id__assignments__key__get"];
+        /** Save */
+        put: operations["save_api_projects__project_id__assignments__key__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/assignments/{key}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lock */
+        post: operations["lock_api_projects__project_id__assignments__key__lock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/assignments/{key}/check-ins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Check In
+         * @description Save a report. Free; checking it is a separate call.
+         */
+        post: operations["add_check_in_api_projects__project_id__assignments__key__check_ins_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/assignments/{key}/check-ins/{check_in_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check
+         * @description Compare a saved report with the assignment (one metered Brain call).
+         */
+        post: operations["check_api_projects__project_id__assignments__key__check_ins__check_in_id__check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/assignments/{key}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Progress
+         * @description The director marks where a step stands. Not an amendment: the plan doesn't change.
+         */
+        post: operations["progress_api_projects__project_id__assignments__key__progress_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1675,6 +1810,201 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** AssignmentChange */
+        AssignmentChange: {
+            /** At */
+            at: string;
+            /** By */
+            by: string;
+            /** Reason */
+            reason: string;
+            /** Version */
+            version: number;
+            /** Before */
+            before: {
+                [key: string]: unknown;
+            };
+        } & {
+            [key: string]: unknown;
+        };
+        /** AssignmentFields */
+        AssignmentFields: {
+            /** Platform */
+            platform: string;
+            /** Goal */
+            goal: string;
+            /** Deliverables */
+            deliverables: string[];
+            /** Off Limits */
+            off_limits: string[];
+            /** Done When */
+            done_when: string;
+            /** Generates */
+            generates: boolean;
+        } & {
+            [key: string]: unknown;
+        };
+        /** AssignmentIn */
+        AssignmentIn: {
+            /**
+             * Platform
+             * @default
+             */
+            platform: string;
+            /** Goal */
+            goal: string;
+            /** Deliverables */
+            deliverables?: string[];
+            /** Off Limits */
+            off_limits?: string[];
+            /** Done When */
+            done_when: string;
+            /**
+             * Generates
+             * @default false
+             */
+            generates: boolean;
+            /**
+             * Reason
+             * @description Required once the assignment is locked.
+             * @default
+             */
+            reason: string;
+        };
+        /** AssignmentRow */
+        AssignmentRow: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Milestone */
+            milestone: string;
+            /**
+             * Owner
+             * @enum {string}
+             */
+            owner: "me" | "pm_agent" | "tool";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "todo" | "in_progress" | "blocked" | "done";
+            /** Generates */
+            generates: boolean;
+            /** Waiting On */
+            waiting_on: components["schemas"]["StepRef"][];
+            /** Held */
+            held: boolean;
+            /**
+             * Assignment
+             * @enum {string}
+             */
+            assignment: "none" | "draft" | "locked";
+            /** Version */
+            version: number;
+            /** Platform */
+            platform: string;
+            /** Check Ins */
+            check_ins: number;
+            /**
+             * Last Verdict
+             * @enum {string}
+             */
+            last_verdict: "" | "on_track" | "drifting" | "cant_tell";
+            /** Last Check In At */
+            last_check_in_at?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** AssignmentView */
+        AssignmentView: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Milestone */
+            milestone: string;
+            /**
+             * Owner
+             * @enum {string}
+             */
+            owner: "me" | "pm_agent" | "tool";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "todo" | "in_progress" | "blocked" | "done";
+            /** Generates */
+            generates: boolean;
+            /** Waiting On */
+            waiting_on: components["schemas"]["StepRef"][];
+            /** Held */
+            held: boolean;
+            /**
+             * Assignment
+             * @enum {string}
+             */
+            assignment: "none" | "draft" | "locked";
+            /** Version */
+            version: number;
+            /** Platform */
+            platform: string;
+            /** Check Ins */
+            check_ins: number;
+            /**
+             * Last Verdict
+             * @enum {string}
+             */
+            last_verdict: "" | "on_track" | "drifting" | "cant_tell";
+            /** Last Check In At */
+            last_check_in_at?: string | null;
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "draft" | "locked";
+            /** Fixed Generates */
+            fixed_generates: boolean;
+            fields: components["schemas"]["AssignmentFields"];
+            /** Locked At */
+            locked_at?: string | null;
+            /** Changes */
+            changes: components["schemas"]["AssignmentChange"][];
+            /** Step Changed */
+            step_changed: boolean;
+            /** Text */
+            text: string;
+            /** History */
+            history: components["schemas"]["CheckInRow"][];
+            /** Brain Enabled */
+            brain_enabled: boolean;
+            /** Llm Remaining */
+            llm_remaining: number;
+            check_cost: components["schemas"]["CheckCost"];
+            /** Max Report */
+            max_report: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** AssignmentsView */
+        AssignmentsView: {
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "none" | "draft" | "locked";
+            next?: components["schemas"]["StepRef"] | null;
+            /** Milestones */
+            milestones: components["schemas"]["MilestoneRef"][];
+            /** Steps */
+            steps: components["schemas"]["AssignmentRow"][];
+        } & {
+            [key: string]: unknown;
+        };
         /** AuthStatus */
         AuthStatus: {
             /** Owner Exists */
@@ -1698,6 +2028,14 @@ export interface components {
             https?: boolean | null;
         } & {
             [key: string]: unknown;
+        };
+        /** Body_read_file_api_projects__project_id__assignments_read_file_post */
+        Body_read_file_api_projects__project_id__assignments_read_file_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
         };
         /** Body_upload_documents_api_projects__project_id__documents_post */
         Body_upload_documents_api_projects__project_id__documents_post: {
@@ -2085,6 +2423,95 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** CheckCost */
+        CheckCost: {
+            /** Base */
+            base: number;
+            /** Per 1000 Chars */
+            per_1000_chars: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** CheckInIn */
+        CheckInIn: {
+            /** Text */
+            text: string;
+            /**
+             * Filename
+             * @default
+             */
+            filename: string;
+        };
+        /** CheckInRow */
+        CheckInRow: {
+            /** Id */
+            id: string;
+            /** Assignment Version */
+            assignment_version: number;
+            /** Text */
+            text: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "" | "on_track" | "drifting" | "cant_tell";
+            result?: components["schemas"]["CheckResult"] | null;
+            /** Error */
+            error: string;
+            /** Cost */
+            cost: number;
+            /** Created At */
+            created_at: string;
+            /** Checked At */
+            checked_at?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** CheckPoint */
+        CheckPoint: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "matches" | "outside" | "missing" | "unclear";
+            /** Note */
+            note: string;
+            /** Assignment Part */
+            assignment_part: string;
+            /** Quote */
+            quote: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** CheckResult */
+        CheckResult: {
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "on_track" | "drifting" | "cant_tell";
+            /** Adjusted */
+            adjusted: string;
+            /** Summary */
+            summary: string;
+            /** Points */
+            points: components["schemas"]["CheckPoint"][];
+            /**
+             * Done When Met
+             * @enum {string}
+             */
+            done_when_met: "yes" | "no" | "cant_tell";
+            /** Questions */
+            questions: string[];
+            /** Next Move */
+            next_move: string;
+            /** Message */
+            message: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** ChecklistItem */
         ChecklistItem: {
             /** Id */
@@ -2406,6 +2833,15 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** MilestoneRef */
+        MilestoneRef: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** MilestoneSummary */
         MilestoneSummary: {
             /** Key */
@@ -2704,6 +3140,19 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** ProgressIn */
+        ProgressIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "todo" | "in_progress" | "done";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
         /** ProjectIn */
         ProjectIn: {
             /** Name */
@@ -2729,6 +3178,15 @@ export interface components {
             keys: string[];
             /** Reason */
             reason?: string | null;
+        };
+        /** ReportText */
+        ReportText: {
+            /** Filename */
+            filename: string;
+            /** Text */
+            text: string;
+        } & {
+            [key: string]: unknown;
         };
         /** Revise */
         Revise: {
@@ -2830,6 +3288,20 @@ export interface components {
              * @description Required once the plan is locked (amendment).
              */
             reason?: string | null;
+        };
+        /** StepRef */
+        StepRef: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "step" | "gate";
+        } & {
+            [key: string]: unknown;
         };
         /** Tick */
         Tick: {
@@ -3004,6 +3476,11 @@ export interface components {
              * @default
              */
             reason: string;
+        };
+        /** Confirm */
+        app__api__assignments__Confirm: {
+            /** Confirmation */
+            confirmation: string;
         };
         /** Confirm */
         app__api__jobs__Confirm: {
@@ -6009,6 +6486,281 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobCard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_api_projects__project_id__assignments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_file_api_projects__project_id__assignments_read_file_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_read_file_api_projects__project_id__assignments_read_file_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportText"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detail_api_projects__project_id__assignments__key__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_api_projects__project_id__assignments__key__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lock_api_projects__project_id__assignments__key__lock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__api__assignments__Confirm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_check_in_api_projects__project_id__assignments__key__check_ins_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckInIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_api_projects__project_id__assignments__key__check_ins__check_in_id__check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+                check_in_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    progress_api_projects__project_id__assignments__key__progress_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgressIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
                 };
             };
             /** @description Validation Error */

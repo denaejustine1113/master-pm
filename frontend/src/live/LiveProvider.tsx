@@ -9,14 +9,14 @@ import { STICKY_EVENTS, summarize } from "../lib/audit";
 export const EVENT_NAMES = [
   "action.approved", "action.blocked_at_approval", "action.blocked_at_execution", "action.executed", "action.expired",
   "action.interrupted", "action.proposed", "action.rejected", "action.superseded", "actions.invalidated",
-  "asset.created", "asset.transitioned", "asset.updated", "brain.disabled", "brain.enabled",
+  "assignment.changed", "assignment.locked", "asset.created", "asset.transitioned", "asset.updated", "brain.disabled", "brain.enabled", "checkin.checked", "checkin.saved",
   "connector.discovered", "connector.discovery_failed", "connector.registered", "connector.status", "connector.tool_classified",
   "document.ingested", "document.role_changed", "finding.resolved", "finding.dismissed", "finding.open",
   "gate.checklist", "gate.passed", "gate.reopened", "job.cancel", "job.failed", "job.full_started", "job.interrupted",
   "job.item", "job.phase_done", "job.proposed", "job.resumed", "job.slice_started", "kickoff.reconciled",
   "llm.call", "llm.failed", "llm.refused", "outbound.allowed", "outbound.blocked", "pack.registered", "plan.amended",
   "plan.build_continued", "plan.build_direction", "plan.build_paused", "plan.build_proposed", "plan.build_read", "plan.build_started", "plan.build_stopped", "plan.drafted", "plan.edited", "plan.locked",
-  "project.created", "project.packs_changed", "project.settings_changed", "state.updated",
+  "project.created", "project.packs_changed", "project.settings_changed", "state.updated", "step.progress",
 ];
 
 type Live = "connecting" | "live" | "reconnecting";
@@ -33,6 +33,8 @@ export function invalidationFor(event: string, id: string): readonly unknown[][]
   if (event.startsWith("action")) add(K.inbox(id), K.actions(id), K.overview(id));
   if (event.startsWith("gate.")) add(K.gates(id), K.overview(id), K.plan(id));
   if (event.startsWith("plan.")) add(K.plan(id), K.overview(id));                 // K.plan covers the plan build too
+  if (/^(plan|gate|finding|kickoff|document|assignment|checkin|step)\./.test(event)) add(K.assignments(id));
+  if (event.startsWith("step.")) add(K.plan(id), K.overview(id));
   if (event.startsWith("plan.build_")) add(K.brain(id));
   if (event.startsWith("finding.") || event.startsWith("kickoff.")) add(K.findings(id), K.overview(id));
   if (event.startsWith("document.")) add(K.documents(id), K.overview(id));

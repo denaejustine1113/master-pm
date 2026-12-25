@@ -90,6 +90,7 @@ function initial() {
     gates,
     plan: clone(planAfterG1 as any),
     build: null as any,
+    assignments: {} as Record<string, any>,
     state: clone(stateAfterG1 as any[]),
     assets: clone(assetsFx as any[]),
     turns: [clone(turn02), clone(turn03), clone(turn01), clone(turn00)] as any[],
@@ -129,7 +130,79 @@ function runPhase(c: any, phase: "slice" | "full") {
 }
 const findJob = (jid: unknown) => db.jobs.find((c: any) => c.job.id === jid);
 
+/** Assignments: rows come from the mock plan, the rest is a small copy of the server's rules. */
+const ahead = (key: string) => {
+  const steps = db.plan.steps as any[];
+  return steps.slice(0, steps.findIndex((x) => x.key === key)).filter((x) => x.kind !== "milestone" && x.status !== "done" && x.status !== "cut")
+    .map((x) => ({ key: x.key, title: x.title, kind: x.kind }));
+};
+function assignmentRow(x: any) {
+  const a = db.assignments[x.key];
+  const waiting_on = ahead(x.key);
+  const generates = !!x.approval || !!a?.fields.generates;
+  const last = a?.history[0];
+  return { key: x.key, title: x.title, description: x.description, milestone: x.parent_key, owner: x.owner, status: x.status, generates, waiting_on,
+    held: generates && waiting_on.length > 0, assignment: a?.status ?? "none", version: a?.version ?? 0, platform: a?.fields.platform ?? "",
+    check_ins: a?.history.length ?? 0, last_verdict: last?.verdict ?? "", last_check_in_at: last?.created_at ?? null };
+}
+function assignmentView(key: string) {
+  const x = (db.plan.steps as any[]).find((s) => s.key === key && s.kind === "step");
+  if (!x) return err(404, `No step ${key} in the plan.`);
+  const a = db.assignments[key];
+  const row = assignmentRow(x);
+  const fields = a?.fields ?? { platform: "", goal: x.title, deliverables: x.deliverables, off_limits: ["Don't start any other step, even if it seems like the obvious next one."], done_when: "", generates: row.generates };
+  const text = `You are doing one step of a larger project. Do only this step, then stop.\n\nASSIGNMENT: ${key}, version ${row.version}\n\nGOAL\n${fields.goal}\n\nDONE WHEN\n${fields.done_when}`;
+  return HttpResponse.json({ ...row, plan: db.plan.plan.status, fixed_generates: !!x.approval, fields, locked_at: a?.locked_at ?? null, changes: a?.changes ?? [],
+    step_changed: false, text: a?.status === "locked" && !row.held ? text : "", history: a?.history ?? [], brain_enabled: db.brain.enabled,
+    llm_remaining: db.brain.llm_remaining, check_cost: { base: 0.11, per_1000_chars: 0.001 }, max_report: 60000 });
+}
+const DRIFT = { verdict: "drifting", adjusted: "", summary: "The step itself is done, but the agent also started making posts, which belong to a later step.", done_when_met: "yes",
+  points: [{ kind: "matches", note: "It wrote the document you asked for.", assignment_part: "Goal", quote: "The document is finished" },
+    { kind: "outside", note: "It made posts nobody asked for.", assignment_part: "Off limits", quote: "I also made five posts" }],
+  questions: ["Do you want to keep the five posts for later?"], next_move: "Send the message below, then read the document yourself.",
+  message: "Stop making posts. They aren't part of this step. Send me only the finished document." };
+
 export const handlers = [
+  http.get(`${B}/assignments`, () => {
+    const steps = db.plan.steps as any[];
+    const next = steps.find((x) => x.kind !== "milestone" && x.status !== "done" && x.status !== "cut");
+    return HttpResponse.json({ plan: db.plan.plan.status, next: next ? { key: next.key, title: next.title, kind: next.kind } : null,
+      milestones: steps.filter((x) => x.kind === "milestone").map((x) => ({ key: x.key, title: x.title })),
+      steps: steps.filter((x) => x.kind === "step" && x.status !== "cut").map(assignmentRow) });
+  }),
+  http.get(`${B}/assignments/:key`, ({ params }) => assignmentView(String(params.key))),
+  http.put(`${B}/assignments/:key`, async ({ params, request }) => {
+    const { reason, ...fields } = (await request.json()) as any;
+    const a = db.assignments[String(params.key)];
+    if (a?.status === "locked") {
+      if (!reason) return err(409, "This assignment is locked. Say why it's changing.");
+      a.changes = [...a.changes, { at: new Date().toISOString(), by: "owner", reason, version: a.version, before: a.fields }];
+      a.version += 1; a.fields = fields;
+    } else db.assignments[String(params.key)] = { status: "draft", version: 1, fields, changes: [], history: [] };
+    return assignmentView(String(params.key));
+  }),
+  http.post(`${B}/assignments/read-file`, () => HttpResponse.json({ filename: "report.md", text: "The document is finished." })),
+  http.post(`${B}/assignments/:key/lock`, async ({ params, request }) => {
+    if (((await request.json()) as any).confirmation !== "YES") return err(428, 'Locking the assignment needs the exact confirmation "YES".');
+    Object.assign(db.assignments[String(params.key)], { status: "locked", locked_at: new Date().toISOString() });
+    return assignmentView(String(params.key));
+  }),
+  http.post(`${B}/assignments/:key/progress`, async ({ params, request }) => {
+    (db.plan.steps as any[]).find((x) => x.key === params.key).status = ((await request.json()) as any).status;
+    return assignmentView(String(params.key));
+  }),
+  http.post(`${B}/assignments/:key/check-ins`, async ({ params, request }) => {
+    const a = db.assignments[String(params.key)];
+    const b = (await request.json()) as any;
+    a.history = [{ id: `chk_${a.history.length + 1}`, assignment_version: a.version, text: b.text, filename: b.filename, verdict: "", result: null, error: "",
+      cost: 0, created_at: new Date().toISOString(), checked_at: null }, ...a.history];
+    return assignmentView(String(params.key));
+  }),
+  http.post(`${B}/assignments/:key/check-ins/:cid/check`, ({ params }) => {
+    const c = db.assignments[String(params.key)].history.find((x: any) => x.id === params.cid);
+    Object.assign(c, { verdict: DRIFT.verdict, result: DRIFT, cost: 0.03 });
+    return assignmentView(String(params.key));
+  }),
   http.get("/api/auth/status", () => HttpResponse.json({ owner_exists: true })),
   http.get("/api/auth/me", () => (db.signedIn ? HttpResponse.json(authMe) : HttpResponse.json({ error: "Unauthorized", message: "Sign in to continue.", detail: {} }, { status: 401 }))),
   http.post("/api/auth/login", async ({ request }) => {
