@@ -5,12 +5,12 @@ A tick-list version with accounts, costs and the order of work is in [VPS_CHECKL
 
 **The target: a rented server (VPS)**
 
-- **PM server:** an x86 VPS with Ubuntu Server 24.04 LTS, 4 vCPU, 16 GB RAM, 60 GB or more of system disk,
-  Docker + Compose. Hetzner Cloud, DigitalOcean or similar. This guide calls it "the VM".
-- **Storage:** a 500 GB block volume from the same provider, for project files, Postgres and the newest backup (§3b).
+- **PM server:** an x86 VPS with Ubuntu Server 24.04 LTS, 4 vCPU, 8 GB RAM and Docker + Compose. The choice is
+  OVHcloud's VPS-2 in a US data center ([costs](VPS_CHECKLIST.md#what-it-costs)). This guide calls it "the VM".
+- **Storage:** the server's own disk (75 GB on the VPS-2). It can grow later (§3b).
 - **Off-site backups:** nightly, encrypted, to object storage at a *different* company (§7).
 - **Access:** Tailscale only. `tailscale serve` on the VM gives `https://<vm>.<tailnet>.ts.net`. The VPS has a public
-  IP, so its firewalls must block everything inbound from the internet except Tailscale's own UDP port (§8.5).
+  IP, so its firewall must block everything inbound from the internet except Tailscale's own UDP port (§8.5).
 - **GPU: not active at launch.** `PM_GPU_WORKER_TOKEN` stays empty. A separate workstation on the same tailnet can be
   added later (§9). Co-PM works fully without it.
 
@@ -47,32 +47,22 @@ browser (tailnet device) --HTTPS--> tailscale serve (VM) --> 127.0.0.1:8080 web/
 
 ## 1. Prerequisites
 
-**The server.** In the provider's console create an **x86** server (the images are untested on Arm) with Ubuntu 24.04,
-4 vCPU and 16 GB RAM, in the region closest to you. Add your SSH **public** key while creating it, so there is never
-a root password. Create a 500 GB volume in the **same region** and attach it, but don't let the provider format or
-mount it; §3b does that.
+**The server.** Order an OVHcloud **VPS-2** (4 vCPU, 8 GB RAM, 75 GB disk) with **Ubuntu 24.04**, in Virginia or Oregon,
+whichever is closer to you. Another provider works too: pick an x86 server (the images are untested on Arm) of about
+the same size. 8 GB has not been measured under real use; if memory runs short (`free -h`), move to a bigger plan.
 
-**Provider firewall.** Create one in the provider's console and attach it to the server before anything else. For now
-allow inbound **TCP 22 from your own IP address only** and **UDP 41641 from anywhere** (Tailscale). Leave outbound
-open. The SSH rule goes away in §8.5.
-
-**First login.** Some providers (Hetzner, DigitalOcean) give you `root`. Make a normal user with sudo and work as that
-user from here on:
+**First login.** OVHcloud's delivery email gives the server's IP address, the user name `ubuntu` and a link to a temporary
+password. Connect from your own computer:
 
 ```bash
-ssh root@<server-public-ip>
+ssh ubuntu@<server-public-ip>
 ```
 
-```bash
-adduser copm && usermod -aG sudo copm && install -d -m 700 -o copm -g copm /home/copm/.ssh && install -m 600 -o copm -g copm /root/.ssh/authorized_keys /home/copm/.ssh/authorized_keys
-```
+It makes you choose a new password and then disconnects. Use a long random one from your password manager: until §8.5
+is done, this password is what protects the server. Connect again with the new password.
 
-`adduser` asks for a password: it is for `sudo` and the provider's web console. Keep it in your password manager.
-Log out, then log in as `copm` and check that sudo works before going on:
-
-```bash
-ssh copm@<server-public-ip>
-```
+(If your provider only gives you `root`, make a normal user with sudo first, and use its name wherever this guide says
+`ubuntu`.)
 
 ```bash
 sudo apt update && sudo apt full-upgrade -y && sudo apt install -y git openssl jq restic unattended-upgrades
@@ -159,65 +149,29 @@ chmod 600 .env
 
 Do §3b (storage) next. §8 (Tailscale) comes after the app runs. §9 (GPU worker) is not part of the launch.
 
-## 3b. Storage: the block volume
+## 3b. Storage: the server's own disk
 
 | What | Where | Why |
 |---|---|---|
-| Project files (`PM_DATA_DIR`) | `/mnt/copm/data` | Large (assets, renders). The volume can grow later. |
-| Postgres (`PM_PG_DIR`) | `/mnt/copm/pgdata` | Small. Safe here because the volume is a block disk, not a network share. |
-| Newest backup (`PM_BACKUP_DIR`) | `/mnt/copm/backups` | Quick rollback. The copies that protect you are off-site (§7). |
+| Project files (`PM_DATA_DIR`) | `/srv/copm/data` | The largest part (assets, renders). |
+| Postgres (`PM_PG_DIR`) | `/srv/copm/pgdata` | Small. A local disk is what Postgres wants. |
+| Newest backup (`PM_BACKUP_DIR`) | `/srv/copm/backups` | Quick rollback. The copies that protect you are off-site (§7). |
 
-Everything that matters is on one volume, so a broken server can be replaced by attaching the volume to a new one.
 Never put `PM_PG_DIR` on NFS, SMB or a mounted object-storage bucket: that is a classic way to corrupt Postgres.
 
-**Find the volume.** It is the 500G disk with no partitions, no `FSTYPE` and no mount point:
+If the server itself is lost, you rebuild it and restore last night's off-site backup, so up to a day of work can be
+lost. Create the folders:
 
 ```bash
-lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL
-```
-
-**Format it. This erases the disk**, so check the name twice, and never do it to a volume that already holds Co-PM
-data. Replace `<sdX>` with the name you found:
-
-```bash
-sudo mkfs.ext4 -L copm /dev/<sdX>
-```
-
-`mkfs` stops and asks if it finds an existing filesystem. Answer yes only if this is the brand-new volume and the
-provider already formatted it. In any other case answer no and look again.
-
-**Mount it**, with the empty mount point made immutable first. If the volume is ever missing, the app then refuses to
-start instead of quietly writing to the system disk:
-
-```bash
-sudo mkdir -p /mnt/copm && sudo chattr +i /mnt/copm
-```
-
-```bash
-echo "LABEL=copm /mnt/copm ext4 defaults,noatime,nofail 0 2" | sudo tee -a /etc/fstab
-```
-
-```bash
-sudo systemctl daemon-reload && sudo mount -a && findmnt /mnt/copm && df -h /mnt/copm
-```
-
-You should see the volume's device and about 490G. (`nofail` lets the server boot, so you can still log in, if the
-volume is missing.) Create the folders and make Docker wait for the volume at boot:
-
-```bash
-sudo mkdir -p /mnt/copm/data /mnt/copm/pgdata /mnt/copm/backups && sudo chown "$USER": /mnt/copm/backups && sudo chmod 700 /mnt/copm/backups
-```
-
-```bash
-sudo mkdir -p /etc/systemd/system/docker.service.d && printf '[Unit]\nRequiresMountsFor=/mnt/copm\n' | sudo tee /etc/systemd/system/docker.service.d/copm-mounts.conf && sudo systemctl daemon-reload
+sudo mkdir -p /srv/copm/data /srv/copm/pgdata /srv/copm/backups && sudo chown "$USER": /srv/copm/backups && sudo chmod 700 /srv/copm/backups
 ```
 
 Then in `.env`:
 
 ```
-PM_DATA_DIR=/mnt/copm/data
-PM_PG_DIR=/mnt/copm/pgdata
-PM_BACKUP_DIR=/mnt/copm/backups
+PM_DATA_DIR=/srv/copm/data
+PM_PG_DIR=/srv/copm/pgdata
+PM_BACKUP_DIR=/srv/copm/backups
 PM_BACKUP_KEEP=1
 PM_UID=10001
 PM_GID=10001
@@ -227,8 +181,9 @@ On every start the one-shot `init-data` step gives anything under `PM_DATA_DIR` 
 write. `docker compose ps -a` shows it `Exited (0)`; if it exits with `1`, its log (`docker compose logs init-data`)
 says why.
 
-**Growing it later.** Enlarge the volume in the provider's console, then run `sudo resize2fs /dev/disk/by-label/copm`.
-Volumes can grow but not shrink, so starting smaller than 500 GB and growing is the cheaper direction.
+**When the disk fills up.** Either move to a plan with a bigger disk, or attach an extra disk from the same provider,
+format it ext4, stop the app, copy `/srv/copm` onto it with `rsync -aHAX`, and mount it at `/srv/copm`. The paths in
+`.env` stay the same. Take an off-site backup first.
 
 ## 4. Build and start
 
@@ -296,10 +251,9 @@ It writes `PM_BACKUP_DIR/<UTC time>/` with `db.dump`, `data.tgz`, `audit.txt`, `
 keeps the newest 14 (set `PM_BACKUP_KEEP` in `.env` to change that). For a perfectly consistent copy, add
 `--stop-app`: api and web stop for the few seconds it takes and start again by themselves.
 
-**Send it off-site.** A backup on the same volume does not survive a deleted volume, a closed account or a hacked
-server. The provider's own server backups may not help either: Hetzner's, for one, leave out attached volumes. So each
-night's backup also goes, encrypted by [restic](https://restic.readthedocs.io/), to object storage at a different
-company. The example uses Backblaze B2; any S3-compatible storage works.
+**Send it off-site.** A backup on the same disk does not survive a deleted server, a closed account or a hacked
+server. So each night's backup also goes, encrypted by [restic](https://restic.readthedocs.io/), to object storage at a
+different company. The example uses Backblaze B2; any S3-compatible storage works.
 
 1. In Backblaze, create a **private** bucket. Under its Lifecycle Settings keep prior versions for 7 days, so a backup
    deleted by mistake can still be recovered.
@@ -333,17 +287,17 @@ company. The example uses Backblaze B2; any S3-compatible storage works.
 6. Send the first copy and look at it:
 
    ```bash
-   . ~/.copm-offsite.env && restic backup --tag copm /mnt/copm/backups && restic snapshots
+   . ~/.copm-offsite.env && restic backup --tag copm /srv/copm/backups && restic snapshots
    ```
 
-   You should see one snapshot of `/mnt/copm/backups`.
+   You should see one snapshot of `/srv/copm/backups`.
 
 **Schedule both** nightly. Run `crontab -e` and add these two lines (server time, normally UTC; adjust the path if the
 code isn't in `~/master-pm`). The first makes the backup and sends it; the second, on Sundays, thins out old copies and
 checks the store:
 
 ```
-17 3 * * * (cd ~/master-pm && deploy/backup.sh && . ~/.copm-offsite.env && restic backup --tag copm /mnt/copm/backups) >> ~/copm-backup.log 2>&1
+17 3 * * * (cd ~/master-pm && deploy/backup.sh && . ~/.copm-offsite.env && restic backup --tag copm /srv/copm/backups) >> ~/copm-backup.log 2>&1
 17 6 * * 0 (. ~/.copm-offsite.env && restic forget --tag copm --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune && restic check) >> ~/copm-backup.log 2>&1
 ```
 
@@ -353,27 +307,27 @@ Nothing alerts you if a night fails. Once a week, check that the newest snapshot
 . ~/.copm-offsite.env && restic snapshots --latest 1
 ```
 
-**Know the limit.** Every backup is a full compressed copy of the project files. While a new one is being made, the volume
-holds the files plus two copies, and media barely compresses. A 500 GB volume therefore fits about 150 GB of project
-files, not 500. Off-site, plan for about 30 full copies: the schedule above, plus up to a week of new and just-deleted
-ones. Before project files pass 100 GB, change the backup to an incremental one or grow the volume.
+**Know the limit.** Every backup is a full compressed copy of the project files. While a new one is being made, the disk
+holds the files plus two copies, and media barely compresses. A 75 GB disk therefore fits about 20 GB of project files.
+Off-site, plan for about 30 full copies: the schedule above, plus up to a week of new and just-deleted ones. Before
+project files pass 15 GB, change the backup to an incremental one or add storage (§3b).
 
 Backups contain every document and the database, including the director's password hash. They do **not** contain
 `.env`: keep its API keys in your password manager too.
 
-**Fetch a backup from off-site** (skip this if the folder you want is still in `/mnt/copm/backups`). On a new server,
+**Fetch a backup from off-site** (skip this if the folder you want is still in `/srv/copm/backups`). On a new server,
 first recreate `~/.copm-offsite.env` and `~/.copm-restic-password` from your password manager:
 
 ```bash
-. ~/.copm-offsite.env && restic snapshots && restic restore latest --target ~/copm-restore && ls ~/copm-restore/mnt/copm/backups
+. ~/.copm-offsite.env && restic snapshots && restic restore latest --target ~/copm-restore && ls ~/copm-restore/srv/copm/backups
 ```
 
-If the system disk is too small for it, use a folder on the volume as the target. To pick an older night, replace
+To pick an older night, replace
 `latest` with a snapshot ID from the list.
 
 **Restore** into a fresh install: do steps 1 to 3b on the new machine (a new `.env` is fine) but **not** step 4, because
 the restore starts the app itself. Build the images, then run the restore with the path of the backup folder, for
-example `~/copm-restore/mnt/copm/backups/<UTC time>`:
+example `~/copm-restore/srv/copm/backups/<UTC time>`:
 
 ```bash
 docker compose build
@@ -501,25 +455,28 @@ can't lock yourself out:
    your existing session open meanwhile:
 
    ```bash
-   ssh copm@copm
+   ssh ubuntu@copm
    ```
 
-2. In the provider's firewall, delete the **TCP 22** rule. The only inbound rule left is **UDP 41641**, which carries
-   Tailscale's encrypted traffic. (Tailscale still works without it, sometimes slower.)
-3. Add the same rules on the VM as a second layer:
+2. Turn on the VM's firewall. The only thing it lets in from the internet is **UDP 41641**, Tailscale's encrypted traffic:
 
    ```bash
    sudo ufw default deny incoming && sudo ufw default allow outgoing && sudo ufw allow in on tailscale0 && sudo ufw allow 41641/udp && sudo ufw enable
    ```
 
+3. Check the rules with `sudo ufw status verbose`. Port 22 must not be listed. If it is, run
+   `sudo ufw delete allow 22/tcp` (or `sudo ufw delete allow OpenSSH`).
 4. From a device that is **not** on the tailnet (a phone on mobile data with Tailscale off), check that
-   `http://<server-public-ip>`, `http://<server-public-ip>:8080` and `ssh copm@<server-public-ip>` all time out.
+   `http://<server-public-ip>`, `http://<server-public-ip>:8080` and `ssh ubuntu@<server-public-ip>` all time out.
 
-If you are ever locked out, use the provider's web console, or add the TCP 22 rule back for your own IP and run
-`sudo ufw allow 22/tcp` from that console.
+If you are ever locked out, open the **KVM Console** tab on the VPS's page in the OVHcloud control panel, sign in as
+`ubuntu`, and run `sudo ufw allow 22/tcp`. Remove that rule again afterwards.
 
-Docker-published ports bypass ufw, which is why every Co-PM port is bound to `127.0.0.1` and why the provider's
-firewall matters. Keep both that way.
+Leave OVHcloud's own Edge Network Firewall off. It is stateless, so a simple "block everything" rule there also blocks
+replies to the server's own traffic, such as DNS. (On a provider with a stateful firewall, such as Hetzner or DigitalOcean,
+do add one with the same single rule.)
+
+Docker-published ports bypass ufw, which is why every Co-PM port is bound to `127.0.0.1`. Keep it that way.
 
 **8.6 Tailnet access control (recommended).** In the admin console's Access controls, tag the VM `tag:copm` (and,
 if it is ever added, the GPU workstation `tag:gpu`), and allow only what's needed:
@@ -694,11 +651,10 @@ service. Old and new versions of the PM and the worker talk the same `/v1` proto
 | `Set POSTGRES_PASSWORD in .env` | Step 3 was skipped: `.env` is missing or has no password. |
 | `api` not healthy | `docker compose logs api --tail 50`. Common causes: a database password mismatch (next row), or permissions (row after). |
 | Changed `POSTGRES_PASSWORD` after the first start and now the api can't connect | Postgres keeps the password it was created with. Either put the old one back, or change it inside the database too: `docker compose exec db psql -U pm -c "ALTER USER pm PASSWORD '<new>'"`, then `docker compose up -d`. |
-| `Permission denied` under `/data`, or `init-data` exited with 1 | `docker compose logs init-data`. Is the volume mounted (`findmnt /mnt/copm`)? |
-| Docker won't start after a reboot | The volume isn't mounted, and Docker waits for it on purpose (§3b). Check that it is attached in the provider's console, then `sudo mount -a && sudo systemctl start docker`. |
-| The disk is full | `df -h` and `sudo du -xsh /mnt/copm/*`. Usually backups: see "Know the limit" (§7). |
+| `Permission denied` under `/data`, or `init-data` exited with 1 | `docker compose logs init-data`. It names the problem. Check that `PM_DATA_DIR` in `.env` is `/srv/copm/data`. |
+| The disk is full | `df -h` and `sudo du -xsh /srv/copm/*`. Usually backups: see "Know the limit" (§7). |
 | Off-site backup fails | `tail -50 ~/copm-backup.log`. Usual causes: a wrong or expired key, a wrong bucket endpoint, or a stale lock after a crash (`. ~/.copm-offsite.env && restic unlock`). |
-| Can't reach the server at all | Is your own device on the tailnet? Did the VM's Tailscale key expire (§8.1)? Then use the provider's web console (§8.5). |
+| Can't reach the server at all | Is your own device on the tailnet? Did the VM's Tailscale key expire (§8.1)? Then use the KVM console (§8.5). |
 | `https://…ts.net` doesn't load | `tailscale serve status` shows the proxy? `curl http://127.0.0.1:8080/health` on the VM works? Is the device signed in to the tailnet and allowed by the ACL (§8.6)? |
 | Signed in, but every click says `Sign in to continue` | The cookie is Secure but the page was opened over `http://`. Use the `https://…ts.net` address. |
 | Approvals or the audit log show `172.30.231.1` instead of `100.x.y.z` | `PM_TRUSTED_PROXIES` is empty or not the gateway: compare with the `Gateway` in `docker network inspect co-pm_default`, then `docker compose up -d` (§8.4). |
@@ -727,11 +683,11 @@ docker compose down
 - [ ] `.env` is `chmod 600` and never copied into git, tickets or chat.
 - [ ] `PM_BIND_ADDR` is `127.0.0.1`. The only way in is `tailscale serve` (tailnet only, never `funnel`).
 - [ ] `/api/auth/me` from a tailnet device shows its `100.x.y.z` address and `"https": true` (§8.4).
-- [ ] The provider firewall allows inbound UDP 41641 only, ufw is on, and the public IP answers nothing (§8.5).
+- [ ] ufw is on and allows only `tailscale0` and UDP 41641, and the public IP answers nothing (§8.5).
 - [ ] The tailnet ACL is set (§8.6) and key expiry is off for the VM (§8.1).
 - [ ] The VPS, Backblaze, Tailscale and GitHub accounts all use two-factor sign-in. Whoever controls the VPS account
       controls the server.
-- [ ] `/mnt/copm` is the block volume, and its mount point is `chattr +i` underneath (§3b).
+- [ ] The three `/srv/copm/…` paths are set in `.env` (§3b).
 - [ ] GPU worker: `PM_GPU_WORKER_TOKEN` is empty at launch. If added later: bound to the workstation's Tailscale IP, allow-list = the VM only, 64-character token,
       firewall rule limited to the VM. `gpu-worker-check` reports `online`.
 - [ ] The director created their own password (step 5); nobody else knows it.

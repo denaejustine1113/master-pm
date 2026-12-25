@@ -5,52 +5,51 @@ server owner holds all of it: the accounts, the bill, `.env`, the keys and every
 
 ## What it costs
 
-Checked 22 December 2026, before tax. **Prices rose sharply in 2026, so confirm them in the provider's console before
-ordering.** The Hetzner figures come from a third-party price tracker.
+**The choice: an OVHcloud VPS-2 in the US, plus Backblaze B2 for backups. About $10 to $12 a month.** Checked 22 December
+2026, in US dollars, before tax. Backups are $0 at first (10 GB free, then $6.95 per TB) and about $2 once there are
+10 GB of project files.
 
-| Option (x86) | Server | 500 GB volume | Per month |
+| Option (all 8 GB RAM) | Server | Backups | Total per month |
 |---|---|---|---|
-| Hetzner, Finland: CPX42, 8 vCPU / 16 GB | €58.99 | €28.60 | **about €88** |
-| Hetzner, US: CCX23, 4 vCPU / 16 GB | €87.49 | €28.60 | **about €116** |
-| DigitalOcean: Basic, 8 vCPU / 16 GB | $96 | $50 | **about $146** |
-| Smaller start, Hetzner Finland: CPX32, 4 vCPU / 8 GB, 100 GB volume | €29.99 | €5.72 | **about €36** |
+| **OVHcloud VPS-2, Virginia or Oregon:** 4 vCPU, 75 GB disk | $10.00 | $0 to $2 | **$10 to $12** |
+| Hetzner CPX32, Helsinki: 4 vCPU, 160 GB disk | $36.08 | $0 to $2 | $36 to $38 |
+| DigitalOcean Basic, US: 4 vCPU, 160 GB disk | $48.00 | $0 to $2 | $48 to $50 |
+| Hetzner CCX13, US: 2 dedicated vCPU, 80 GB disk | $51.58 | $0 to $2 | $52 to $54 |
 
-Add about €0.50 for Hetzner's public IPv4 address, and off-site backups at $6.95 per TB per month (Backblaze B2, first
-10 GB free). The schedule keeps about 30 full copies, so 10 GB of
-project files costs about $2 a month and 100 GB about $21.
+The Hetzner figures include about $0.59 for the public IPv4 address. The OVHcloud price is month to month; paying for a
+year brings it to $8.50.
 
-The smaller start is reasonable for one user, because the heavy work (the AI model, any GPU) runs elsewhere. Co-PM's
-memory use has not been measured on 8 GB, though. Volumes can grow later but never shrink, and servers can be moved to a
-bigger plan with a short shutdown.
+**Confirm the price at checkout.** OVHcloud's own page shows the $8.50 yearly price; the $10 monthly price comes from two
+trackers. The Hetzner figures come from a tracker dated November. DigitalOcean and Backblaze are from their own pages.
 
-Sources: [Hetzner prices (CloudTally)](https://cloudtally.eu/hetzner-cloud-prices),
-[DigitalOcean Droplets](https://www.digitalocean.com/pricing/droplets),
-[DigitalOcean volumes](https://docs.digitalocean.com/products/volumes/details/pricing/),
-[Backblaze B2](https://www.backblaze.com/cloud-storage/pricing).
+What you give up at this price: a smaller disk (about 20 GB of project files, and it can grow), and billing by the
+month rather than the hour. OVHcloud includes a backup of the server's disk, but it stays with OVHcloud, so the Backblaze
+copy is still needed.
 
-## 1. Accounts and decisions
+Sources: [OVHcloud US](https://us.ovhcloud.com/vps/), [Kuraberu](https://kuraberu.app/vps/offer/ovh-vps-2027-model2),
+[Best USA VPS](https://bestusavps.com/reviews/ovh/), [CloudTally (Hetzner)](https://cloudtally.eu/hetzner-cloud-prices),
+[DigitalOcean](https://www.digitalocean.com/pricing/droplets), [Backblaze B2](https://www.backblaze.com/cloud-storage/pricing).
 
-- [ ] Choose the provider, region (closest to you) and size.
-- [ ] VPS account created, with two-factor sign-in and a billing alert if the provider offers one.
-- [ ] Object storage account at a **different** company, with two-factor sign-in.
+## 1. Accounts
+
+- [ ] OVHcloud US account created, with two-factor sign-in.
+- [ ] Backblaze account created, with two-factor sign-in.
 - [ ] Tailscale account ready, and Tailscale installed on your own computer and phone.
 - [ ] Password manager ready for: the server user's password, database password, restic password, storage key, API keys.
-- [ ] An SSH key on your computer (`ssh-keygen -t ed25519`). Only the `.pub` half ever leaves it.
 
 ## 2. Server (DEPLOY.md §1)
 
-- [ ] x86 server created with Ubuntu 24.04 and your SSH public key.
-- [ ] Volume created in the same region and attached, **not** formatted by the provider.
-- [ ] Provider firewall attached: inbound TCP 22 from your IP only, UDP 41641 from anywhere, nothing else.
-- [ ] Logged in as `copm`, not root, and `sudo` works.
+- [ ] VPS-2 ordered with Ubuntu 24.04, month to month, in Virginia or Oregon.
+- [ ] Temporary password replaced with a long random one.
+- [ ] Logged in as `ubuntu`, not root, and `sudo` works.
 - [ ] Updates installed. Docker and Compose installed.
 
 ## 3. Storage and settings (§2, §3, §3b)
 
 - [ ] Repository cloned to `~/master-pm`.
 - [ ] `.env` created with a generated database password, and `chmod 600`.
-- [ ] Volume formatted once, mounted at `/mnt/copm`, mount point immutable.
-- [ ] The three `/mnt/copm/…` paths and `PM_BACKUP_KEEP=1` are in `.env`.
+- [ ] The `/srv/copm` folders created.
+- [ ] The three `/srv/copm/…` paths and `PM_BACKUP_KEEP=1` are in `.env`.
 - [ ] `PM_GPU_WORKER_TOKEN` is empty (no GPU worker at launch).
 
 ## 4. Start (§4 to §6)
@@ -66,7 +65,7 @@ Sources: [Hetzner prices (CloudTally)](https://cloudtally.eu/hetzner-cloud-price
 - [ ] `PM_PUBLIC_URL`, `PM_TRUSTED_PROXIES` and `PM_COOKIE_SECURE` set, then `docker compose up -d`.
 - [ ] `tailscale serve` running (never `funnel`), and sign-in works at `https://<vm>.<tailnet>.ts.net`.
 - [ ] `/api/auth/me` shows your device's `100.x.y.z` address and `"https": true`.
-- [ ] Tailscale SSH works in a **new** terminal. Only then: TCP 22 rule deleted and ufw on.
+- [ ] Tailscale SSH works in a **new** terminal. Only then: ufw on, with port 22 closed.
 - [ ] From a phone with Tailscale off, the public IP answers nothing.
 
 ## 6. Backups (§7)
@@ -86,10 +85,10 @@ Sources: [Hetzner prices (CloudTally)](https://cloudtally.eu/hetzner-cloud-price
 
 ## Afterwards
 
-- **Weekly:** the newest off-site snapshot is from last night, and `df -h /mnt/copm` shows room.
+- **Weekly:** the newest off-site snapshot is from last night, and `df -h /srv/copm` shows room.
 - **Monthly:** upgrade (§10) and look at the bill.
 - **Every few months:** test a restore.
-- **Before project files reach 100 GB:** revisit the backup method (§7, "Know the limit").
+- **Before project files reach 15 GB:** revisit the backup method (§7, "Know the limit").
 
 ## Pending: hosting partner
 
