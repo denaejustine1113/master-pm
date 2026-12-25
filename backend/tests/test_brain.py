@@ -74,6 +74,16 @@ def test_brain_is_opt_in_with_yes_and_budget(client, project, fake):
     assert client.put(P(project, "/brain"), json={"enabled": False}).json()["enabled"] is False
 
 
+def test_5_6_models_can_be_picked_and_older_ones_still_work(client, project, fake):
+    from app.agents.llm import estimate_cost, openrouter_model
+    prices = {m["id"]: (m["input_per_mtok"], m["output_per_mtok"]) for m in client.get(P(project, "/brain")).json()["models"]}
+    assert prices["claude-opus-5-6"] == (4.0, 20.0) and prices["claude-sonnet-5-6"] == (2.0, 10.0)
+    for model in ("claude-opus-5-6", "claude-sonnet-5-6", "claude-opus-5-5", "claude-sonnet-5-5"):
+        assert client.put(P(project, "/brain"), json={"enabled": False, "model": model}).json()["model"] == model
+    assert openrouter_model("claude-sonnet-5-6") == "anthropic/claude-sonnet-5.6"
+    assert estimate_cost("claude-sonnet-5-6", 4_000_000, 0) == 2.0        # its own price, not the default model's
+
+
 def test_kickoff_brain_pass_validates_and_meters(client, kicked_off, fake):
     pid = kicked_off
     docs = client.get(P(pid, "/documents")).json()

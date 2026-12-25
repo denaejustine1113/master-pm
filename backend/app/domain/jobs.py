@@ -23,7 +23,7 @@ from sqlmodel import Session, select
 
 from ..agents.brain import UNTRUSTED
 from .. import outbound
-from ..agents.llm import estimate_cost
+from ..agents.llm import DEFAULT_MODEL, estimate_cost
 from ..db.tables import Asset, BudgetEntry, Document, Job, JobItem, Project, utcnow
 from . import audit, brain as brain_svc, projects as psvc
 from .effort import EffortRequest, advise
@@ -114,7 +114,7 @@ def card(s: Session, project: Project, job: Job) -> dict[str, Any]:
         counts.setdefault(i.phase, {}).setdefault(i.status, 0)
         counts[i.phase][i.status] += 1
     st = brain_svc.status(s, project)
-    model = st["model"] or "claude-opus-5-5"
+    model = st["model"] or DEFAULT_MODEL
     sys_len = len(system_prompt(job)) + 200
     calls = 2 if job.critic else 1
     est = {i.key: estimate_cost(model, sys_len + len(_item_text(s, project, job, i.key)), ITEM_MAX_TOKENS) * calls
