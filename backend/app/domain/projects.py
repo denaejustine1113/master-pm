@@ -7,14 +7,14 @@ from typing import Any
 
 from sqlmodel import Session, select
 
-from ..agents.llm import DEFAULT_MODEL
+from ..agents import catalog
 from ..db.tables import Connector, Gate, Project, StateDoc, StateDocVersion, utcnow
 from . import audit
 from .errors import Conflict, Invalid, NotFound
 from .packs import PackSpec, merged_spec
 
 DEFAULT_SETTINGS = {"currency": "USD", "budget_ceiling": 0.0, "retry_cap": 3, "approval_ttl_minutes": 30,
-                    "brain_enabled": False, "brain_model": DEFAULT_MODEL, "llm_budget": 0.0}
+                    "brain_enabled": False, "brain_model": catalog.DEFAULT_MODEL, "llm_budget": 0.0}
 SETTINGS_TYPES = {"currency": str, "budget_ceiling": float, "retry_cap": int, "approval_ttl_minutes": int}
 DRY_RUN_MANIFEST = {"tools": [
     {"name": "echo", "side_effect": "read_only", "description": "Returns its parameters (connectivity check).",
@@ -83,7 +83,7 @@ def create(s: Session, home: Path, name: str, description: str = "", packs: list
     if s.get(Project, pid):
         raise Conflict(f"Project {pid} already exists.")
     p = Project(id=pid, name=name.strip(), description=description, packs=packs or ["generic"],
-                settings=dict(DEFAULT_SETTINGS))
+                settings={**DEFAULT_SETTINGS, "brain_model": catalog.default_model()})
     spec = merged_spec(s, p.packs)                  # validates pack ids
     s.add(p)
     s.flush()

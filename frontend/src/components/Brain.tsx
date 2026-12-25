@@ -1,8 +1,8 @@
 /** Brain (spec §4 BrainPanel / BrainReply, §6.8): opt-in, metered, advisory. No control here approves, executes or calls a tool. */
-import { useState } from "react";
-import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, CircleDollarSign, FileText, Power, ShieldCheck, Sparkles } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { AlertTriangle, ArrowUpCircle, CheckCircle2, ChevronDown, ChevronRight, CircleDollarSign, FileText, Power, ShieldCheck, Sparkles } from "lucide-react";
 import { useBrain, useProjectMutations } from "../api/hooks";
-import type { BrainStatus } from "../api/types";
+import type { BrainModel, BrainStatus } from "../api/types";
 import { llmUsd } from "../lib/format";
 import { Chip, ErrorCallout, StatusChip } from "./ui";
 import { YesField } from "./YesField";
@@ -82,6 +82,31 @@ export function LlmLine({ b }: { b: BrainStatus }) {
 }
 
 const price = (n: number) => (n >= 1 ? `$${n}` : `$${n.toFixed(2)}`);
+const perMTok = (x: { input_per_mtok: number; output_per_mtok: number }) =>
+  `${price(x.input_per_mtok)} / ${price(x.output_per_mtok).replace("$", "")}`;
+
+/** A newer version in the project's tier. Offered, never applied by itself: the director switches. */
+function UpgradeOffer({ from, to, children }: { from: string; to: BrainModel; children: ReactNode }) {
+  return (
+    <div className="callout" role="status" aria-label="Newer model available">
+      <div className="title"><ArrowUpCircle size={16} aria-hidden /> <span><span className="mono">{to.id}</span> is available</span></div>
+      <p style={{ margin: "4px 0 8px", fontSize: 13 }}>This project uses <span className="mono">{from}</span>. The newer version costs {perMTok(to)} per MTok in / out.</p>
+      {children}
+    </div>
+  );
+}
+
+function ModelsSourceLine({ b }: { b: BrainStatus }) {
+  const s = b.models_source;
+  const who = s.provider === "openrouter" ? "OpenRouter" : "Anthropic";
+  return (
+    <p className="faint" style={{ fontSize: 12 }}>
+      {s.live && s.checked_at
+        ? `Models your ${who} account can use, checked ${new Date(s.checked_at).toLocaleString()}.`
+        : `Built-in list. It updates from ${who} once the server has an API key and can reach it.`}
+    </p>
+  );
+}
 
 export function BrainPanel({ projectId }: { projectId: string }) {
   const q = useBrain(projectId);
@@ -106,6 +131,13 @@ export function BrainPanel({ projectId }: { projectId: string }) {
         <li><CheckCircle2 size={15} aria-hidden style={{ color: "var(--green)" }} /> <span>The deterministic kickoff always runs first; the 4-part card and its decision stay authoritative.</span></li>
       </ul>
 
+      {b.model && !b.model_available && (
+        <div className="callout amber" role="status">
+          <div className="title"><AlertTriangle size={16} aria-hidden /> <span><span className="mono">{b.model}</span> is no longer available to your account</span></div>
+          <p style={{ marginTop: 4, fontSize: 13 }}>{b.enabled ? "Turn the brain off, then pick another model." : "Pick another model below."}</p>
+        </div>
+      )}
+
       {!b.enabled ? (
         <>
           <fieldset className="model-grid">
@@ -114,10 +146,17 @@ export function BrainPanel({ projectId }: { projectId: string }) {
               <label key={x.id} className={`model-opt${chosen === x.id ? " on" : ""}`}>
                 <input type="radio" name="brain-model" className="sr-only" checked={chosen === x.id} onChange={() => setModel(x.id)} />
                 <span className="mono" style={{ fontSize: 13.5, color: "var(--text)" }}>{x.id}</span>
-                <span className="faint" style={{ fontSize: 11.5 }}>{price(x.input_per_mtok)} / {price(x.output_per_mtok).replace("$", "")} per MTok in / out</span>
+                <span className="faint" style={{ fontSize: 11.5 }}>{perMTok(x)} per MTok in / out</span>
+                {x.long_prompt && <span className="faint" style={{ fontSize: 11.5 }}>{perMTok(x.long_prompt)} from {x.long_prompt.from_tokens / 1000}K prompt tokens</span>}
               </label>
             ))}
           </fieldset>
+          <ModelsSourceLine b={b} />
+          {b.upgrade && b.model && chosen === b.model && (
+            <UpgradeOffer from={b.model} to={b.upgrade}>
+              <button className="btn" onClick={() => setModel(b.upgrade!.id)}>Select {b.upgrade.id}</button>
+            </UpgradeOffer>
+          )}
           <div className="card brain-on stack tight">
             <div className="row" style={{ alignItems: "flex-start", gap: 12 }}>
               <label className="field"><span>LLM budget (USD)</span>
@@ -139,6 +178,12 @@ export function BrainPanel({ projectId }: { projectId: string }) {
           </div>
           <div className="bar" aria-hidden style={{ height: 6 }}><span style={{ width: `${pct}%`, background: "var(--violet)" }} /></div>
           <p className="faint" style={{ fontSize: 12 }}>{b.fallbacks}</p>
+          {b.upgrade && b.model && (
+            <UpgradeOffer from={b.model} to={b.upgrade}>
+              <YesField label="Type YES to switch" button="Switch" icon={<ArrowUpCircle size={16} aria-hidden />}
+                onConfirm={(typed) => m.brain.mutateAsync({ enabled: true, confirmation: typed, model: b.upgrade!.id })} />
+            </UpgradeOffer>
+          )}
           <div><button className="btn" onClick={() => void m.brain.mutateAsync({ enabled: false }).catch(() => undefined)}><Power size={15} aria-hidden /> Turn off</button>
             <span className="faint" style={{ fontSize: 12, marginLeft: 8 }}>Turning it off needs no YES.</span></div>
         </div>

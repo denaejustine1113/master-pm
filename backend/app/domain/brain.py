@@ -9,7 +9,8 @@ from sqlmodel import Session, func, select
 
 from .. import outbound
 from ..agents import brain as tasks
-from ..agents.llm import DEFAULT_MODEL, PRICES, LLMClient, LLMRefusal, estimate_cost
+from ..agents import catalog
+from ..agents.llm import DEFAULT_MODEL, LLMClient, LLMRefusal, estimate_cost
 from ..db.tables import BudgetEntry, Document, Finding, Project
 from . import audit
 from .errors import ConfirmationRequired, Conflict, Invalid
@@ -30,11 +31,19 @@ def status(s: Session, project: Project) -> dict[str, Any]:
         BudgetEntry.project_id == project.id, BudgetEntry.kind == "llm")).one()
     budget = float(st.get("llm_budget", 0) or 0)
     used = spent(s, project.id)
-    return {"enabled": bool(st.get("brain_enabled")), "model": st.get("brain_model") or DEFAULT_MODEL,
+    model, models, start_on = st.get("brain_model") or DEFAULT_MODEL, catalog.usable(), catalog.default_model()
+    newer = catalog.upgrade_for(model)
+    return {"enabled": bool(st.get("brain_enabled")), "model": model,
             "llm_budget": budget, "llm_spent": used, "llm_remaining": round(budget - used, 10), "calls": calls,
             "fallbacks": "server-side refusal fallback enabled (fallbacks=default)",
-            "models": [{"id": m, "input_per_mtok": p[0], "output_per_mtok": p[1], "default": m == DEFAULT_MODEL}
-                       for m, p in PRICES.items()]}
+            "models": [_model_out(m, start_on) for m in models.values()], "models_source": catalog.source(),
+            "model_available": model in models, "upgrade": _model_out(newer, start_on) if newer else None}
+
+
+def _model_out(m: catalog.Model, start_on: str) -> dict[str, Any]:
+    long = {"from_tokens": m.long_from, "input_per_mtok": m.long_input, "output_per_mtok": m.long_output}
+    return {"id": m.id, "input_per_mtok": m.input, "output_per_mtok": m.output, "default": m.id == start_on,
+            "long_prompt": long if m.long_from else None}
 
 
 def enable(s: Session, project: Project, enabled: bool, confirmation: str = "", llm_budget: float | None = None,
@@ -43,8 +52,8 @@ def enable(s: Session, project: Project, enabled: bool, confirmation: str = "", 
         raise Conflict("Only the director turns the brain on or off.")
     st = dict(project.settings)
     if model is not None:
-        if model not in PRICES:
-            raise Invalid(f"Unknown model {model}; choose one of {sorted(PRICES)}.")
+        if model not in catalog.usable():
+            raise Invalid(f"{model} isn't available; choose one of {', '.join(catalog.usable())}.")
         st["brain_model"] = model
     if llm_budget is not None:
         if llm_budget < 0:
