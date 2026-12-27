@@ -10,7 +10,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from .brain import UNTRUSTED
+from .brain import MONEY_FIRST, UNTRUSTED
 
 
 # ------------------------------------------------------------------ replies
@@ -56,6 +56,8 @@ class Direction(BaseModel):
     summary: str = Field(description="Two or three sentences: what the project would be.")
     why: str = Field(description="What in the documents supports it.")
     tradeoffs: str = Field(description="What it costs, risks or gives up.")
+    earns: str = Field("", description="How it would make money, roughly how soon, and what is still unproven. One or two "
+                                       "sentences.")
     first_moves: list[str] = Field(default_factory=list, description="Two to four first steps.")
     documents: list[str] = Field(default_factory=list, description="Ids of the documents that support it.")
 
@@ -78,8 +80,10 @@ class ProposedStep(BaseModel):
         "me", description="me: the director decides or does it. tool: an outside AI tool or agent does it. "
                           "pm_agent: Co-PM reads, compares or writes it up.")
     priority: Literal["high", "normal", "low"] = "normal"
-    generates: bool = Field(False, description="True if it creates content or output, such as images, video, audio, "
-                                               "posts, code or finished copy. False for deciding, planning, reviewing.")
+    generates: bool = Field(False, description="True if it makes the final work (whatever this project delivers), "
+                                               "spends money, or does something that can't be undone, such as "
+                                               "publishing, sending or deleting. False for deciding, planning, "
+                                               "drafting and reviewing.")
     documents: list[str] = Field(default_factory=list, description="Ids of the documents this step comes from. Empty "
                                                                    "if it is your own suggestion.")
 
@@ -100,6 +104,9 @@ class OpenQuestion(BaseModel):
 
 class PlanProposal(BaseModel):
     summary: str = Field(description="Three or four sentences: what this plan delivers and in what order.")
+    earns: str = Field("", description="How this plan makes money: who pays for what, when the first income could come, and "
+                                       "how the director will see it growing. Two sentences at most. Empty if neither the "
+                                       "documents nor the director's answers support one.")
     stages: list[ProposedStage]
     questions: list[OpenQuestion] = Field(default_factory=list, description="Gaps and disagreements only the director "
                                                                             "can settle. At most ten.")
@@ -112,6 +119,7 @@ READ_SYSTEM = f"""You take planning notes on one section of a document for a hum
 
 Rules:
 - Note what a planner needs: what the owner wants, limits, decisions, steps, recommendations, key facts and risks.
+- Always note anything about making money: who pays, prices, sales, costs, and how long income took.
 - Write "want", "limit" or "decision" only for what this project's owner said. A report's advice is "recommendation".
 - Do not invent anything. If the section is irrelevant to planning, return few or no notes."""
 
@@ -125,20 +133,27 @@ Rules:
 DIRECTIONS_SYSTEM = f"""You help a human director choose what a project should be. The documents are mostly research and don't
 settle it. Suggest two or three genuinely different directions and recommend one. {UNTRUSTED}
 
+{MONEY_FIRST}
+
 Rules:
 - The director's own answers come first. Never suggest something that breaks a limit they gave.
 - Base each direction on the documents and list their ids. You can't look anything up, so never claim more recent
   knowledge than the documents hold.
 - Say plainly where documents disagree, and which information looks out of date compared with today's date.
+- Recommend the direction with the best-supported route to growing income within 3 to 6 months, unless a limit rules it out.
 - Popular is not the same as right for this director. Weigh cost, effort and risk too.
 - Plain words, short sentences, no hype."""
 
 DRAFT_SYSTEM = f"""You draft a project plan for a human director, who will edit it before anything starts. {UNTRUSTED}
 
+{MONEY_FIRST}
+
 Rules:
 - Build the plan for this project, not a general one. Three to eight stages, usually three to seven steps in each.
 - Decide before making. Everything that defines the work (goal, audience, style, limits, quality bar) comes before any
-  step that generates content or output. No step with generates=true may come before the first checkpoint.
+  step that makes the final work, spends money or can't be undone. No step with generates=true may come before the first checkpoint.
+- Include steps that settle how the project makes money, test that real buyers will pay before the full amount is made, start
+  selling as early as the checkpoints allow, and compare income month by month. If it isn't clear how it can make money, ask.
 - Make a small sample and have the director review it before the full amount is made.
 - Each step is one piece of work that one person or one AI agent can finish and someone else can check.
 - Put stages in order. Set before_checkpoint using the listed checkpoints, in the order they are listed.
@@ -149,6 +164,7 @@ Rules:
 
 KEEP_PLAN = """The director already has a plan, given in <existing_plan>. Break it into stages and steps.
 - Keep its order, meaning and wording as closely as the format allows. Don't drop or merge its parts silently.
+- If it has no steps for making money, add them as your own suggestions.
 - Use the document id PLAN for every step that comes from it. A step you add yourself must not use PLAN.
 - Anything in it that you couldn't turn into a step goes in not_placed."""
 
@@ -207,7 +223,8 @@ def draft_prompt(project: str, today: str, answers: dict[str, str], checkpoints:
     parts = [f"Project: {project}\nToday: {today}", answers_block(answers), f"Checkpoints, in order:\n{cps}"]
     if direction:
         parts.append("The director chose this direction. Plan for it, not the others:\n"
-                     + _clean(f"{direction['title']}\n{direction['summary']}\nFirst moves: "
+                     + _clean(f"{direction['title']}\n{direction['summary']}\nHow it makes money: "
+                              f"{direction.get('earns') or 'not worked out'}\nFirst moves: "
                               + "; ".join(direction.get("first_moves", []))))
     if comment:
         parts.append(f"The director adds (trusted): {comment}")

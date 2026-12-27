@@ -26,7 +26,7 @@ export const STATUS = {
   },
   step: {
     todo: d("neutral", "todo"), in_progress: d("blue", "in progress"), blocked: d("red", "blocked"),
-    done: d("green", "done", Check), cut: d("grey", "cut", undefined, { strike: true }),
+    done: d("green", "done", Check), cut: d("grey", "cut", undefined, { strike: true }), skipped: d("amber", "skipped"),
   },
   finding: {
     contradiction: d("red", "contradiction"), missing_input: d("amber", "missing input"), deprecated: d("orange", "deprecated"),

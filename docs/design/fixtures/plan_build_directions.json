@@ -43,22 +43,23 @@
   "directions": {
     "directions": [
       {
-        "title": "A teaching persona",
-        "summary": "One consistent character who explains a topic in short videos twice a week.",
+        "title": "A how-to series",
+        "summary": "Short videos that each explain one thing, twice a week.",
         "why": "Two reports show how-to videos hold attention best.",
         "tradeoffs": "Slower growth at first, and every script needs fact checking.",
         "first_moves": [
           "Choose the topic",
-          "Write the character bible"
+          "Write the series guide"
         ],
         "sources": [
           "doc_c1024819cd5d",
           "doc_d5464ffe9b25"
-        ]
+        ],
+        "earns": "Sponsors and a paid guide. First sales are realistic in month two, but the price is untested."
       },
       {
-        "title": "An entertainment persona",
-        "summary": "A character with an ongoing story told in short episodes.",
+        "title": "A story series",
+        "summary": "One ongoing story told in short episodes.",
         "why": "Story accounts grew fastest in the trends report.",
         "tradeoffs": "Costs more to produce and is harder to keep consistent.",
         "first_moves": [
@@ -66,7 +67,8 @@
         ],
         "sources": [
           "doc_d5464ffe9b25"
-        ]
+        ],
+        "earns": "Mostly platform payouts, which usually take longer than six months to matter."
       }
     ],
     "recommended": 0,

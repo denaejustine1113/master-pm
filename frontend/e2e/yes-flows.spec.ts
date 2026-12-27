@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const P = "/p/aurora-launch";
 
@@ -50,7 +50,7 @@ test("every screen renders from the fixtures without console errors", async ({ p
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   for (const r of ["/", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/kickoff/search`, `${P}/plan`,
-    `${P}/plan/build`, `${P}/gates`, `${P}/approvals`, `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/brain`, `${P}/jobs`, `${P}/jobs?new=`, `${P}/jobs?job=job_297b5d79d56b`, `${P}/audit`]) {
+    `${P}/plan/build`, `${P}/assignments`, `${P}/assignments/M4.2`, `${P}/gates`, `${P}/approvals`, `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/brain`, `${P}/jobs`, `${P}/jobs?new=`, `${P}/jobs?job=job_297b5d79d56b`, `${P}/audit`]) {
     await page.goto(r);
     await expect(page.locator("h1").first()).toBeVisible();
   }
@@ -59,7 +59,7 @@ test("every screen renders from the fixtures without console errors", async ({ p
 
 test("every screen wraps cleanly at phone width (390px)", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const r of ["/", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/plan`, `${P}/gates`, `${P}/approvals`,
+  for (const r of ["/", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/plan`, `${P}/plan/build`, `${P}/assignments`, `${P}/assignments/M4.2`, `${P}/gates`, `${P}/approvals`,
     `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/brain`, `${P}/jobs`, `${P}/jobs?new=`, `${P}/jobs?job=job_297b5d79d56b`, `${P}/audit`]) {
     await page.goto(r);
     await expect(page.locator("h1").first()).toBeVisible();
@@ -276,13 +276,116 @@ test("plan builder: research to directions to a draft plan, with one exact YES a
   await page.getByLabel(/Type YES/).fill("YES");
   await go.click();
   await expect(page.getByRole("heading", { name: "Pick a direction" })).toBeVisible();
+  await expect(page.getByText("How it makes money:")).toHaveCount(2);
   await page.getByLabel(/Something else/).check();
   await expect(page.getByRole("button", { name: "Plan this direction" })).toBeDisabled();
-  await page.getByLabel(/An entertainment persona/).check();
+  await page.getByLabel(/A story series/).check();
   await page.getByRole("button", { name: "Plan this direction" }).click();
   const use = page.getByRole("button", { name: "Use this as my draft plan" });
   await expect(use).toBeDisabled();
+  await expect(page.getByText("Viewers buy a paid guide")).toBeVisible();
   await page.getByLabel(/Replace my current draft plan/).check();
   await use.click();
   await expect(page).toHaveURL(/\/plan$/);
+});
+
+/** Open a step, say an outside AI is doing it, and lock its assignment. */
+async function assign(page: Page, key: string) {
+  await page.locator(`a[href$="/assignments/${key}"]`).first().click();
+  const give = page.getByRole("button", { name: "Give it to an outside AI" });
+  const save = page.getByRole("button", { name: "Save the assignment" });
+  await expect(give.or(save).first()).toBeVisible();
+  if (await give.isVisible()) await give.click();
+  await expect(save).toBeDisabled();                                        // no finish line, nothing to check against
+  await page.getByLabel(/Which AI/).fill("ChatGPT");
+  await page.getByLabel("Done when").fill("The document is finished");
+  await save.click();
+  await expect(page.getByRole("button", { name: "Copy the assignment" })).toHaveCount(0);
+  const lock = page.getByRole("button", { name: "Lock the assignment" });
+  await page.getByLabel(/Type YES/).fill("yes");
+  await expect(lock).toBeDisabled();
+  await page.getByLabel(/Type YES/).fill("YES");
+  await lock.click();
+}
+
+/** A step whose agent did more than it was asked. Returns the step's key. */
+async function drifted(page: Page): Promise<string> {
+  await page.goto(`${P}/brain`);
+  await expect(page.locator("h1").first()).toBeVisible();
+  await page.evaluate(() => fetch("/api/projects/aurora-launch/brain", { method: "PUT", body: JSON.stringify({ enabled: true, confirmation: "YES", llm_budget: 5 }) }));
+  const key = await page.evaluate(async () => (await (await fetch("/api/projects/aurora-launch/assignments")).json()).steps
+    .find((s: { status: string; held: boolean }) => s.status === "todo" && !s.held).key as string);
+  await page.getByRole("link", { name: "Assignments", exact: true }).click();
+  await assign(page, key);
+  await expect(page.getByLabel("Assignment text")).toContainText("Do only this step");
+  await page.getByLabel(/What did ChatGPT report/).fill("The document is finished. I also started the next step.");
+  await page.getByRole("button", { name: "Check it against the assignment" }).click();
+  await expect(page.getByText("outside the assignment", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Message to the agent")).toContainText("Stop working on the next step");
+  return key;
+}
+const next = (page: Page) => page.getByRole("region", { name: "Do this next" });
+
+test("assignments: drift holds the step at the top everywhere, and finishing it anyway needs a reason", async ({ page }) => {
+  const key = await drifted(page);
+  for (const [name, h1] of [["Cockpit", /./], ["Co-PM", "Conversation"], ["Assignments", "Keep every agent on its step"]] as const) {
+    await page.getByRole("link", { name, exact: true }).first().click();
+    await expect(page.locator("h1").first()).toHaveText(h1);
+    await expect(next(page)).toContainText("Fix the drift on");
+    if (name === "Cockpit") await expect(page.getByRole("region", { name: "Number one goal" })).toContainText("Make money");
+  }
+  await next(page).getByRole("link", { name: /Go to it/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/assignments/${key}$`));
+  await expect(page.getByRole("button", { name: "Accept the change" })).toBeDisabled();
+  await page.getByRole("button", { name: "Mark this step done" }).click();
+  const yes = page.getByRole("button", { name: "Yes, mark it done" });
+  await expect(yes).toBeDisabled();
+  await page.getByLabel(/Why is it done/).fill("The extra work is harmless");
+  await yes.click();
+  await expect(page.getByRole("heading", { name: "This step is done" })).toBeVisible();
+  await page.getByRole("link", { name: "All steps" }).click();
+  await expect(next(page)).not.toContainText("Fix the drift on");
+});
+
+test("assignments: accepting drift with a reason takes the step off hold and keeps the reason", async ({ page }) => {
+  await drifted(page);
+  await page.getByLabel(/settle it yourself/).fill("I want that done too");
+  await page.getByRole("button", { name: "Accept the change" }).click();
+  await expect(page.getByRole("heading", { name: /on hold/ })).toHaveCount(0);
+  await expect(page.getByText("I want that done too")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mark this step done" })).toBeVisible();     // accepted isn't finished
+});
+
+test("assignments: a late step moves to the top, and its date can be removed", async ({ page }) => {
+  await page.goto(`${P}/assignments`);
+  await expect(next(page)).toContainText("Approve or reject");
+  const row = page.locator("a.step-link").nth(1);
+  const title = await row.locator("strong").innerText();
+  await row.click();
+  await page.getByLabel("Due date (optional)").fill("2020-01-02");
+  await page.getByRole("button", { name: "Set it" }).click();
+  await expect(page.getByText("late, was due 2 Jan 2020")).toBeVisible();
+  await page.getByRole("link", { name: "All steps" }).click();
+  await expect(next(page)).toContainText(title);
+  await next(page).getByRole("link", { name: /Go to it/ }).click();
+  await page.getByRole("button", { name: "Remove" }).click();
+  await page.getByRole("link", { name: "All steps" }).click();
+  await expect(next(page)).toContainText("Approve or reject");
+});
+
+test("gates: passing over open steps needs a reason and records them as skipped", async ({ page }) => {
+  await page.goto(`${P}/gates`);
+  const g2 = page.locator("section#G2");
+  await expect(g2.getByText(/earlier steps? still open/)).toBeVisible();
+  await expect(page.locator("section#G3").getByText(/still open/)).toHaveCount(0);          // not its turn yet
+  await expect(g2.getByLabel(/Why pass it anyway/)).toBeDisabled();
+});
+
+test("assignments: a step that can't be undone is held until the steps before it are done", async ({ page }) => {
+  await page.goto(`${P}/assignments`);
+  await expect(page.getByRole("heading", { name: "Do this next" })).toBeVisible();
+  const later = await page.evaluate(async () => (await (await fetch("/api/projects/aurora-launch/assignments")).json()).steps.find((s: { held: boolean }) => s.held).key as string);
+  await assign(page, later);
+  await expect(page.getByText(/Held back, because this step makes the final work, spends money or can’t be undone/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy the assignment" })).toHaveCount(0);
 });

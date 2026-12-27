@@ -9,7 +9,7 @@ import { BrainErrorNotice, BrainReply, WhyToggle } from "./Brain";
 import { Chip, ErrorCallout, RuleList, StatusChip } from "./ui";
 import { YesField } from "./YesField";
 
-export function DecisionBlock({ projectId, decision, onChoice }: { projectId: string; decision: TurnDecision; onChoice?: (option: string) => void }) {
+export function DecisionBlock({ projectId, decision, page, onChoice }: { projectId: string; decision: TurnDecision; page?: string; onChoice?: (option: string) => void }) {
   const m = useProjectMutations(projectId);
   const [text, setText] = useState("");
   const [err, setErr] = useState<unknown>(null);
@@ -18,6 +18,7 @@ export function DecisionBlock({ projectId, decision, onChoice }: { projectId: st
     <div className="decision" role="group" aria-label="The one decision">
       <div className="row"><span className="sec-num">4</span><span className="label">The one decision</span><Chip tone="blue" mono>{decision.kind}</Chip></div>
       <p className="q">{decision.question}</p>
+      {decision.kind === "open" && page && <div><Link className="btn primary" to={`/p/${projectId}${page}`}>Go to it <ArrowRight size={15} aria-hidden /></Link></div>}
       {decision.kind === "choice" && (
         <div className="row">{decision.options.map((o, i) => (
           <button key={o} className={`btn${i === 0 ? " primary" : ""}`} onClick={() => onChoice ? onChoice(o) : void run(m.turn.mutateAsync(o))}>{o}</button>
@@ -50,8 +51,9 @@ export function DecisionBlock({ projectId, decision, onChoice }: { projectId: st
   );
 }
 
-/** preview: reply, section 2 and the checks only, with no decision controls (used on the Brain page). */
-export function TurnCard({ projectId, turn, index, preview }: { projectId: string; turn: Turn; index?: number; preview?: boolean }) {
+/** stale: the project has moved on since this turn, so its decision is no longer offered.
+ *  preview: reply, section 2 and the checks only, with no decision controls (used on the Brain page). */
+export function TurnCard({ projectId, turn, index, preview, stale }: { projectId: string; turn: Turn; index?: number; preview?: boolean; stale?: boolean }) {
   const c = turn.checks;
   return (
     <article className="turn" aria-label={`Turn ${index ?? ""}`}>
@@ -86,7 +88,8 @@ export function TurnCard({ projectId, turn, index, preview }: { projectId: strin
       </section>
       {preview
         ? <p className="faint" style={{ fontSize: 12.5 }}>Sections 1 and 4 (state, the one decision) render exactly as on the <Link to={`/p/${projectId}/copm`}>Co-PM board</Link>.</p>
-        : <DecisionBlock projectId={projectId} decision={turn.next_decision} />}
+        : stale ? <div className="callout amber"><div className="title">The project has moved on since this answer. “Do this next” is up to date.</div></div>
+          : <DecisionBlock projectId={projectId} decision={turn.next_decision} page={turn.next_move?.page} />}
     </article>
   );
 }

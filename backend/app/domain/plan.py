@@ -13,7 +13,7 @@ from sqlmodel import Session, select
 from ..db.tables import Approval, Finding, Gate, Plan, PlanStep, Project, utcnow
 from . import audit
 from .auth import approval_fields, who
-from .context import latest_plan
+from .context import latest_plan, state_validity
 from .effort import step_effort_allowed
 from .errors import ConfirmationRequired, Conflict, Invalid, NotFound
 from .packs import PackSpec
@@ -21,6 +21,7 @@ from .packs import PackSpec
 CONFIRM = "YES"
 EDITABLE = {"title", "description", "deliverables", "owner", "effort", "priority", "notes", "status", "depends_on"}
 OWNERS, EFFORTS = {"me", "pm_agent", "tool"}, {"standard_high", "ultrathink", "ultracode_single_task"}
+SETTLED = ("done", "cut", "skipped")                # nothing left to do; skipped = the checkpoint after it was passed anyway
 STATUSES, PRIORITIES = {"todo", "in_progress", "blocked", "done"}, {"high", "normal", "low"}
 
 
@@ -262,16 +263,38 @@ def derived_statuses(s: Session, project: Project, plan: Plan, steps: list[PlanS
     """One source of truth for step status (plan view, overview, turns).
 
     done when: the row is marked done; it is a gate row whose gate passed; it sits before the latest passed
-    gate (that milestone is settled); or its `completes_on` condition holds (documents present, kickoff run,
-    plan drafted, plan locked). Milestones are done when every non-cut child is done.
+    gate (that milestone is settled); its `completes_on` condition holds (documents present, kickoff run, findings
+    settled, plan drafted, plan locked); the finding it was made for is settled; or all it delivers is state that is valid.
+    skipped when: it was still open when the director passed the gate after it. Milestones are done when nothing is left.
     """
-    from ..db.tables import Document
-    passed = {g.key for g in s.exec(select(Gate).where(Gate.project_id == project.id)) if g.passed_at}
+    from ..db.tables import Document, StateDoc
+    gates = [g for g in s.exec(select(Gate).where(Gate.project_id == project.id)) if g.passed_at]
+    passed = {g.key for g in gates}
+    skipped = {x["key"] for g in gates for x in next((h.get("skipped", []) for h in reversed(g.history)
+                                                      if h.get("event") == "passed"), [])}
+    unsettled = {f.id for f in s.exec(select(Finding).where(Finding.project_id == project.id, Finding.status == "open"))
+                 if f.kind in ("contradiction", "missing_input")}
+    kickoff = bool(project.settings.get("kickoff"))
+    state_of = {x.key: [d[6:].strip() for d in x.deliverables] for x in steps
+                if x.deliverables and all(d.startswith("state:") for d in x.deliverables)}
+    valid: dict[str, bool] = {}
+    if state_of:
+        from .projects import spec_for
+        valid = state_validity(spec_for(s, project), {d.name: d.data for d in s.exec(
+            select(StateDoc).where(StateDoc.project_id == project.id))})
     horizon = max((x.order_index for x in steps if x.kind == "gate" and x.key in passed), default=0)
     conds = {"documents_present": s.exec(select(Document.id).where(Document.project_id == project.id)).first() is not None,
-             "kickoff_run": bool(project.settings.get("kickoff")), "plan_drafted": True,
+             "kickoff_run": bool(kickoff or plan.source.get("built_from")),   # the builder read them all
+             "findings_settled": kickoff and not unsettled,
+             "plan_drafted": True,
              "plan_locked": plan.status == "locked"}
     out: dict[str, str] = {}
+
+    def proven(x: PlanStep) -> bool:
+        finding = x.notes.removeprefix("finding ") if x.notes.startswith("finding ") else ""
+        return bool((x.completes_on and conds.get(x.completes_on)) or (finding and finding not in unsettled)
+                    or (x.key in state_of and all(valid.get(n) for n in state_of[x.key])))
+
     for x in steps:
         if x.kind == "milestone":
             continue
@@ -279,15 +302,23 @@ def derived_statuses(s: Session, project: Project, plan: Plan, steps: list[PlanS
             out[x.key] = "cut"
         elif x.kind == "gate":
             out[x.key] = "done" if x.key in passed else "todo"
-        elif x.status == "done" or x.order_index < horizon or (x.completes_on and conds.get(x.completes_on)):
+        elif x.status == "done" or proven(x):
             out[x.key] = "done"
+        elif x.order_index < horizon:
+            out[x.key] = "skipped" if x.key in skipped else "done"
         else:
             out[x.key] = x.status
     for m in (x for x in steps if x.kind == "milestone"):
         kids = [out[c.key] for c in steps if c.parent_key == m.key and out.get(c.key) != "cut"]
-        out[m.key] = "done" if kids and all(k == "done" for k in kids) else (
+        out[m.key] = "done" if kids and all(k in SETTLED for k in kids) else (
             "in_progress" if any(k in ("done", "in_progress") for k in kids) else "todo")
     return out
+
+
+def open_before_gates(steps: list[PlanStep], status: dict[str, str]) -> dict[str, list[PlanStep]]:
+    """gate key -> the steps ahead of it that aren't settled yet."""
+    return {g.key: [x for x in steps if x.kind == "step" and x.order_index < g.order_index and status[x.key] not in SETTLED]
+            for g in steps if g.kind == "gate"}
 
 
 def milestone_summary(steps: list[PlanStep], status: dict[str, str]) -> list[dict[str, Any]]:

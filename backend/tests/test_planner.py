@@ -24,7 +24,7 @@ def step(title, docs=("D1",), **kw):
 
 def proposal(**kw):
     return ai.PlanProposal(summary="A plan.", stages=[
-        ai.ProposedStage(title="Decide", before_checkpoint="G1", steps=[step("Define the persona", owner="me"),
+        ai.ProposedStage(title="Decide", before_checkpoint="G1", steps=[step("Define the format", owner="me"),
                                                                         step("Render the launch reel", generates=True, owner="tool")]),
         ai.ProposedStage(title="Try a sample", before_checkpoint="G3", steps=[step("Make three sample posts", generates=True)]),
         ai.ProposedStage(title="Run it", steps=[step("Publish weekly", docs=("D9",))])],
@@ -103,7 +103,7 @@ def begin(client, pid, cap=20.0, **body):
     return settle(client, pid)
 
 
-DOCS = {"persona.md": b"# Persona\n\nWe want a weekly show. Budget is small.", "trends.md": b"# Trends\n\nShort video leads."}
+DOCS = {"format.md": b"# Format\n\nWe want a weekly show. Budget is small.", "trends.md": b"# Trends\n\nShort video leads."}
 
 
 def test_split_sections_keeps_every_character():
@@ -118,9 +118,9 @@ def test_documents_to_a_draft_plan_with_sources_gates_and_questions(client, proj
     upload(client, project, {**DOCS, "photo.png": b"\x89PNG"})
     brain_on(client, project)
     assert client.get(P(project, "/plan-builds/latest")).json() is None
-    c = client.post(P(project, "/plan-builds"), json={"mode": "documents", "answers": {"goal": "A persona"}}).json()
+    c = client.post(P(project, "/plan-builds"), json={"mode": "documents", "answers": {"goal": "A weekly show"}}).json()
     assert c["status"] == "proposed" and c["estimate"] > 0 and not brain.prompts      # nothing sent before YES
-    assert {(x["name"], x["state"]) for x in c["coverage"]} == {("persona.md", "not_read"), ("trends.md", "not_read"),
+    assert {(x["name"], x["state"]) for x in c["coverage"]} == {("format.md", "not_read"), ("trends.md", "not_read"),
                                                                ("photo.png", "unreadable")}
     url = P(project, f"/plan-builds/{c['id']}")
     assert client.post(url + "/start", json={"confirmation": "yes", "llm_cap": 5}).status_code == 428
@@ -130,7 +130,7 @@ def test_documents_to_a_draft_plan_with_sources_gates_and_questions(client, proj
     assert c["status"] == "draft_ready", c
     assert c["spent"] == pytest.approx(0.03) and client.get(P(project, "/brain")).json()["llm_spent"] == pytest.approx(0.03)
     draft = brain.of(ai.PlanProposal)[0]
-    assert "A persona" in draft and "fact D1#1" in draft and "fact D2#1" in draft and "< /document>" in draft
+    assert "A weekly show" in draft and "fact D1#1" in draft and "fact D2#1" in draft and "< /document>" in draft
     assert "Complete the project brief" in draft                                     # told what Co-PM adds itself
 
     prop = c["proposal"]
@@ -148,11 +148,11 @@ def test_documents_to_a_draft_plan_with_sources_gates_and_questions(client, proj
     assert q["title"] == "Decide: Which platform comes first?" and q["owner"] == "me" and "M1.Q1" in by["G1"]["depends_on"]
     order = [x["title"] for x in v["steps"]]
     assert order.index(q["title"]) < order.index("Lock the plan (Milestone 1)")       # settled before locking
-    persona = next(x for x in v["steps"] if x["title"] == "Define the persona")
-    about = v["plan"]["source"]["steps"][persona["key"]]
-    doc = next(d for d in client.get(P(project, "/documents")).json() if d["filename"] == "persona.md")
+    fmt = next(x for x in v["steps"] if x["title"] == "Define the format")
+    about = v["plan"]["source"]["steps"][fmt["key"]]
+    doc = next(d for d in client.get(P(project, "/documents")).json() if d["filename"] == "format.md")
     assert about == {"origin": "documents", "sources": [doc["id"]], "generates": False}
-    assert "Done when: Define the persona is checked" in persona["description"]
+    assert "Done when: Define the format is checked" in fmt["description"]
     assert client.post(P(project, "/plan/lock"), json={"confirmation": "YES"}).status_code == 200
     r = client.post(P(project, "/plan-builds"), json={"mode": "documents"})
     assert r.status_code == 409 and "locked" in r.json()["message"]
@@ -203,7 +203,15 @@ def test_documents_that_never_say_what_is_wanted_fall_back_to_directions(client,
     brain.wants = False
     c = begin(client, project)
     assert c["status"] == "directions_ready" and c["fell_back"]
-    assert begin(client, project, answers={"goal": "A persona"})["status"] == "draft_ready"
+    assert begin(client, project, answers={"goal": "A weekly show"})["status"] == "draft_ready"
+
+
+def test_a_built_plan_needs_no_separate_kickoff(client, project, brain):
+    upload(client, project, DOCS)
+    brain_on(client, project)
+    c = begin(client, project, answers={"goal": "x"})
+    v = client.post(P(project, f"/plan-builds/{c['id']}/apply"), json={}).json()
+    assert [x["status"] for x in v["steps"] if x["completes_on"] == "kickoff_run"] == ["done"]
 
 
 def test_existing_plan_is_sent_whole_and_leftovers_are_shown(client, project, brain):
@@ -309,3 +317,30 @@ def test_a_restart_pauses_a_running_build(client, project, brain, tmp_path):
         s.commit()
     again = signed_in(tmp_path / "home")
     assert again.get(P(project, "/plan-builds/latest")).json()["status"] == "interrupted"
+
+
+# ------------------------------------------------------------------ the #1 goal
+def test_making_money_leads_planning_and_advice_but_not_check_ins():
+    from app.agents import checkin
+    from app.agents.brain import KICKOFF_SYSTEM, TURN_SYSTEM
+    for prompt in (ai.DIRECTIONS_SYSTEM, ai.DRAFT_SYSTEM, KICKOFF_SYSTEM, TURN_SYSTEM):
+        assert "#1 goal for every project is making money" in prompt and "never overrides the director's limits" in prompt
+    assert "making money" not in checkin.CHECK_SYSTEM                                 # judged only against the assignment
+
+
+def test_a_plan_says_how_it_makes_money_and_the_cockpit_shows_it(client, project, brain):
+    goal = lambda: client.get(P(project, "/overview")).json()["top_goal"]  # noqa: E731
+    assert goal()["title"] == "Make money" and goal()["earns"] is None                # no plan yet
+    upload(client, project, DOCS)
+    brain_on(client, project)
+    brain.plan = proposal(earns=" Readers buy the guide. ")
+    c = begin(client, project, mode="documents", answers={"goal": "A weekly show"})
+    assert c["proposal"]["earns"] == "Readers buy the guide."
+    client.post(P(project, f"/plan-builds/{c['id']}/apply"), json={})
+    assert goal()["earns"] == "Readers buy the guide."
+
+
+def test_the_chosen_directions_way_of_earning_reaches_the_plan_prompt():
+    d = {"title": "T", "summary": "S", "first_moves": []}
+    assert "How it makes money: Sponsors" in ai.draft_prompt("P", "2026-12-27", {}, [], "", d | {"earns": "Sponsors"})
+    assert "How it makes money: not worked out" in ai.draft_prompt("P", "2026-12-27", {}, [], "", d)

@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Login, RequireAuth } from "./auth/Auth";
 import { Approvals } from "./screens/Approvals";
+import { AssignmentStep } from "./screens/AssignmentStep";
+import { Assignments } from "./screens/Assignments";
 import { Assets } from "./screens/Assets";
 import { Audit } from "./screens/Audit";
 import { Cockpit } from "./screens/Cockpit";
@@ -35,6 +37,8 @@ function Protected() {
       <Route path="/p/:id/kickoff/search" element={<Kickoff tab="search" />} />
       <Route path="/p/:id/plan" element={<Plan />} />
       <Route path="/p/:id/plan/build" element={<PlanBuild />} />
+      <Route path="/p/:id/assignments" element={<Assignments />} />
+      <Route path="/p/:id/assignments/:key" element={<AssignmentStep />} />
       <Route path="/p/:id/gates" element={<Gates />} />
       <Route path="/p/:id/approvals" element={<Approvals />} />
       <Route path="/p/:id/assets" element={<Assets />} />

@@ -2,6 +2,7 @@
 
 Status is computed live: BLOCKED (an earlier gate has not passed), NOT_READY
 (open items), READY (all rules pass and every checklist item is ticked), PASSED.
+Steps still open before a gate don't block it, but passing it then needs a reason, and they are kept as skipped, not done.
 Reopening a gate resets it and every later gate, and unfreezes their locks.
 """
 from __future__ import annotations
@@ -11,10 +12,11 @@ from typing import Any
 from sqlmodel import Session, select
 
 from ..db.tables import Approval, Gate, Project, utcnow
-from . import audit, context
+from . import assignments, audit, context
 from .auth import approval_fields, who
 from .errors import ConfirmationRequired, Conflict, Invalid, NotFound
 from .packs import PackSpec
+from .plan import derived_statuses, open_before_gates, steps_of
 from .rules import run_rules
 
 CONFIRM = "YES"
@@ -24,9 +26,20 @@ def _gates(s: Session, project_id: str) -> list[Gate]:
     return s.exec(select(Gate).where(Gate.project_id == project_id).order_by(Gate.order_index)).all()
 
 
+def _open_steps(s: Session, project: Project) -> dict[str, list[dict[str, Any]]]:
+    plan = context.latest_plan(s, project.id)
+    if plan is None:
+        return {}
+    steps = steps_of(s, plan)
+    status = derived_statuses(s, project, plan, steps)
+    off = assignments.drifting(s, project, plan, status)
+    return {k: [{"key": x.key, "title": x.title, "drifting": x.key in off} for x in xs]
+            for k, xs in open_before_gates(steps, status).items()}
+
+
 def evaluate(s: Session, project: Project, spec: PackSpec) -> list[dict[str, Any]]:
     ctx = context.build(s, project, spec)
-    out, prev_passed = [], True
+    out, prev_passed, open_steps = [], True, _open_steps(s, project)
     for g in _gates(s, project.id):
         results = run_rules(spec.rules, "gate", ctx, only=g.criteria.get("rules", []))
         missing = set(g.criteria.get("rules", [])) - {r["rule"] for r in results}
@@ -45,7 +58,8 @@ def evaluate(s: Session, project: Project, spec: PackSpec) -> list[dict[str, Any
         out.append({"key": g.key, "title": g.title, "description": g.description, "status": status,
                     "rule_results": results, "checklist": checklist, "locks": g.criteria.get("locks", []),
                     "passed_at": g.passed_at.isoformat() if g.passed_at else None, "approved_by": g.approved_by,
-                    "approval_note": g.approval_note, "history": g.history})
+                    "approval_note": g.approval_note, "history": g.history,
+                    "open_steps": [] if g.passed_at else open_steps.get(g.key, [])})
     return out
 
 
@@ -82,13 +96,19 @@ def approve(s: Session, project: Project, spec: PackSpec, key: str, confirmation
         open_items = [r["name"] for r in state[key]["rule_results"] if r["status"] == "fail" and r["severity"] == "block"]
         open_items += [c["item"] for c in state[key]["checklist"] if not c["checked"]]
         raise Conflict(f"{key} is {state[key]['status']}.", open_items=open_items)
+    left, note = state[key]["open_steps"], note.strip()
+    if left and not note:
+        raise Conflict(f"{len(left)} earlier step{'s are' if len(left) > 1 else ' is'} still open. Finish "
+                       f"{'them' if len(left) > 1 else 'it'} first, or say why you're passing {key} anyway.", open_steps=left)
+    skipped = [{"key": x["key"], "title": x["title"]} for x in left]
     g = _one(s, project, key)
     g.passed_at, g.approved_by, g.approval_note = utcnow(), who(actor), note
-    g.history = g.history + [{"at": g.passed_at.isoformat(), "event": "passed", "by": who(actor), "note": note}]
+    g.history = g.history + [{"at": g.passed_at.isoformat(), "event": "passed", "by": who(actor), "note": note,
+                              **({"skipped": skipped} if skipped else {})}]
     s.add(g)
     s.add(Approval(project_id=project.id, target_type="gate", target_id=g.id, decision="approve",
                    confirmation=CONFIRM, note=note, **approval_fields(actor)))
-    audit.record(s, project.id, actor, "gate.passed", {"gate": key, "note": note})
+    audit.record(s, project.id, actor, "gate.passed", {"gate": key, "note": note, **({"skipped": [x["key"] for x in skipped]} if skipped else {})})
     s.commit()
     return {x["key"]: x for x in evaluate(s, project, spec)}[key]
 
