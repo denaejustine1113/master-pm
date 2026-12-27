@@ -1,6 +1,6 @@
 /** Plain-words one-liners for audit events (used by the Audit log and by toasts). */
 import type { AuditEvent } from "../api/types";
-import { llmUsd } from "./format";
+import { dayText, llmUsd } from "./format";
 
 type D = Record<string, any>;
 
@@ -33,9 +33,11 @@ const RULES: Record<string, (d: D) => string> = {
   "assignment.changed": (d) => `Assignment for ${d.step} changed to version ${d.version}. Reason: ${d.reason}.`,
   "checkin.saved": (d) => `Report saved for ${d.step}.`,
   "checkin.checked": (d) => `Report for ${d.step} checked: ${d.verdict === "on_track" ? "on track" : d.verdict === "drifting" ? "drifting" : "can’t tell"}.`,
-  "step.progress": (d) => `${d.step} marked ${d.status === "in_progress" ? "in progress" : d.status === "done" ? "done" : "to do"} by you.`,
+  "checkin.accepted": (d) => `Drift on ${d.step} accepted by you. Reason: ${d.reason}.`,
+  "step.due": (d) => (d.due_on ? `${d.step} is due ${dayText(d.due_on)}${d.before ? `, moved from ${dayText(d.before)}` : ""}.` : `Due date removed from ${d.step}.`),
+  "step.progress": (d) => `${d.step} marked ${d.status === "in_progress" ? "in progress" : d.status === "done" ? "done" : "to do"} by you${d.while_drifting ? `, although its agent was drifting. Reason: ${d.note}` : ""}.`,
   "gate.checklist": (d) => `${d.gate} checklist item ${d.item} ${d.checked ? "ticked" : "unticked"}.`,
-  "gate.passed": (d) => `${d.gate} passed with YES${d.note ? ` — “${d.note}”` : ""}.`,
+  "gate.passed": (d) => `${d.gate} passed with YES${d.note ? ` — “${d.note}”` : ""}${d.skipped?.length ? `. Skipped: ${d.skipped.join(", ")}` : ""}.`,
   "gate.reopened": (d) => `${d.gate} reopened (${d.reason}); reset ${(d.reset || []).join(", ") || "nothing"}.`,
   "state.updated": (d) => `State “${d.name}” saved as v${d.version}${d.reason ? ` (${d.reason})` : ""}.`,
   "asset.created": (d) => `Asset ${d.key} created (${d.status}).`,

@@ -1,4 +1,4 @@
-"""assignments for outside agents and their check-ins
+"""assignments for outside agents, their check-ins, and due dates on plan steps
 
 Revision ID: 0007
 Revises: 0006
@@ -31,6 +31,7 @@ def upgrade() -> None:
         sa.Column('generates', sa.Boolean(), nullable=False),
         sa.Column('step_text', sa.Text(), nullable=False),
         sa.Column('changes', sa.JSON(), nullable=False),
+        sa.Column('accepted', sa.JSON(), nullable=False),
         sa.Column('locked_at', sa.DateTime(), nullable=True),
         sa.Column('created_at', sa.DateTime(), nullable=False),
         sa.Column('updated_at', sa.DateTime(), nullable=False),
@@ -58,8 +59,12 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint('id'))
     op.create_index('ix_checkin_project_id', 'checkin', ['project_id'])
     op.create_index('ix_checkin_assignment_id', 'checkin', ['assignment_id'])
+    with op.batch_alter_table('planstep') as batch_op:
+        batch_op.add_column(sa.Column('due_on', sa.Date(), nullable=True))
 
 
 def downgrade() -> None:
+    with op.batch_alter_table('planstep') as batch_op:
+        batch_op.drop_column('due_on')
     op.drop_table('checkin')
     op.drop_table('assignment')

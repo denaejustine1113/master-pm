@@ -4,13 +4,16 @@
     check-in:   the agent's report is saved -> checked against the assignment (one metered Brain call) -> kept
 
 * Co-PM never contacts the agent. The director copies the assignment out and pastes the report back in.
-* A step that makes content is held back: its text can't be copied until everything before it in the plan is done.
+* A step that makes the final work, spends money or can't be undone is held back: its text can't be copied until
+  everything before it in the plan is done.
+* Drift stays open until a newer report checks out, the director accepts it with a reason, or the step is cut.
 * A check advises. Only the director marks a step done, and doing that is progress, not a change to the plan.
 """
 from __future__ import annotations
 
 import re
 import tempfile
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -24,15 +27,17 @@ from .auth import who
 from .context import latest_plan
 from .errors import ConfirmationRequired, Conflict, DomainError, Invalid, NotFound
 from .ingestion import extract_text
-from .plan import derived_statuses, steps_of
+from .plan import SETTLED, derived_statuses, steps_of
 
 CONFIRM = "YES"
 MAX_REPORT, MAX_FIELD, MAX_LINES, CHECK_MAX = 60_000, 4_000, 20, 5_000       # characters, characters, lines, output tokens
 FIELDS = ("platform", "goal", "deliverables", "off_limits", "done_when", "generates")
 ALWAYS_OFF = ["Don't start any other step, even if it seems like the obvious next one.",
-              "Don't publish, post, send, buy or sign up for anything.",
               "Don't change a decision that's already made. If you disagree with one, tell me."]
-NO_CONTENT = "Don't generate images, video, audio or finished posts in this step."
+# Said of a step that isn't held back, and of one that is (there, part of this may be the job itself).
+NOT_YET = ["Don't publish, send, buy, sign up for or delete anything.",
+           "Don't start on the final work. It belongs to a later step."]
+ONLY_THIS = ["Don't publish, send, buy, sign up for or delete anything this assignment doesn't ask for."]
 
 
 # ------------------------------------------------------------------ the plan around a step
@@ -56,14 +61,22 @@ class _Plan:
     def before(self, st: PlanStep) -> list[PlanStep]:
         """Every step and checkpoint ahead of this one that isn't done yet."""
         return [x for x in self.rows if x.kind != "milestone" and x.order_index < st.order_index
-                and self.status[x.key] not in ("done", "cut")]
+                and self.status[x.key] not in SETTLED]
 
     def must_generate(self, st: PlanStep) -> bool:
         return bool((self.about.get(st.key) or {}).get("generates") or st.approval)
 
-    @property
-    def next_key(self) -> str:
-        return next((x.key for x in self.rows if x.kind != "milestone" and self.status[x.key] not in ("done", "cut")), "")
+    def next_step(self) -> PlanStep | None:
+        """The first thing in the plan, step or checkpoint, that isn't settled."""
+        return next((x for x in self.rows if x.kind != "milestone" and self.status[x.key] not in SETTLED), None)
+
+    def late(self, st: PlanStep) -> bool:
+        return bool(st.due_on and st.due_on < _today() and self.status[st.key] not in SETTLED)
+
+
+def _today() -> date:
+    """The date where it is still earliest on Earth, so nothing is called late before its day has ended for everyone."""
+    return (datetime.now(timezone.utc) - timedelta(hours=12)).date()
 
 
 def _need_lock(p: _Plan) -> None:
@@ -98,7 +111,7 @@ def suggest(s: Session, p: _Plan, st: PlanStep) -> dict[str, Any]:
     makes = p.must_generate(st)
     return {"platform": "", "goal": "\n".join(x for x in (st.title, about.strip()) if x), "done_when": done.strip(),
             "deliverables": list(st.deliverables), "generates": makes,
-            "off_limits": _limits(s, p) + ALWAYS_OFF + ([] if makes else [NO_CONTENT])}
+            "off_limits": _limits(s, p) + ALWAYS_OFF + (ONLY_THIS if makes else NOT_YET)}
 
 
 def _clean_fields(data: dict[str, Any]) -> dict[str, Any]:
@@ -244,7 +257,8 @@ def _prompt(s: Session, project: Project, p: _Plan, st: PlanStep, a: Assignment,
     held = [f"{x.key} {x.title}" for x in p.before(st)] if a.generates else []
     return ai.check_prompt(project.name, as_text(project, st, a), held,
                            [{"key": x.key, "title": x.title, "status": p.status[x.key]} for x in p.rows if x.kind != "milestone"],
-                           [{"verdict": x.verdict, "summary": x.result.get("summary", "")} for x in earlier], c.text)
+                           [{"verdict": x.verdict, "summary": x.result.get("summary", "")} for x in earlier], c.text,
+                           [{"reason": x["reason"], "notes": x["notes"]} for x in a.accepted])
 
 
 def check(s: Session, project: Project, check_in_id: str, factory: Any) -> CheckIn:
@@ -274,7 +288,49 @@ def check(s: Session, project: Project, check_in_id: str, factory: Any) -> Check
     return c
 
 
+# ------------------------------------------------------------------ drift
+def drift(a: Assignment | None, checks: list[CheckIn]) -> CheckIn | None:
+    """The check that put this step on hold, if it still is. `checks` is newest first. A report that can't be judged,
+    or hasn't been checked, settles nothing."""
+    for c in checks if a else []:
+        if c.verdict == "on_track" or (c.verdict == "drifting" and any(x["check_in_id"] == c.id for x in a.accepted)):
+            return None
+        if c.verdict == "drifting":
+            return c
+    return None
+
+
+def accept_drift(s: Session, project: Project, key: str, reason: str, actor: str = "director") -> None:
+    """The director is fine with what the agent did. Later checks are told, so the same thing isn't raised again."""
+    p = _Plan(s, project)
+    _need_lock(p)
+    p.step(key)
+    a = _of_step(s, p, key)
+    c = drift(a, _check_ins(s, a))
+    if c is None:
+        raise Conflict("This step isn't drifting, so there is nothing to accept.")
+    if not reason.strip():
+        raise Invalid("Say why you're accepting the change.")
+    notes = [x["note"] for x in c.result.get("points", []) if x["kind"] == "outside"]
+    a.accepted = a.accepted + [{"at": utcnow().isoformat(), "by": who(actor), "reason": reason.strip()[:1000],
+                                "check_in_id": c.id, "notes": notes}]
+    a.updated_at = utcnow()
+    s.add(a)
+    audit.record(s, project.id, actor, "checkin.accepted", {"check_in_id": c.id, "step": key, "reason": reason.strip()[:300]})
+    s.commit()
+
+
 # ------------------------------------------------------------------ progress
+def set_due(s: Session, project: Project, key: str, due_on: date | None, actor: str = "director") -> None:
+    p = _Plan(s, project)
+    _need_lock(p)
+    st = p.step(key)
+    before, st.due_on = st.due_on, due_on
+    s.add(st)
+    audit.record(s, project.id, actor, "step.due", {"step": key, "due_on": str(due_on or ""), "before": str(before or "")})
+    s.commit()
+
+
 def set_progress(s: Session, project: Project, key: str, status: str, note: str = "", actor: str = "director") -> None:
     """The director says where a step stands. The locked plan itself doesn't change, so this is not an amendment."""
     if status not in ("todo", "in_progress", "done"):
@@ -282,18 +338,36 @@ def set_progress(s: Session, project: Project, key: str, status: str, note: str 
     p = _Plan(s, project)
     _need_lock(p)
     st = p.step(key)
+    if status != "done" and p.status[key] == "skipped":
+        raise Conflict("You passed the checkpoint after this step without it. Reopen the checkpoint, or mark the step done.")
     if status != "done" and st.status != "done" and p.status[key] == "done":
         raise Conflict("Co-PM counts this step as done because of something that already happened, such as a passed "
                        "checkpoint. It can't be reopened here.")
+    a = _of_step(s, p, key)
+    off = status == "done" and drift(a, _check_ins(s, a)) is not None
+    if off and not note.strip():
+        raise Conflict("The last check says the agent is drifting. Say why you're marking this step done anyway.")
     st.status = status
     s.add(st)
-    audit.record(s, project.id, actor, "step.progress", {"step": key, "status": status, "note": note.strip()[:500]})
+    audit.record(s, project.id, actor, "step.progress", {"step": key, "status": status, "note": note.strip()[:500],
+                                                          **({"while_drifting": True} if off else {})})
     s.commit()
 
 
 # ------------------------------------------------------------------ what the director sees
 def _short(p: _Plan, st: PlanStep) -> dict[str, str]:
     return {"key": st.key, "title": st.title, "kind": st.kind}
+
+
+def assigned(s: Session, project: Project, p: _Plan) -> dict[str, tuple[Assignment, list[CheckIn]]]:
+    """step key -> its assignment and check-ins, newest first."""
+    if not p.plan:
+        return {}
+    checks: dict[str, list[CheckIn]] = {}
+    for c in s.exec(select(CheckIn).where(CheckIn.project_id == project.id).order_by(CheckIn.created_at.desc())):
+        checks.setdefault(c.assignment_id, []).append(c)
+    return {a.step_key: (a, checks.get(a.id, []))
+            for a in s.exec(select(Assignment).where(Assignment.plan_id == p.plan.id))}
 
 
 def _row(p: _Plan, st: PlanStep, a: Assignment | None, checks: list[CheckIn]) -> dict[str, Any]:
@@ -304,21 +378,18 @@ def _row(p: _Plan, st: PlanStep, a: Assignment | None, checks: list[CheckIn]) ->
             "owner": st.owner, "status": p.status[st.key], "generates": makes,
             "waiting_on": [_short(p, x) for x in waiting], "held": makes and bool(waiting),
             "assignment": a.status if a else "none", "version": a.version if a else 0, "platform": a.platform if a else "",
+            "mandatory": st.mandatory, "due_on": st.due_on.isoformat() if st.due_on else None, "late": p.late(st),
+            "drifting": p.status[st.key] not in SETTLED and drift(a, checks) is not None,
             "check_ins": len(checks), "last_verdict": last.verdict if last else "",
             "last_check_in_at": last.created_at.isoformat() if last else None}
 
 
 def overview(s: Session, project: Project) -> dict[str, Any]:
     p = _Plan(s, project)
-    mine = {a.step_key: a for a in s.exec(select(Assignment).where(Assignment.project_id == project.id))
-            if p.plan and a.plan_id == p.plan.id}
-    checks: dict[str, list[CheckIn]] = {}
-    for c in s.exec(select(CheckIn).where(CheckIn.project_id == project.id).order_by(CheckIn.created_at.desc())):
-        checks.setdefault(c.assignment_id, []).append(c)
-    nxt = next((x for x in p.rows if x.key == p.next_key), None)
-    return {"plan": p.plan.status if p.plan else "none", "next": _short(p, nxt) if nxt else None,
+    mine = assigned(s, project, p)
+    return {"plan": p.plan.status if p.plan else "none",
             "milestones": [{"key": m.key, "title": m.title} for m in p.rows if m.kind == "milestone"],
-            "steps": [_row(p, st, (a := mine.get(st.key)), checks.get(a.id, []) if a else []) for st in p.steps]}
+            "steps": [_row(p, st, *mine.get(st.key, (None, []))) for st in p.steps]}
 
 
 def detail(s: Session, project: Project, key: str) -> dict[str, Any]:
@@ -336,6 +407,7 @@ def detail(s: Session, project: Project, key: str) -> dict[str, Any]:
     return {**row, "plan": p.plan.status, "fixed_generates": p.must_generate(st),
             "fields": {k: getattr(a, k) for k in FIELDS} if a else suggest(s, p, st),
             "locked_at": a.locked_at.isoformat() if a and a.locked_at else None, "changes": a.changes if a else [],
+            "accepted": a.accepted if a else [],
             "step_changed": bool(a and a.status == "locked" and a.step_text != _step_text(st)),
             "text": as_text(project, st, a) if ready else "",
             "history": [{**c.model_dump(mode="json", exclude={"project_id", "assignment_id"}),
@@ -345,13 +417,15 @@ def detail(s: Session, project: Project, key: str) -> dict[str, Any]:
             "max_report": MAX_REPORT}
 
 
+def late_steps(s: Session, project: Project) -> list[PlanStep]:
+    p = _Plan(s, project)
+    return [x for x in p.steps if p.late(x)]
+
+
 def drifting(s: Session, project: Project, plan: Plan | None, status: dict[str, str]) -> list[str]:
-    """Steps still open whose latest check says the agent is drifting."""
-    out = []
-    for a in s.exec(select(Assignment).where(Assignment.project_id == project.id, Assignment.status == "locked")):
-        if not plan or a.plan_id != plan.id or status.get(a.step_key) in ("done", "cut", None):
-            continue
-        last = next((c for c in _check_ins(s, a) if c.verdict), None)
-        if last and last.verdict == "drifting":
-            out.append(a.step_key)
-    return sorted(out)
+    """Steps on hold: still open, and the agent's drift isn't settled."""
+    if plan is None:
+        return []
+    locked_ones = s.exec(select(Assignment).where(Assignment.plan_id == plan.id, Assignment.status == "locked")).all()
+    return sorted(a.step_key for a in locked_ones
+                  if status.get(a.step_key) not in (*SETTLED, None) and drift(a, _check_ins(s, a)))

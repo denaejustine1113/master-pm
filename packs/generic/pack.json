@@ -613,7 +613,8 @@
           "priority": "high",
           "deliverables": [
             "All findings resolved or dismissed"
-          ]
+          ],
+          "completes_on": "findings_settled"
         },
         {
           "title": "Complete the project brief",
@@ -642,7 +643,8 @@
           "owner": "me",
           "deliverables": [
             "Revised plan"
-          ]
+          ],
+          "completes_on": "plan_locked"
         },
         {
           "title": "Lock the plan (Milestone 1)",

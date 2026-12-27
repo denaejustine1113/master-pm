@@ -7,6 +7,7 @@ import type { components } from "./schema";
 type S = components["schemas"];
 export type Turn = S["Turn"];
 export type TurnDecision = S["TurnDecision"];
+export type NextMove = S["NextMove"];
 export type ActionCard = S["ActionCard"];
 export type ActionRow = S["ActionRow"];
 export type Inbox = S["Inbox"];

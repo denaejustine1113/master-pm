@@ -14,7 +14,7 @@ from sqlmodel import Session, select
 
 from ..config import Settings
 from ..db.tables import Action, Asset, AuditEvent, Finding, Project, Turn
-from ..domain import brain as brain_svc, context, gates as gates_svc, projects as svc, turns
+from ..domain import brain as brain_svc, context, gates as gates_svc, next_move, projects as svc, turns
 from ..domain.audit import BUS
 from ..domain.context import latest_plan
 from ..domain.plan import derived_statuses, milestone_summary, steps_of
@@ -113,6 +113,7 @@ def overview(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
         "actions": dict(Counter(a.status for a in acts)),
         "assets": dict(Counter(a.status for a in assets)),
         "last_turn": last.response if last else None,
+        **next_move.view(s, p, spec, gates),
     }
 
 

@@ -1543,6 +1543,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/assignments/{key}/accept-drift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Drift
+         * @description The director accepts what the last check called drifting, with a reason. The step comes off hold.
+         */
+        post: operations["accept_drift_api_projects__project_id__assignments__key__accept_drift_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/assignments/{key}/due": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Due
+         * @description Set, move or clear a step's due date. Not an amendment: the plan doesn't change.
+         */
+        put: operations["due_api_projects__project_id__assignments__key__due_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/assignments/{key}/progress": {
         parameters: {
             query?: never;
@@ -1567,6 +1607,21 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcceptedDrift */
+        AcceptedDrift: {
+            /** At */
+            at: string;
+            /** By */
+            by: string;
+            /** Reason */
+            reason: string;
+            /** Check In Id */
+            check_in_id: string;
+            /** Notes */
+            notes: string[];
+        } & {
+            [key: string]: unknown;
+        };
         /** ActionCard */
         ActionCard: {
             action: components["schemas"]["ActionRow"];
@@ -1890,7 +1945,15 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "todo" | "in_progress" | "blocked" | "done";
+            status: "todo" | "in_progress" | "blocked" | "done" | "skipped";
+            /** Mandatory */
+            mandatory: boolean;
+            /** Due On */
+            due_on?: string | null;
+            /** Late */
+            late: boolean;
+            /** Drifting */
+            drifting: boolean;
             /** Generates */
             generates: boolean;
             /** Waiting On */
@@ -1937,7 +2000,15 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "todo" | "in_progress" | "blocked" | "done";
+            status: "todo" | "in_progress" | "blocked" | "done" | "skipped";
+            /** Mandatory */
+            mandatory: boolean;
+            /** Due On */
+            due_on?: string | null;
+            /** Late */
+            late: boolean;
+            /** Drifting */
+            drifting: boolean;
             /** Generates */
             generates: boolean;
             /** Waiting On */
@@ -1974,6 +2045,8 @@ export interface components {
             locked_at?: string | null;
             /** Changes */
             changes: components["schemas"]["AssignmentChange"][];
+            /** Accepted */
+            accepted: components["schemas"]["AcceptedDrift"][];
             /** Step Changed */
             step_changed: boolean;
             /** Text */
@@ -1997,7 +2070,11 @@ export interface components {
              * @enum {string}
              */
             plan: "none" | "draft" | "locked";
-            next?: components["schemas"]["StepRef"] | null;
+            next_move: components["schemas"]["NextMove"];
+            /** Also */
+            also: components["schemas"]["NextMove"][];
+            /** Also More */
+            also_more: number;
             /** Milestones */
             milestones: components["schemas"]["MilestoneRef"][];
             /** Steps */
@@ -2605,6 +2682,11 @@ export interface components {
              */
             status: "connected" | "disconnected" | "disabled";
         };
+        /** DueIn */
+        DueIn: {
+            /** Due On */
+            due_on?: string | null;
+        };
         /** EffortAdvice */
         EffortAdvice: {
             /**
@@ -2725,6 +2807,8 @@ export interface components {
             history: {
                 [key: string]: unknown;
             }[];
+            /** Open Steps */
+            open_steps: components["schemas"]["OpenStep"][];
         } & {
             [key: string]: unknown;
         };
@@ -2876,6 +2960,41 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /**
+         * NextMove
+         * @description The one thing to do next. Worked out live, the same way everywhere it is shown.
+         */
+        NextMove: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "drift" | "late" | "decision" | "step" | "done";
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
+            /** Page */
+            page: string;
+            /**
+             * Step Key
+             * @default
+             */
+            step_key: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** OpenStep */
+        OpenStep: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Drifting */
+            drifting: boolean;
+        } & {
+            [key: string]: unknown;
+        };
         /** OutboundIn */
         OutboundIn: {
             /** Blocked */
@@ -2927,6 +3046,11 @@ export interface components {
             last_turn?: {
                 [key: string]: unknown;
             } | null;
+            next_move: components["schemas"]["NextMove"];
+            /** Also */
+            also: components["schemas"]["NextMove"][];
+            /** Also More */
+            also_more: number;
         } & {
             [key: string]: unknown;
         };
@@ -3108,7 +3232,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "todo" | "in_progress" | "blocked" | "done" | "cut";
+            status: "todo" | "in_progress" | "blocked" | "done" | "cut" | "skipped";
             /** Raw Status */
             raw_status: string;
             /**
@@ -3127,6 +3251,8 @@ export interface components {
              * @default
              */
             completes_on: string;
+            /** Due On */
+            due_on?: string | null;
         } & {
             [key: string]: unknown;
         };
@@ -3149,6 +3275,7 @@ export interface components {
             status: "todo" | "in_progress" | "done";
             /**
              * Note
+             * @description Required to mark a step done while its agent is drifting.
              * @default
              */
             note: string;
@@ -3333,6 +3460,7 @@ export interface components {
             action: components["schemas"]["TurnAction"];
             checks: components["schemas"]["TurnChecks"];
             next_decision: components["schemas"]["TurnDecision"];
+            next_move?: components["schemas"]["NextMove"] | null;
             /** Reply */
             reply?: string | null;
             /** Brain Error */
@@ -3385,7 +3513,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "approve_action" | "approval_gate" | "approve_job" | "choice" | "input";
+            kind: "approve_action" | "approval_gate" | "approve_job" | "choice" | "input" | "open";
             /** Options */
             options: string[];
             /**
@@ -3481,6 +3609,11 @@ export interface components {
         app__api__assignments__Confirm: {
             /** Confirmation */
             confirmation: string;
+        };
+        /** Reason */
+        app__api__assignments__Reason: {
+            /** Reason */
+            reason: string;
         };
         /** Confirm */
         app__api__jobs__Confirm: {
@@ -6717,6 +6850,78 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_drift_api_projects__project_id__assignments__key__accept_drift_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__api__assignments__Reason"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    due_api_projects__project_id__assignments__key__due_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DueIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

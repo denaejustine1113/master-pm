@@ -1,9 +1,10 @@
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { AlertTriangle, ArrowRight, Check, CircleDollarSign, Clock, FolderOpen, Lock, MessageSquare } from "lucide-react";
 import { useState } from "react";
-import { useAudit, useActions, useAssets, useChain, useGates, useInbox, useOverview, useProjectMutations } from "../api/hooks";
+import { useAudit, useActions, useAssets, useChain, useGates, useOverview, useProjectMutations } from "../api/hooks";
 import type { MilestoneSummary, Overview, Turn } from "../api/types";
 import { AppShell } from "../components/Shell";
+import { NextMovePanel, sameMove } from "../components/NextMove";
 import { InboxRail } from "../components/ApprovalCard";
 import { TurnCard } from "../components/TurnCard";
 import { Chip, ErrorCallout, Label, Loading, StatusChip } from "../components/ui";
@@ -82,31 +83,18 @@ function CockpitRail({ projectId }: { projectId: string }) {
   );
 }
 
-function decisionLabel(turn: Turn, tool?: string): string {
-  const d = turn.next_decision;
-  if (d.kind === "approve_action") return `approve ${tool ?? "action"}`;
-  if (d.kind === "approval_gate") return `pass ${d.ref}`;
-  if (d.kind === "approve_job") return "confirm job step";
-  const q = d.question.replace(/\?$/, "");
-  return q.length > 48 ? `${q.slice(0, 46)}…` : q;
-}
-
 export function Cockpit() {
   const { id = "" } = useParams();
   const ov = useOverview(id);
   const gates = useGates(id);
   const assets = useAssets(id);
-  const inbox = useInbox(id);
   const m = useProjectMutations(id);
-  const nav = useNavigate();
   if (ov.isLoading) return <AppShell><Loading what="Loading cockpit" /></AppShell>;
   if (!ov.data) return <AppShell><ErrorCallout error={ov.error} /></AppShell>;
   const o = ov.data;
   const project = o.project as any;
   const turn = o.last_turn as unknown as Turn | null;
-  const d = turn?.next_decision;
-  const stale = !!d && ((d.kind === "approve_action" && !(inbox.data?.cards ?? []).some((c) => c.action.id === d.ref))
-    || (d.kind === "approval_gate" && (gates.data ?? []).find((g) => g.key === d.ref)?.status !== "READY"));
+  const stale = !!turn && !sameMove(turn.next_move, o.next_move);
   const decisions = (o.findings.open.contradiction ?? 0) + (o.findings.open.missing_input ?? 0) + (o.findings.open.deprecated ?? 0);
   const noDocs = !project.settings?.kickoff && !(o.findings.total > 0);
   const b = o.budget;
@@ -118,9 +106,6 @@ export function Cockpit() {
         <p className="sub">{project.description || "No description"} · pack {(project.packs || []).join(", ")} · plan {o.plan.exists ? `v${o.plan.version} ${o.plan.status}` : "not drafted"} · created {dateUtc(project.created_at)}</p>
         <div className="row" style={{ marginTop: 14 }}>
           <Link className="btn" to={`/p/${id}/copm`}><MessageSquare size={16} aria-hidden /> Ask Co-PM</Link>
-          {turn && stale && <button className="btn primary" onClick={() => void m.turn.mutateAsync("")}><ArrowRight size={16} aria-hidden /> Refresh: what’s next?</button>}
-          {turn && !stale && <button className="btn primary" onClick={() => nav(turn.next_decision.kind === "approve_action" ? `/p/${id}/approvals` : turn.next_decision.kind === "approval_gate" ? `/p/${id}/gates` : `/p/${id}/copm`)}>
-            <ArrowRight size={16} aria-hidden /> Next decision: {decisionLabel(turn, inbox.data?.cards.find((c) => c.action.id === turn.next_decision.ref)?.action.tool)}</button>}
         </div>
       </div>
       {(noDocs || !b.ceiling) && (
@@ -139,6 +124,7 @@ export function Cockpit() {
           {!b.ceiling && <SetCeiling projectId={id} currency={b.currency} />}
         </div>
       )}
+      {!noDocs && <NextMovePanel projectId={id} v={o} />}
       {o.plan.exists && (
         <section className="panel"><div className="panel-head"><h2>Milestones</h2><Link to={`/p/${id}/plan`}>Open plan</Link></div>
           <MilestoneTimeline milestones={o.plan.milestones} gates={o.gates} projectId={id} /></section>
@@ -173,9 +159,9 @@ export function Cockpit() {
       <div className="grid2" style={{ alignItems: "start" }}>
         <section className="stack">
           <div className="row between"><Label>Latest Co-PM turn</Label>{turn && <span className="faint" style={{ fontSize: 12 }}>{turn.user_message ? `You asked “${turn.user_message}” · ` : ""}{hhmmUtc(turn.at)}</span>}</div>
-          {turn && stale && <div className="callout amber"><div className="title">This turn is out of date: its decision was already handled.</div>
+          {turn && stale && <div className="callout amber"><div className="title">This answer is out of date. “Do this next” above is current.</div>
             <button className="btn sm" style={{ marginTop: 8 }} onClick={() => void m.turn.mutateAsync("")}>Get a fresh turn</button></div>}
-          {turn ? <div style={stale ? { opacity: .55, pointerEvents: "none" } : undefined} aria-hidden={stale || undefined}><TurnCard projectId={id} turn={turn} /></div> : <div className="panel"><p className="muted">No turns yet. <Link to={`/p/${id}/copm`}>Ask Co-PM where things stand.</Link></p></div>}
+          {turn ? <TurnCard projectId={id} turn={turn} stale={stale} /> : <div className="panel"><p className="muted">No turns yet. <Link to={`/p/${id}/copm`}>Ask Co-PM where things stand.</Link></p></div>}
         </section>
         <div className="stack">
           <section className="panel stack tight"><h2>Findings needing a decision</h2>

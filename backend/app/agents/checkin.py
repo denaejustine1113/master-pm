@@ -50,13 +50,18 @@ Rules:
 
 
 def check_prompt(project: str, assignment: str, waiting_on: list[str], plan: list[dict[str, Any]],
-                 earlier: list[dict[str, str]], report: str) -> str:
+                 earlier: list[dict[str, str]], report: str, accepted: list[dict[str, Any]] | None = None) -> str:
     steps = "\n".join(f"- {x['key']} [{x['status']}] {x['title']}" for x in plan)
     parts = [f"Project: {project}", f"The assignment, locked by the director (trusted):\n<assignment>\n{_clean(assignment)}\n</assignment>",
              f"The whole plan, so you can tell when work belongs to another step:\n<data>\n{_clean(steps)}\n</data>"]
     if waiting_on:
         parts.append("This assignment has not been released yet, because these come first: "
                      + _clean("; ".join(waiting_on)) + ". Any work on it has started too early.")
+    if accepted:
+        parts.append("The director looked at these departures from the assignment and accepted them (trusted). Don't count "
+                     "the same thing as drifting again. Anything beyond them still counts:\n<accepted>\n"
+                     + _clean("\n".join(f"- {'; '.join(x['notes'])} Director's reason: {x['reason']}" for x in accepted))
+                     + "\n</accepted>")
     if earlier:
         parts.append("Earlier checks on this step, oldest first:\n<data>\n"
                      + _clean("\n".join(f"- {e['verdict']}: {e['summary']}" for e in earlier)) + "\n</data>")

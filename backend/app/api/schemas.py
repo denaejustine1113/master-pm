@@ -45,6 +45,15 @@ class EffortAdvice(Open):
 
 
 # ---------------------------------------------------------------- turn
+class NextMove(Open):
+    """The one thing to do next. Worked out live, the same way everywhere it is shown."""
+    kind: Literal["drift", "late", "decision", "step", "done"]
+    title: str
+    why: str
+    page: str                                # below /p/{project}
+    step_key: str = ""
+
+
 class TurnState(Open):
     milestone: str
     summary: str
@@ -78,7 +87,7 @@ class TurnChecks(Open):
 
 class TurnDecision(Open):
     question: str
-    kind: Literal["approve_action", "approval_gate", "approve_job", "choice", "input"]
+    kind: Literal["approve_action", "approval_gate", "approve_job", "choice", "input", "open"]
     options: list[str]
     ref: str = ""
 
@@ -108,6 +117,7 @@ class Turn(Open):
     action: TurnAction
     checks: TurnChecks
     next_decision: TurnDecision
+    next_move: Optional[NextMove] = None     # what it was when this turn was written; the overview has the current one
     reply: Optional[str] = None
     brain_error: Optional[str] = None
     brain_context: Optional[BrainContext] = None
@@ -213,6 +223,12 @@ class ChecklistItem(Open):
     checked: bool
 
 
+class OpenStep(Open):
+    key: str
+    title: str
+    drifting: bool
+
+
 class Gate(Open):
     key: str
     title: str
@@ -225,6 +241,7 @@ class Gate(Open):
     approved_by: str = ""
     approval_note: str = ""
     history: list[dict[str, Any]]
+    open_steps: list[OpenStep]               # not settled before this gate; passing it anyway needs a reason
 
 
 # ---------------------------------------------------------------- plan
@@ -254,13 +271,14 @@ class PlanStep(Open):
     gate_key: Optional[str] = None
     approval: str
     depends_on: list[str]
-    status: Literal["todo", "in_progress", "blocked", "done", "cut"]
+    status: Literal["todo", "in_progress", "blocked", "done", "cut", "skipped"]
     raw_status: str
     priority: Literal["high", "normal", "low"]
     mandatory: bool
     order_index: int
     notes: str
     completes_on: str = ""
+    due_on: Optional[str] = None
 
 
 class MilestoneSummary(Open):
@@ -308,6 +326,9 @@ class Overview(Open):
     actions: dict[str, int]
     assets: dict[str, int]
     last_turn: Optional[dict[str, Any]] = None
+    next_move: NextMove
+    also: list[NextMove]                     # what else is waiting on the director, most pressing first
+    also_more: int
 
 
 # ---------------------------------------------------------------- brain + jobs
@@ -523,10 +544,14 @@ class AssignmentRow(Open):
     description: str
     milestone: str
     owner: Literal["me", "pm_agent", "tool"]
-    status: Literal["todo", "in_progress", "blocked", "done"]
+    status: Literal["todo", "in_progress", "blocked", "done", "skipped"]
+    mandatory: bool
+    due_on: Optional[str] = None
+    late: bool
+    drifting: bool                           # on hold: the agent drifted and that isn't settled
     generates: bool
     waiting_on: list[StepRef]                # every step and checkpoint before this one that isn't done
-    held: bool                               # makes content and something before it isn't done: its text is withheld
+    held: bool                               # generates, and something before it isn't done: its text is withheld
     assignment: Literal["none", "draft", "locked"]
     version: int
     platform: str
@@ -537,7 +562,9 @@ class AssignmentRow(Open):
 
 class AssignmentsView(Open):
     plan: Literal["none", "draft", "locked"]
-    next: Optional[StepRef] = None
+    next_move: NextMove
+    also: list[NextMove]
+    also_more: int
     milestones: list[MilestoneRef]
     steps: list[AssignmentRow]
 
@@ -557,6 +584,14 @@ class AssignmentChange(Open):
     reason: str
     version: int
     before: dict[str, Any]
+
+
+class AcceptedDrift(Open):
+    at: str
+    by: str
+    reason: str
+    check_in_id: str
+    notes: list[str]
 
 
 class CheckPoint(Open):
@@ -597,10 +632,11 @@ class CheckCost(Open):
 
 class AssignmentView(AssignmentRow):
     plan: Literal["draft", "locked"]
-    fixed_generates: bool                    # the plan itself says this step makes content
+    fixed_generates: bool                    # the plan itself says it makes the final work or spends
     fields: AssignmentFields
     locked_at: Optional[str] = None
     changes: list[AssignmentChange]
+    accepted: list[AcceptedDrift]
     step_changed: bool                       # the plan step was amended after the assignment was locked
     text: str                                # what to paste into the outside tool; empty until locked and released
     history: list[CheckInRow]

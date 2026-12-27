@@ -7,7 +7,7 @@ import type { PlanStep, PlanView } from "../api/types";
 import { AppShell } from "../components/Shell";
 import { Chip, Empty, ErrorCallout, Label, Loading, PageHead, StatusChip, Warn } from "../components/ui";
 import { YesField } from "../components/YesField";
-import { hhmmUtc } from "../lib/format";
+import { dayText, hhmmUtc } from "../lib/format";
 import { ORIGIN, unreadSummary } from "../lib/planBuild";
 
 type Pending = { key: string; changes?: Record<string, unknown>; cut?: boolean } | null;
@@ -28,7 +28,7 @@ function AmendDialog({ pending, onCancel, onConfirm }: { pending: Pending; onCan
   );
 }
 
-/** What the plan builder recorded about a step: where it came from, and whether it makes content. */
+/** What the plan builder recorded about a step: where it came from, and whether it is held back until earlier steps are done. */
 type About = Record<string, { origin: string; sources: string[]; generates: boolean }>;
 
 function EditDialog({ step, locked, onCancel, onSave }: { step: PlanStep; locked: boolean; onCancel: () => void; onSave: (changes: Record<string, unknown>) => void }) {
@@ -79,9 +79,10 @@ function PlanTable({ milestone, steps, locked, onEdit, onOpen, onCut, onDrop, er
                   {s.approval && !isGate && <> <Chip tone="blue" mono>{s.approval}</Chip></>}
                   {s.effort !== "standard_high" && <> <StatusChip domain="effort" value={s.effort} mono /></>}
                   {fromKickoff && <> <Chip tone="amber">from kickoff</Chip></>}
-                  {about[s.key]?.generates && <> <Chip tone="orange">generates content</Chip></>}
+                  {about[s.key]?.generates && <> <Chip tone="orange">waits for earlier steps</Chip></>}
                   {about[s.key] && <span className="faint" style={{ fontSize: 12 }}> · {ORIGIN[about[s.key].origin]}{about[s.key].sources.length > 0 && `: ${about[s.key].sources.map((d) => names[d] ?? d).join(", ")}`}</span>}
                   {about[s.key] && s.description && <details style={{ fontSize: 13 }}><summary>Details</summary><p className="muted" style={{ whiteSpace: "pre-wrap" }}>{s.description}</p></details>}
+                  {s.due_on && <div className="faint" style={{ fontSize: 12 }}>Due {dayText(s.due_on)}</div>}
                   {s.deliverables.length > 0 && <div className="faint" style={{ fontSize: 12 }}>{s.deliverables.join(" · ")}</div>}</td>
                 <td>{isGate ? <StatusChip domain="owner" value="me" /> : (
                   <select className="select" aria-label={`Owner of ${s.key}`} value={s.owner} onChange={(e) => onEdit(s.key, { owner: e.target.value })}>

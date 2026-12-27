@@ -10,10 +10,10 @@ export const MODES: Array<{ id: BuildMode; label: string; help: string }> = [
 ];
 
 export const QUESTIONS: Array<{ id: "goal" | "budget" | "time" | "limits"; label: string; hint: string }> = [
-  { id: "goal", label: "What do you want out of this?", hint: "An AI persona that posts twice a week and grows an audience" },
+  { id: "goal", label: "What do you want out of this?", hint: "A finished cookbook of family recipes, ready to print" },
   { id: "budget", label: "What can you spend?", hint: "USD 200 a month" },
-  { id: "time", label: "How much time do you have?", hint: "First post in six weeks, five hours a week" },
-  { id: "limits", label: "What must never happen?", hint: "Never copy a real person’s face or voice" },
+  { id: "time", label: "How much time do you have?", hint: "Done in six weeks, five hours a week" },
+  { id: "limits", label: "What must never happen?", hint: "Never share anyone’s private details" },
 ];
 
 export const isBuilding = (b?: PlanBuild | null) => b?.status === "full_running";

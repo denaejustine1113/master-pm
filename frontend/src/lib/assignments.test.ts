@@ -9,7 +9,10 @@ describe("assignments", () => {
     expect(stepNeeds(row({ assignment: "none" }))).toBe("Needs an assignment");
     expect(stepNeeds(row({ assignment: "none", owner: "me" }))).toBe("Yours to do");
     expect(stepNeeds(row({ held: true }))).toMatch(/Held/);
-    expect(stepNeeds(row({ held: true, last_verdict: "drifting" }))).toMatch(/drifting/);   // drift matters more than waiting
+    expect(stepNeeds(row({ held: true, last_verdict: "drifting", drifting: true }))).toMatch(/drifting/);   // drift matters more than waiting
+    expect(stepNeeds(row({ check_ins: 2, last_verdict: "", drifting: true }))).toMatch(/On hold/);   // a new report doesn't end the hold by itself
+    expect(stepNeeds(row({ last_verdict: "drifting" }))).toMatch(/accepted/);
+    expect(stepNeeds(row({ status: "skipped" }))).toMatch(/Skipped/);
     expect(stepNeeds(row({ check_ins: 1 }))).toMatch(/not checked/);
     expect(stepNeeds(row({ status: "done", last_verdict: "drifting" }))).toBe("Done");
   });

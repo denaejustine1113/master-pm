@@ -98,7 +98,7 @@ Read-only tools are auto-approved. Gates and the plan lock also need typed YES f
   prompt are condensed in groups. A failed section stops the build until the director retries or goes on without it, and
   the plan records what wasn't read.
 - **Checkpoints stay:** the model places stages before the project's gates, and code adds the steps each gate needs. Any
-  step marked as generating content is moved after the first gate.
+  step marked `generates` (makes the final work, spends money or can't be undone) is moved after the first gate.
 - **Storage:** the existing job tables (kind `plan_build`, hidden from the Jobs screen), so restart recovery is shared.
   Per-step sources sit in `plan.source.steps`.
 
@@ -110,12 +110,29 @@ Read-only tools are auto-approved. Gates and the plan lock also need typed YES f
 
 - **Assignment:** one per plan step, filled in from the step for free, locked with YES. Later changes need a reason and
   make a new version. The director copies its text into the outside tool. Co-PM contacts no agent.
-- **Held back:** if a step makes content, the API withholds its text until every step and gate before it is done.
+- **Held back:** if a step makes the final work, spends money or can't be undone (`generates`), the API withholds its text
+  until every step and gate before it is settled.
 - **Check-in:** a pasted report or the text of a file. Saving is free. A check is one metered Brain call that compares the
   report with the assignment: on track, drifting or can't tell, with quotes, a next move and a message for the agent.
 - **Quotes are verified in code.** One that isn't in the report is dropped, and a verdict without a real quote behind it
   becomes "can't tell". "On track" becomes "drifting" when the reply itself quotes work outside the assignment.
+- **Drift hold:** a drifting check holds its step until a newer report is on track, the director accepts the change, or the
+  step is cut. An unchecked or "can't tell" report doesn't end it. Accepting, and marking the step done anyway, need a
+  reason. Later checks are told what was accepted.
 - **Progress:** only the director marks a step done. That is a `step.progress` event, not a plan amendment.
+- **Due dates:** `planstep.due_on`, optional, set by the director, not an amendment. Late starts once the day has ended in
+  every time zone.
+
+## The one next move
+
+`domain/next_move.py` works out what the director should do next from live state. The Cockpit (overview), the chat (turns)
+and the Assignments page all call it, so they can't disagree. Order: drift, late steps, decisions waiting on the director
+(actions, jobs, a ready gate, findings, reports to look at), then the next step in the plan. A turn stores the move it was
+written with, and the screens stop offering its decision once the live move is different.
+
+Steps still open before a gate don't block it. Passing it then needs a reason, and `gate.history` lists those steps as
+`skipped`, which is how the plan shows them until the gate is reopened. Gates passed before this was recorded keep counting
+everything before them as done.
 
 ## Jobs (Milestone 4)
 - **What they are:** parallel subagent runs for wide text work, limited to the pack's `subagent_task_kinds`.

@@ -5011,6 +5011,130 @@
         }
       }
     },
+    "/api/projects/{project_id}/assignments/{key}/accept-drift": {
+      "post": {
+        "tags": [
+          "assignments"
+        ],
+        "summary": "Accept Drift",
+        "description": "The director accepts what the last check called drifting, with a reason. The step comes off hold.",
+        "operationId": "accept_drift_api_projects__project_id__assignments__key__accept_drift_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__assignments__Reason"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/assignments/{key}/due": {
+      "put": {
+        "tags": [
+          "assignments"
+        ],
+        "summary": "Due",
+        "description": "Set, move or clear a step's due date. Not an amendment: the plan doesn't change.",
+        "operationId": "due_api_projects__project_id__assignments__key__due_put",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DueIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{project_id}/assignments/{key}/progress": {
       "post": {
         "tags": [
@@ -5076,6 +5200,43 @@
   },
   "components": {
     "schemas": {
+      "AcceptedDrift": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "title": "At"
+          },
+          "by": {
+            "type": "string",
+            "title": "By"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "check_in_id": {
+            "type": "string",
+            "title": "Check In Id"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "at",
+          "by",
+          "reason",
+          "check_in_id",
+          "notes"
+        ],
+        "title": "AcceptedDrift"
+      },
       "ActionCard": {
         "properties": {
           "action": {
@@ -5794,9 +5955,33 @@
               "todo",
               "in_progress",
               "blocked",
-              "done"
+              "done",
+              "skipped"
             ],
             "title": "Status"
+          },
+          "mandatory": {
+            "type": "boolean",
+            "title": "Mandatory"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "late": {
+            "type": "boolean",
+            "title": "Late"
+          },
+          "drifting": {
+            "type": "boolean",
+            "title": "Drifting"
           },
           "generates": {
             "type": "boolean",
@@ -5865,6 +6050,9 @@
           "milestone",
           "owner",
           "status",
+          "mandatory",
+          "late",
+          "drifting",
           "generates",
           "waiting_on",
           "held",
@@ -5909,9 +6097,33 @@
               "todo",
               "in_progress",
               "blocked",
-              "done"
+              "done",
+              "skipped"
             ],
             "title": "Status"
+          },
+          "mandatory": {
+            "type": "boolean",
+            "title": "Mandatory"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "late": {
+            "type": "boolean",
+            "title": "Late"
+          },
+          "drifting": {
+            "type": "boolean",
+            "title": "Drifting"
           },
           "generates": {
             "type": "boolean",
@@ -6003,6 +6215,13 @@
             "type": "array",
             "title": "Changes"
           },
+          "accepted": {
+            "items": {
+              "$ref": "#/components/schemas/AcceptedDrift"
+            },
+            "type": "array",
+            "title": "Accepted"
+          },
           "step_changed": {
             "type": "boolean",
             "title": "Step Changed"
@@ -6043,6 +6262,9 @@
           "milestone",
           "owner",
           "status",
+          "mandatory",
+          "late",
+          "drifting",
           "generates",
           "waiting_on",
           "held",
@@ -6055,6 +6277,7 @@
           "fixed_generates",
           "fields",
           "changes",
+          "accepted",
           "step_changed",
           "text",
           "history",
@@ -6076,15 +6299,19 @@
             ],
             "title": "Plan"
           },
-          "next": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/StepRef"
-              },
-              {
-                "type": "null"
-              }
-            ]
+          "next_move": {
+            "$ref": "#/components/schemas/NextMove"
+          },
+          "also": {
+            "items": {
+              "$ref": "#/components/schemas/NextMove"
+            },
+            "type": "array",
+            "title": "Also"
+          },
+          "also_more": {
+            "type": "integer",
+            "title": "Also More"
           },
           "milestones": {
             "items": {
@@ -6105,6 +6332,9 @@
         "type": "object",
         "required": [
           "plan",
+          "next_move",
+          "also",
+          "also_more",
           "milestones",
           "steps"
         ],
@@ -7476,6 +7706,24 @@
         ],
         "title": "ConnectorStatus"
       },
+      "DueIn": {
+        "properties": {
+          "due_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          }
+        },
+        "type": "object",
+        "title": "DueIn"
+      },
       "EffortAdvice": {
         "properties": {
           "mode": {
@@ -7681,6 +7929,13 @@
             },
             "type": "array",
             "title": "History"
+          },
+          "open_steps": {
+            "items": {
+              "$ref": "#/components/schemas/OpenStep"
+            },
+            "type": "array",
+            "title": "Open Steps"
           }
         },
         "additionalProperties": true,
@@ -7693,7 +7948,8 @@
           "rule_results",
           "checklist",
           "locks",
-          "history"
+          "history",
+          "open_steps"
         ],
         "title": "Gate"
       },
@@ -8008,6 +8264,72 @@
         "title": "ModelsSource",
         "description": "live: the provider's own list for this account. Otherwise the list built into this version of the app."
       },
+      "NextMove": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "drift",
+              "late",
+              "decision",
+              "step",
+              "done"
+            ],
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
+          "page": {
+            "type": "string",
+            "title": "Page"
+          },
+          "step_key": {
+            "type": "string",
+            "title": "Step Key",
+            "default": ""
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "kind",
+          "title",
+          "why",
+          "page"
+        ],
+        "title": "NextMove",
+        "description": "The one thing to do next. Worked out live, the same way everywhere it is shown."
+      },
+      "OpenStep": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "drifting": {
+            "type": "boolean",
+            "title": "Drifting"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "drifting"
+        ],
+        "title": "OpenStep"
+      },
       "OutboundIn": {
         "properties": {
           "blocked": {
@@ -8110,6 +8432,20 @@
               }
             ],
             "title": "Last Turn"
+          },
+          "next_move": {
+            "$ref": "#/components/schemas/NextMove"
+          },
+          "also": {
+            "items": {
+              "$ref": "#/components/schemas/NextMove"
+            },
+            "type": "array",
+            "title": "Also"
+          },
+          "also_more": {
+            "type": "integer",
+            "title": "Also More"
           }
         },
         "additionalProperties": true,
@@ -8121,7 +8457,10 @@
           "plan",
           "findings",
           "actions",
-          "assets"
+          "assets",
+          "next_move",
+          "also",
+          "also_more"
         ],
         "title": "Overview"
       },
@@ -8590,7 +8929,8 @@
               "in_progress",
               "blocked",
               "done",
-              "cut"
+              "cut",
+              "skipped"
             ],
             "title": "Status"
           },
@@ -8623,6 +8963,17 @@
             "type": "string",
             "title": "Completes On",
             "default": ""
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
           }
         },
         "additionalProperties": true,
@@ -8691,6 +9042,7 @@
           "note": {
             "type": "string",
             "title": "Note",
+            "description": "Required to mark a step done while its agent is drifting.",
             "default": ""
           }
         },
@@ -9116,6 +9468,16 @@
           "next_decision": {
             "$ref": "#/components/schemas/TurnDecision"
           },
+          "next_move": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NextMove"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reply": {
             "anyOf": [
               {
@@ -9248,7 +9610,8 @@
               "approval_gate",
               "approve_job",
               "choice",
-              "input"
+              "input",
+              "open"
             ],
             "title": "Kind"
           },
@@ -9463,6 +9826,19 @@
           "confirmation"
         ],
         "title": "Confirm"
+      },
+      "app__api__assignments__Reason": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "Reason"
       },
       "app__api__jobs__Confirm": {
         "properties": {

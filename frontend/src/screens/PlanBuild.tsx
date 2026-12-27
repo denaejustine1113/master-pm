@@ -180,7 +180,7 @@ function Proposal({ projectId, b, names }: { projectId: string; b: Build; names:
           <ul>{p.questions.map((q) => <li key={q.question}>{q.question} <span className="muted">{q.why}</span></li>)}</ul>
           <span className="faint">Each one becomes a step for you in the first stage.</span></div>}
         {p.not_placed.length > 0 && <Warn>Didn’t fit from your plan: {p.not_placed.join("; ")}</Warn>}
-        {p.moved.length > 0 && <Warn>Held until after the first checkpoint, because {p.moved.length === 1 ? "it generates" : "they generate"} content: {p.moved.join("; ")}</Warn>}
+        {p.moved.length > 0 && <Warn>Held until after the first checkpoint, because {p.moved.length === 1 ? "it makes" : "they make"} the final work, spend{p.moved.length === 1 ? "s" : ""} money or can’t be undone: {p.moved.join("; ")}</Warn>}
         {p.assumptions.length > 0 && <details><summary>What Co-PM assumed ({p.assumptions.length})</summary><ul>{p.assumptions.map((x) => <li key={x}>{x}</li>)}</ul></details>}
         {b.has_draft_plan && <label className="row" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} style={{ marginTop: 4 }} />
           <span>Replace my current draft plan and any edits in it</span></label>}
@@ -195,7 +195,7 @@ function Proposal({ projectId, b, names }: { projectId: string; b: Build; names:
           <ol className="pieces">{st.steps.map((x, n) => (
             <li key={n} className="piece build-step stack tight">
               <span className="row"><strong>{x.title}</strong><StatusChip domain="owner" value={x.owner} />
-                {x.generates && <Chip tone="orange">generates content</Chip>}
+                {x.generates && <Chip tone="orange">waits for earlier steps</Chip>}
                 <span className="faint" style={{ fontSize: 12 }}>{ORIGIN[x.origin]}</span><Sources ids={x.sources} names={names} /></span>
               {x.description && <span className="muted">{x.description}</span>}
               {x.done_when && <span><strong>Done when:</strong> <span className="muted">{x.done_when}</span></span>}

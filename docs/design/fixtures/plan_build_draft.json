@@ -43,13 +43,13 @@
   "directions": {
     "directions": [
       {
-        "title": "A teaching persona",
-        "summary": "One consistent character who explains a topic in short videos twice a week.",
+        "title": "A how-to series",
+        "summary": "Short videos that each explain one thing, twice a week.",
         "why": "Two reports show how-to videos hold attention best.",
         "tradeoffs": "Slower growth at first, and every script needs fact checking.",
         "first_moves": [
           "Choose the topic",
-          "Write the character bible"
+          "Write the series guide"
         ],
         "sources": [
           "doc_c1024819cd5d",
@@ -57,8 +57,8 @@
         ]
       },
       {
-        "title": "An entertainment persona",
-        "summary": "A character with an ongoing story told in short episodes.",
+        "title": "A story series",
+        "summary": "One ongoing story told in short episodes.",
         "why": "Story accounts grew fastest in the trends report.",
         "tradeoffs": "Costs more to produce and is harder to keep consistent.",
         "first_moves": [
@@ -102,11 +102,11 @@
   "comment": "",
   "fell_back": false,
   "proposal": {
-    "summary": "This plan defines a teaching persona, proves it with a small sample, then moves to two posts a week. Nothing is generated until the persona and its limits are settled.",
+    "summary": "This plan defines a how-to series, proves it with a small sample, then moves to two posts a week. Nothing is generated until the series and its limits are settled.",
     "stages": [
       {
-        "title": "Decide who the persona is",
-        "description": "Settle everything that defines the character.",
+        "title": "Decide what the series is",
+        "description": "Settle everything that defines the series.",
         "gate": "G1",
         "gate_title": "Scope & Requirements Lock",
         "steps": [
@@ -167,11 +167,11 @@
             "completes_on": ""
           },
           {
-            "title": "Write the character bible",
-            "description": "Write down name, age, background, tone and what the character never says.",
-            "done_when": "Someone else could write a line in the character's voice.",
+            "title": "Write the series guide",
+            "description": "Write down the format, length, tone and what the series never covers.",
+            "done_when": "Someone else could outline an episode from it.",
             "deliverables": [
-              "The character bible"
+              "The series guide"
             ],
             "owner": "tool",
             "generates": false,
@@ -189,7 +189,7 @@
           },
           {
             "title": "Set the hard limits",
-            "description": "List what the persona must never do.",
+            "description": "List what the series must never do.",
             "done_when": "You have signed off the list.",
             "deliverables": [
               "The hard limits"
@@ -262,17 +262,17 @@
         ]
       },
       {
-        "title": "Write the look and voice guide",
+        "title": "Write the look and tone guide",
         "description": "",
         "gate": "G2",
         "gate_title": "Specification & Reference Lock",
         "steps": [
           {
-            "title": "Describe the look and voice",
-            "description": "Fix the face, clothing, setting and voice in words.",
-            "done_when": "Every trait has one clear description.",
+            "title": "Describe the look and tone",
+            "description": "Settle the setting, colors and tone in words.",
+            "done_when": "Each one has a clear description.",
             "deliverables": [
-              "The look and voice"
+              "The look and tone"
             ],
             "owner": "tool",
             "generates": false,
@@ -416,7 +416,7 @@
         ]
       },
       {
-        "title": "Run the persona",
+        "title": "Run the series",
         "description": "",
         "gate": null,
         "gate_title": "",

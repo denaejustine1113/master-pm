@@ -7,6 +7,9 @@ export const VERDICT: Record<string, { label: string; tone: Tone }> = {
   drifting: { label: "drifting", tone: "red" }, cant_tell: { label: "can’t tell", tone: "amber" },
 };
 
+/** What gets a step held back until everything before it is done. */
+export const HELD_KIND = "makes the final work, spends money or can’t be undone";
+
 export const POINT: Record<string, { label: string; tone: Tone }> = {
   matches: { label: "fits", tone: "green" }, outside: { label: "outside the assignment", tone: "red" },
   missing: { label: "missing", tone: "amber" }, unclear: { label: "unclear", tone: "amber" },
@@ -25,7 +28,9 @@ export const waitingText = (xs: AssignmentRow["waiting_on"], max = 4) => {
 /** The one line that says what a step needs from the director next. */
 export function stepNeeds(r: AssignmentRow): string {
   if (r.status === "done") return "Done";
-  if (r.last_verdict === "drifting") return "The agent is drifting. Send it the correction.";
+  if (r.status === "skipped") return "Skipped when you passed the checkpoint after it";
+  if (r.drifting) return r.last_verdict === "drifting" ? "The agent is drifting. Correct it, accept it or cut the step." : "On hold for drift until a new report checks out";
+  if (r.last_verdict === "drifting") return "You accepted the change. Look at the work, then mark it done.";
   if (r.last_verdict === "cant_tell") return "The last report was too thin to judge";
   if (r.last_verdict === "on_track") return "On track. Look at the work, then mark it done.";
   if (r.assignment === "none") return r.owner === "tool" ? "Needs an assignment" : "Yours to do";

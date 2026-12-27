@@ -118,7 +118,7 @@ export function useProjectMutations(id: string) {
     addStep: useMut((v: { parent_key: string; title: string; reason?: string }) => api(P(id, "/plan/steps"), { body: v }),
       () => [K.plan(id), o], "plan."),
     cutStep: useMut((v: { key: string; reason?: string }) => api(P(id, `/plan/steps/${v.key}/cut`), { body: { reason: v.reason } }),
-      () => [K.plan(id), o], "plan."),
+      () => [K.plan(id), o, K.assignments(id), K.gates(id)], "plan."),
     reorder: useMut((v: { keys: string[]; reason?: string }) => api<PlanView>(P(id, "/plan/reorder"), { body: v }), () => [K.plan(id), o], "plan."),
     lockPlan: useMut((confirmation: string) => api<PlanView>(P(id, "/plan/lock"), { body: { confirmation } }),
       () => [K.plan(id), o, K.gates(id)], "plan."),
@@ -126,9 +126,9 @@ export function useProjectMutations(id: string) {
       api<Gate>(P(id, `/gates/${v.key}/checklist/${v.item}`), { method: "PUT", body: { checked: v.checked } }), () => [K.gates(id), o], "gate."),
     approveGate: useMut((v: { key: string; confirmation: string; note?: string }) =>
       api<Gate>(P(id, `/gates/${v.key}/approve`), { body: { confirmation: v.confirmation, note: v.note || "" } }),
-      () => [K.gates(id), o, K.state(id), K.plan(id), K.turns(id)], "gate."),
+      () => [K.gates(id), o, K.state(id), K.plan(id), K.turns(id), K.assignments(id)], "gate."),
     reopenGate: useMut((v: { key: string; reason: string }) => api<{ reset: string[] }>(P(id, `/gates/${v.key}/reopen`), { body: { reason: v.reason } }),
-      () => [K.gates(id), o, K.state(id), K.plan(id)], "gate."),
+      () => [K.gates(id), o, K.state(id), K.plan(id), K.assignments(id)], "gate."),
     approveAction: useMut((v: { aid: string; confirmation: string }) =>
       api<ActionCard>(P(id, `/actions/${v.aid}/approve`), { body: { confirmation: v.confirmation } }),
       (v) => [K.inbox(id), K.actions(id), K.action(id, v.aid), o, K.turns(id)], "action."),
@@ -166,17 +166,21 @@ export function useProjectMutations(id: string) {
     applyBuild: useMut((v: { bid: string; replace: boolean }) => api<PlanView>(P(id, `/plan-builds/${v.bid}/apply`), { body: { replace: v.replace } }),
       () => [K.plan(id), o, K.gates(id)], "plan."),
     saveAssignment: useMut(({ key, ...body }: { key: string; platform: string; goal: string; deliverables: string[]; off_limits: string[]; done_when: string;
-      generates: boolean; reason: string }) => api<AssignmentView>(P(id, `/assignments/${key}`), { method: "PUT", body }), () => [K.assignments(id)], "assignment."),
+      generates: boolean; reason: string }) => api<AssignmentView>(P(id, `/assignments/${key}`), { method: "PUT", body }), () => [K.assignments(id), o], "assignment."),
     lockAssignment: useMut((v: { key: string; confirmation: string }) =>
-      api<AssignmentView>(P(id, `/assignments/${v.key}/lock`), { body: { confirmation: v.confirmation } }), () => [K.assignments(id)], "assignment."),
+      api<AssignmentView>(P(id, `/assignments/${v.key}/lock`), { body: { confirmation: v.confirmation } }), () => [K.assignments(id), o], "assignment."),
     readReport: useMut((file: File) => { const f = new FormData(); f.append("file", file); return api<ReportText>(P(id, "/assignments/read-file"), { form: f }); },
       () => [], "checkin."),
     addReport: useMut((v: { key: string; text: string; filename: string }) =>
-      api<AssignmentView>(P(id, `/assignments/${v.key}/check-ins`), { body: { text: v.text, filename: v.filename } }), () => [K.assignments(id)], "checkin."),
+      api<AssignmentView>(P(id, `/assignments/${v.key}/check-ins`), { body: { text: v.text, filename: v.filename } }), () => [K.assignments(id), o], "checkin."),
     checkReport: useMut((v: { key: string; cid: string }) => api<AssignmentView>(P(id, `/assignments/${v.key}/check-ins/${v.cid}/check`), { method: "POST" }),
-      () => [K.assignments(id), K.brain(id), o], "checkin."),
-    progress: useMut((v: { key: string; status: "todo" | "in_progress" | "done" }) => api<AssignmentView>(P(id, `/assignments/${v.key}/progress`), { body: { status: v.status } }),
+      () => [K.assignments(id), K.brain(id), K.gates(id), o], "checkin."),
+    acceptDrift: useMut((v: { key: string; reason: string }) => api<AssignmentView>(P(id, `/assignments/${v.key}/accept-drift`), { body: { reason: v.reason } }),
+      () => [K.assignments(id), K.gates(id), o], "checkin."),
+    setDue: useMut((v: { key: string; due_on: string | null }) => api<AssignmentView>(P(id, `/assignments/${v.key}/due`), { method: "PUT", body: { due_on: v.due_on } }),
       () => [K.assignments(id), K.plan(id), o], "step."),
+    progress: useMut((v: { key: string; status: "todo" | "in_progress" | "done"; note?: string }) => api<AssignmentView>(P(id, `/assignments/${v.key}/progress`), { body: { status: v.status, note: v.note ?? "" } }),
+      () => [K.assignments(id), K.plan(id), K.gates(id), o], "step."),
     proposeJob: useMut((b: { kind: string; title: string; instructions: string; item_source: Record<string, unknown>; critic: boolean;
       llm_cap: number; slice_size: number; max_parallel: number }) => api<JobCard>(P(id, "/jobs"), { body: b }), () => [K.jobs(id)], "job."),
     jobStep: useMut((v: { jid: string; action: "start" | "approve-full" | "resume"; confirmation: string; accept_failures?: boolean }) =>

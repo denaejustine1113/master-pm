@@ -1,10 +1,12 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useAssignments } from "../api/hooks";
 import type { AssignmentRow } from "../api/types";
+import { NextMovePanel } from "../components/NextMove";
 import { AppShell } from "../components/Shell";
-import { Chip, Empty, ErrorCallout, Loading, PageHead, StatusChip, Warn } from "../components/ui";
+import { Chip, Empty, ErrorCallout, Loading, PageHead, StatusChip } from "../components/ui";
 import { stepNeeds, VERDICT } from "../lib/assignments";
+import { dayText } from "../lib/format";
 
 export function Advisory() {
   return <p className="row faint" style={{ fontSize: 12.5, flexWrap: "nowrap", alignItems: "flex-start" }}><ShieldCheck size={15} aria-hidden style={{ flex: "none", marginTop: 2 }} />
@@ -19,7 +21,9 @@ function Row({ projectId, r, next }: { projectId: string; r: AssignmentRow; next
         <span className="faint" style={{ fontSize: 12.5 }}>{stepNeeds(r)}</span></span>
       {next && <Chip tone="blue">next</Chip>}
       {r.platform && <Chip>{r.platform}</Chip>}
-      {r.last_verdict && r.status !== "done" && <Chip tone={VERDICT[r.last_verdict].tone}>{VERDICT[r.last_verdict].label}</Chip>}
+      {r.due_on && r.status !== "done" && r.status !== "skipped" && <Chip tone={r.late ? "amber" : "neutral"}>{r.late ? "late, was due" : "due"} {dayText(r.due_on)}</Chip>}
+      {r.drifting && r.last_verdict !== "drifting" && <Chip tone="red">on hold</Chip>}
+      {r.last_verdict && r.status !== "done" && r.status !== "skipped" && <Chip tone={VERDICT[r.last_verdict].tone}>{VERDICT[r.last_verdict].label}</Chip>}
       <StatusChip domain="step" value={r.status} />
     </Link></li>
   );
@@ -29,10 +33,9 @@ export function Assignments() {
   const { id = "" } = useParams();
   const q = useAssignments(id);
   const v = q.data;
-  const open = (v?.steps ?? []).filter((s) => s.status !== "done");
-  const done = (v?.steps ?? []).filter((s) => s.status === "done");
-  const drifting = open.filter((s) => s.last_verdict === "drifting");
-  const next = v?.next;
+  const open = (v?.steps ?? []).filter((s) => s.status !== "done" && s.status !== "skipped");
+  const done = (v?.steps ?? []).filter((s) => s.status === "done" || s.status === "skipped");
+  const next = v?.next_move.step_key;
   return (
     <AppShell>
       <PageHead eyebrow="Assignments" title="Keep every agent on its step" sub="Give each outside AI one step of your locked plan, then check what it reports against it." />
@@ -41,21 +44,14 @@ export function Assignments() {
           <p>{v.plan === "none" ? "Make a plan first. Assignments come from its steps." : "Lock it when it says what you want. Assignments hold agents to a plan that can’t shift under them."}</p>
           <Link className="btn primary" to={`/p/${id}/plan`}>Open the plan</Link></Empty>
       ) : <>
-        {drifting.length > 0 && <Warn>Drifting: {drifting.map((s, i) => <span key={s.key}>{i > 0 && ", "}<Link to={`/p/${id}/assignments/${s.key}`}>{s.key} {s.title}</Link></span>)}</Warn>}
-        <section className="panel stack tight" aria-labelledby="next-h">
-          <h2 id="next-h">{next ? "Do this next" : "Every step is done"}</h2>
-          {next && <><p style={{ fontSize: 16 }}><span className="mono faint">{next.key}</span> {next.title}</p>
-            <div>{next.kind === "gate"
-              ? <Link className="btn primary" to={`/p/${id}/gates#${next.key}`}>Open this checkpoint <ArrowRight size={15} aria-hidden /></Link>
-              : <Link className="btn primary" to={`/p/${id}/assignments/${next.key}`}>Open this step <ArrowRight size={15} aria-hidden /></Link>}</div></>}
-        </section>
+        <NextMovePanel projectId={id} v={v} />
         {v.milestones.map((ms) => {
           const rows = open.filter((s) => s.milestone === ms.key);
           return rows.length > 0 && <section key={ms.key} className="panel" aria-labelledby={`as-${ms.key}`}>
             <h2 id={`as-${ms.key}`}><span className="mono faint">{ms.key}</span> {ms.title}</h2>
-            <ul className="pieces">{rows.map((r) => <Row key={r.key} projectId={id} r={r} next={r.key === next?.key} />)}</ul></section>;
+            <ul className="pieces">{rows.map((r) => <Row key={r.key} projectId={id} r={r} next={r.key === next} />)}</ul></section>;
         })}
-        {done.length > 0 && <details className="panel"><summary>Done ({done.length})</summary>
+        {done.length > 0 && <details className="panel"><summary>Done or skipped ({done.length})</summary>
           <ul className="pieces">{done.map((r) => <Row key={r.key} projectId={id} r={r} next={false} />)}</ul></details>}
       </>}
       <Advisory />

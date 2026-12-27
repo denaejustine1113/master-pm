@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Check, Copy, FileUp, Loader2, Lock, Pencil, RotateCcw } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, CalendarDays, Check, Copy, FileUp, Loader2, Lock, Pencil, RotateCcw, Scissors } from "lucide-react";
 import { useAssignment, useProjectMutations } from "../api/hooks";
 import type { AssignmentView, CheckInRow } from "../api/types";
 import { AppShell } from "../components/Shell";
 import { Chip, ErrorCallout, Loading, PageHead, StatusChip, Warn } from "../components/ui";
 import { YesField } from "../components/YesField";
-import { checkCost, lines, POINT, VERDICT, waitingText } from "../lib/assignments";
-import { dateUtc, hhmmUtc, llmUsd, plural } from "../lib/format";
+import { checkCost, HELD_KIND, lines, POINT, VERDICT, waitingText } from "../lib/assignments";
+import { dateUtc, dayText, hhmmUtc, llmUsd, plural } from "../lib/format";
 import { Advisory } from "./Assignments";
 
 const small = { fontSize: 12.5 };
@@ -47,7 +47,7 @@ function AssignmentForm({ projectId, v, onDone }: { projectId: string; v: Assign
       </div>
       <label className="field"><span>Off limits (one per line)</span><textarea className="textarea" style={{ minHeight: 130 }} value={off} onChange={(e) => setOff(e.target.value)} /></label>
       <label className="row" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}><input type="checkbox" style={{ marginTop: 4 }} checked={makes || v.fixed_generates} disabled={v.fixed_generates} onChange={(e) => setMakes(e.target.checked)} />
-        <span>This step makes content, such as images, videos or posts <span className="faint" style={small}>{v.fixed_generates ? "Your plan says so." : "Co-PM holds these back until everything before them is done."}</span></span></label>
+        <span>This step {HELD_KIND} <span className="faint" style={small}>{v.fixed_generates ? "Your plan says so." : "Co-PM holds a step like this back until everything before it is done."}</span></span></label>
       {locked && <label className="field"><span>Why is it changing? (required)</span><input className="input" value={reason} onChange={(e) => setReason(e.target.value)} /></label>}
       <div className="row"><button className="btn primary" disabled={missing || m.saveAssignment.isPending}>{locked ? "Save as a new version" : "Save the assignment"}</button>
         {onDone && <button type="button" className="btn ghost" onClick={onDone}>Cancel</button>}
@@ -80,7 +80,7 @@ function AssignmentPanel({ projectId, v }: { projectId: string; v: AssignmentVie
           <dt>Done when</dt><dd>{f.done_when}</dd>
           {f.off_limits.length > 0 && <><dt>Off limits</dt><dd><ul>{f.off_limits.map((x) => <li key={x}>{x}</li>)}</ul></dd></>}
         </dl>}
-        {v.held && v.assignment === "locked" && <Warn>Held back, because this step makes content and these come first: {waitingText(v.waiting_on)}. You can copy it once they’re done.</Warn>}
+        {v.held && v.assignment === "locked" && <Warn>Held back, because this step {HELD_KIND}, and these come first: {waitingText(v.waiting_on)}. You can copy it once they’re done.</Warn>}
         {v.assignment === "draft" && <div className="decision"><p className="q">Is this exactly what the agent should do?</p>
           <YesField label="Type YES to lock it" button="Lock the assignment" icon={<Lock size={16} aria-hidden />}
             onConfirm={(typed) => m.lockAssignment.mutateAsync({ key: v.key, confirmation: typed })} />
@@ -97,6 +97,7 @@ function AssignmentPanel({ projectId, v }: { projectId: string; v: AssignmentVie
 function CheckIn({ projectId, v, c, open }: { projectId: string; v: AssignmentView; c: CheckInRow; open: boolean }) {
   const m = useProjectMutations(projectId);
   const r = c.result;
+  const accepted = v.accepted.find((x) => x.check_in_id === c.id);
   const stale = c.assignment_version !== v.version;
   const cost = checkCost(v.check_cost, c.text.length);
   return (
@@ -107,6 +108,7 @@ function CheckIn({ projectId, v, c, open }: { projectId: string; v: AssignmentVi
         {c.error && <Warn>This report isn’t checked yet. {c.error}</Warn>}
         {r && <>
           <p style={{ fontSize: 16 }}>{r.summary}</p>
+          {accepted && <div className="callout green"><div className="title">You accepted this change on {dateUtc(accepted.at)}</div><p>{accepted.reason}</p></div>}
           {r.adjusted && <Warn>{r.adjusted}</Warn>}
           <div className="callout"><div className="title">Your next move</div><p>{r.next_move}</p></div>
           {r.points.length > 0 && <ul className="pieces">{r.points.map((p, i) => (
@@ -165,18 +167,59 @@ function NewReport({ projectId, v }: { projectId: string; v: AssignmentView }) {
   );
 }
 
+/** The agent did something outside its assignment. The step stays at the top until one of these happens. */
+function DriftHold({ projectId, v }: { projectId: string; v: AssignmentView }) {
+  const m = useProjectMutations(projectId);
+  const nav = useNavigate();
+  const [reason, setReason] = useState("");
+  const busy = m.acceptDrift.isPending || m.cutStep.isPending;
+  const none = !reason.trim() || busy;
+  return (
+    <section className="panel stack next-move drift" aria-labelledby="hold-h">
+      <h2 id="hold-h">This step is on hold: the agent drifted</h2>
+      <p>To fix it, send the agent the correction from the last check, then check its new report here. The hold ends when a report is on track.</p>
+      <label className="field"><span>Or settle it yourself. Why? (required)</span><input className="input" value={reason} onChange={(e) => setReason(e.target.value)} /></label>
+      <div className="row"><button className="btn" disabled={none} onClick={() => m.acceptDrift.mutate({ key: v.key, reason }, { onSuccess: () => setReason("") })}><Check size={15} aria-hidden /> Accept the change</button>
+        {!v.mandatory && <button className="btn" disabled={none} onClick={() => m.cutStep.mutate({ key: v.key, reason }, { onSuccess: () => nav(`/p/${projectId}/assignments`) })}><Scissors size={15} aria-hidden /> Cut this step</button>}</div>
+      <p className="faint" style={small}>Accepting keeps what the agent did and takes the step off hold. Cutting removes the step from the plan.</p>
+      <ErrorCallout error={m.acceptDrift.error ?? m.cutStep.error} />
+    </section>
+  );
+}
+
+function DueDate({ projectId, v }: { projectId: string; v: AssignmentView }) {
+  const m = useProjectMutations(projectId);
+  const [day, setDay] = useState(v.due_on ?? "");
+  const save = (due_on: string | null) => m.setDue.mutate({ key: v.key, due_on }, { onSuccess: () => setDay(due_on ?? "") });
+  return (
+    <section className="panel stack tight" aria-labelledby="due-h">
+      <div className="row between"><h2 id="due-h">Due date</h2>{v.due_on && <Chip tone={v.late ? "amber" : "neutral"} icon={CalendarDays}>{v.late ? "late, was due" : "due"} {dayText(v.due_on)}</Chip>}</div>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); if (day) save(day); }}>
+        <label className="sr-only" htmlFor="due-day">Due date (optional)</label>
+        <input id="due-day" type="date" className="input" style={{ width: 170 }} value={day} onChange={(e) => setDay(e.target.value)} />
+        <button className="btn" disabled={!day || day === v.due_on || m.setDue.isPending}>{v.due_on ? "Move it" : "Set it"}</button>
+        {v.due_on && <button type="button" className="btn ghost" disabled={m.setDue.isPending} onClick={() => save(null)}>Remove</button>}
+      </form>
+      <p className="faint" style={small}>Optional. Once the day has passed, Co-PM moves this step up your list. Changing the date doesn’t change the plan.</p>
+      <ErrorCallout error={m.setDue.error} />
+    </section>
+  );
+}
+
 function Finish({ projectId, v }: { projectId: string; v: AssignmentView }) {
   const m = useProjectMutations(projectId);
   const [sure, setSure] = useState(false);
   const done = v.status === "done";
-  const doubt = !done && v.assignment === "locked" && v.last_verdict !== "on_track";
-  const set = (status: "todo" | "done") => m.progress.mutateAsync({ key: v.key, status }).then(() => setSure(false)).catch(() => undefined);
+  const [why, setWhy] = useState("");
+  const doubt = !done && v.assignment === "locked" && (v.drifting || v.last_verdict !== "on_track");
+  const set = (status: "todo" | "done") => m.progress.mutateAsync({ key: v.key, status, note: why }).then(() => { setSure(false); setWhy(""); }).catch(() => undefined);
   return (
     <section className="panel stack tight" aria-labelledby="fin-h">
       <h2 id="fin-h">{done ? "This step is done" : "Finished?"}</h2>
       {done ? <div><button className="btn sm" disabled={m.progress.isPending} onClick={() => void set("todo")}><RotateCcw size={14} aria-hidden /> Reopen it</button></div>
-        : sure ? <><p>{v.last_verdict === "drifting" ? "The last check says the agent is drifting." : "No check says this step is on track."} Mark it done anyway?</p>
-          <div className="row"><button className="btn primary" disabled={m.progress.isPending} onClick={() => void set("done")}>Yes, mark it done</button><button className="btn ghost" onClick={() => setSure(false)}>Not yet</button></div></>
+        : sure ? <><p>{v.drifting ? "This step is on hold because the agent drifted." : "No check says this step is on track."} Mark it done anyway?</p>
+          {v.drifting && <label className="field"><span>Why is it done? (required)</span><input className="input" value={why} onChange={(e) => setWhy(e.target.value)} /></label>}
+          <div className="row"><button className="btn primary" disabled={m.progress.isPending || (v.drifting && !why.trim())} onClick={() => void set("done")}>Yes, mark it done</button><button className="btn ghost" onClick={() => setSure(false)}>Not yet</button></div></>
           : <><p className="muted">Look at the work yourself first.</p>
             <div><button className="btn" disabled={m.progress.isPending} onClick={() => (doubt ? setSure(true) : void set("done"))}><Check size={15} aria-hidden /> Mark this step done</button></div></>}
       <ErrorCallout error={m.progress.error} />
@@ -189,6 +232,7 @@ export function AssignmentStep() {
   const q = useAssignment(id, key);
   const v = q.data;
   const [give, setGive] = useState(false);
+  const open = !!v && v.status !== "done" && v.status !== "skipped";
   const mine = !!v && v.assignment === "none" && v.owner !== "tool" && !give;
   return (
     <AppShell>
@@ -197,13 +241,16 @@ export function AssignmentStep() {
       {q.isLoading ? <Loading /> : !v ? <ErrorCallout error={q.error} /> : v.plan !== "locked"
         ? <Warn>Lock the plan first. <Link to={`/p/${id}/plan`}>Open the plan</Link>.</Warn> : <>
           {v.description && <p className="muted" style={{ whiteSpace: "pre-wrap" }}>{v.description}</p>}
-          {v.status !== "done" && v.waiting_on.length > 0 && !(v.held && v.assignment === "locked") && <Warn>{plural(v.waiting_on.length, "earlier step")} still open: {waitingText(v.waiting_on)}.</Warn>}
-          {mine ? v.status !== "done" && <section className="panel stack tight"><h2>This step is {v.owner === "me" ? "yours" : "for Co-PM and you"}</h2>
+          {open && v.waiting_on.length > 0 && !(v.held && v.assignment === "locked") && <Warn>{plural(v.waiting_on.length, "earlier step")} still open: {waitingText(v.waiting_on)}.</Warn>}
+          {v.status === "skipped" && <Warn>You passed the checkpoint after this step without it. Reopen the checkpoint if you need it after all, or mark the step done.</Warn>}
+          {v.drifting && <DriftHold projectId={id} v={v} />}
+          {mine ? open && <section className="panel stack tight"><h2>This step is {v.owner === "me" ? "yours" : "for Co-PM and you"}</h2>
             <p className="muted">You don’t need an assignment unless an outside AI is doing it.</p>
             <div><button className="btn sm" onClick={() => setGive(true)}>Give it to an outside AI</button></div></section>
-            : (v.status !== "done" || v.assignment !== "none") && <AssignmentPanel projectId={id} v={v} />}
-          {v.assignment === "locked" && v.status !== "done" && <NewReport projectId={id} v={v} />}
+            : (open || v.assignment !== "none") && <AssignmentPanel projectId={id} v={v} />}
+          {v.assignment === "locked" && open && <NewReport projectId={id} v={v} />}
           {v.history.length > 0 && <section className="stack" aria-label="Check-ins">{v.history.map((c, i) => <CheckIn key={c.id} projectId={id} v={v} c={c} open={i === 0} />)}</section>}
+          {open && <DueDate key={v.due_on} projectId={id} v={v} />}
           <Finish projectId={id} v={v} />
         </>}
       <Advisory />

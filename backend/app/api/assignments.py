@@ -1,13 +1,14 @@
 """Assignments for outside agents, their check-ins and step progress."""
 from __future__ import annotations
 
+from datetime import date
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, File, UploadFile
 from pydantic import BaseModel, Field
 from sqlmodel import Session
 
-from ..domain import assignments as svc, projects as psvc
+from ..domain import assignments as svc, next_move, projects as psvc
 from ..domain.errors import Invalid
 from . import schemas as S
 from .deps import llm_factory, session
@@ -37,12 +38,21 @@ class CheckInIn(BaseModel):
 
 class ProgressIn(BaseModel):
     status: Literal["todo", "in_progress", "done"]
-    note: str = ""
+    note: str = Field("", description="Required to mark a step done while its agent is drifting.")
+
+
+class Reason(BaseModel):
+    reason: str
+
+
+class DueIn(BaseModel):
+    due_on: date | None = None
 
 
 @router.get("", response_model=S.AssignmentsView)
 def overview(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
-    return svc.overview(s, psvc.get(s, project_id))
+    p = psvc.get(s, project_id)
+    return {**svc.overview(s, p), **next_move.view(s, p, psvc.spec_for(s, p))}
 
 
 @router.post("/read-file", response_model=S.ReportText)
@@ -88,6 +98,22 @@ def check(project_id: str, key: str, check_in_id: str, s: Session = Depends(sess
     """Compare a saved report with the assignment (one metered Brain call)."""
     p = psvc.get(s, project_id)
     svc.check(s, p, check_in_id, llm)
+    return svc.detail(s, p, key)
+
+
+@router.post("/{key}/accept-drift", response_model=S.AssignmentView)
+def accept_drift(project_id: str, key: str, body: Reason, s: Session = Depends(session)) -> dict[str, Any]:
+    """The director accepts what the last check called drifting, with a reason. The step comes off hold."""
+    p = psvc.get(s, project_id)
+    svc.accept_drift(s, p, key, body.reason)
+    return svc.detail(s, p, key)
+
+
+@router.put("/{key}/due", response_model=S.AssignmentView)
+def due(project_id: str, key: str, body: DueIn, s: Session = Depends(session)) -> dict[str, Any]:
+    """Set, move or clear a step's due date. Not an amendment: the plan doesn't change."""
+    p = psvc.get(s, project_id)
+    svc.set_due(s, p, key, body.due_on)
     return svc.detail(s, p, key)
 
 

@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
-import { Lock, RotateCcw } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { AlertTriangle, Lock, RotateCcw } from "lucide-react";
 import { useGates, useProjectMutations } from "../api/hooks";
 import type { Gate } from "../api/types";
 import { AppShell } from "../components/Shell";
 import { Chip, ErrorCallout, Label, Loading, PageHead, RuleList, StatusChip } from "../components/ui";
 import { YesField } from "../components/YesField";
-import { hhmmUtc, dateUtc } from "../lib/format";
+import { hhmmUtc, dateUtc, plural } from "../lib/format";
 
 function GateCard({ projectId, gate, later }: { projectId: string; gate: Gate; later: string[] }) {
   const m = useProjectMutations(projectId);
@@ -16,6 +16,7 @@ function GateCard({ projectId, gate, later }: { projectId: string; gate: Gate; l
   const [err, setErr] = useState<unknown>(null);
   const run = async (p: Promise<unknown>) => { setErr(null); try { await p; } catch (e) { setErr(e); throw e; } };
   const passed = gate.status === "PASSED";
+  const left = gate.open_steps;
   const cascade = [gate.key, ...later].join(", ");
   return (
     <section id={gate.key} className="panel stack" aria-labelledby={`g-${gate.key}`} style={gate.status === "READY" ? { borderColor: "rgba(110,168,255,.55)" } : undefined}>
@@ -40,8 +41,11 @@ function GateCard({ projectId, gate, later }: { projectId: string; gate: Gate; l
       {!passed && (
         <div className="card stack">
           {gate.status !== "READY" && <p className="muted">{gate.status === "BLOCKED" ? "Blocked until the earlier gate passes." : "Not ready: complete every automatic check and checklist item first."}</p>}
-          <label className="field"><span>Note (optional)</span><input className="input" value={note} onChange={(e) => setNote(e.target.value)} disabled={gate.status !== "READY"} /></label>
-          <YesField button="Pass gate" label={`Type YES to pass ${gate.key} (exact, case-sensitive)`} disabled={gate.status !== "READY"}
+          {gate.status !== "BLOCKED" && left.length > 0 && <div className="callout amber"><div className="title"><AlertTriangle size={16} aria-hidden /><span>{plural(left.length, "earlier step")} still open</span></div>
+            <ul>{left.map((s) => <li key={s.key}><Link to={`/p/${projectId}/assignments/${s.key}`}>{s.key} {s.title}</Link>{s.drifting && <> <Chip tone="red">drifting</Chip></>}</li>)}</ul>
+            <p style={{ marginTop: 6 }}>Finish {left.length === 1 ? "it" : "them"} first if you can. If you pass anyway, say why. {left.length === 1 ? "It" : "They"} will be recorded as skipped, not done.</p></div>}
+          <label className="field"><span>{left.length > 0 && gate.status !== "BLOCKED" ? "Why pass it anyway? (required)" : "Note (optional)"}</span><input className="input" value={note} onChange={(e) => setNote(e.target.value)} disabled={gate.status !== "READY"} /></label>
+          <YesField button="Pass gate" label={`Type YES to pass ${gate.key} (exact, case-sensitive)`} disabled={gate.status !== "READY" || (left.length > 0 && !note.trim())}
             onConfirm={(typed) => run(m.approveGate.mutateAsync({ key: gate.key, confirmation: typed, note }))} />
         </div>
       )}
@@ -60,7 +64,7 @@ function GateCard({ projectId, gate, later }: { projectId: string; gate: Gate; l
       )}
       {gate.history.length > 0 && (
         <div className="stack tight"><Label>History</Label>
-          {gate.history.map((h, i) => <div key={i} className="row" style={{ fontSize: 13 }}><span className="mono faint">{hhmmUtc(String(h.at))}</span><strong>{String(h.event)}</strong><span className="muted">by {String(h.by ?? "")}{h.note ? ` · “${String(h.note)}”` : ""}{h.reason ? ` · ${String(h.reason)}` : ""}</span></div>)}
+          {gate.history.map((h, i) => <div key={i} className="row" style={{ fontSize: 13 }}><span className="mono faint">{hhmmUtc(String(h.at))}</span><strong>{String(h.event)}</strong><span className="muted">by {String(h.by ?? "")}{h.note ? ` · “${String(h.note)}”` : ""}{h.reason ? ` · ${String(h.reason)}` : ""}{Array.isArray(h.skipped) ? ` · skipped ${h.skipped.map((x) => x.key).join(", ")}` : ""}</span></div>)}
         </div>
       )}
       <ErrorCallout error={err} />

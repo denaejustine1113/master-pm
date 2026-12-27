@@ -6,7 +6,7 @@ JSON columns hold structured, pack-defined data. Always reassign a JSON field
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any, Optional
 
 from sqlalchemy import JSON, BigInteger, Column, Text
@@ -117,7 +117,8 @@ class PlanStep(SQLModel, table=True):
     mandatory: bool = False
     order_index: int = 0
     notes: str = ""
-    completes_on: str = ""                       # documents_present | kickoff_run | plan_drafted | plan_locked
+    completes_on: str = ""                       # documents_present | kickoff_run | findings_settled | plan_drafted | plan_locked
+    due_on: Optional[date] = None                # the director's own target date; setting it is not a plan amendment
 
 
 class Assignment(SQLModel, table=True):
@@ -133,9 +134,11 @@ class Assignment(SQLModel, table=True):
     deliverables: list = J(list)
     off_limits: list = J(list)
     done_when: str = Field(default="", sa_column=Column(Text, nullable=False))
-    generates: bool = False                      # makes content: held back until everything before it is done
+    generates: bool = False                      # makes the final work, spends money or can't be undone: held back until
+                                                 # everything before it is done
     step_text: str = Field(default="", sa_column=Column(Text, nullable=False))   # the plan step as it was at the lock
     changes: list = J(list)                      # [{at, by, reason, version, before}]
+    accepted: list = J(list)                     # drift the director accepted: [{at, by, reason, check_in_id, notes}]
     locked_at: Optional[datetime] = None
     created_at: datetime = Field(default_factory=utcnow)
     updated_at: datetime = Field(default_factory=utcnow)

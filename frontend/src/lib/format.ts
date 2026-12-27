@@ -23,6 +23,9 @@ export function dateUtc(iso?: string | null): string {
   return parseUtc(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
+/** A plain calendar day such as "2027-03-09", with no time zone in it. */
+export const dayText = (day: string) => dateUtc(`${day}T00:00:00Z`);
+
 export function plural(n: number, word: string, pluralWord = `${word}s`): string {
   return `${n} ${n === 1 ? word : pluralWord}`;
 }

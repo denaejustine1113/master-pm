@@ -6,7 +6,7 @@
   section that fails stops the build until the director retries it or goes on without it.
 * The typed YES covers one spending cap for the whole build; the project's LLM budget still applies to every call.
 * The result is a proposal. It becomes the draft plan only when the director says so, and a locked plan is never touched.
-* The project's checkpoints (gates) always stay, and no step that generates content comes before the first one.
+* The project's checkpoints (gates) always stay, and no step that makes the final work, spends or can't be undone comes before the first one.
 
 State lives in the existing job tables (kind `plan_build`): one Job per build, one JobItem per section read.
 """
@@ -306,7 +306,7 @@ def _fixed(spec: PackSpec) -> dict[str, list[Any]]:
     out: dict[str, list[Any]] = {g.key: [] for g in spec.gates}
     pending: list[Any] = []
     for m in spec.plan_template:
-        pending += [t for t in m.steps if t.mandatory or t.completes_on
+        pending += [t for t in m.steps if t.mandatory or t.completes_on in ("documents_present", "kickoff_run", "plan_drafted")
                     or any(d.startswith("state:") for d in t.deliverables)]
         if m.gate in out:
             out[m.gate], pending = pending, []

@@ -78,8 +78,10 @@ class ProposedStep(BaseModel):
         "me", description="me: the director decides or does it. tool: an outside AI tool or agent does it. "
                           "pm_agent: Co-PM reads, compares or writes it up.")
     priority: Literal["high", "normal", "low"] = "normal"
-    generates: bool = Field(False, description="True if it creates content or output, such as images, video, audio, "
-                                               "posts, code or finished copy. False for deciding, planning, reviewing.")
+    generates: bool = Field(False, description="True if it makes the final work (whatever this project delivers), "
+                                               "spends money, or does something that can't be undone, such as "
+                                               "publishing, sending or deleting. False for deciding, planning, "
+                                               "drafting and reviewing.")
     documents: list[str] = Field(default_factory=list, description="Ids of the documents this step comes from. Empty "
                                                                    "if it is your own suggestion.")
 
@@ -138,7 +140,7 @@ DRAFT_SYSTEM = f"""You draft a project plan for a human director, who will edit 
 Rules:
 - Build the plan for this project, not a general one. Three to eight stages, usually three to seven steps in each.
 - Decide before making. Everything that defines the work (goal, audience, style, limits, quality bar) comes before any
-  step that generates content or output. No step with generates=true may come before the first checkpoint.
+  step that makes the final work, spends money or can't be undone. No step with generates=true may come before the first checkpoint.
 - Make a small sample and have the director review it before the full amount is made.
 - Each step is one piece of work that one person or one AI agent can finish and someone else can check.
 - Put stages in order. Set before_checkpoint using the listed checkpoints, in the order they are listed.

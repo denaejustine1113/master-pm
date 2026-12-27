@@ -93,7 +93,7 @@ function initial() {
     assignments: {} as Record<string, any>,
     state: clone(stateAfterG1 as any[]),
     assets: clone(assetsFx as any[]),
-    turns: [clone(turn02), clone(turn03), clone(turn01), clone(turn00)] as any[],
+    turns: [{ ...clone(turn02), next_move: approveMove(awaiting) }, clone(turn03), clone(turn01), clone(turn00)] as any[],
   };
 }
 export let db = initial();
@@ -109,7 +109,7 @@ function overview() {
   const awaitingPaid = Object.values(db.cards).filter((c: any) => c.action.status === "approved");
   o.budget.committed = awaitingPaid.reduce((s: number, c: any) => s + c.action.estimated_cost, 0);
   o.budget.simulated = Object.values(db.cards).filter((c: any) => c.action.status === "succeeded").reduce((s: number, c: any) => s + c.action.estimated_cost, 0);
-  return o;
+  return Object.assign(o, nextMove());
 }
 
 const B = "/api/projects/:id";
@@ -133,9 +133,35 @@ const findJob = (jid: unknown) => db.jobs.find((c: any) => c.job.id === jid);
 /** Assignments: rows come from the mock plan, the rest is a small copy of the server's rules. */
 const ahead = (key: string) => {
   const steps = db.plan.steps as any[];
-  return steps.slice(0, steps.findIndex((x) => x.key === key)).filter((x) => x.kind !== "milestone" && x.status !== "done" && x.status !== "cut")
+  return steps.slice(0, steps.findIndex((x) => x.key === key)).filter((x) => x.kind !== "milestone" && !settled(x))
     .map((x) => ({ key: x.key, title: x.title, kind: x.kind }));
 };
+const settled = (x: any) => ["done", "cut", "skipped"].includes(x.status);
+const isLate = (x: any) => !!x.due_on && !settled(x) && x.due_on < new Date(Date.now() - 12 * 3600_000).toISOString().slice(0, 10);
+/** On hold: the newest settled check is drifting and wasn't accepted. */
+function driftOf(x: any): boolean {
+  const a = db.assignments[x.key];
+  const c = a?.history.find((h: any) => h.verdict === "on_track" || h.verdict === "drifting");
+  return !settled(x) && c?.verdict === "drifting" && !(a.accepted ?? []).some((y: any) => y.check_in_id === c.id);
+}
+function approveMove(c: any) { return { kind: "decision", title: `Approve or reject ${c.action.tool} on ${c.action.connector_name}`,
+  why: `It is waiting on your YES. Estimated cost: USD ${c.action.estimated_cost.toFixed(2)}.`, page: `/approvals?card=${c.action.id}`, step_key: "" }; }
+/** The server's order, in small: drift, late, waiting on you, next step. */
+function nextMove() {
+  const steps = (db.plan.steps as any[]).filter((x) => x.kind !== "milestone" && !settled(x));
+  const at = (x: any) => (x.kind === "gate" ? `/gates#${x.key}` : `/assignments/${x.key}`);
+  const all = [
+    ...steps.filter(driftOf).map((x) => ({ kind: "drift", title: `Fix the drift on “${x.title}”`, why: DRIFT.summary, page: at(x), step_key: x.key })),
+    ...steps.filter(isLate).map((x) => ({ kind: "late", title: `Start “${x.title}”`, why: `It was due on ${x.due_on}.`, page: at(x), step_key: x.key })),
+    ...Object.values(db.cards).filter((c: any) => c.action.status === "pending_approval").map(approveMove),
+    ...steps.slice(0, 1).map((x) => ({ kind: "step", title: x.kind === "gate" ? `Finish checkpoint ${x.key}, ${x.title}` : `Start “${x.title}”`, why: "It's the next step in your plan.", page: at(x), step_key: x.key })),
+    { kind: "done", title: "Everything in the plan is complete", why: "No step is open.", page: "/plan", step_key: "" },
+  ].filter((m, i, xs) => xs.findIndex((y) => y.page === m.page) === i);
+  return { next_move: all[0], also: all.slice(1).filter((m) => m.kind !== "step" && m.kind !== "done"), also_more: 0 };
+}
+/** Each checkpoint with the steps still open before it. */
+const gatesView = () => db.gates.map((g: any) => ({ ...g, open_steps: g.status === "PASSED" ? [] : ahead(g.key).filter((x) => x.kind === "step")
+  .map((x) => ({ key: x.key, title: x.title, drifting: driftOf((db.plan.steps as any[]).find((y) => y.key === x.key)) })) }));
 function assignmentRow(x: any) {
   const a = db.assignments[x.key];
   const waiting_on = ahead(x.key);
@@ -143,6 +169,7 @@ function assignmentRow(x: any) {
   const last = a?.history[0];
   return { key: x.key, title: x.title, description: x.description, milestone: x.parent_key, owner: x.owner, status: x.status, generates, waiting_on,
     held: generates && waiting_on.length > 0, assignment: a?.status ?? "none", version: a?.version ?? 0, platform: a?.fields.platform ?? "",
+    mandatory: !!x.mandatory, due_on: x.due_on ?? null, late: isLate(x), drifting: driftOf(x),
     check_ins: a?.history.length ?? 0, last_verdict: last?.verdict ?? "", last_check_in_at: last?.created_at ?? null };
 }
 function assignmentView(key: string) {
@@ -153,20 +180,19 @@ function assignmentView(key: string) {
   const fields = a?.fields ?? { platform: "", goal: x.title, deliverables: x.deliverables, off_limits: ["Don't start any other step, even if it seems like the obvious next one."], done_when: "", generates: row.generates };
   const text = `You are doing one step of a larger project. Do only this step, then stop.\n\nASSIGNMENT: ${key}, version ${row.version}\n\nGOAL\n${fields.goal}\n\nDONE WHEN\n${fields.done_when}`;
   return HttpResponse.json({ ...row, plan: db.plan.plan.status, fixed_generates: !!x.approval, fields, locked_at: a?.locked_at ?? null, changes: a?.changes ?? [],
-    step_changed: false, text: a?.status === "locked" && !row.held ? text : "", history: a?.history ?? [], brain_enabled: db.brain.enabled,
+    accepted: a?.accepted ?? [], step_changed: false, text: a?.status === "locked" && !row.held ? text : "", history: a?.history ?? [], brain_enabled: db.brain.enabled,
     llm_remaining: db.brain.llm_remaining, check_cost: { base: 0.11, per_1000_chars: 0.001 }, max_report: 60000 });
 }
-const DRIFT = { verdict: "drifting", adjusted: "", summary: "The step itself is done, but the agent also started making posts, which belong to a later step.", done_when_met: "yes",
+const DRIFT = { verdict: "drifting", adjusted: "", summary: "The step itself is done, but the agent also started the next one, which nobody asked for yet.", done_when_met: "yes",
   points: [{ kind: "matches", note: "It wrote the document you asked for.", assignment_part: "Goal", quote: "The document is finished" },
-    { kind: "outside", note: "It made posts nobody asked for.", assignment_part: "Off limits", quote: "I also made five posts" }],
-  questions: ["Do you want to keep the five posts for later?"], next_move: "Send the message below, then read the document yourself.",
-  message: "Stop making posts. They aren't part of this step. Send me only the finished document." };
+    { kind: "outside", note: "It started a step nobody asked for.", assignment_part: "Off limits", quote: "I also started the next step" }],
+  questions: ["Do you want to keep that extra work for later?"], next_move: "Send the message below, then read the document yourself.",
+  message: "Stop working on the next step. It isn't part of this assignment. Send me only the finished document." };
 
 export const handlers = [
   http.get(`${B}/assignments`, () => {
     const steps = db.plan.steps as any[];
-    const next = steps.find((x) => x.kind !== "milestone" && x.status !== "done" && x.status !== "cut");
-    return HttpResponse.json({ plan: db.plan.plan.status, next: next ? { key: next.key, title: next.title, kind: next.kind } : null,
+    return HttpResponse.json({ plan: db.plan.plan.status, ...nextMove(),
       milestones: steps.filter((x) => x.kind === "milestone").map((x) => ({ key: x.key, title: x.title })),
       steps: steps.filter((x) => x.kind === "step" && x.status !== "cut").map(assignmentRow) });
   }),
@@ -187,8 +213,26 @@ export const handlers = [
     Object.assign(db.assignments[String(params.key)], { status: "locked", locked_at: new Date().toISOString() });
     return assignmentView(String(params.key));
   }),
+  http.put(`${B}/assignments/:key/due`, async ({ params, request }) => {
+    (db.plan.steps as any[]).find((x) => x.key === params.key).due_on = ((await request.json()) as any).due_on;
+    return assignmentView(String(params.key));
+  }),
+  http.post(`${B}/assignments/:key/accept-drift`, async ({ params, request }) => {
+    const a = db.assignments[String(params.key)];
+    const { reason } = (await request.json()) as any;
+    a.accepted = [...(a.accepted ?? []), { at: new Date().toISOString(), by: "owner", reason, check_in_id: a.history.find((h: any) => h.verdict === "drifting").id, notes: [] }];
+    return assignmentView(String(params.key));
+  }),
+  http.post(`${B}/plan/steps/:key/cut`, ({ params }) => {
+    const x = (db.plan.steps as any[]).find((y) => y.key === params.key);
+    x.status = "cut";
+    return HttpResponse.json(x);
+  }),
   http.post(`${B}/assignments/:key/progress`, async ({ params, request }) => {
-    (db.plan.steps as any[]).find((x) => x.key === params.key).status = ((await request.json()) as any).status;
+    const x = (db.plan.steps as any[]).find((y) => y.key === params.key);
+    const { status, note } = (await request.json()) as any;
+    if (status === "done" && driftOf(x) && !note) return err(409, "The last check says the agent is drifting. Say why you're marking this step done anyway.");
+    x.status = status;
     return assignmentView(String(params.key));
   }),
   http.post(`${B}/assignments/:key/check-ins`, async ({ params, request }) => {
@@ -240,7 +284,8 @@ export const handlers = [
   http.get(`${B}/turns`, () => HttpResponse.json(db.turns)),
   http.post(`${B}/turn`, async ({ request }) => {
     const { message } = (await request.json()) as { message: string };
-    const t = { ...clone(db.turns[0]), turn_id: `trn_mock${db.turns.length}`, at: new Date().toISOString(), user_message: message };
+    const now = nextMove().next_move;
+    const t = { ...clone(db.turns[0]), next_move: now, ...(now.page.startsWith("/approvals") ? {} : { next_decision: { question: now.title, kind: "open", options: [], ref: now.step_key } }), turn_id: `trn_mock${db.turns.length}`, at: new Date().toISOString(), user_message: message };
     db.turns.unshift(t);
     return HttpResponse.json(t);
   }),
@@ -299,14 +344,18 @@ export const handlers = [
     db.plan.plan.status = "locked"; db.plan.plan.locked_at = new Date().toISOString();
     return HttpResponse.json(db.plan);
   }),
-  http.get(`${B}/gates`, () => HttpResponse.json(db.gates)),
+  http.get(`${B}/gates`, () => HttpResponse.json(gatesView())),
   http.post(`${B}/gates/:key/approve`, async ({ params, request }) => {
-    const { confirmation } = (await request.json()) as { confirmation: string };
+    const { confirmation, note } = (await request.json()) as { confirmation: string; note?: string };
     const g = db.gates.find((x: any) => x.key === params.key);
     if (!g) return err(404, `No gate ${params.key}.`);
     if (confirmation !== "YES") return err(428, 'Gate approval needs the exact confirmation "YES".');
     if (g.status !== "READY") return err(409, `${g.key} is ${g.status}.`, { open_items: g.checklist.filter((c: any) => !c.checked).map((c: any) => c.item) });
+    const left = gatesView().find((x: any) => x.key === g.key).open_steps;
+    if (left.length && !note?.trim()) return err(409, `Some earlier steps are still open. Finish them first, or say why you're passing ${g.key} anyway.`, { open_steps: left });
+    (db.plan.steps as any[]).forEach((x) => { if (left.some((y: any) => y.key === x.key)) x.status = "skipped"; });
     g.status = "PASSED"; g.passed_at = new Date().toISOString();
+    g.history = [...g.history, { at: g.passed_at, event: "passed", by: "owner", note, ...(left.length ? { skipped: left } : {}) }];
     return HttpResponse.json(g);
   }),
   http.get(`${B}/approvals/inbox`, () =>

@@ -327,3 +327,8 @@ pre.assignment { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px
 .facts { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 12px; margin: 0; }
 .facts dt { color: var(--muted); } .facts dd { margin: 0; } .facts ul { margin: 0; padding-left: 18px; }
 @media (max-width: 560px) { .facts { grid-template-columns: minmax(0, 1fr); gap: 2px; } .facts dd { margin-bottom: 8px; } }
+
+/* the one next move */
+.next-title { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.next-move.drift { border-color: rgba(242, 124, 124, .55); }
+.next-move.late { border-color: color-mix(in srgb, var(--amber) 55%, transparent); }
