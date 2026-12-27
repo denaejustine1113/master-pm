@@ -317,3 +317,30 @@ def test_a_restart_pauses_a_running_build(client, project, brain, tmp_path):
         s.commit()
     again = signed_in(tmp_path / "home")
     assert again.get(P(project, "/plan-builds/latest")).json()["status"] == "interrupted"
+
+
+# ------------------------------------------------------------------ the #1 goal
+def test_making_money_leads_planning_and_advice_but_not_check_ins():
+    from app.agents import checkin
+    from app.agents.brain import KICKOFF_SYSTEM, TURN_SYSTEM
+    for prompt in (ai.DIRECTIONS_SYSTEM, ai.DRAFT_SYSTEM, KICKOFF_SYSTEM, TURN_SYSTEM):
+        assert "#1 goal for every project is making money" in prompt and "never overrides the director's limits" in prompt
+    assert "making money" not in checkin.CHECK_SYSTEM                                 # judged only against the assignment
+
+
+def test_a_plan_says_how_it_makes_money_and_the_cockpit_shows_it(client, project, brain):
+    goal = lambda: client.get(P(project, "/overview")).json()["top_goal"]  # noqa: E731
+    assert goal()["title"] == "Make money" and goal()["earns"] is None                # no plan yet
+    upload(client, project, DOCS)
+    brain_on(client, project)
+    brain.plan = proposal(earns=" Readers buy the guide. ")
+    c = begin(client, project, mode="documents", answers={"goal": "A weekly show"})
+    assert c["proposal"]["earns"] == "Readers buy the guide."
+    client.post(P(project, f"/plan-builds/{c['id']}/apply"), json={})
+    assert goal()["earns"] == "Readers buy the guide."
+
+
+def test_the_chosen_directions_way_of_earning_reaches_the_plan_prompt():
+    d = {"title": "T", "summary": "S", "first_moves": []}
+    assert "How it makes money: Sponsors" in ai.draft_prompt("P", "2026-12-27", {}, [], "", d | {"earns": "Sponsors"})
+    assert "How it makes money: not worked out" in ai.draft_prompt("P", "2026-12-27", {}, [], "", d)

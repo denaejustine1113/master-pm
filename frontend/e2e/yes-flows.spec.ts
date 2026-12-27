@@ -276,12 +276,14 @@ test("plan builder: research to directions to a draft plan, with one exact YES a
   await page.getByLabel(/Type YES/).fill("YES");
   await go.click();
   await expect(page.getByRole("heading", { name: "Pick a direction" })).toBeVisible();
+  await expect(page.getByText("How it makes money:")).toHaveCount(2);
   await page.getByLabel(/Something else/).check();
   await expect(page.getByRole("button", { name: "Plan this direction" })).toBeDisabled();
   await page.getByLabel(/A story series/).check();
   await page.getByRole("button", { name: "Plan this direction" }).click();
   const use = page.getByRole("button", { name: "Use this as my draft plan" });
   await expect(use).toBeDisabled();
+  await expect(page.getByText("Viewers buy a paid guide")).toBeVisible();
   await page.getByLabel(/Replace my current draft plan/).check();
   await use.click();
   await expect(page).toHaveURL(/\/plan$/);
@@ -330,6 +332,7 @@ test("assignments: drift holds the step at the top everywhere, and finishing it 
     await page.getByRole("link", { name, exact: true }).first().click();
     await expect(page.locator("h1").first()).toHaveText(h1);
     await expect(next(page)).toContainText("Fix the drift on");
+    if (name === "Cockpit") await expect(page.getByRole("region", { name: "Number one goal" })).toContainText("Make money");
   }
   await next(page).getByRole("link", { name: /Go to it/ }).click();
   await expect(page).toHaveURL(new RegExp(`/assignments/${key}$`));

@@ -2286,6 +2286,11 @@ export interface components {
             why: string;
             /** Tradeoffs */
             tradeoffs: string;
+            /**
+             * Earns
+             * @default
+             */
+            earns: string;
             /** First Moves */
             first_moves: string[];
             /** Sources */
@@ -2362,6 +2367,11 @@ export interface components {
         BuildProposal: {
             /** Summary */
             summary: string;
+            /**
+             * Earns
+             * @default
+             */
+            earns: string;
             /** Stages */
             stages: components["schemas"]["BuildStage"][];
             /** Questions */
@@ -3025,6 +3035,7 @@ export interface components {
             project: {
                 [key: string]: unknown;
             };
+            top_goal: components["schemas"]["TopGoal"];
             budget: components["schemas"]["Budget"];
             /** Kickoff */
             kickoff?: {
@@ -3434,6 +3445,20 @@ export interface components {
         Tick: {
             /** Checked */
             checked: boolean;
+        };
+        /**
+         * TopGoal
+         * @description The standing #1 goal of every project.
+         */
+        TopGoal: {
+            /** Title */
+            title: string;
+            /** Aim */
+            aim: string;
+            /** Earns */
+            earns?: string | null;
+        } & {
+            [key: string]: unknown;
         };
         /** TransitionIn */
         TransitionIn: {

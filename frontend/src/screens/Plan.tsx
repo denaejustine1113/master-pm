@@ -131,7 +131,7 @@ export function Plan() {
   const view: PlanView = plan.data;
   const locked = view.plan.status === "locked";
   const about = (view.plan.source.steps ?? {}) as About;
-  const built = view.plan.source.built_from as undefined | { summary: string; direction: string; assumptions: string[]; not_placed: string[]; coverage: Parameters<typeof unreadSummary>[0] };
+  const built = view.plan.source.built_from as undefined | { summary: string; earns?: string; direction: string; assumptions: string[]; not_placed: string[]; coverage: Parameters<typeof unreadSummary>[0] };
   const unread = built ? unreadSummary(built.coverage) : [];
   const byKey = Object.fromEntries(view.steps.map((s) => [s.key, s]));
   const keys = order ?? view.steps.map((s) => s.key);
@@ -166,6 +166,7 @@ export function Plan() {
         {built && <section className="panel stack tight">
           {built.direction && <p><strong>Direction:</strong> {built.direction}</p>}
           <p>{built.summary}</p>
+          {built.earns && <p><strong>How it makes money:</strong> {built.earns}</p>}
           {unread.map((x) => <Warn key={x}>{x}</Warn>)}
           {built.not_placed.length > 0 && <Warn>Didn’t fit from your plan: {built.not_placed.join("; ")}</Warn>}
           {built.assumptions.length > 0 && <details><summary>What Co-PM assumed ({built.assumptions.length})</summary><ul>{built.assumptions.map((x) => <li key={x}>{x}</li>)}</ul></details>}

@@ -316,8 +316,16 @@ class OverviewFindings(Open):
     total: int
 
 
+class TopGoal(Open):
+    """The standing #1 goal of every project."""
+    title: str
+    aim: str
+    earns: Optional[str] = None              # how the current plan makes money; empty: it doesn't say; null: not known
+
+
 class Overview(Open):
     project: dict[str, Any]
+    top_goal: TopGoal
     budget: Budget
     kickoff: Optional[dict[str, Any]] = None
     gates: list[OverviewGate]
@@ -399,6 +407,7 @@ class BuildDirection(Open):
     summary: str
     why: str
     tradeoffs: str
+    earns: str = ""
     first_moves: list[str]
     sources: list[str]
 
@@ -455,6 +464,7 @@ class BuildQuestion(Open):
 
 class BuildProposal(Open):
     summary: str
+    earns: str = ""                          # empty: the plan doesn't say how it makes money
     stages: list[BuildStage]
     questions: list[BuildQuestion]
     assumptions: list[str]

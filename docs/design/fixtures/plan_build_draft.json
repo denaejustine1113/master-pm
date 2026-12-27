@@ -54,7 +54,8 @@
         "sources": [
           "doc_c1024819cd5d",
           "doc_d5464ffe9b25"
-        ]
+        ],
+        "earns": "Sponsors and a paid guide. First sales are realistic in month two, but the price is untested."
       },
       {
         "title": "A story series",
@@ -66,7 +67,8 @@
         ],
         "sources": [
           "doc_d5464ffe9b25"
-        ]
+        ],
+        "earns": "Mostly platform payouts, which usually take longer than six months to matter."
       }
     ],
     "recommended": 0,
@@ -478,7 +480,8 @@
       "Five hours a week are available."
     ],
     "not_placed": [],
-    "moved": []
+    "moved": [],
+    "earns": "Viewers buy a paid guide, with sponsors later. First sales are planned for month two, and a monthly income check shows whether it is growing."
   },
   "has_draft_plan": false,
   "brain": {

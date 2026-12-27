@@ -6803,6 +6803,11 @@
             "type": "string",
             "title": "Tradeoffs"
           },
+          "earns": {
+            "type": "string",
+            "title": "Earns",
+            "default": ""
+          },
           "first_moves": {
             "items": {
               "type": "string"
@@ -6978,6 +6983,11 @@
           "summary": {
             "type": "string",
             "title": "Summary"
+          },
+          "earns": {
+            "type": "string",
+            "title": "Earns",
+            "default": ""
           },
           "stages": {
             "items": {
@@ -8379,6 +8389,9 @@
             "type": "object",
             "title": "Project"
           },
+          "top_goal": {
+            "$ref": "#/components/schemas/TopGoal"
+          },
           "budget": {
             "$ref": "#/components/schemas/Budget"
           },
@@ -8452,6 +8465,7 @@
         "type": "object",
         "required": [
           "project",
+          "top_goal",
           "budget",
           "gates",
           "plan",
@@ -9422,6 +9436,37 @@
           "checked"
         ],
         "title": "Tick"
+      },
+      "TopGoal": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "aim": {
+            "type": "string",
+            "title": "Aim"
+          },
+          "earns": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earns"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "title",
+          "aim"
+        ],
+        "title": "TopGoal",
+        "description": "The standing #1 goal of every project."
       },
       "TransitionIn": {
         "properties": {

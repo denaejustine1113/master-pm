@@ -141,6 +141,7 @@ function Directions({ projectId, b, names }: { projectId: string; b: Build; name
               <span className="row"><strong>{x.title}</strong>{i === d.recommended && <Chip tone="green" icon={Check}>recommended</Chip>}</span>
               <span>{x.summary}</span>
               <span><strong>Why:</strong> <span className="muted">{x.why}</span></span>
+              {x.earns && <span><strong>How it makes money:</strong> <span className="muted">{x.earns}</span></span>}
               <span><strong>Downside:</strong> <span className="muted">{x.tradeoffs}</span></span>
               {x.first_moves.length > 0 && <span><strong>First moves:</strong> <span className="muted">{x.first_moves.join("; ")}</span></span>}
               <span className="row">{x.sources.length ? <Sources ids={x.sources} names={names} /> : <span className="faint">No document cited</span>}</span>
@@ -176,6 +177,8 @@ function Proposal({ projectId, b, names }: { projectId: string; b: Build; names:
       <section className="panel stack" aria-labelledby="prop-h">
         <h2 id="prop-h">Proposed plan</h2>
         <p>{p.summary}</p>
+        {p.earns ? <p><strong>How it makes money:</strong> {p.earns}</p>
+          : <Warn>This plan doesn’t say how it makes money. Settle that before you lock it.</Warn>}
         {p.questions.length > 0 && <div className="callout amber stack tight"><strong>{plural(p.questions.length, "question")} only you can answer</strong>
           <ul>{p.questions.map((q) => <li key={q.question}>{q.question} <span className="muted">{q.why}</span></li>)}</ul>
           <span className="faint">Each one becomes a step for you in the first stage.</span></div>}

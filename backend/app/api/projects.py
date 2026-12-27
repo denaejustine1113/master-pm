@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import literal_column
 from sqlmodel import Session, select
 
+from ..agents.brain import TOP_GOAL, TOP_GOAL_AIM
 from ..config import Settings
 from ..db.tables import Action, Asset, AuditEvent, Finding, Project, Turn
 from ..domain import brain as brain_svc, context, gates as gates_svc, next_move, projects as svc, turns
@@ -101,6 +102,8 @@ def overview(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
     gates = gates_svc.evaluate(s, p, spec)
     return {
         "project": _project_out(p),
+        "top_goal": {"title": TOP_GOAL, "aim": TOP_GOAL_AIM,
+                     "earns": (plan.source.get("built_from") or {}).get("earns") if plan else None},
         "budget": context.budget(s, p),
         "kickoff": p.settings.get("kickoff"),
         "gates": [{k: g[k] for k in ("key", "title", "status", "passed_at")} for g in gates],

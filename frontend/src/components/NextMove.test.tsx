@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import type { NextMove } from "../api/types";
-import { NextMovePanel, sameMove } from "./NextMove";
+import type { NextMove, Overview } from "../api/types";
+import { NextMovePanel, notStarted, sameMove } from "./NextMove";
 
 const move = (x: Partial<NextMove> = {}): NextMove => ({ kind: "drift", title: "Fix the drift", why: "It did more.", page: "/assignments/M3.1", step_key: "M3.1", ...x });
 
@@ -17,5 +17,10 @@ describe("next move", () => {
     expect(screen.getByText("It did more.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Go to it/ })).toHaveAttribute("href", "/p/p1/assignments/M3.1");
     expect(screen.getByText("Also waiting (4)")).toBeInTheDocument();
+  });
+  it("shows the next move once there is a plan, even without a kickoff", () => {
+    const o = (exists: boolean) => ({ project: { settings: {} }, findings: { open: {}, total: 0 }, plan: { exists } }) as unknown as Overview;
+    expect(notStarted(o(false))).toBe(true);
+    expect(notStarted(o(true))).toBe(false);
   });
 });

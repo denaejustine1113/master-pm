@@ -134,6 +134,13 @@ Steps still open before a gate don't block it. Passing it then needs a reason, a
 `skipped`, which is how the plan shows them until the gate is reopened. Gates passed before this was recorded keep counting
 everything before them as done.
 
+## The #1 goal: making money
+
+`agents/brain.py` holds the director's standing goal for every project: make money, with income clearly trending up within 3
+to 6 months. It is part of the kickoff, directions, plan and chat prompts, and the Cockpit shows it. Directions and plans
+say how they earn (`earns`), and a plan that can't say gets a warning. The goal never overrides the director's limits, an
+approval or a locked plan, and check-ins still judge a report only against its assignment. Co-PM doesn't record income.
+
 ## Jobs (Milestone 4)
 - **What they are:** parallel subagent runs for wide text work, limited to the pack's `subagent_task_kinds`.
 - **Isolation:** runners hold only an LLM client: no connectors, tools or approvals.

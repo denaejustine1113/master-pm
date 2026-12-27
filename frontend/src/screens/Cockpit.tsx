@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useAudit, useActions, useAssets, useChain, useGates, useOverview, useProjectMutations } from "../api/hooks";
 import type { MilestoneSummary, Overview, Turn } from "../api/types";
 import { AppShell } from "../components/Shell";
-import { NextMovePanel, sameMove } from "../components/NextMove";
+import { NextMovePanel, notStarted, sameMove } from "../components/NextMove";
 import { InboxRail } from "../components/ApprovalCard";
 import { TurnCard } from "../components/TurnCard";
 import { Chip, ErrorCallout, Label, Loading, StatusChip } from "../components/ui";
@@ -96,7 +96,7 @@ export function Cockpit() {
   const turn = o.last_turn as unknown as Turn | null;
   const stale = !!turn && !sameMove(turn.next_move, o.next_move);
   const decisions = (o.findings.open.contradiction ?? 0) + (o.findings.open.missing_input ?? 0) + (o.findings.open.deprecated ?? 0);
-  const noDocs = !project.settings?.kickoff && !(o.findings.total > 0);
+  const noDocs = notStarted(o);
   const b = o.budget;
   return (
     <AppShell rail={<CockpitRail projectId={id} />}>
@@ -124,6 +124,11 @@ export function Cockpit() {
           {!b.ceiling && <SetCeiling projectId={id} currency={b.currency} />}
         </div>
       )}
+      <section className="card row" aria-label="Number one goal"><Chip tone="green" icon={CircleDollarSign}>#1 goal</Chip>
+        <strong>{o.top_goal.title}</strong><span className="muted">{o.top_goal.aim}</span>
+        {o.top_goal.earns && <span style={{ flexBasis: "100%" }}><strong>How:</strong> {o.top_goal.earns}</span>}
+        {o.top_goal.earns === "" && <span style={{ flexBasis: "100%", color: "var(--amber)" }}>Your plan doesn’t say how it makes money yet.</span>}
+      </section>
       {!noDocs && <NextMovePanel projectId={id} v={o} />}
       {o.plan.exists && (
         <section className="panel"><div className="panel-head"><h2>Milestones</h2><Link to={`/p/${id}/plan`}>Open plan</Link></div>

@@ -375,7 +375,7 @@ def assemble(spec: PackSpec, out: ai.PlanProposal, ids: dict[str, str]) -> dict[
         mine[-1]["gate"], mine[-1]["gate_title"] = key, spec.gates[i].title
         stages += mine
     stages += [st for n, st in staged if n >= len(gates)]
-    return {"summary": out.summary, "stages": [{"gate": None, "gate_title": "", **st} for st in stages],
+    return {"summary": out.summary, "earns": out.earns.strip(), "stages": [{"gate": None, "gate_title": "", **st} for st in stages],
             "questions": [{"question": q.question.strip(), "why": q.why, "sources": sources(q.documents)}
                           for q in out.questions if q.question.strip()][:10],
             "assumptions": out.assumptions, "not_placed": out.not_placed, "moved": moved}
@@ -435,7 +435,7 @@ def apply(s: Session, project: Project, spec: PackSpec, job_id: str, replace: bo
     e = j.effort
     chosen = e["directions"]["directions"][e["chosen"]] if (e["chosen"] or 0) >= 0 and e["chosen"] is not None else None
     plan.source = {"packs": project.packs, "steps": about,
-                   "built_from": {"job_id": j.id, "mode": e["mode"], "summary": prop["summary"],
+                   "built_from": {"job_id": j.id, "mode": e["mode"], "summary": prop["summary"], "earns": prop.get("earns", ""),
                                   "direction": chosen["title"] if chosen else "", "comment": e["comment"],
                                   "assumptions": prop["assumptions"], "not_placed": prop["not_placed"],
                                   "coverage": coverage(j, items), "not_picked": j.item_source["not_picked"]}}
