@@ -109,6 +109,24 @@ class BrainContext(Open):
     k: int
 
 
+class ChatChange(Open):
+    """One change proposed in the chat, exactly as it would be made."""
+    kind: Literal["fact", "step", "new_step", "due_date", "instructions", "part"]
+    label: str
+    before_text: str
+    after_text: str
+    blocked: str = ""                        # why it can't be made right now
+    page: str = ""                           # where to unblock it, below /p/{project}
+    made: str = ""
+    error: str = ""
+
+
+class Proposal(Open):
+    status: Literal["waiting", "changed", "declined", "undone", "blocked"]
+    changes: list[ChatChange]
+    left_out: int = 0                        # what Claude proposed that doesn't fit this project
+
+
 class Turn(Open):
     turn_id: str
     at: str
@@ -121,6 +139,7 @@ class Turn(Open):
     reply: Optional[str] = None
     brain_error: Optional[str] = None
     brain_context: Optional[BrainContext] = None
+    proposal: Optional[Proposal] = None
 
 
 # ---------------------------------------------------------------- action card
@@ -323,6 +342,22 @@ class TopGoal(Open):
     earns: Optional[str] = None              # how the current plan makes money; empty: it doesn't say; null: not known
 
 
+class PartsStage(Open):
+    phase: Literal["none", "make", "join", "try", "turn_on", "on"]
+    parts: int
+    working: int
+
+
+class RunningStage(Open):
+    status: Literal["none", "running", "closed"]
+    items: int
+
+
+class Stages(Open):
+    build: PartsStage
+    running: RunningStage
+
+
 class Overview(Open):
     project: dict[str, Any]
     top_goal: TopGoal
@@ -334,6 +369,7 @@ class Overview(Open):
     actions: dict[str, int]
     assets: dict[str, int]
     last_turn: Optional[dict[str, Any]] = None
+    stages: Stages
     next_move: NextMove
     also: list[NextMove]                     # what else is waiting on the director, most pressing first
     also_more: int
@@ -659,6 +695,201 @@ class AssignmentView(AssignmentRow):
 class ReportText(Open):
     filename: str
     text: str
+
+
+# ---------------------------------------------------------------- build it
+class PartTest(Open):
+    id: str
+    text: str
+    result: Literal["", "passed", "failed"]
+    note: str
+    by: Literal["", "you", "claude"]
+    at: Optional[str] = None
+
+
+class PartRow(Open):
+    key: str
+    name: str
+    purpose: str
+    maker: str
+    needs: list[str]
+    tests: list[PartTest]
+    status: Literal["waiting", "to_make", "needs_tests", "failed", "testing", "look", "works"]
+    version: int
+    passed: int
+    joined: bool
+    approved_at: Optional[str] = None
+
+
+class BuildRule(Open):
+    id: str
+    text: str
+    answer: Literal["go", "ask", "never"]
+
+
+class Tryout(Open):
+    at: str
+    what: str
+    worked: bool
+    note: str
+    current: bool                            # it covered every part exactly as it is now
+
+
+class BuildNext(Open):
+    title: str
+    why: str
+    part: str
+
+
+class BuildView(Open):
+    parts: list[PartRow]
+    phase: Literal["none", "make", "join", "try", "turn_on", "on"]
+    rules: list[BuildRule]
+    waiting_on: list[str]                    # checkpoints to pass before anything is made
+    tryouts: list[Tryout]
+    turned_on_at: Optional[str] = None
+    next: Optional[BuildNext] = None
+    brain_enabled: bool
+    suggest_cost: float
+
+
+class PartIdea(Open):
+    name: str
+    purpose: str
+    maker: str
+    needs: list[str]                         # names, not keys: nothing is saved yet
+    tests: list[str]
+
+
+class PartWork(Open):
+    version: int
+    at: str
+    text: str
+    restored_from: Optional[int] = None
+
+
+class PartRef(Open):
+    key: str
+    name: str
+
+
+class PartUse(PartRef):
+    works: bool
+
+
+class PartView(PartRow):
+    work: list[PartWork]                     # newest first
+    fix: str                                 # what to send back; empty unless a test failed
+    waiting_on: list[str]
+    text: str                                # its instructions; empty while a checkpoint is still ahead
+    uses: list[PartUse]
+    used_by: list[PartRef]
+    others: list[PartRef]
+    brain_enabled: bool
+    llm_remaining: float
+    check_cost: CheckCost
+    max_report: int
+
+
+# ---------------------------------------------------------------- keep it running
+class RoutineDone(Open):
+    due_on: str
+    at: str
+    how: Literal["done", "skipped"]
+    note: str
+    title: str = ""
+
+
+class PieceProblem(Open):
+    rule: str
+    note: str
+    quote: str
+
+
+class PieceResult(Open):
+    problems: list[PieceProblem]             # each one backed by words from the piece
+    unsure: list[PieceProblem]
+    fix: str
+
+
+class Piece(Open):
+    text: str
+    at: str
+    result: Optional[PieceResult] = None
+    accepted: bool
+
+
+class RoutineRow(Open):
+    id: str
+    title: str
+    who: str
+    every: Literal["once", "day", "week", "month"]
+    due_on: str
+    state: Literal["fix", "late", "due", "later"]
+    log: list[RoutineDone]
+    piece: Optional[Piece] = None
+
+
+class RoutineIdeaItem(Open):
+    title: str
+    who: str
+    every: Literal["once", "day", "week", "month"]
+    due_on: str
+
+
+class RoutineIdea(Open):
+    finished: str
+    measure: str
+    items: list[RoutineIdeaItem]
+
+
+class MoneyMonth(Open):
+    month: str                               # YYYY-MM
+    income: float
+    spent: float
+    kept: float
+
+
+class MoneyTrend(Open):
+    kind: Literal["none", "early", "up", "down", "flat"]
+    text: str
+
+
+class MoneyRow(Open):
+    id: str
+    on_date: str
+    kind: Literal["in", "out"]
+    amount: float
+    note: str
+
+
+class MoneyView(Open):
+    currency: str
+    months: list[MoneyMonth]
+    trend: MoneyTrend
+    entries: list[MoneyRow]
+
+
+class RoutineAdvice(Open):
+    text: str
+    title: str
+    at: str
+
+
+class RunningView(Open):
+    status: Literal["none", "running", "closed"]
+    not_ready: list[str]                     # what is still open before the project counts as finished
+    finished: str
+    measure: str
+    started_at: Optional[str] = None
+    closed_at: Optional[str] = None
+    suggested: Optional[RoutineIdea] = None  # the four answers filled in from the plan, until the routine starts
+    items: list[RoutineRow]
+    log: list[RoutineDone]
+    money: MoneyView
+    advice: Optional[RoutineAdvice] = None
+    brain_enabled: bool
+    ask_cost: float
 
 
 # ---------------------------------------------------------------- import a whole project

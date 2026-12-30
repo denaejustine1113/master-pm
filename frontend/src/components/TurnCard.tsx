@@ -5,6 +5,7 @@ import { api, P } from "../api/client";
 import { useProjectMutations } from "../api/hooks";
 import type { Turn, TurnDecision } from "../api/types";
 import { clock } from "../lib/format";
+import { ChangeCard } from "./ChangeCard";
 import { BrainErrorNotice, BrainReply, WhyToggle } from "./Brain";
 import { Chip, Details, ErrorCallout, Label, RuleList, StatusChip } from "./ui";
 import { YesField } from "./YesField";
@@ -66,12 +67,13 @@ export function TurnCard({ projectId, turn, preview, stale, covered }: { project
         {!turn.reply && /money|budget|spen[dt]|cost/i.test(turn.user_message ?? "") && <p>{c.cost}</p>}
         {!turn.reply && /where are we|progress|status/i.test(turn.user_message ?? "") && <p>{turn.state.milestone}. {turn.state.summary}</p>}
         {turn.brain_error && <BrainErrorNotice message={turn.brain_error} />}
-        <div>
+        {turn.proposal && !preview && <ChangeCard projectId={projectId} turnId={turn.turn_id} proposal={turn.proposal} />}
+        {!turn.proposal && <div>
           <h2>{turn.action.title}</h2>
           {turn.action.body && <p className="muted" style={{ marginTop: 6 }}>{turn.action.body}</p>}
           {(turn.action.reasoning || turn.brain_context) && <WhyToggle reasoning={turn.action.reasoning ?? ""} context={turn.brain_context as any} />}
-        </div>
-        {!preview && (stale ? <p className="faint">The project has moved on since this answer. “Do this next” is up to date.</p>
+        </div>}
+        {!preview && !turn.proposal && (stale ? <p className="faint">The project has moved on since this answer. “Do this next” is up to date.</p>
           : !repeats && <DecisionBlock projectId={projectId} decision={turn.next_decision} page={turn.next_move?.page} />)}
         <Details>
           <div className="stack tight"><Label>Where the project stood</Label><strong>{turn.state.milestone}</strong><p className="muted">{turn.state.summary}</p>

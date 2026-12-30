@@ -261,7 +261,7 @@ class Action(SQLModel, table=True):
 class Approval(SQLModel, table=True):
     id: str = Field(default_factory=lambda: new_id("apr"), primary_key=True)
     project_id: str = Field(index=True, foreign_key="project.id")
-    target_type: str                             # action | gate | plan
+    target_type: str                             # action | gate | plan | build
     target_id: str = Field(index=True)
     decision: str                                # approve | reject
     confirmation: str = ""
@@ -339,6 +339,74 @@ class JobItem(SQLModel, table=True):
     cost: float = 0.0
     error: str = ""
     updated_at: datetime = Field(default_factory=utcnow)
+
+
+class BuildPart(SQLModel, table=True):
+    """One part of the thing being built. It is made somewhere else, then tested and approved here by itself."""
+    id: str = Field(default_factory=lambda: new_id("prt"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    key: str                                     # P1, P2 ... unique per project, never reused
+    name: str
+    purpose: str = Field(default="", sa_column=Column(Text, nullable=False))
+    maker: str = ""                              # who makes it: "ChatGPT", "You", ...
+    needs: list = J(list)                        # keys of the parts it uses
+    tests: list = J(list)                        # [{id, text, result: ""|passed|failed, note, by: you|claude, at}]
+    work: list = J(list)                         # [{version, at, text, restored_from}] oldest first
+    fix: str = Field(default="", sa_column=Column(Text, nullable=False))   # what to send back, when a test failed
+    revision: int = 1                            # goes up with every change, so an old tryout stops counting
+    approved_at: Optional[datetime] = None
+    joined_at: Optional[datetime] = None
+    removed: bool = False
+    order_index: int = 0
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class Build(SQLModel, table=True):
+    """What belongs to the whole build: the rules for working without the director, the tryouts, and the YES to turn it on."""
+    project_id: str = Field(primary_key=True, foreign_key="project.id")
+    rules: list = J(list)                        # [{id, text, answer: go|ask|never}]
+    tryouts: list = J(list)                      # [{at, parts: {key: revision}, what, worked, note}]
+    turned_on_at: Optional[datetime] = None
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class Routine(SQLModel, table=True):
+    """What happens once the work is delivered. Every project ends here: it keeps running, or it is closed."""
+    project_id: str = Field(primary_key=True, foreign_key="project.id")
+    status: str = "running"                      # running | closed
+    finished: str = Field(default="", sa_column=Column(Text, nullable=False))
+    measure: str = Field(default="", sa_column=Column(Text, nullable=False))
+    advice: dict = J(dict)                       # Claude's latest idea: {text, title, at, status: waiting|added|dismissed}
+    started_at: Optional[datetime] = None
+    closed_at: Optional[datetime] = None
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class RoutineItem(SQLModel, table=True):
+    """One thing that has to keep happening, or one thing to do once."""
+    id: str = Field(default_factory=lambda: new_id("rti"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    title: str
+    who: str = ""
+    every: str = "week"                          # once | day | week | month
+    due_on: Optional[date] = None                # null once a one-time item is done
+    anchor_day: int = 0                          # monthly items: the day of the month they were set for
+    active: bool = True
+    log: list = J(list)                          # [{due_on, at, how: done|skipped, note}]
+    piece: dict = J(dict)                        # the piece for this time, checked against the rules: {text, at, result, accepted}
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class MoneyEntry(SQLModel, table=True):
+    """Income and costs the director records by hand. What Co-PM spends itself is in BudgetEntry."""
+    id: str = Field(default_factory=lambda: new_id("mon"), primary_key=True)
+    project_id: str = Field(index=True, foreign_key="project.id")
+    on_date: date
+    kind: str                                    # in | out
+    amount: float
+    note: str = ""
+    created_at: datetime = Field(default_factory=utcnow)
 
 
 def as_dict(row: SQLModel) -> dict[str, Any]:

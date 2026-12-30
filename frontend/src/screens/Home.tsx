@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AlertTriangle, Check, FolderOpen, Send } from "lucide-react";
-import { useAssets, useGates, useOverview, useProjectMutations, useTurns } from "../api/hooks";
+import { useAssets, useBrain, useGates, useOverview, useProjectMutations, useTurns } from "../api/hooks";
 import type { MilestoneSummary, Overview, Turn } from "../api/types";
 import { useMe } from "../auth/Auth";
 import { BudgetForm } from "../components/BudgetForm";
@@ -155,6 +155,7 @@ function Chat({ projectId, o, all }: { projectId: string; o: Overview; all: bool
 function Composer({ projectId }: { projectId: string }) {
   const m = useProjectMutations(projectId);
   const [text, setText] = useState("");
+  const brain = useBrain(projectId);
   const send = (message: string) => m.turn.mutateAsync(message).then(() => setText(""), () => undefined);
   return (
     <>
@@ -163,9 +164,10 @@ function Composer({ projectId }: { projectId: string }) {
       <ErrorCallout error={m.turn.error} />
       <form className="panel composer" onSubmit={(e) => { e.preventDefault(); void send(text); }}>
         <label htmlFor="composer" className="sr-only">Message Co-PM</label>
-        <input id="composer" className="input" placeholder="Ask Co-PM a question" value={text} onChange={(e) => setText(e.target.value)} />
+        <input id="composer" className="input" placeholder="Ask Co-PM, or tell it what to change" value={text} onChange={(e) => setText(e.target.value)} />
         <button className="btn primary" disabled={m.turn.isPending}><Send size={17} aria-hidden /> {m.turn.isPending ? "Thinking…" : "Send"}</button>
       </form>
+      {brain.data && !brain.data.enabled && <p className="faint" style={{ fontSize: 14 }}><Link to={`/p/${projectId}/brain`}>Turn Claude on</Link> to change things from here.</p>}
     </>
   );
 }

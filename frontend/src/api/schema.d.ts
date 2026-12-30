@@ -304,6 +304,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/turns/{turn_id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Changes
+         * @description Say yes or no to the changes proposed in one chat answer, or undo them. This is the only way they are made.
+         */
+        post: operations["answer_changes_api_projects__project_id__turns__turn_id__changes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/brain": {
         parameters: {
             query?: never;
@@ -1765,6 +1785,484 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/build": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_projects__project_id__build_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/build/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suggest
+         * @description Parts to choose from. Nothing is saved. Free from the plan, or one metered Claude call.
+         */
+        post: operations["suggest_api_projects__project_id__build_suggest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/build/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add */
+        post: operations["add_api_projects__project_id__build_parts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/build/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Order */
+        put: operations["order_api_projects__project_id__build_order_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/build/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rules */
+        put: operations["rules_api_projects__project_id__build_rules_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/build/tryouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tryout */
+        post: operations["tryout_api_projects__project_id__build_tryouts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/build/turn-on": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn On
+         * @description The director's typed YES that the whole thing works and starts for real.
+         */
+        post: operations["turn_on_api_projects__project_id__build_turn_on_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/build/parts/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Part */
+        get: operations["part_api_projects__project_id__build_parts__key__get"];
+        put?: never;
+        post?: never;
+        /** Remove */
+        delete: operations["remove_api_projects__project_id__build_parts__key__delete"];
+        options?: never;
+        head?: never;
+        /** Change */
+        patch: operations["change_api_projects__project_id__build_parts__key__patch"];
+        trace?: never;
+    };
+    "/api/projects/{project_id}/build/parts/{key}/work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Work */
+        post: operations["work_api_projects__project_id__build_parts__key__work_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/build/parts/{key}/tests/{test_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Test */
+        put: operations["test_api_projects__project_id__build_parts__key__tests__test_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/build/parts/{key}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check
+         * @description Claude reads the newest report and fills in the tests it can back with the report's own words.
+         */
+        post: operations["check_api_projects__project_id__build_parts__key__check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/build/parts/{key}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve */
+        post: operations["approve_api_projects__project_id__build_parts__key__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/build/parts/{key}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Join */
+        post: operations["join_api_projects__project_id__build_parts__key__join_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/running": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_projects__project_id__running_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change */
+        patch: operations["change_api_projects__project_id__running_patch"];
+        trace?: never;
+    };
+    "/api/projects/{project_id}/running/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suggest
+         * @description Claude's first version of the routine (one metered call). Nothing is saved.
+         */
+        post: operations["suggest_api_projects__project_id__running_suggest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/running/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start */
+        post: operations["start_api_projects__project_id__running_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/running/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close */
+        post: operations["close_api_projects__project_id__running_close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/running/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen */
+        post: operations["reopen_api_projects__project_id__running_reopen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/running/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Item */
+        post: operations["add_item_api_projects__project_id__running_items_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/running/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Item */
+        put: operations["change_item_api_projects__project_id__running_items__item_id__put"];
+        post?: never;
+        /** Remove Item */
+        delete: operations["remove_item_api_projects__project_id__running_items__item_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/running/items/{item_id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish */
+        post: operations["finish_api_projects__project_id__running_items__item_id__finish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/running/items/{item_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check
+         * @description Compare a finished piece with the project's rules before it goes out (one metered Claude call).
+         */
+        post: operations["check_api_projects__project_id__running_items__item_id__check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/running/items/{item_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept */
+        post: operations["accept_api_projects__project_id__running_items__item_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/running/money": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Money */
+        post: operations["add_money_api_projects__project_id__running_money_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/running/money/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Money */
+        delete: operations["remove_money_api_projects__project_id__running_money__entry_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/running/advice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Advise */
+        post: operations["advise_api_projects__project_id__running_advice_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/running/advice/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer Advice */
+        post: operations["answer_advice_api_projects__project_id__running_advice_answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1898,6 +2396,18 @@ export interface components {
             executed_at?: string | null;
         } & {
             [key: string]: unknown;
+        };
+        /** AdviceIn */
+        AdviceIn: {
+            /** Take */
+            take: boolean;
+        };
+        /** AnswersIn */
+        AnswersIn: {
+            /** Finished */
+            finished: string;
+            /** Measure */
+            measure: string;
         };
         /** ApplyIn */
         ApplyIn: {
@@ -2538,6 +3048,17 @@ export interface components {
              */
             plan_text: string;
         };
+        /** BuildNext */
+        BuildNext: {
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
+            /** Part */
+            part: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** BuildPosition */
         BuildPosition: {
             /** Source */
@@ -2593,6 +3114,20 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** BuildRule */
+        BuildRule: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "go" | "ask" | "never";
+        } & {
+            [key: string]: unknown;
+        };
         /** BuildStage */
         BuildStage: {
             /** Title */
@@ -2634,6 +3169,31 @@ export interface components {
             origin: "documents" | "plan" | "suggestion" | "copm";
             /** Sources */
             sources: string[];
+        } & {
+            [key: string]: unknown;
+        };
+        /** BuildView */
+        BuildView: {
+            /** Parts */
+            parts: components["schemas"]["PartRow"][];
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "none" | "make" | "join" | "try" | "turn_on" | "on";
+            /** Rules */
+            rules: components["schemas"]["BuildRule"][];
+            /** Waiting On */
+            waiting_on: string[];
+            /** Tryouts */
+            tryouts: components["schemas"]["Tryout"][];
+            /** Turned On At */
+            turned_on_at?: string | null;
+            next?: components["schemas"]["BuildNext"] | null;
+            /** Brain Enabled */
+            brain_enabled: boolean;
+            /** Suggest Cost */
+            suggest_cost: number;
         } & {
             [key: string]: unknown;
         };
@@ -2691,6 +3251,45 @@ export interface components {
             description: string;
             /** Side Effect */
             side_effect: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * ChatChange
+         * @description One change proposed in the chat, exactly as it would be made.
+         */
+        ChatChange: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "fact" | "step" | "new_step" | "due_date" | "instructions" | "part";
+            /** Label */
+            label: string;
+            /** Before Text */
+            before_text: string;
+            /** After Text */
+            after_text: string;
+            /**
+             * Blocked
+             * @default
+             */
+            blocked: string;
+            /**
+             * Page
+             * @default
+             */
+            page: string;
+            /**
+             * Made
+             * @default
+             */
+            made: string;
+            /**
+             * Error
+             * @default
+             */
+            error: string;
         } & {
             [key: string]: unknown;
         };
@@ -3005,6 +3604,25 @@ export interface components {
              */
             resolution: string;
         };
+        /** FinishIn */
+        FinishIn: {
+            /**
+             * How
+             * @enum {string}
+             */
+            how: "done" | "skipped";
+            /**
+             * Due On
+             * Format: date
+             * @description The day it was due, as shown. Stops a double click from finishing two turns.
+             */
+            due_on: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
         /** Gate */
         Gate: {
             /** Key */
@@ -3150,6 +3768,26 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** ItemIn */
+        ItemIn: {
+            /** Title */
+            title: string;
+            /**
+             * Who
+             * @default
+             */
+            who: string;
+            /**
+             * Every
+             * @enum {string}
+             */
+            every: "once" | "day" | "week" | "month";
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+        };
         /** JobCard */
         JobCard: {
             /** Job */
@@ -3285,6 +3923,81 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** MoneyIn */
+        MoneyIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "in" | "out";
+            /** Amount */
+            amount: number;
+            /**
+             * On Date
+             * Format: date
+             */
+            on_date: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** MoneyMonth */
+        MoneyMonth: {
+            /** Month */
+            month: string;
+            /** Income */
+            income: number;
+            /** Spent */
+            spent: number;
+            /** Kept */
+            kept: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** MoneyRow */
+        MoneyRow: {
+            /** Id */
+            id: string;
+            /** On Date */
+            on_date: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "in" | "out";
+            /** Amount */
+            amount: number;
+            /** Note */
+            note: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** MoneyTrend */
+        MoneyTrend: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "none" | "early" | "up" | "down" | "flat";
+            /** Text */
+            text: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** MoneyView */
+        MoneyView: {
+            /** Currency */
+            currency: string;
+            /** Months */
+            months: components["schemas"]["MoneyMonth"][];
+            trend: components["schemas"]["MoneyTrend"];
+            /** Entries */
+            entries: components["schemas"]["MoneyRow"][];
+        } & {
+            [key: string]: unknown;
+        };
         /**
          * NextMove
          * @description The one thing to do next. Worked out live, the same way everywhere it is shown.
@@ -3326,6 +4039,11 @@ export interface components {
             drifting: boolean;
         } & {
             [key: string]: unknown;
+        };
+        /** OrderIn */
+        OrderIn: {
+            /** Keys */
+            keys: string[];
         };
         /** OutboundIn */
         OutboundIn: {
@@ -3379,6 +4097,7 @@ export interface components {
             last_turn?: {
                 [key: string]: unknown;
             } | null;
+            stages: components["schemas"]["Stages"];
             next_move: components["schemas"]["NextMove"];
             /** Also */
             also: components["schemas"]["NextMove"][];
@@ -3435,6 +4154,248 @@ export interface components {
         PacksIn: {
             /** Packs */
             packs: string[];
+        };
+        /** PartIdea */
+        PartIdea: {
+            /** Name */
+            name: string;
+            /** Purpose */
+            purpose: string;
+            /** Maker */
+            maker: string;
+            /** Needs */
+            needs: string[];
+            /** Tests */
+            tests: string[];
+        } & {
+            [key: string]: unknown;
+        };
+        /** PartIn */
+        PartIn: {
+            /** Name */
+            name: string;
+            /** Purpose */
+            purpose: string;
+            /**
+             * Maker
+             * @default
+             */
+            maker: string;
+            /**
+             * Needs
+             * @description Keys, or names of parts added in the same call.
+             */
+            needs?: string[];
+            /** Tests */
+            tests?: string[];
+        };
+        /** PartPatch */
+        PartPatch: {
+            /** Name */
+            name?: string | null;
+            /** Purpose */
+            purpose?: string | null;
+            /** Maker */
+            maker?: string | null;
+            /** Needs */
+            needs?: string[] | null;
+            /** Tests */
+            tests?: string[] | null;
+        };
+        /** PartRef */
+        PartRef: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PartRow */
+        PartRow: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Purpose */
+            purpose: string;
+            /** Maker */
+            maker: string;
+            /** Needs */
+            needs: string[];
+            /** Tests */
+            tests: components["schemas"]["PartTest"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "to_make" | "needs_tests" | "failed" | "testing" | "look" | "works";
+            /** Version */
+            version: number;
+            /** Passed */
+            passed: number;
+            /** Joined */
+            joined: boolean;
+            /** Approved At */
+            approved_at?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PartTest */
+        PartTest: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "" | "passed" | "failed";
+            /** Note */
+            note: string;
+            /**
+             * By
+             * @enum {string}
+             */
+            by: "" | "you" | "claude";
+            /** At */
+            at?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PartUse */
+        PartUse: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Works */
+            works: boolean;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PartView */
+        PartView: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Purpose */
+            purpose: string;
+            /** Maker */
+            maker: string;
+            /** Needs */
+            needs: string[];
+            /** Tests */
+            tests: components["schemas"]["PartTest"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "to_make" | "needs_tests" | "failed" | "testing" | "look" | "works";
+            /** Version */
+            version: number;
+            /** Passed */
+            passed: number;
+            /** Joined */
+            joined: boolean;
+            /** Approved At */
+            approved_at?: string | null;
+            /** Work */
+            work: components["schemas"]["PartWork"][];
+            /** Fix */
+            fix: string;
+            /** Waiting On */
+            waiting_on: string[];
+            /** Text */
+            text: string;
+            /** Uses */
+            uses: components["schemas"]["PartUse"][];
+            /** Used By */
+            used_by: components["schemas"]["PartRef"][];
+            /** Others */
+            others: components["schemas"]["PartRef"][];
+            /** Brain Enabled */
+            brain_enabled: boolean;
+            /** Llm Remaining */
+            llm_remaining: number;
+            check_cost: components["schemas"]["CheckCost"];
+            /** Max Report */
+            max_report: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PartWork */
+        PartWork: {
+            /** Version */
+            version: number;
+            /** At */
+            at: string;
+            /** Text */
+            text: string;
+            /** Restored From */
+            restored_from?: number | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PartsIn */
+        PartsIn: {
+            /** Parts */
+            parts: components["schemas"]["PartIn"][];
+        };
+        /** PartsStage */
+        PartsStage: {
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "none" | "make" | "join" | "try" | "turn_on" | "on";
+            /** Parts */
+            parts: number;
+            /** Working */
+            working: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** Piece */
+        Piece: {
+            /** Text */
+            text: string;
+            /** At */
+            at: string;
+            result?: components["schemas"]["PieceResult"] | null;
+            /** Accepted */
+            accepted: boolean;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PieceIn */
+        PieceIn: {
+            /** Text */
+            text: string;
+        };
+        /** PieceProblem */
+        PieceProblem: {
+            /** Rule */
+            rule: string;
+            /** Note */
+            note: string;
+            /** Quote */
+            quote: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** PieceResult */
+        PieceResult: {
+            /** Problems */
+            problems: components["schemas"]["PieceProblem"][];
+            /** Unsure */
+            unsure: components["schemas"]["PieceProblem"][];
+            /** Fix */
+            fix: string;
+        } & {
+            [key: string]: unknown;
         };
         /** PlanBuild */
         PlanBuild: {
@@ -3627,6 +4588,31 @@ export interface components {
             /** Project Id */
             project_id?: string | null;
         };
+        /** Proposal */
+        Proposal: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "changed" | "declined" | "undone" | "blocked";
+            /** Changes */
+            changes: components["schemas"]["ChatChange"][];
+            /**
+             * Left Out
+             * @default 0
+             */
+            left_out: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** ProposalAnswer */
+        ProposalAnswer: {
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "yes" | "no" | "undo";
+        };
         /** Reopen */
         Reopen: {
             /** Reason */
@@ -3660,6 +4646,115 @@ export interface components {
             /** Role */
             role: string;
         };
+        /** RoutineAdvice */
+        RoutineAdvice: {
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+            /** At */
+            at: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** RoutineDone */
+        RoutineDone: {
+            /** Due On */
+            due_on: string;
+            /** At */
+            at: string;
+            /**
+             * How
+             * @enum {string}
+             */
+            how: "done" | "skipped";
+            /** Note */
+            note: string;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** RoutineIdea */
+        RoutineIdea: {
+            /** Finished */
+            finished: string;
+            /** Measure */
+            measure: string;
+            /** Items */
+            items: components["schemas"]["RoutineIdeaItem"][];
+        } & {
+            [key: string]: unknown;
+        };
+        /** RoutineIdeaItem */
+        RoutineIdeaItem: {
+            /** Title */
+            title: string;
+            /** Who */
+            who: string;
+            /**
+             * Every
+             * @enum {string}
+             */
+            every: "once" | "day" | "week" | "month";
+            /** Due On */
+            due_on: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** RoutineRow */
+        RoutineRow: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Who */
+            who: string;
+            /**
+             * Every
+             * @enum {string}
+             */
+            every: "once" | "day" | "week" | "month";
+            /** Due On */
+            due_on: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "fix" | "late" | "due" | "later";
+            /** Log */
+            log: components["schemas"]["RoutineDone"][];
+            piece?: components["schemas"]["Piece"] | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** RoutineStartIn */
+        RoutineStartIn: {
+            /** Finished */
+            finished: string;
+            /** Measure */
+            measure: string;
+            /** Items */
+            items?: components["schemas"]["ItemIn"][];
+        };
+        /** RuleIn */
+        RuleIn: {
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+            /** Text */
+            text: string;
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "go" | "ask" | "never";
+        };
         /** RuleResult */
         RuleResult: {
             /** Rule */
@@ -3684,6 +4779,54 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** RulesIn */
+        RulesIn: {
+            /** Rules */
+            rules: components["schemas"]["RuleIn"][];
+        };
+        /** RunningStage */
+        RunningStage: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "none" | "running" | "closed";
+            /** Items */
+            items: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** RunningView */
+        RunningView: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "none" | "running" | "closed";
+            /** Not Ready */
+            not_ready: string[];
+            /** Finished */
+            finished: string;
+            /** Measure */
+            measure: string;
+            /** Started At */
+            started_at?: string | null;
+            /** Closed At */
+            closed_at?: string | null;
+            suggested?: components["schemas"]["RoutineIdea"] | null;
+            /** Items */
+            items: components["schemas"]["RoutineRow"][];
+            /** Log */
+            log: components["schemas"]["RoutineDone"][];
+            money: components["schemas"]["MoneyView"];
+            advice?: components["schemas"]["RoutineAdvice"] | null;
+            /** Brain Enabled */
+            brain_enabled: boolean;
+            /** Ask Cost */
+            ask_cost: number;
+        } & {
+            [key: string]: unknown;
+        };
         /** SettingsIn */
         SettingsIn: {
             /** Currency */
@@ -3694,6 +4837,13 @@ export interface components {
             retry_cap?: number | null;
             /** Approval Ttl Minutes */
             approval_ttl_minutes?: number | null;
+        };
+        /** Stages */
+        Stages: {
+            build: components["schemas"]["PartsStage"];
+            running: components["schemas"]["RunningStage"];
+        } & {
+            [key: string]: unknown;
         };
         /** StartIn */
         StartIn: {
@@ -3763,6 +4913,27 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** SuggestIn */
+        SuggestIn: {
+            /**
+             * Use Claude
+             * @default false
+             */
+            use_claude: boolean;
+        };
+        /** TestIn */
+        TestIn: {
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "" | "passed" | "failed";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
         /** Tick */
         Tick: {
             /** Checked */
@@ -3792,6 +4963,38 @@ export interface components {
              */
             note: string;
         };
+        /** Tryout */
+        Tryout: {
+            /** At */
+            at: string;
+            /** What */
+            what: string;
+            /** Worked */
+            worked: boolean;
+            /** Note */
+            note: string;
+            /** Current */
+            current: boolean;
+        } & {
+            [key: string]: unknown;
+        };
+        /** TryoutIn */
+        TryoutIn: {
+            /** What */
+            what: string;
+            /** Worked */
+            worked: boolean;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Parts
+             * @description The parts that were tried. Leave out for all of them.
+             */
+            parts?: string[] | null;
+        };
         /** Turn */
         Turn: {
             /** Turn Id */
@@ -3813,6 +5016,7 @@ export interface components {
             /** Brain Error */
             brain_error?: string | null;
             brain_context?: components["schemas"]["BrainContext"] | null;
+            proposal?: components["schemas"]["Proposal"] | null;
         } & {
             [key: string]: unknown;
         };
@@ -3939,6 +5143,19 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** WorkIn */
+        WorkIn: {
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+            /**
+             * Restore
+             * @description Go back to this version instead: its text becomes the newest version.
+             */
+            restore?: number | null;
+        };
         /** Confirm */
         app__api__actions__Confirm: {
             /** Confirmation */
@@ -3961,6 +5178,11 @@ export interface components {
         app__api__assignments__Reason: {
             /** Reason */
             reason: string;
+        };
+        /** Confirm */
+        app__api__build__Confirm: {
+            /** Confirmation */
+            confirmation: string;
         };
         /** Confirm */
         app__api__jobs__Confirm: {
@@ -4525,6 +5747,42 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TurnIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Turn"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_changes_api_projects__project_id__turns__turn_id__changes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                turn_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalAnswer"];
             };
         };
         responses: {
@@ -7634,6 +8892,1050 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssignmentView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_api_projects__project_id__build_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_api_projects__project_id__build_suggest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartIdea"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_api_projects__project_id__build_parts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    order_api_projects__project_id__build_order_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rules_api_projects__project_id__build_rules_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RulesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tryout_api_projects__project_id__build_tryouts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TryoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    turn_on_api_projects__project_id__build_turn_on_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__api__build__Confirm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    part_api_projects__project_id__build_parts__key__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_api_projects__project_id__build_parts__key__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_api_projects__project_id__build_parts__key__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    work_api_projects__project_id__build_parts__key__work_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_api_projects__project_id__build_parts__key__tests__test_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+                test_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_api_projects__project_id__build_parts__key__check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_api_projects__project_id__build_parts__key__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    join_api_projects__project_id__build_parts__key__join_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_api_projects__project_id__running_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunningView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_api_projects__project_id__running_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunningView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_api_projects__project_id__running_suggest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutineIdea"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_api_projects__project_id__running_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoutineStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunningView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_api_projects__project_id__running_close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunningView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_api_projects__project_id__running_reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunningView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_item_api_projects__project_id__running_items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunningView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_item_api_projects__project_id__running_items__item_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunningView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_item_api_projects__project_id__running_items__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunningView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finish_api_projects__project_id__running_items__item_id__finish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinishIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunningView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_api_projects__project_id__running_items__item_id__check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PieceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunningView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_api_projects__project_id__running_items__item_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunningView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_money_api_projects__project_id__running_money_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoneyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunningView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_money_api_projects__project_id__running_money__entry_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunningView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    advise_api_projects__project_id__running_advice_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunningView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_advice_api_projects__project_id__running_advice_answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdviceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunningView"];
                 };
             };
             /** @description Validation Error */

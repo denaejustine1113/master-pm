@@ -2,7 +2,7 @@ import { Fragment, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Check, GripVertical, Lock, Pencil, Plus, Scissors, Shield, Sparkles } from "lucide-react";
 import { ApiError } from "../api/client";
-import { useAssignments, useDocuments, useGates, usePlan, useProjectMutations } from "../api/hooks";
+import { useAssignments, useDocuments, useGates, useOverview, usePlan, useProjectMutations } from "../api/hooks";
 import type { AssignmentRow, PlanStep, PlanView } from "../api/types";
 import { NextMovePanel } from "../components/NextMove";
 import { AppShell } from "../components/Shell";
@@ -11,6 +11,7 @@ import { Chip, Empty, ErrorCallout, Loading, PageHead, StatusChip, Warn } from "
 import { YesField } from "../components/YesField";
 import { clock, dayText, docName, words } from "../lib/format";
 import { ORIGIN, unreadSummary } from "../lib/planBuild";
+import type { Tone } from "../lib/status";
 
 type Pending = { key: string; changes?: Record<string, unknown>; cut?: boolean } | null;
 
@@ -109,6 +110,8 @@ function PlanTable({ milestone, steps, locked, onEdit, onOpen, onCut, onDrop, er
 function Stages({ projectId, view }: { projectId: string; view: PlanView }) {
   const q = useAssignments(projectId);
   const gates = useGates(projectId);
+  const ov = useOverview(projectId);
+  const build = ov.data?.stages.build, run = ov.data?.stages.running;
   const v = q.data;
   if (!v) return q.isLoading ? <Loading what="Opening your plan" /> : <ErrorCallout error={q.error} />;
   const over = (r: AssignmentRow) => r.status === "done" || r.status === "skipped";
@@ -141,9 +144,20 @@ function Stages({ projectId, view }: { projectId: string; view: PlanView }) {
           </Fragment>
         );
       })}
+      {ov.data && <>
+        <LastStage n={stages.length + 1} title="Build it" page={`/p/${projectId}/build`} text="Make each part, join them, try the whole thing, turn it on."
+          chip={build!.phase === "on" ? ["It’s on", "green"] : build!.parts ? [`${build!.working} of ${build!.parts} parts work`, "blue"] : ["No parts yet", "neutral"]} />
+        <LastStage n={stages.length + 2} title="Keep it running" page={`/p/${projectId}/running`} text="What has to keep happening once it’s finished, and whether income is going up. Or close the project."
+          chip={{ none: ["Later", "neutral"], running: ["Running", "green"], closed: ["Closed", "neutral"] }[run!.status] as [string, Tone]} />
+      </>}
       <Advisory />
     </>
   );
+}
+
+function LastStage({ n, title, text, page, chip }: { n: number; title: string; text: string; page: string; chip: [string, Tone] }) {
+  return <section className="panel stack tight stage" aria-labelledby={`ls-${n}`}><div className="row"><span className="stage-num" aria-hidden>{n}</span><h2 id={`ls-${n}`} style={{ flex: 1 }}><Link to={page}>{title}</Link></h2><Chip tone={chip[1]}>{chip[0]}</Chip></div>
+    <p className="muted">{text}</p></section>;
 }
 
 export function Plan() {

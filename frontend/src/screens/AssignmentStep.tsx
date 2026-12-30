@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, CalendarDays, Check, Copy, FileUp, Loader2, Lock, Pencil, RotateCcw, Scissors } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, FileUp, Loader2, Lock, Pencil, RotateCcw, Scissors } from "lucide-react";
 import { useAssignment, useProjectMutations } from "../api/hooks";
 import type { AssignmentView, CheckInRow } from "../api/types";
+import { CopyButton } from "../components/CopyButton";
 import { AppShell } from "../components/Shell";
 import { Chip, ErrorCallout, Loading, PageHead, StatusChip, Warn } from "../components/ui";
 import { YesField } from "../components/YesField";
@@ -11,13 +12,6 @@ import { dateOf, dayText, clock, llmUsd, plural } from "../lib/format";
 import { Advisory } from "../components/StepRow";
 
 const small = { fontSize: 14 };
-
-function CopyButton({ text, label }: { text: string; label: string }) {
-  const [state, setState] = useState<"" | "ok" | "no">("");
-  const copy = () => Promise.resolve().then(() => navigator.clipboard.writeText(text)).then(() => setState("ok"), () => setState("no"));
-  return <><button type="button" className="btn primary" onClick={() => void copy()}><Copy size={15} aria-hidden /> {label}</button>
-    <span role="status" className="faint" style={small}>{state === "ok" ? "Copied" : state === "no" ? "Your browser blocked copying. Select the text and copy it yourself." : ""}</span></>;
-}
 
 function AssignmentForm({ projectId, v, onDone }: { projectId: string; v: AssignmentView; onDone?: () => void }) {
   const m = useProjectMutations(projectId);
