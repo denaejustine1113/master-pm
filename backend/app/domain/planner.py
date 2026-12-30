@@ -20,7 +20,7 @@ from sqlmodel import Session, select
 
 from .. import outbound
 from ..agents import planner as ai
-from ..agents.llm import estimate_cost
+from ..agents.llm import LLMUnavailable, estimate_cost
 from ..db.tables import BudgetEntry, Document, Finding, Job, JobItem, Plan, PlanStep, Project, utcnow
 from . import audit, brain as brain_svc, projects as psvc
 from .context import latest_plan
@@ -490,6 +490,8 @@ class _Runner:
         try:
             out, usage = self.factory(model).json(system, user, schema, effort="high", max_tokens=max_tokens)
             error = ""
+        except LLMUnavailable as exc:
+            raise _Stop("interrupted", str(exc)) from exc
         except Exception as exc:  # noqa: BLE001 - reported on the build; the director can continue it
             out, usage, error = None, getattr(exc, "usage", None), str(exc)[:400] or type(exc).__name__
         if usage:
@@ -512,6 +514,8 @@ class _Runner:
             try:
                 out, usage = self.factory(model).json(system, user, schema, effort="medium", max_tokens=max_tokens)
                 return out, usage, ""
+            except LLMUnavailable as exc:                # not this section's fault: it stays to be read
+                return exc, None, ""
             except Exception as exc:  # noqa: BLE001
                 return None, getattr(exc, "usage", None), str(exc)[:400] or type(exc).__name__
 
@@ -537,6 +541,9 @@ class _Runner:
                 for fut in done:
                     item_id, key, _est = futures.pop(fut)
                     out, usage, error = fut.result()
+                    if isinstance(out, LLMUnavailable):
+                        stop = _Stop("interrupted", str(out))
+                        continue
                     with self.db.write() as s:
                         it, job = s.get(JobItem, item_id), s.get(Job, self.jid)
                         it.status, it.error, it.updated_at = ("failed" if error else "succeeded"), error, utcnow()

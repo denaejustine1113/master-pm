@@ -13,6 +13,16 @@ The paused music-video work is kept unchanged in `saved_mv_pipeline_docs/`.
 
 ## Run it
 
+**Just want to look around?** Private preview: no API keys, no Docker, its own throwaway data.
+In a GitHub codespace (or on any Linux machine with Python 3.11+ and Node 20+), run:
+
+```bash
+bash scripts/preview.sh
+```
+
+It asks for a password on the first run, then prints the address. Sign in as `owner`. The brain (Claude) and external
+connectors need keys and stay off; everything else is the real app. Delete `.preview/` to start over.
+
 **On a server (Docker): follow [docs/DEPLOY.md](docs/DEPLOY.md)**: `.env`, `docker compose up -d --build`,
 create the owner, verify `/health`, backups and restore. The steps below are for local development.
 

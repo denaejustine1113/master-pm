@@ -1,0 +1,11 @@
+{
+  "name": "Co-PM preview",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13",
+  "features": { "ghcr.io/devcontainers/features/node:1": { "version": "22" } },
+  "postCreateCommand": "bash scripts/preview.sh --install-only",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "Co-PM", "onAutoForward": "notify" },
+    "8000": { "label": "Co-PM API (internal)", "onAutoForward": "silent" }
+  }
+}

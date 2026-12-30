@@ -30,7 +30,7 @@ export function Settings() {
         {budget && <div className="set-row" style={{ flexWrap: "wrap" }}><div><strong>Project spending limit</strong>
           <p className="muted">{budget.ceiling ? `${money(budget.ceiling, budget.currency)}. Co-PM can’t go over it.` : "Not set, so nothing that costs money can run."}</p></div>
           <BudgetForm projectId={id} ceiling={budget.ceiling} currency={budget.currency} /></div>}
-        {row("Claude", b?.enabled ? `On. $${llmUsd(b.llm_remaining)} of $${llmUsd(b.llm_budget)} left. Pick the model, change the limit or turn it off.` : "Off. Turn it on, pick the model and set its limit.", "brain")}
+        {row("Claude", b?.connected === false ? "Not connected yet. It needs a key before it can read your files or write a plan." : b?.enabled ? `On. $${llmUsd(b.llm_remaining)} of $${llmUsd(b.llm_budget)} left. Pick the model, change the limit or turn it off.` : "Off. Turn it on, pick the model and set its limit.", "brain")}
       </section>
       <section className="panel"><h2>Outside tools</h2>
         {row("Connected tools", <>{plural(list.length, "tool set")} connected{unsorted ? `, ${unsorted} waiting for you to sort` : ""}. Add one, or set what each may do and what it costs. Your own graphics computer and practice mode are here too.</>, "connectors")}

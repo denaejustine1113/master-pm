@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import draft from "@fixtures/plan_build_draft.json";
 import type { PlanBuild } from "../api/types";
-import { buildingText, isOpen, suggestedCap, unreadSummary } from "./planBuild";
+import { buildingText, isOpen, mediaFiles, suggestedCap, unreadSummary } from "./planBuild";
 import { uploadBatches } from "./upload";
 
 const build = (x: Partial<PlanBuild>) => ({ ...(draft as unknown as PlanBuild), ...x });
@@ -15,8 +15,9 @@ describe("plan build", () => {
   it("names every file that wasn't fully read", () => {
     const c = (name: string, state: string) => ({ document_id: name, name, sections: 1, read: 0, state }) as PlanBuild["coverage"][number];
     expect(unreadSummary([c("a.md", "full")])).toEqual([]);
-    const out = unreadSummary([c("a.md", "part"), c("b.md", "not_read"), c("c.png", "unreadable")]);
-    expect(out.map((x) => x.split(": ")[1])).toEqual(["a.md", "b.md", "c.png"]);
+    const out = unreadSummary([c("a.md", "part"), c("b.md", "not_read"), c("scan.pdf", "unreadable"), c("c.png", "unreadable")]);
+    expect(out.map((x) => x.split(": ")[1])).toEqual(["a.md", "b.md", "scan.pdf"]);
+    expect(mediaFiles([c("scan.pdf", "unreadable"), c("c.png", "unreadable")])).toEqual(["c.png"]);   // a photo is no problem
   });
   it("says what it is doing, and when a build is still open", () => {
     expect(buildingText(build({ stage: "read", reading: { total: 9, done: 4, failed: [] } }))).toContain("4 of 9");
