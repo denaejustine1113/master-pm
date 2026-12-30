@@ -128,7 +128,7 @@ def kickoff_pass(s: Session, project: Project, factory: LLMFactory) -> dict[str,
     existing = s.exec(select(Finding).where(Finding.project_id == project.id)).all()
     seen = {f.text.strip().lower() for f in existing}
     out, usage = _call(s, project, factory, "kickoff", "json", tasks.KICKOFF_SYSTEM,
-                       tasks.kickoff_prompt(payload, [f"{f.kind}: {f.text}" for f in existing]),
+                       tasks.kickoff_prompt(payload, [f"{f.kind}: {f.text}" for f in existing if not f.detail.get("outdated")]),
                        schema=tasks.KickoffSynthesis, effort="high")
     ids = {d.id for d in docs}
     added: dict[str, int] = {}

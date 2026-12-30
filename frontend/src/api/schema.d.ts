@@ -410,11 +410,79 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Document
+         * @description Remove a document, its stored file and everything indexed from it.
+         */
+        delete: operations["delete_document_api_projects__project_id__documents__doc_id__delete"];
         options?: never;
         head?: never;
         /** Set Role */
         patch: operations["set_role_api_projects__project_id__documents__doc_id__patch"];
+        trace?: never;
+    };
+    "/api/projects/{project_id}/documents/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Note
+         * @description Add typed or pasted text as a document, without a file.
+         */
+        post: operations["add_note_api_projects__project_id__documents_notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/documents/{doc_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Document Content
+         * @description A text file exactly as stored, for editing.
+         */
+        get: operations["document_content_api_projects__project_id__documents__doc_id__content_get"];
+        /**
+         * Edit Document
+         * @description Save new text (and optionally a new name). Search and the brain use only the new version.
+         */
+        put: operations["edit_document_api_projects__project_id__documents__doc_id__content_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/documents/{doc_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace Document
+         * @description Swap the file for a new version. It keeps its place, and search and the brain use only the new version.
+         */
+        put: operations["replace_document_api_projects__project_id__documents__doc_id__file_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/projects/{project_id}/documents/{doc_id}/text": {
@@ -2215,6 +2283,14 @@ export interface components {
              */
             file: string;
         };
+        /** Body_replace_document_api_projects__project_id__documents__doc_id__file_put */
+        Body_replace_document_api_projects__project_id__documents__doc_id__file_put: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** Body_upload_documents_api_projects__project_id__documents_post */
         Body_upload_documents_api_projects__project_id__documents_post: {
             /** Files */
@@ -2800,6 +2876,45 @@ export interface components {
              */
             status: "connected" | "disconnected" | "disabled";
         };
+        /** ContentIn */
+        ContentIn: {
+            /** Text */
+            text: string;
+            /** Base Sha256 */
+            base_sha256: string;
+            /**
+             * Filename
+             * @default
+             */
+            filename: string;
+        };
+        /** DocumentChanged */
+        DocumentChanged: {
+            /** Document */
+            document: {
+                [key: string]: unknown;
+            };
+            /** Stopped */
+            stopped: string[];
+        };
+        /** DocumentContent */
+        DocumentContent: {
+            /** Document Id */
+            document_id: string;
+            /** Filename */
+            filename: string;
+            /** Sha256 */
+            sha256: string;
+            /** Text */
+            text: string;
+        };
+        /** DocumentDeleted */
+        DocumentDeleted: {
+            /** Deleted */
+            deleted: string;
+            /** Stopped */
+            stopped: string[];
+        };
         /** DueIn */
         DueIn: {
             /** Due On */
@@ -3193,6 +3308,13 @@ export interface components {
             step_key: string;
         } & {
             [key: string]: unknown;
+        };
+        /** NoteIn */
+        NoteIn: {
+            /** Title */
+            title: string;
+            /** Text */
+            text: string;
         };
         /** OpenStep */
         OpenStep: {
@@ -4661,6 +4783,38 @@ export interface operations {
             };
         };
     };
+    delete_document_api_projects__project_id__documents__doc_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentDeleted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     set_role_api_projects__project_id__documents__doc_id__patch: {
         parameters: {
             query?: never;
@@ -4686,6 +4840,147 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_note_api_projects__project_id__documents_notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_content_api_projects__project_id__documents__doc_id__content_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentContent"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_document_api_projects__project_id__documents__doc_id__content_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentChanged"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_document_api_projects__project_id__documents__doc_id__file_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_replace_document_api_projects__project_id__documents__doc_id__file_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentChanged"];
                 };
             };
             /** @description Validation Error */

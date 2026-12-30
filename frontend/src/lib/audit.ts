@@ -14,6 +14,8 @@ const RULES: Record<string, (d: D) => string> = {
   "pack.registered": (d) => `Pack ${d.pack_id} v${d.version} registered.`,
   "document.ingested": (d) => `Document ${d.filename} added as ${d.role} (${d.status}).`,
   "document.role_changed": (d) => `Document role changed from ${d.from} to ${d.to}.`,
+  "document.changed": (d) => `File ${d.was} ${d.how === "replaced" ? "replaced" : "edited"}${d.filename !== d.was ? `, now ${d.filename}` : ""}.`,
+  "document.deleted": (d) => `File ${d.filename} deleted.`,
   "kickoff.reconciled": (d) => `Kickoff reconciled: ${Object.entries(d.counts || {}).filter(([, n]) => n).map(([k, n]) => `${n} ${k.replace("_", " ")}`).join(", ") || "no findings"}.`,
   "finding.resolved": (d) => `${label(d.kind)} resolved${d.resolution ? `: ${d.resolution}` : ""}.`,
   "finding.dismissed": (d) => `${label(d.kind)} dismissed${d.resolution ? `: ${d.resolution}` : ""}.`,

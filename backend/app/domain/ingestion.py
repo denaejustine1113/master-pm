@@ -6,6 +6,7 @@ import mimetypes
 import re
 import struct
 import zipfile
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -122,37 +123,68 @@ def chunk_text(text: str) -> list[str]:
     return chunks
 
 
+@dataclass
+class Stored:
+    """A file written to the project's docs folder, with everything read from it."""
+    rel_path: str
+    sha256: str
+    mime: str
+    ext: str
+    size_bytes: int
+    word_count: int
+    status: str
+    error: str
+    meta: dict[str, Any]
+    text: str
+
+    def fields(self) -> dict[str, Any]:
+        return {k: v for k, v in vars(self).items() if k != "text"}
+
+
+def store(folder: Path, filename: str, data: bytes) -> Stored:
+    digest, name = hashlib.sha256(data).hexdigest(), _safe_name(filename)
+    rel = f"docs/{digest[:8]}_{name}"
+    path = folder / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    txt, status = extract_text(path)
+    txt = txt.replace("\x00", "")                         # Postgres can't store NUL characters in text
+    ext = path.suffix.lower()
+    return Stored(rel_path=rel, sha256=digest, mime=mimetypes.guess_type(name)[0] or "application/octet-stream", ext=ext,
+                  size_bytes=len(data), word_count=len(txt.split()), status=status.split(":")[0],
+                  error=status.split(":", 1)[1] if status.startswith("failed") else "",
+                  meta={"wav": wav_header(path)} if ext == ".wav" else {}, text=txt)
+
+
+def index(s: Session, doc: Document, text: str) -> None:
+    for i, c in enumerate(chunk_text(text)):
+        ch = Chunk(document_id=doc.id, project_id=doc.project_id, ordinal=i, text=c)
+        s.add(ch)
+        s.flush()
+        if _dialect(s) == "sqlite":          # Postgres indexes chunk.tsv automatically (generated column)
+            s.connection().execute(sql("INSERT INTO chunk_fts(text, chunk_id, project_id, document_id) "
+                                       "VALUES (:t, :c, :p, :d)"), {"t": c, "c": ch.id, "p": doc.project_id, "d": doc.id})
+
+
+def unindex(s: Session, doc_id: str) -> None:
+    """Remove every trace of a document's text from search and from what the brain reads."""
+    s.connection().execute(sql("DELETE FROM chunk WHERE document_id = :d"), {"d": doc_id})
+    if _dialect(s) == "sqlite":
+        s.connection().execute(sql("DELETE FROM chunk_fts WHERE document_id = :d"), {"d": doc_id})
+
+
 def ingest(s: Session, home: Path, project: Project, spec: PackSpec, filename: str, data: bytes,
            actor: str = "director") -> tuple[Document, bool]:
     digest = hashlib.sha256(data).hexdigest()
     dup = s.exec(select(Document).where(Document.project_id == project.id, Document.sha256 == digest)).first()
     if dup:
         return dup, False
-    name = _safe_name(filename)
-    rel = f"docs/{digest[:8]}_{name}"
-    path = project_dir(home, project.id) / rel
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
-    txt, status = extract_text(path)
-    txt = txt.replace("\x00", "")                         # Postgres can't store NUL characters in text
-    role, conf, why = classify(spec, path, txt)
-    meta: dict[str, Any] = {}
-    if path.suffix.lower() == ".wav":
-        meta["wav"] = wav_header(path)
-    doc = Document(project_id=project.id, filename=filename, rel_path=rel, sha256=digest,
-                   mime=mimetypes.guess_type(name)[0] or "application/octet-stream", ext=path.suffix.lower(),
-                   size_bytes=len(data), role=role, role_confidence=conf, role_reason=why,
-                   word_count=len(txt.split()), status=status.split(":")[0],
-                   error=status.split(":", 1)[1] if status.startswith("failed") else "", meta=meta)
+    f = store(project_dir(home, project.id), filename, data)
+    role, conf, why = classify(spec, Path(f.rel_path), f.text)
+    doc = Document(project_id=project.id, filename=filename, role=role, role_confidence=conf, role_reason=why, **f.fields())
     s.add(doc)
     s.flush()
-    for i, c in enumerate(chunk_text(txt)):
-        ch = Chunk(document_id=doc.id, project_id=project.id, ordinal=i, text=c)
-        s.add(ch)
-        s.flush()
-        if _dialect(s) == "sqlite":          # Postgres indexes chunk.tsv automatically (generated column)
-            s.connection().execute(sql("INSERT INTO chunk_fts(text, chunk_id, project_id, document_id) "
-                                       "VALUES (:t, :c, :p, :d)"), {"t": c, "c": ch.id, "p": project.id, "d": doc.id})
+    index(s, doc, f.text)
     audit.record(s, project.id, actor, "document.ingested",
                  {"document_id": doc.id, "filename": filename, "role": role, "status": doc.status})
     s.commit()

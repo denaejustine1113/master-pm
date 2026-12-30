@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { useBrain, useDocuments, useFindings, useProject, useTurns } from "../api/hooks";
 import type { Finding } from "../api/types";
 import { BrainPanel, FromClaude, LlmLine } from "../components/Brain";
-import { llmUsd } from "../lib/format";
+import { docName, llmUsd } from "../lib/format";
 import { AppShell } from "../components/Shell";
 import { TurnCard } from "../components/TurnCard";
 import { Empty, PageHead, StatusChip } from "../components/ui";
@@ -17,12 +17,12 @@ function BrainFinding({ f, names }: { f: Finding; names: Record<string, string> 
       <p>{f.text}</p>
       {Object.keys(quotes).length > 0 && (
         <div className="grid2">{Object.entries(quotes).map(([doc, q]) => (
-          <div key={doc} className="card"><div className="mono faint" style={{ fontSize: 11.5 }}>{names[doc] ?? doc}</div><p style={{ marginTop: 4 }}>“{q}”</p></div>
+          <div key={doc} className="card"><div className="mono faint" style={{ fontSize: 11.5 }}>{docName(names, doc)}</div><p style={{ marginTop: 4 }}>“{q}”</p></div>
         ))}</div>
       )}
       {f.detail?.why && <p className="faint" style={{ fontSize: 12.5 }}>Why it matters: {f.detail.why}</p>}
       {f.source_doc_ids.length > 0 && !Object.keys(quotes).length && (
-        <p className="faint" style={{ fontSize: 12 }}>Sources: {f.source_doc_ids.map((d) => names[d] ?? d).join(", ")}</p>
+        <p className="faint" style={{ fontSize: 12 }}>Sources: {f.source_doc_ids.map((d) => docName(names, d)).join(", ")}</p>
       )}
     </div>
   );

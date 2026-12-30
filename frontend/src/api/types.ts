@@ -52,11 +52,14 @@ export interface DocumentRow {
   id: string; project_id: string; filename: string; rel_path: string; sha256: string; mime: string; ext: string;
   size_bytes: number; role: string; role_confidence: number; role_reason: string; word_count: number;
   status: "uploaded" | "indexed" | "unsupported" | "failed"; error: string; meta: Record<string, any>; created_at: string;
+  editable?: boolean;                            // a text file small enough to change in the app
 }
+export interface DocumentContent { document_id: string; filename: string; sha256: string; text: string }
+export interface DocumentChanged { document: DocumentRow; stopped: string[] }
 export interface UploadResult { added: DocumentRow[]; duplicates: Array<DocumentRow | { filename: string; skipped: string }>; suggest_parallel_reconcile: boolean }
 export interface Kickoff {
   at: string; documents: number; roles: Record<string, number>; counts: Record<string, number>;
-  mode: { id: string; label: string; note: string } | null; ultracode_recommended: boolean;
+  mode: { id: string; label: string; note: string } | null; ultracode_recommended: boolean; files_changed?: boolean;
   effort: S["EffortAdvice"]; brain?: { status: string; summary?: string; added?: Record<string, number>; cost_usd?: number; model?: string; message?: string; reason?: string;
     partly_read?: string[]; not_read?: string[] };
 }

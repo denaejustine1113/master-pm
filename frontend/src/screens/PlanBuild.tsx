@@ -6,11 +6,11 @@ import type { PlanBuild as Build } from "../api/types";
 import { AppShell } from "../components/Shell";
 import { Chip, ErrorCallout, Loading, PageHead, StatusChip, Warn } from "../components/ui";
 import { YesField } from "../components/YesField";
-import { llmUsd, plural } from "../lib/format";
+import { docName, llmUsd, plural } from "../lib/format";
 import { buildingText, isBuilding, isOpen, MODES, ORIGIN, QUESTIONS, suggestedCap, unreadSummary, type BuildMode } from "../lib/planBuild";
 
 type Names = Record<string, string>;
-const Sources = ({ ids, names }: { ids: string[]; names: Names }) => <>{ids.map((d) => <Chip key={d} mono>{names[d] ?? d}</Chip>)}</>;
+const Sources = ({ ids, names }: { ids: string[]; names: Names }) => <>{ids.map((d) => <Chip key={d} mono>{docName(names, d)}</Chip>)}</>;
 
 function Setup({ projectId, onCancel }: { projectId: string; onCancel?: () => void }) {
   const docs = useDocuments(projectId);
@@ -153,7 +153,7 @@ function Directions({ projectId, b, names }: { projectId: string; b: Build; name
       <label className="field"><span>{own ? "What do you want instead?" : "Anything to change or add? (optional)"}</span>
         <textarea className="textarea" maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} /></label>
       {d.disagreements.length > 0 && <details open><summary>Where your documents disagree ({d.disagreements.length})</summary>
-        <ul>{d.disagreements.map((x) => <li key={x.topic}><strong>{x.topic}:</strong> {x.positions.map((p) => `${names[p.source] ?? p.source} says ${p.says}`).join("; ")}</li>)}</ul></details>}
+        <ul>{d.disagreements.map((x) => <li key={x.topic}><strong>{x.topic}:</strong> {x.positions.map((p) => `${docName(names, p.source)} says ${p.says}`).join("; ")}</li>)}</ul></details>}
       {d.dated.length > 0 && <details open><summary>What looks out of date ({d.dated.length})</summary>
         <ul>{d.dated.map((x) => <li key={x.text}>{x.text} <Sources ids={x.sources} names={names} /></li>)}</ul></details>}
       {d.assumptions.length > 0 && <details><summary>What Co-PM assumed ({d.assumptions.length})</summary><ul>{d.assumptions.map((x) => <li key={x}>{x}</li>)}</ul></details>}

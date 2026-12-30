@@ -626,7 +626,7 @@ class _Runner:
             wants = any(i.output.get("owner_wants") for i in _items(s, job, "read"))
             known = [f.text for f in s.exec(select(Finding).where(
                 Finding.project_id == self.pid, Finding.status == "open",
-                Finding.kind.in_(("contradiction", "missing_input"))))]
+                Finding.kind.in_(("contradiction", "missing_input")))) if not f.detail.get("outdated")]
             name, today = project.name, utcnow().date().isoformat()
             ids = {r["alias"]: r["id"] for r in src["docs"]}
             if src.get("plan_doc_id"):

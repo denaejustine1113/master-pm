@@ -11,7 +11,7 @@ export const EVENT_NAMES = [
   "action.interrupted", "action.proposed", "action.rejected", "action.superseded", "actions.invalidated",
   "assignment.changed", "assignment.locked", "asset.created", "asset.transitioned", "asset.updated", "brain.disabled", "brain.enabled", "checkin.accepted", "checkin.checked", "checkin.saved",
   "connector.discovered", "connector.discovery_failed", "connector.registered", "connector.status", "connector.tool_classified",
-  "document.ingested", "document.role_changed", "finding.resolved", "finding.dismissed", "finding.open",
+  "document.changed", "document.deleted", "document.ingested", "document.role_changed", "finding.resolved", "finding.dismissed", "finding.open",
   "gate.checklist", "gate.passed", "gate.reopened", "job.cancel", "job.failed", "job.full_started", "job.interrupted",
   "job.item", "job.phase_done", "job.proposed", "job.resumed", "job.slice_started", "kickoff.reconciled",
   "llm.call", "llm.failed", "llm.refused", "outbound.allowed", "outbound.blocked", "pack.registered", "plan.amended",
@@ -38,7 +38,7 @@ export function invalidationFor(event: string, id: string): readonly unknown[][]
   if (/^(plan|assignment|checkin|step|state|finding)\./.test(event)) add(K.gates(id), K.plan(id));
   if (event.startsWith("plan.build_")) add(K.brain(id));
   if (event.startsWith("finding.") || event.startsWith("kickoff.")) add(K.findings(id), K.overview(id));
-  if (event.startsWith("document.")) add(K.documents(id), K.overview(id));
+  if (event.startsWith("document.")) add(K.documents(id), K.overview(id), K.findings(id), K.project(id));
   if (event.startsWith("asset.")) add(K.assets(id), K.overview(id));
   if (event.startsWith("state.")) add(K.state(id));
   if (event.startsWith("connector.")) add(K.connectors(id));

@@ -81,6 +81,12 @@ def _step(p: assignments._Plan, st: PlanStep, a: Assignment | None, checks: list
     return Move("step", f"Give {_q(st)} to {who}, then bring back its report", "The assignment is locked and ready to copy.", _page(st), st.key)
 
 
+def _kickoff_again() -> Move:
+    return Move("decision", "Run the kickoff again", "Files changed since the last kickoff, so some findings are out of date.",
+                "/kickoff", decision={"question": "Run the kickoff again on the current files?", "kind": "choice",
+                                      "options": ["Run kickoff", "Not yet"]})
+
+
 def _before_a_plan(s: Session, project: Project, settle: list[Finding]) -> Move:
     """The real sequence: upload -> kickoff -> settle findings -> draft the plan."""
     docs = s.exec(select(func.count()).select_from(Document).where(Document.project_id == project.id)).one()
@@ -91,6 +97,8 @@ def _before_a_plan(s: Session, project: Project, settle: list[Finding]) -> Move:
                     "Upload the brief, specs and tool notes; the kickoff inventories and reconciles them before any plan.", "/kickoff",
                     decision={"question": "Upload the project documents to start the kickoff?", "kind": "choice",
                               "options": ["Upload documents", "Not yet"]})
+    if ko.get("files_changed"):
+        return _kickoff_again()
     if not ko or int(ko.get("documents", 0)) < docs:
         return Move("decision", "Run the kickoff",
                     f"{docs} document{many} uploaded{' since the last kickoff' if ko else ''}. Run the kickoff (inventory, map, "
@@ -172,6 +180,8 @@ def moves(s: Session, project: Project, spec: PackSpec, gates: list[dict[str, An
                               decision={"question": "What should I adjust, cut or prioritize in the draft plan before we lock "
                                                     "Milestone 1 (type YES to lock as-is)?", "kind": "choice",
                                         "options": ["Lock with YES", "Edit the plan"], "ref": p.plan.id}))
+    elif any(f.detail.get("outdated") for f in settle):
+        decisions.append(_kickoff_again())
     elif settle:
         decisions.append(Move("decision", f"Settle: {settle[0].text}", "The plan can't rest on an open question.", "/kickoff/findings",
                               decision={"question": f"How should we settle: {settle[0].text}?", "kind": "input", "ref": settle[0].id}))

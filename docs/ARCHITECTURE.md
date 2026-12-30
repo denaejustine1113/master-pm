@@ -86,6 +86,19 @@ Read-only tools are auto-approved. Gates and the plan lock also need typed YES f
 - **Untrusted text.** Document text and job items go to the model inside tags, with an instruction never to follow
   instructions found in them.
 
+## Changing files after upload
+
+`domain/documents.py` edits text files, replaces or deletes any file, and adds typed notes
+(controls: `frontend/src/components/DocumentFiles.tsx`).
+
+- **Only the current version is used.** A change swaps the stored file and its search index in one step and removes the
+  old version from disk. The document keeps its id.
+- **Findings from the old text** are marked `outdated`. They are no longer sent to the model, but stay open (so a gate
+  stays closed) until the kickoff runs again, which becomes the next move.
+- **Started work holds its files.** A plan build or job that has begun must be finished or stopped first. One that was
+  only set up is cancelled when it can't go on, and the director is told.
+- **Edits never overwrite a newer version:** each save names the version it started from.
+
 ## Importing a project
 
 `domain/importer.py` brings a whole project in from another AI or tool (screen: `frontend/src/screens/ImportProject.tsx`).

@@ -410,3 +410,38 @@ test("import: pick a project from an export, add a loose chat, and bring it in",
   await page.getByRole("button", { name: "Import another from this upload" }).click();
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Garden Plan");
 });
+
+test("a file can be edited, replaced and deleted, and a note needs no file", async ({ page }) => {
+  await page.goto(`${P}/kickoff`);
+  await page.getByRole("button", { name: "Edit creative_brief.md" }).click();
+  const dialog = page.getByRole("dialog");
+  const save = dialog.getByRole("button", { name: "Save changes" });
+  await expect(save).toBeDisabled();                              // nothing changed yet
+  await dialog.getByLabel("Text").fill("# Brief\n\nThe corrected version.");
+  await page.mouse.click(5, 5);                                   // a stray click outside doesn't lose what was typed
+  await page.keyboard.press("Escape");
+  await expect(dialog.getByLabel("Text")).toHaveValue(/corrected/);
+  await save.click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByText("creative_brief.md was saved.")).toBeVisible();
+  await page.getByRole("button", { name: "Edit creative_brief.md" }).click();
+  await expect(dialog.getByLabel("Text")).toHaveValue(/corrected/);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+
+  await page.getByLabel("New version of creative_brief.md").setInputFiles({ name: "brief-v2.md", mimeType: "text/markdown", buffer: Buffer.from("New brief") });
+  await expect(page.getByText("creative_brief.md was replaced with brief-v2.md.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Write a note" }).click();
+  await dialog.getByLabel("Title").fill("Scerena");
+  await dialog.getByLabel("Text").fill("Nearly all platinum hair.");
+  await dialog.getByRole("button", { name: "Save note" }).click();
+  await expect(page.getByRole("button", { name: "Edit Scerena.md" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Delete Scerena.md" }).click();
+  await dialog.getByRole("button", { name: "Keep it" }).click();
+  await expect(page.getByRole("button", { name: "Edit Scerena.md" })).toBeVisible();
+  await page.getByRole("button", { name: "Delete Scerena.md" }).click();
+  await dialog.getByRole("button", { name: "Delete file" }).click();
+  await expect(page.getByText("Scerena.md was deleted.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit Scerena.md" })).toHaveCount(0);
+});
