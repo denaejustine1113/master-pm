@@ -10,6 +10,7 @@ import { Connectors } from "./screens/Connectors";
 import { Brain } from "./screens/Brain";
 import { CoPM } from "./screens/CoPM";
 import { Gates } from "./screens/Gates";
+import { ImportProject } from "./screens/ImportProject";
 import { Jobs } from "./screens/Jobs";
 import { Kickoff } from "./screens/Kickoff";
 import { Plan } from "./screens/Plan";
@@ -30,6 +31,7 @@ function Protected() {
   return (
     <Routes>
       <Route path="/" element={<Projects />} />
+      <Route path="/import" element={<ImportProject />} />
       <Route path="/p/:id" element={<Cockpit />} />
       <Route path="/p/:id/copm" element={<CoPM />} />
       <Route path="/p/:id/kickoff" element={<Kickoff tab="documents" />} />

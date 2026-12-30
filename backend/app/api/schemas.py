@@ -659,3 +659,46 @@ class AssignmentView(AssignmentRow):
 class ReportText(Open):
     filename: str
     text: str
+
+
+# ---------------------------------------------------------------- import a whole project
+class ImportStarted(Open):
+    import_id: str
+
+
+class ImportGroup(Open):
+    id: str
+    name: str
+    source: str                              # Claude | ChatGPT | Files
+    description: str = ""
+    note: str = ""
+    counts: dict[str, int]                   # items by kind
+
+
+class ImportItem(Open):
+    id: str
+    group: str                               # "" when the upload doesn't say which project it belongs to
+    kind: Literal["instructions", "memory", "file", "chat"]
+    name: str
+    source: str
+    date: str = ""
+    size: int
+
+
+class ImportSkipped(Open):
+    path: str
+    reason: str
+
+
+class ImportContents(Open):
+    import_id: str
+    groups: list[ImportGroup]
+    items: list[ImportItem]
+    skipped: list[ImportSkipped]
+    skipped_total: int
+
+
+class ImportResult(Open):
+    added: int
+    already_there: int
+    not_readable: list[str]                  # kept in the project, but Co-PM can't read their text

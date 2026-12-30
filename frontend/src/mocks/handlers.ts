@@ -69,6 +69,16 @@ function minutesAgo(card: any, minutes: number) {
   return c;
 }
 
+/** What reading a Claude export with two projects gives back. */
+const importContents = {
+  import_id: "imp_000000000000", skipped_total: 1, skipped: [{ path: "users.json", reason: "account details or a copy of the chats, not project work" }],
+  groups: [{ id: "g1", name: "Bakery Relaunch", source: "Claude", description: "New shop, new menu", note: "", counts: { instructions: 1, file: 2 } },
+    { id: "g2", name: "Garden Plan", source: "Claude", description: "", note: "", counts: { file: 1 } }],
+  items: [["i1", "g1", "instructions", "Project instructions.md"], ["i2", "g1", "file", "menu.md"], ["i3", "g1", "file", "personas/ana.md"], ["i4", "g2", "file", "beds.md"],
+    ["i5", "", "chat", "chats/2026-11-05 Pricing.md"], ["i6", "", "chat", "chats/2026-11-09 Holiday.md"]]
+    .map(([id, group, kind, name]) => ({ id, group, kind, name, source: "Claude", date: "", size: 4200 })),
+};
+
 function initial() {
   const awaiting = clone((inboxFx as any).cards[0]);
   const gates = clone(gatesReady as any[]);
@@ -277,6 +287,15 @@ export const handlers = [
   }),
   http.post("/api/auth/logout", () => { db.signedIn = false; remember(true); return new HttpResponse(null, { status: 204 }); }),
   http.get("/api/projects", () => HttpResponse.json([projectsCreate])),
+  http.post("/api/imports", () => HttpResponse.json({ import_id: "imp_000000000000" }, { status: 201 })),
+  http.post("/api/imports/:iid/files", () => new HttpResponse(null, { status: 204 })),
+  http.post("/api/imports/:iid/read", () => HttpResponse.json(importContents)),
+  http.delete("/api/imports/:iid", () => new HttpResponse(null, { status: 204 })),
+  http.post("/api/projects", async ({ request }) => HttpResponse.json({ ...projectsCreate, ...((await request.json()) as object) }, { status: 201 })),
+  http.post(`${B}/import`, async ({ request }) => {
+    const { items } = (await request.json()) as { items: string[] };
+    return HttpResponse.json({ added: items.length, already_there: 0, not_readable: [] });
+  }),
   http.get("/api/packs", () => HttpResponse.json(packs)),
   http.get("/api/audit/verify", () => HttpResponse.json({ ok: true, entries: (auditFx as any[]).length, problem: "" })),
   http.get(`${B}`, () => HttpResponse.json({ ...projectsCreate, settings: { ...(projectsCreate as any).settings, kickoff: kickoffBrain } })),

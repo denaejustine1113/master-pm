@@ -49,7 +49,7 @@ test("every screen renders from the fixtures without console errors", async ({ p
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-  for (const r of ["/", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/kickoff/search`, `${P}/plan`,
+  for (const r of ["/", "/import", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/kickoff/search`, `${P}/plan`,
     `${P}/plan/build`, `${P}/assignments`, `${P}/assignments/M4.2`, `${P}/gates`, `${P}/approvals`, `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/brain`, `${P}/jobs`, `${P}/jobs?new=`, `${P}/jobs?job=job_297b5d79d56b`, `${P}/audit`]) {
     await page.goto(r);
     await expect(page.locator("h1").first()).toBeVisible();
@@ -59,7 +59,7 @@ test("every screen renders from the fixtures without console errors", async ({ p
 
 test("every screen wraps cleanly at phone width (390px)", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const r of ["/", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/plan`, `${P}/plan/build`, `${P}/assignments`, `${P}/assignments/M4.2`, `${P}/gates`, `${P}/approvals`,
+  for (const r of ["/", "/import", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/plan`, `${P}/plan/build`, `${P}/assignments`, `${P}/assignments/M4.2`, `${P}/gates`, `${P}/approvals`,
     `${P}/assets`, `${P}/state`, `${P}/connectors`, `${P}/brain`, `${P}/jobs`, `${P}/jobs?new=`, `${P}/jobs?job=job_297b5d79d56b`, `${P}/audit`]) {
     await page.goto(r);
     await expect(page.locator("h1").first()).toBeVisible();
@@ -388,4 +388,25 @@ test("assignments: a step that can't be undone is held until the steps before it
   await assign(page, later);
   await expect(page.getByText(/Held back, because this step makes the final work, spends money or can’t be undone/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Copy the assignment" })).toHaveCount(0);
+});
+
+test("import: pick a project from an export, add a loose chat, and bring it in", async ({ page }) => {
+  const sent: string[][] = [];
+  page.on("request", (r) => { if (r.method() === "POST" && r.url().endsWith("/import")) sent.push(r.postDataJSON().items); });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Import a project" }).click();
+  await expect(page.getByLabel("Wrap-up request")).toHaveValue(/personas/);
+  await page.getByLabel("Zip or files").setInputFiles({ name: "export.zip", mimeType: "application/zip", buffer: Buffer.from("x") });
+  await expect(page.getByRole("radio", { name: /Bakery Relaunch/ })).toBeChecked();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Bakery Relaunch");
+  await expect(page.getByLabel(/Pricing/)).not.toBeChecked();            // the export doesn't say it belongs here
+  await page.getByLabel("Find a chat").fill("pric");
+  await expect(page.getByLabel(/Holiday/)).toHaveCount(0);
+  await page.getByLabel(/Pricing/).check();
+  await page.getByLabel(/menu\.md/).uncheck();
+  await page.getByRole("button", { name: "Import 3 items" }).click();
+  await expect(page.getByText("3 items added.")).toBeVisible();
+  expect(sent).toEqual([["i1", "i3", "i5"]]);
+  await page.getByRole("button", { name: "Import another from this upload" }).click();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Garden Plan");
 });

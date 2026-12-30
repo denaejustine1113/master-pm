@@ -18,7 +18,9 @@ from .errors import NotFound
 from .packs import PackSpec
 from .projects import project_dir
 
-TEXT_EXT = {".md", ".txt", ".json", ".csv", ".yaml", ".yml", ".html", ".htm"}
+TEXT_EXT = {".md", ".txt", ".json", ".csv", ".yaml", ".yml", ".html", ".htm",
+            ".markdown", ".mdx", ".rst", ".jsonl", ".tsv", ".xml", ".toml", ".ini", ".log", ".srt", ".vtt", ".css", ".sql",
+            ".py", ".js", ".mjs", ".ts", ".jsx", ".tsx", ".sh", ".ps1", ".bat"}
 CHUNK_CHARS, OVERLAP = 1200, 150
 
 
@@ -132,6 +134,7 @@ def ingest(s: Session, home: Path, project: Project, spec: PackSpec, filename: s
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(data)
     txt, status = extract_text(path)
+    txt = txt.replace("\x00", "")                         # Postgres can't store NUL characters in text
     role, conf, why = classify(spec, path, txt)
     meta: dict[str, Any] = {}
     if path.suffix.lower() == ".wav":
