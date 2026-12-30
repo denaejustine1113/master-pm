@@ -5,6 +5,8 @@ import { AssignmentStep } from "./screens/AssignmentStep";
 import { Assets } from "./screens/Assets";
 import { Audit } from "./screens/Audit";
 import { Connectors } from "./screens/Connectors";
+import { Build } from "./screens/Build";
+import { BuildPart } from "./screens/BuildPart";
 import { Brain } from "./screens/Brain";
 import { Gates } from "./screens/Gates";
 import { Home } from "./screens/Home";
@@ -14,6 +16,7 @@ import { Kickoff } from "./screens/Kickoff";
 import { Plan } from "./screens/Plan";
 import { PlanBuild } from "./screens/PlanBuild";
 import { Projects } from "./screens/Projects";
+import { Running } from "./screens/Running";
 import { Settings } from "./screens/Settings";
 import { StateScreen } from "./screens/State";
 
@@ -41,6 +44,9 @@ function Protected() {
       <Route path="/p/:id/assignments" element={<Plan />} />
       <Route path="/p/:id/assignments/:key" element={<AssignmentStep />} />
       <Route path="/p/:id/gates" element={<Gates />} />
+      <Route path="/p/:id/build" element={<Build />} />
+      <Route path="/p/:id/build/:key" element={<BuildPart />} />
+      <Route path="/p/:id/running" element={<Running />} />
       <Route path="/p/:id/approvals" element={<Approvals />} />
       <Route path="/p/:id/assets" element={<Assets />} />
       <Route path="/p/:id/state" element={<StateScreen />} />

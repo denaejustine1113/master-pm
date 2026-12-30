@@ -100,12 +100,15 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
     }
     if message.strip() and llm_factory is not None and project.settings.get("brain_enabled"):
         s.commit()                       # end the read transaction (and any project lock) before the LLM call
-        from . import brain
+        from . import brain, changes
         from .errors import DomainError
         try:
-            prose = brain.turn_prose(s, project, llm_factory, response, message)
+            can = changes.changeable(s, project, spec)
+            prose = brain.turn_prose(s, project, llm_factory, response, message, can)
             response["reply"], response["action"]["reasoning"] = prose["reply"], prose["reasoning"]
             response["brain_context"] = prose["context"]          # exactly what the brain was shown
+            if prose["changes"] and (prop := changes.propose(s, project, spec, prose["changes"])):
+                response["proposal"] = prop
             response["checks"]["cost"] += f" This reply cost ${prose['cost_usd']:.4f} of Claude's limit."
         except DomainError as exc:
             response["brain_error"] = exc.message

@@ -9,7 +9,11 @@ import { STICKY_EVENTS, summarize } from "../lib/audit";
 export const EVENT_NAMES = [
   "action.approved", "action.blocked_at_approval", "action.blocked_at_execution", "action.executed", "action.expired",
   "action.interrupted", "action.proposed", "action.rejected", "action.superseded", "actions.invalidated",
-  "assignment.changed", "assignment.locked", "asset.created", "asset.transitioned", "asset.updated", "brain.disabled", "brain.enabled", "checkin.accepted", "checkin.checked", "checkin.saved",
+  "assignment.changed", "assignment.locked", "asset.created", "asset.transitioned", "asset.updated", "brain.disabled", "brain.enabled",
+  "build.changed_after_on", "build.checked", "build.joined", "build.part_approved", "build.part_changed", "build.part_removed", "build.parts_added", "build.rules", "build.test", "build.tryout", "build.turned_on", "build.work_added",
+  "chat.changed", "chat.undone", "money.recorded", "money.removed", "project.closed", "project.opened_again",
+  "routine.changed", "routine.item_finished", "routine.item_removed", "routine.item_saved", "routine.piece_accepted", "routine.piece_checked", "routine.started",
+  "checkin.accepted", "checkin.checked", "checkin.saved",
   "connector.discovered", "connector.discovery_failed", "connector.registered", "connector.status", "connector.tool_classified",
   "document.changed", "document.deleted", "document.ingested", "document.role_changed", "finding.resolved", "finding.dismissed", "finding.open",
   "gate.checklist", "gate.passed", "gate.reopened", "job.cancel", "job.failed", "job.full_started", "job.interrupted",
@@ -40,6 +44,8 @@ export function invalidationFor(event: string, id: string): readonly unknown[][]
   if (event.startsWith("finding.") || event.startsWith("kickoff.")) add(K.findings(id), K.overview(id));
   if (event.startsWith("document.")) add(K.documents(id), K.overview(id), K.findings(id), K.project(id));
   if (event.startsWith("asset.")) add(K.assets(id), K.overview(id));
+  if (/^(build|routine|money|gate|plan)\.|^project\.(closed|opened)/.test(event)) add(K.build(id), K.running(id), K.overview(id), K.assignments(id));
+  if (event.startsWith("chat.")) add(K.turns(id));
   if (event.startsWith("state.")) add(K.state(id));
   if (event.startsWith("connector.")) add(K.connectors(id));
   if (event.startsWith("project.") || event.startsWith("pack.")) add(K.project(id), K.overview(id));

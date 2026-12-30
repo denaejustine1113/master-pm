@@ -3,7 +3,7 @@ import { api, P } from "./client";
 import type {
   ActionCard, AssignmentsView, AssignmentView, Asset, AuditEvent, BrainStatus, ChainStatus, ConnectorList, DocumentChanged, DocumentContent, DocumentRow, Finding, Gate, Inbox, JobCard,
   Kickoff, Lifecycle, Overview, Pack, PlanBuild, PlanView, Project, ReportText, SearchHit, StateDoc, StateVersion, Turn, UploadResult, ActionRow,
-  WorkerHealth,
+  WorkerHealth, BuildView, BuildRule, PartIdea, PartView, RoutineIdea, RoutineIdeaItem, RunningView,
 } from "./types";
 
 export const K = {
@@ -34,6 +34,9 @@ export const K = {
   audit: (id: string) => ["audit", id] as const,
   chain: ["chain"] as const,
   brain: (id: string) => ["brain", id] as const,
+  build: (id: string) => ["build", id] as const,
+  part: (id: string, key: string) => ["build", id, key] as const,
+  running: (id: string) => ["running", id] as const,
   jobs: (id: string) => ["jobs", id] as const,
   job: (id: string, jid: string) => ["jobs", id, jid] as const,
 };
@@ -89,6 +92,10 @@ export const useAudit = (id: string) => useQuery({ queryKey: K.audit(id), queryF
 export const useChain = () => useQuery({ queryKey: K.chain, queryFn: () => api<ChainStatus>("/api/audit/verify") });
 export const useBrain = (id: string) => useQuery({ queryKey: K.brain(id), queryFn: () => api<BrainStatus>(P(id, "/brain")) });
 
+export const useBuild = (id: string) => useQuery({ queryKey: K.build(id), queryFn: () => api<BuildView>(P(id, "/build")) });
+export const usePart = (id: string, key: string) => useQuery({ queryKey: K.part(id, key), queryFn: () => api<PartView>(P(id, `/build/parts/${key}`)) });
+export const useRunning = (id: string) => useQuery({ queryKey: K.running(id), queryFn: () => api<RunningView>(P(id, "/running")) });
+
 /* ---------------------------------------------------------------- mutations */
 function useMut<TVars, TOut>(fn: (v: TVars) => Promise<TOut>, invalidate: (v: TVars) => QueryKey[], self: string) {
   const qc = useQueryClient();
@@ -108,6 +115,8 @@ export function useProjectMutations(id: string) {
   const fileChanged = () => [K.documents(id), o, K.project(id), K.findings(id), K.planBuild(id), K.jobs(id), K.assignments(id)];
   return {
     turn: useMut((message: string) => api<Turn>(P(id, "/turn"), { body: { message } }), () => [K.turns(id), o], "turn"),
+    answerChanges: useMut((v: { turn: string; answer: "yes" | "no" | "undo" }) => api<Turn>(P(id, `/turns/${v.turn}/changes`), { body: { answer: v.answer } }),
+      () => [K.turns(id), o, K.state(id), K.plan(id), K.assignments(id), K.gates(id), K.build(id)], "chat."),
     settings: useMut((b: Record<string, unknown>) => api<Project>(P(id, "/settings"), { method: "PATCH", body: b }),
       () => [K.project(id), o, K.inbox(id)], "project.settings"),
     upload: useMut((files: File[]) => { const f = new FormData(); files.forEach((x) => f.append("files", x));
@@ -203,6 +212,52 @@ export function useProjectMutations(id: string) {
       api<ActionCard>(P(id, "/actions"), { body: b }), () => [K.inbox(id), K.actions(id), o], "action."),
     classify: useMut((v: { cid: string; tool: string; body: Record<string, unknown> }) =>
       api(P(id, `/connectors/${v.cid}/tools/${v.tool}`), { method: "PUT", body: v.body }), () => [K.connectors(id), K.inbox(id)], "connector."),
+  };
+}
+
+/** Build it. Every change can move the next step, and turning it on can finish the project. */
+export function useBuildMutations(id: string) {
+  const all = () => [K.build(id), K.overview(id), K.running(id), K.assignments(id)];
+  const at = (path: string) => P(id, `/build${path}`);
+  return {
+    suggest: useMut((use_claude: boolean) => api<PartIdea[]>(at("/suggest"), { body: { use_claude } }), () => [K.brain(id)], "llm."),
+    add: useMut((parts: PartIdea[]) => api<BuildView>(at("/parts"), { body: { parts } }), all, "build."),
+    order: useMut((keys: string[]) => api<BuildView>(at("/order"), { method: "PUT", body: { keys } }), all, "build."),
+    rules: useMut((rules: BuildRule[]) => api<BuildView>(at("/rules"), { method: "PUT", body: { rules } }), all, "build."),
+    tryout: useMut((b: { what: string; worked: boolean; note: string; parts?: string[] }) => api<BuildView>(at("/tryouts"), { body: b }), all, "build."),
+    turnOn: useMut((confirmation: string) => api<BuildView>(at("/turn-on"), { body: { confirmation } }), all, "build."),
+    change: useMut(({ key, ...body }: { key: string; name?: string; purpose?: string; maker?: string; needs?: string[]; tests?: string[] }) =>
+      api<PartView>(at(`/parts/${key}`), { method: "PATCH", body }), all, "build."),
+    remove: useMut((key: string) => api<BuildView>(at(`/parts/${key}`), { method: "DELETE" }), all, "build."),
+    work: useMut(({ key, ...body }: { key: string; text?: string; restore?: number }) => api<PartView>(at(`/parts/${key}/work`), { body }), all, "build."),
+    test: useMut((v: { key: string; test: string; result: "" | "passed" | "failed"; note: string }) =>
+      api<PartView>(at(`/parts/${v.key}/tests/${v.test}`), { method: "PUT", body: { result: v.result, note: v.note } }), all, "build."),
+    check: useMut((key: string) => api<PartView>(at(`/parts/${key}/check`), { method: "POST" }), () => [...all(), K.brain(id)], "build."),
+    approve: useMut((key: string) => api<PartView>(at(`/parts/${key}/approve`), { method: "POST" }), all, "build."),
+    join: useMut((key: string) => api<PartView>(at(`/parts/${key}/join`), { method: "POST" }), all, "build."),
+  };
+}
+
+/** Keep it running. */
+export function useRunningMutations(id: string) {
+  const all = () => [K.running(id), K.overview(id), K.assignments(id), K.project(id), K.projects];
+  const at = (path: string) => P(id, `/running${path}`);
+  return {
+    suggest: useMut(() => api<RoutineIdea>(at("/suggest"), { method: "POST" }), () => [K.brain(id)], "llm."),
+    start: useMut((b: RoutineIdea) => api<RunningView>(at("/start"), { body: b }), all, "routine."),
+    update: useMut((b: { finished: string; measure: string }) => api<RunningView>(at(""), { method: "PATCH", body: b }), all, "routine."),
+    close: useMut(() => api<RunningView>(at("/close"), { method: "POST" }), all, "project."),
+    reopen: useMut(() => api<RunningView>(at("/reopen"), { method: "POST" }), all, "project."),
+    saveItem: useMut(({ id: item, ...body }: RoutineIdeaItem & { id?: string }) =>
+      api<RunningView>(at(item ? `/items/${item}` : "/items"), { method: item ? "PUT" : "POST", body }), all, "routine."),
+    removeItem: useMut((item: string) => api<RunningView>(at(`/items/${item}`), { method: "DELETE" }), all, "routine."),
+    finish: useMut(({ id: item, ...body }: { id: string; how: "done" | "skipped"; due_on: string; note?: string }) => api<RunningView>(at(`/items/${item}/finish`), { body }), all, "routine."),
+    check: useMut((v: { id: string; text: string }) => api<RunningView>(at(`/items/${v.id}/check`), { body: { text: v.text } }), () => [...all(), K.brain(id)], "routine."),
+    accept: useMut((item: string) => api<RunningView>(at(`/items/${item}/accept`), { method: "POST" }), all, "routine."),
+    addMoney: useMut((b: { kind: "in" | "out"; amount: number; on_date: string; note: string }) => api<RunningView>(at("/money"), { body: b }), all, "money."),
+    removeMoney: useMut((entry: string) => api<RunningView>(at(`/money/${entry}`), { method: "DELETE" }), all, "money."),
+    advise: useMut(() => api<RunningView>(at("/advice"), { method: "POST" }), () => [...all(), K.brain(id)], "llm."),
+    answerAdvice: useMut((take: boolean) => api<RunningView>(at("/advice/answer"), { body: { take } }), all, "routine."),
   };
 }
 

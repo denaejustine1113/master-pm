@@ -10,7 +10,7 @@ from typing import Any
 from sqlmodel import Session, func, select
 
 from ..db.tables import Action, Assignment, CheckIn, Document, Finding, Job, PlanStep, Project
-from . import assignments, context, gates as gates_svc
+from . import assignments, build, context, gates as gates_svc, running
 from .jobs import PLAN_BUILD
 from .packs import PackSpec
 
@@ -148,6 +148,32 @@ def _waiting(s: Session, project: Project, gates: list[dict[str, Any]]) -> list[
     return out
 
 
+def _building(s: Session, project: Project, gates: list[dict[str, Any]]) -> Move | None:
+    """What the build needs next, once every checkpoint is passed."""
+    parts = build.parts_of(s, project.id)
+    if not parts or any(g["status"] != "PASSED" for g in gates):
+        return None
+    move = build.next_part_move(parts, build._build(s, project))
+    return Move("step", move[0], move[1], f"/build/{move[2]}" if move[2] else "/build") if move else None
+
+
+def _routine(s: Session, project: Project, kind: str) -> list[Move]:
+    """What the routine asks for today: a piece that breaks a rule, something late, something due."""
+    out, today, soon = [], assignments._today(), running._soon()
+    for x in running.items_of(s, project.id):
+        if running.held(x):
+            state, title, why = "drift", f"Fix “{x.title}”", x.piece["result"]["problems"][0]["note"]
+        elif x.due_on < today:
+            state, title, why = "late", x.title, f"It was due on {x.due_on:%B} {x.due_on.day}."
+        elif x.due_on <= soon:
+            state, title, why = "decision", x.title, "It's due."
+        else:
+            continue
+        if state == kind:
+            out.append(Move(kind, title, why, f"/running?item={x.id}"))
+    return out
+
+
 def moves(s: Session, project: Project, spec: PackSpec, gates: list[dict[str, Any]] | None = None) -> list[Move]:
     """Everything that wants the director's attention, the next move first. Never empty."""
     gates = gates_svc.evaluate(s, project, spec) if gates is None else gates
@@ -185,13 +211,26 @@ def moves(s: Session, project: Project, spec: PackSpec, gates: list[dict[str, An
     elif settle:
         decisions.append(Move("decision", f"Settle: {settle[0].text}", "The plan can't rest on an open question.", "/kickoff/findings",
                               decision={"question": f"How should we settle: {settle[0].text}?", "kind": "input", "ref": settle[0].id}))
+    routine = running.get(s, project.id)
+    if routine and routine.status == "closed":
+        return [*_waiting(s, project, gates), Move("done", "This project is closed", "Everything in it is kept, and you can open it again.", "/running")]
+    if routine:
+        off += _routine(s, project, "drift")
+        late += _routine(s, project, "late")
+        decisions += _routine(s, project, "decision")
     last = []
-    if p.locked and nxt:
+    building = _building(s, project, gates) if p.locked else None
+    if building:
+        last = [building]
+    elif p.locked and nxt:
         last = [_step(p, nxt, *mine.get(nxt.key, (None, [])), gates)]
+    elif p.locked and routine:
+        soonest = next(iter(running.items_of(s, project.id)), None)
+        last = [Move("done", "Nothing is due right now",
+                     f"Next is “{soonest.title}” on {soonest.due_on:%B} {soonest.due_on.day}." if soonest else "Nothing is in your routine.", "/running")]
     elif p.locked:
-        last = [Move("done", "Everything in the plan is complete", "No step is open.", "/plan",
-                     decision={"question": "Everything in the plan is complete. Close the project?", "kind": "choice",
-                               "options": ["Close", "Add steps"]})]
+        last = [Move("done", "Your plan is finished. What happens now?",
+                     "Set up what has to keep happening, or close the project.", "/running")]
     out: list[Move] = []
     for m in [*off, *late, *decisions, *reports, *last]:
         if not any(x.page == m.page for x in out):                # one line per thing, under its most pressing reason

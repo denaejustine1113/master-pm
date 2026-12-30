@@ -49,7 +49,7 @@ test("every screen renders from the fixtures without console errors", async ({ p
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-  for (const r of ["/", "/import", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/kickoff/search`, `${P}/plan`,
+  for (const r of ["/", "/import", P, `${P}/build`, `${P}/build/P1`, `${P}/build/P2`, `${P}/running`, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/kickoff/search`, `${P}/plan`,
     `${P}/plan/build`, `${P}/assignments`, `${P}/assignments/M4.2`, `${P}/gates`, `${P}/approvals`, `${P}/assets`, `${P}/state`, `${P}/settings`, `${P}/connectors`, `${P}/brain`, `${P}/jobs`, `${P}/jobs?new=`, `${P}/jobs?job=job_297b5d79d56b`, `${P}/audit`]) {
     await page.goto(r);
     await expect(page.locator("h1").first()).toBeVisible();
@@ -59,7 +59,7 @@ test("every screen renders from the fixtures without console errors", async ({ p
 
 test("every screen wraps cleanly at phone width (390px)", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const r of ["/", "/import", P, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/plan`, `${P}/plan/build`, `${P}/assignments`, `${P}/assignments/M4.2`, `${P}/gates`, `${P}/approvals`,
+  for (const r of ["/", "/import", P, `${P}/build`, `${P}/build/P1`, `${P}/build/P2`, `${P}/running`, `${P}/copm`, `${P}/kickoff`, `${P}/kickoff/findings`, `${P}/plan`, `${P}/plan/build`, `${P}/assignments`, `${P}/assignments/M4.2`, `${P}/gates`, `${P}/approvals`,
     `${P}/assets`, `${P}/state`, `${P}/settings`, `${P}/connectors`, `${P}/brain`, `${P}/jobs`, `${P}/jobs?new=`, `${P}/jobs?job=job_297b5d79d56b`, `${P}/audit`]) {
     await page.goto(r);
     await expect(page.locator("h1").first()).toBeVisible();
@@ -496,4 +496,76 @@ test("home: the chat shows what you asked, and older messages stay one click awa
   await expect(page.getByLabel("Answer from Co-PM")).toHaveCount(2);
   await page.getByText("See the whole project at once").click();
   await expect(page.getByText("Pretend spending in practice runs")).toBeVisible();
+});
+
+test("build it: fix a part, test it, join, try the whole thing, then turn it on with an exact YES", async ({ page }) => {
+  await page.goto(`${P}/plan`);
+  await page.getByRole("link", { name: "Build it" }).first().click();
+  const writer = page.locator("li.part-row", { hasText: "Writer" });
+  await expect(writer.getByText("Needs a fix")).toBeVisible();
+  await writer.getByRole("link", { name: "Writer" }).click();
+  await expect(page.getByLabel("The fix")).toContainText("Post 3 uses a real name.");
+  await page.getByRole("button", { name: "Paste a new report" }).click();
+  await page.getByLabel(/What did ChatGPT make/).fill("Post 3 has no names now.");
+  await page.getByRole("button", { name: "Save version 2" }).click();
+  await page.getByRole("button", { name: /^Passed ?: Follows/ }).click();
+  await page.getByRole("button", { name: /^Passed ?: Never uses/ }).click();
+  await page.getByRole("button", { name: "Yes, it’s good" }).click();
+  await page.getByRole("link", { name: "Picture maker" }).click();
+  await page.getByLabel(/What did A picture AI make/).fill("5 pictures in the shared folder.");
+  await page.getByRole("button", { name: "Save version 1" }).click();
+  await page.getByRole("button", { name: /^Passed ?: The picture/ }).click();
+  await page.getByRole("button", { name: "Yes, it’s good" }).click();
+  await page.getByRole("button", { name: "They’re joined and it works" }).click();
+  await page.getByRole("link", { name: "Back to all the parts" }).click();
+  await page.getByRole("button", { name: "Start a tryout" }).click();
+  await page.getByLabel(/What did you do with the whole thing/).fill("Made a week of posts");
+  await page.getByRole("button", { name: "It worked" }).click();
+  await page.getByLabel("Type YES to turn it on").fill("yes");
+  await expect(page.getByRole("button", { name: "Turn it on" })).toBeDisabled();
+  await page.getByLabel("Type YES to turn it on").fill("YES");
+  await page.getByRole("button", { name: "Turn it on" }).click();
+  await expect(page.getByRole("heading", { name: "It’s on" })).toBeVisible();
+});
+
+test("build it: add a part, move it, change a rule, remove a part", async ({ page }) => {
+  await page.goto(`${P}/build`);
+  await page.getByRole("button", { name: "Take them from my plan" }).click();
+  await page.getByRole("button", { name: "Add 1 part" }).click();
+  await page.getByRole("button", { name: "Change the order" }).click();
+  await page.getByRole("button", { name: "Move Scheduler up" }).click();
+  await expect(page.locator("li.part-row").nth(1)).toContainText("Scheduler");
+  await page.getByRole("button", { name: "Done moving" }).click();
+  const rules = page.getByRole("region", { name: "What can happen without you?" });
+  await rules.getByRole("button", { name: "Change" }).click();
+  await rules.getByLabel("Rule: Publish, post or send anything").selectOption("never");
+  await rules.getByRole("button", { name: "Done" }).click();
+  await expect(rules.locator("li", { hasText: "Publish" }).getByText("Never")).toBeVisible();
+  await page.getByRole("link", { name: "Scheduler" }).click();
+  await page.getByRole("button", { name: "Remove this part" }).click();
+  await page.getByRole("button", { name: "Yes, remove it" }).click();
+  await expect(page.locator("li.part-row")).toHaveCount(2);
+});
+
+test("keep it running: waits until the project is finished", async ({ page }) => {
+  await page.goto(`${P}/running`);
+  await expect(page.getByText(/This starts when the project is finished/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start this routine" })).toBeDisabled();
+});
+
+test("chat: a change shows before and after, waits for yes, and can be undone", async ({ page }) => {
+  await page.goto(`${P}/brain`);
+  await page.getByLabel("Claude’s limit (USD)").fill("5");
+  await page.getByLabel(/Type YES/).fill("YES");
+  await page.getByRole("button", { name: /Turn on/ }).click();
+  await expect(page.getByRole("button", { name: /Turn off/ })).toBeVisible();
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await page.getByLabel("Message Co-PM").fill("Change the launch to May");
+  await page.getByRole("button", { name: "Send" }).click();
+  const card = page.getByRole("region", { name: "What will change" });
+  await expect(card).toContainText("April 2027");
+  await expect(card).toContainText("May 2027");
+  await card.getByRole("button", { name: "Yes, change it" }).click();
+  await card.getByRole("button", { name: "Undo" }).click();
+  await expect(card.getByText(/back the way it was/)).toBeVisible();
 });

@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { FolderInput, Plus } from "lucide-react";
 import { useCreateProject, usePacks, useProjects } from "../api/hooks";
 import { dateOf, plural } from "../lib/format";
-import { Empty, ErrorCallout, Loading, PageHead } from "../components/ui";
+import { Chip, Empty, ErrorCallout, Loading, PageHead } from "../components/ui";
 import { SignOut } from "../auth/Auth";
 import { OutboundBanner, OutboundToggle } from "../components/Outbound";
 
@@ -58,11 +58,11 @@ export function Projects() {
   );
 }
 
-function ProjectCard({ p }: { p: { id: string; name: string; description: string; packs: string[]; created_at: string; settings: any } }) {
+function ProjectCard({ p }: { p: { id: string; name: string; description: string; packs: string[]; created_at: string; status?: string; settings: any } }) {
   const k = p.settings?.kickoff;
   return (
     <Link to={`/p/${p.id}`} className="panel stack tight" style={{ textDecoration: "none", color: "inherit" }}>
-      <h2>{p.name}</h2>
+      <div className="row between"><h2>{p.name}</h2>{p.status === "closed" && <Chip>closed</Chip>}</div>
       <p className="muted">{p.description || "No description"}</p>
       <p className="faint" style={{ fontSize: 14 }}>Started {dateOf(p.created_at)}{k ? ` · ${plural(k.documents, "file")} read` : ""}</p>
     </Link>

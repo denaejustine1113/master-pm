@@ -39,6 +39,7 @@ import connDiscovered from "@fixtures/connector_discovered.json";
 import jobReview from "@fixtures/job_slice_review.json";
 import buildDirections from "@fixtures/plan_build_directions.json";
 import buildDraft from "@fixtures/plan_build_draft.json";
+import { initialStages, proposal, stageHandlers, stagesOf } from "./stages";
 import authMe from "@fixtures/auth_me.json";
 
 /** Mock-only sign-in (the real server checks a scrypt hash; this never leaves the browser). */
@@ -100,6 +101,7 @@ function initial() {
     gates,
     plan: clone(planAfterG1 as any),
     build: null as any,
+    stages: initialStages(),
     documents: clone(documentsList as any[]).map((d) => ({ ...d, editable: /^\.(md|txt|json|csv)$/.test(d.ext) })) as any[],
     texts: {} as Record<string, string>,
     assignments: {} as Record<string, any>,
@@ -121,7 +123,7 @@ function overview() {
   const awaitingPaid = Object.values(db.cards).filter((c: any) => c.action.status === "approved");
   o.budget.committed = awaitingPaid.reduce((s: number, c: any) => s + c.action.estimated_cost, 0);
   o.budget.simulated = Object.values(db.cards).filter((c: any) => c.action.status === "succeeded").reduce((s: number, c: any) => s + c.action.estimated_cost, 0);
-  return Object.assign(o, nextMove());
+  return Object.assign(o, nextMove(), { stages: stagesOf(db.stages) });
 }
 
 const B = "/api/projects/:id";
@@ -167,7 +169,7 @@ function nextMove() {
     ...steps.filter(isLate).map((x) => ({ kind: "late", title: `Start “${x.title}”`, why: `It was due on ${x.due_on}.`, page: at(x), step_key: x.key })),
     ...Object.values(db.cards).filter((c: any) => c.action.status === "pending_approval").map(approveMove),
     ...steps.slice(0, 1).map((x) => ({ kind: "step", title: x.kind === "gate" ? `Finish the checkpoint “${x.title}”` : `Start “${x.title}”`, why: "It's the next step in your plan.", page: at(x), step_key: x.key })),
-    { kind: "done", title: "Everything in the plan is complete", why: "No step is open.", page: "/plan", step_key: "" },
+    { kind: "done", title: "Your plan is finished. What happens now?", why: "Set up what has to keep happening, or close the project.", page: "/running", step_key: "" },
   ].filter((m, i, xs) => xs.findIndex((y) => y.page === m.page) === i);
   return { next_move: all[0], also: all.slice(1).filter((m) => m.kind !== "step" && m.kind !== "done"), also_more: 0 };
 }
@@ -201,7 +203,11 @@ const DRIFT = { verdict: "drifting", adjusted: "", summary: "The step itself is 
   questions: ["Do you want to keep that extra work for later?"], next_move: "Send the message below, then read the document yourself.",
   message: "Stop working on the next step. It isn't part of this assignment. Send me only the finished document." };
 
+const stageMocks = stageHandlers(() => ({ st: db.stages, brain: db.brain.enabled, turns: db.turns,
+  left: (db.plan.steps as any[]).filter((x) => x.kind !== "milestone" && !settled(x)).slice(0, 1).map(() => "Some steps in your plan are still open.") }));
+
 export const handlers = [
+  ...stageMocks,
   http.get(`${B}/assignments`, () => {
     const steps = db.plan.steps as any[];
     return HttpResponse.json({ plan: db.plan.plan.status, ...nextMove(),
@@ -306,7 +312,7 @@ export const handlers = [
   http.post(`${B}/turn`, async ({ request }) => {
     const { message } = (await request.json()) as { message: string };
     const now = nextMove().next_move;
-    const t = { ...clone(db.turns[0]), next_move: now, ...(now.page.startsWith("/approvals") ? {} : { next_decision: { question: now.title, kind: "open", options: [], ref: now.step_key } }), turn_id: `trn_mock${db.turns.length}`, at: new Date().toISOString(), user_message: message };
+    const t = { ...clone(db.turns[0]), next_move: now, ...(now.page.startsWith("/approvals") ? {} : { next_decision: { question: now.title, kind: "open", options: [], ref: now.step_key } }), turn_id: `trn_mock${db.turns.length}`, at: new Date().toISOString(), user_message: message, proposal: db.brain.enabled && /^change/i.test(message) ? proposal() : null };
     db.turns.unshift(t);
     return HttpResponse.json(t);
   }),

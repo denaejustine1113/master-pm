@@ -159,6 +159,27 @@ document. Technical parts sit behind "Show every detail".
 - **Due dates:** `planstep.due_on`, optional, set by the director, not an amendment. Late starts once the day has ended in
   every time zone.
 
+## Build it (domain/build.py, screens/Build.tsx, screens/BuildPart.tsx)
+Every project can split its work into parts. Tables `build` and `buildpart` (migration 0008).
+- A part goes through instructions, versions of what was made, tests, "it's good", and joining. Instructions stay empty, and no
+  work can be saved, until every checkpoint is passed.
+- Any change to a part clears its approval and joining, the current tryout, and "turned on".
+- Turning on needs a tryout that covered every part as it is now, and an exact typed YES.
+- "What can happen without you?" rules (go, ask, never) are printed in every part's instructions. Co-PM runs nothing itself.
+- Claude may suggest parts and read a report. A result counts only when its quote is really in the report.
+
+## Keep it running (domain/running.py, screens/Running.tsx)
+The last stage of any project. Tables `routine`, `routineitem`, `moneyentry` (migration 0008).
+- Starts once every step and checkpoint is finished and the build, if there is one, is on. Or the project is closed (reversible).
+- Items repeat (once, day, week, month) and feed the one next move: fix, late, due.
+- A piece can be checked against the rules. One with a problem can't be finished until it's fixed or the director keeps it.
+- Money is recorded by hand and shown by month, together with real spending from the budget ledger.
+
+## Changing things from the chat (domain/changes.py)
+Claude proposes changes as data (fact, step, new step, due date, instructions, part). The server checks each target, stores
+before and after on the turn, and makes them only on "yes", through the same functions the screens use, so every rule still
+applies. Undo works while nothing else has changed the same thing. With Claude off the chat only answers questions.
+
 ## The one next move
 
 `domain/next_move.py` works out what the director should do next from live state. Home (overview), the chat (turns)

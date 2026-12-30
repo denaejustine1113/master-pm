@@ -175,12 +175,13 @@ def retrieval_limits() -> tuple[int, int]:
     return max(0, min(k, RETRIEVAL_K_MAX)), max(0, min(chars, RETRIEVAL_CHARS_MAX))
 
 
-def turn_prose(s: Session, project: Project, factory: LLMFactory, turn: dict[str, Any], message: str) -> dict[str, Any]:
+def turn_prose(s: Session, project: Project, factory: LLMFactory, turn: dict[str, Any], message: str,
+               changeable: dict[str, Any] | None = None) -> dict[str, Any]:
     from .ingestion import retrieve
     k, cap = retrieval_limits()
     ctx = retrieve(s, project.id, f"{message} {turn['action'].get('title', '')}", k, cap)
     out, usage = _call(s, project, factory, "turn", "json", tasks.TURN_SYSTEM,
-                       tasks.turn_prompt(turn, message, ctx["excerpts"]),
+                       tasks.turn_prompt(turn, message, ctx["excerpts"], changeable),
                        schema=tasks.TurnProse, effort="medium", max_tokens=4000)
     return {"reply": out.reply[:3000], "reasoning": out.reasoning[:2000], "cost_usd": usage.cost_usd,
-            "context": ctx}
+            "context": ctx, "changes": out.changes}

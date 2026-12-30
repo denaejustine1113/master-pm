@@ -370,3 +370,28 @@ table.t .btn.ghost { text-align: left; justify-content: flex-start; padding-left
   table.stacked tr { padding: 14px 0; border-bottom: 1px solid var(--border); }
   table.stacked td { border: 0; padding: 4px 0; text-align: left; }
 }
+
+/* ------------------------------------------------------------------ build it, keep it running, changes from the chat */
+fieldset.plain { border: 0; margin: 0; padding: 0; }
+.phases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.phases li { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-card); background: var(--s1); }
+.phases li.now { border-color: var(--needs-you); }
+.phases li.done { border-color: color-mix(in srgb, var(--green) 55%, transparent); }
+.part-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(150px, auto); gap: 8px 16px; align-items: center; padding: 12px 0; }
+.part-main, .part-by { display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.part-state { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.item-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.item-fields .wide { grid-column: 1 / -1; }
+.item-edit + .item-edit { border-top: 1px solid var(--border); padding-top: 14px; }
+table.t th.num { text-align: right; }
+.ask, .field > .ask { font-size: 18px; font-weight: 600; color: var(--text); }
+.due-day { flex: 0 0 110px; }
+.before-after { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.before-after > div { border: 1px solid var(--border); border-radius: var(--r-card); padding: 10px 14px; }
+.before-after .after { border-color: color-mix(in srgb, var(--green) 55%, transparent); }
+.before-after dt { font-size: 14px; color: var(--faint); }
+.before-after dd { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .part-row, .item-fields, .before-after { grid-template-columns: minmax(0, 1fr); }
+}

@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 import json
 from collections import Counter
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
@@ -15,7 +15,7 @@ from sqlmodel import Session, select
 from ..agents.brain import TOP_GOAL, TOP_GOAL_AIM
 from ..config import Settings
 from ..db.tables import Action, Asset, AuditEvent, Finding, Project, Turn
-from ..domain import brain as brain_svc, context, gates as gates_svc, next_move, projects as svc, turns
+from ..domain import brain as brain_svc, build as build_svc, changes, context, gates as gates_svc, next_move, projects as svc, running as running_svc, turns
 from ..domain.audit import BUS
 from ..domain.context import latest_plan
 from ..domain.plan import derived_statuses, milestone_summary, steps_of
@@ -87,6 +87,14 @@ def set_packs(project_id: str, body: PacksIn, s: Session = Depends(session),
     return _project_out(svc.set_packs(s, cfg.home, p, body.packs))
 
 
+def _stages(s: Session, p: Project) -> dict[str, Any]:
+    """Where the last two stages stand: Build it, and Keep it running."""
+    parts, r = build_svc.parts_of(s, p.id), running_svc.get(s, p.id)
+    return {"build": {"phase": build_svc.phase(build_svc._build(s, p), parts), "parts": len(parts),
+                      "working": sum(bool(x.approved_at) for x in parts)},
+            "running": {"status": r.status if r else "none", "items": len(running_svc.items_of(s, p.id)) if r else 0}}
+
+
 @router.get("/{project_id}/overview", response_model=S.Overview)
 def overview(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
     """Everything the cockpit needs in one call."""
@@ -116,6 +124,7 @@ def overview(project_id: str, s: Session = Depends(session)) -> dict[str, Any]:
         "actions": dict(Counter(a.status for a in acts)),
         "assets": dict(Counter(a.status for a in assets)),
         "last_turn": last.response if last else None,
+        "stages": _stages(s, p),
         **next_move.view(s, p, spec, gates),
     }
 
@@ -125,6 +134,19 @@ def turn(project_id: str, body: TurnIn, s: Session = Depends(session), llm=Depen
     """The 4-part co-manager response: state, action, checks, next decision (+ brain reply when enabled)."""
     p = svc.get(s, project_id)
     return turns.compose(s, p, svc.spec_for(s, p), body.message, llm_factory=llm)
+
+
+class ProposalAnswer(BaseModel):
+    answer: Literal["yes", "no", "undo"]
+
+
+@router.post("/{project_id}/turns/{turn_id}/changes", response_model=S.Turn)
+def answer_changes(project_id: str, turn_id: str, body: ProposalAnswer, s: Session = Depends(session),
+                   cfg: Settings = Depends(settings)) -> dict[str, Any]:
+    """Say yes or no to the changes proposed in one chat answer, or undo them. This is the only way they are made."""
+    p = svc.get(s, project_id)
+    t = changes.answer(s, cfg.home, p, svc.spec_for(s, p), turn_id, body.answer)
+    return {"turn_id": t.id, "at": t.at.isoformat(), "user_message": t.user_message, **t.response}
 
 
 class BrainIn(BaseModel):

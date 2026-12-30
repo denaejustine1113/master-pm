@@ -692,6 +692,68 @@
         }
       }
     },
+    "/api/projects/{project_id}/turns/{turn_id}/changes": {
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Answer Changes",
+        "description": "Say yes or no to the changes proposed in one chat answer, or undo them. This is the only way they are made.",
+        "operationId": "answer_changes_api_projects__project_id__turns__turn_id__changes_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "turn_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Turn Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalAnswer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Turn"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{project_id}/brain": {
       "get": {
         "tags": [
@@ -5673,6 +5735,1614 @@
           }
         }
       }
+    },
+    "/api/projects/{project_id}/build": {
+      "get": {
+        "tags": [
+          "build"
+        ],
+        "summary": "Overview",
+        "operationId": "overview_api_projects__project_id__build_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/build/suggest": {
+      "post": {
+        "tags": [
+          "build"
+        ],
+        "summary": "Suggest",
+        "description": "Parts to choose from. Nothing is saved. Free from the plan, or one metered Claude call.",
+        "operationId": "suggest_api_projects__project_id__build_suggest_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PartIdea"
+                  },
+                  "title": "Response Suggest Api Projects  Project Id  Build Suggest Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/build/parts": {
+      "post": {
+        "tags": [
+          "build"
+        ],
+        "summary": "Add",
+        "operationId": "add_api_projects__project_id__build_parts_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/build/order": {
+      "put": {
+        "tags": [
+          "build"
+        ],
+        "summary": "Order",
+        "operationId": "order_api_projects__project_id__build_order_put",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/build/rules": {
+      "put": {
+        "tags": [
+          "build"
+        ],
+        "summary": "Rules",
+        "operationId": "rules_api_projects__project_id__build_rules_put",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RulesIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/build/tryouts": {
+      "post": {
+        "tags": [
+          "build"
+        ],
+        "summary": "Tryout",
+        "operationId": "tryout_api_projects__project_id__build_tryouts_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TryoutIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/build/turn-on": {
+      "post": {
+        "tags": [
+          "build"
+        ],
+        "summary": "Turn On",
+        "description": "The director's typed YES that the whole thing works and starts for real.",
+        "operationId": "turn_on_api_projects__project_id__build_turn_on_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__build__Confirm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/build/parts/{key}": {
+      "get": {
+        "tags": [
+          "build"
+        ],
+        "summary": "Part",
+        "operationId": "part_api_projects__project_id__build_parts__key__get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "build"
+        ],
+        "summary": "Change",
+        "operationId": "change_api_projects__project_id__build_parts__key__patch",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "build"
+        ],
+        "summary": "Remove",
+        "operationId": "remove_api_projects__project_id__build_parts__key__delete",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/build/parts/{key}/work": {
+      "post": {
+        "tags": [
+          "build"
+        ],
+        "summary": "Work",
+        "operationId": "work_api_projects__project_id__build_parts__key__work_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/build/parts/{key}/tests/{test_id}": {
+      "put": {
+        "tags": [
+          "build"
+        ],
+        "summary": "Test",
+        "operationId": "test_api_projects__project_id__build_parts__key__tests__test_id__put",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "test_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Test Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/build/parts/{key}/check": {
+      "post": {
+        "tags": [
+          "build"
+        ],
+        "summary": "Check",
+        "description": "Claude reads the newest report and fills in the tests it can back with the report's own words.",
+        "operationId": "check_api_projects__project_id__build_parts__key__check_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/build/parts/{key}/approve": {
+      "post": {
+        "tags": [
+          "build"
+        ],
+        "summary": "Approve",
+        "operationId": "approve_api_projects__project_id__build_parts__key__approve_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/build/parts/{key}/join": {
+      "post": {
+        "tags": [
+          "build"
+        ],
+        "summary": "Join",
+        "operationId": "join_api_projects__project_id__build_parts__key__join_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/running": {
+      "get": {
+        "tags": [
+          "running"
+        ],
+        "summary": "Overview",
+        "operationId": "overview_api_projects__project_id__running_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunningView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "running"
+        ],
+        "summary": "Change",
+        "operationId": "change_api_projects__project_id__running_patch",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswersIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunningView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/running/suggest": {
+      "post": {
+        "tags": [
+          "running"
+        ],
+        "summary": "Suggest",
+        "description": "Claude's first version of the routine (one metered call). Nothing is saved.",
+        "operationId": "suggest_api_projects__project_id__running_suggest_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutineIdea"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/running/start": {
+      "post": {
+        "tags": [
+          "running"
+        ],
+        "summary": "Start",
+        "operationId": "start_api_projects__project_id__running_start_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutineStartIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunningView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/running/close": {
+      "post": {
+        "tags": [
+          "running"
+        ],
+        "summary": "Close",
+        "operationId": "close_api_projects__project_id__running_close_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunningView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/running/reopen": {
+      "post": {
+        "tags": [
+          "running"
+        ],
+        "summary": "Reopen",
+        "operationId": "reopen_api_projects__project_id__running_reopen_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunningView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/running/items": {
+      "post": {
+        "tags": [
+          "running"
+        ],
+        "summary": "Add Item",
+        "operationId": "add_item_api_projects__project_id__running_items_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunningView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/running/items/{item_id}": {
+      "put": {
+        "tags": [
+          "running"
+        ],
+        "summary": "Change Item",
+        "operationId": "change_item_api_projects__project_id__running_items__item_id__put",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunningView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "running"
+        ],
+        "summary": "Remove Item",
+        "operationId": "remove_item_api_projects__project_id__running_items__item_id__delete",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunningView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/running/items/{item_id}/finish": {
+      "post": {
+        "tags": [
+          "running"
+        ],
+        "summary": "Finish",
+        "operationId": "finish_api_projects__project_id__running_items__item_id__finish_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunningView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/running/items/{item_id}/check": {
+      "post": {
+        "tags": [
+          "running"
+        ],
+        "summary": "Check",
+        "description": "Compare a finished piece with the project's rules before it goes out (one metered Claude call).",
+        "operationId": "check_api_projects__project_id__running_items__item_id__check_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PieceIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunningView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/running/items/{item_id}/accept": {
+      "post": {
+        "tags": [
+          "running"
+        ],
+        "summary": "Accept",
+        "operationId": "accept_api_projects__project_id__running_items__item_id__accept_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunningView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/running/money": {
+      "post": {
+        "tags": [
+          "running"
+        ],
+        "summary": "Add Money",
+        "operationId": "add_money_api_projects__project_id__running_money_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoneyIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunningView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/running/money/{entry_id}": {
+      "delete": {
+        "tags": [
+          "running"
+        ],
+        "summary": "Remove Money",
+        "operationId": "remove_money_api_projects__project_id__running_money__entry_id__delete",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Entry Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunningView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/running/advice": {
+      "post": {
+        "tags": [
+          "running"
+        ],
+        "summary": "Advise",
+        "operationId": "advise_api_projects__project_id__running_advice_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunningView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/running/advice/answer": {
+      "post": {
+        "tags": [
+          "running"
+        ],
+        "summary": "Answer Advice",
+        "operationId": "answer_advice_api_projects__project_id__running_advice_answer_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdviceIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunningView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6031,6 +7701,37 @@
           "updated_at"
         ],
         "title": "ActionRow"
+      },
+      "AdviceIn": {
+        "properties": {
+          "take": {
+            "type": "boolean",
+            "title": "Take"
+          }
+        },
+        "type": "object",
+        "required": [
+          "take"
+        ],
+        "title": "AdviceIn"
+      },
+      "AnswersIn": {
+        "properties": {
+          "finished": {
+            "type": "string",
+            "title": "Finished"
+          },
+          "measure": {
+            "type": "string",
+            "title": "Measure"
+          }
+        },
+        "type": "object",
+        "required": [
+          "finished",
+          "measure"
+        ],
+        "title": "AnswersIn"
       },
       "ApplyIn": {
         "properties": {
@@ -7508,6 +9209,30 @@
         ],
         "title": "BuildIn"
       },
+      "BuildNext": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
+          "part": {
+            "type": "string",
+            "title": "Part"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "title",
+          "why",
+          "part"
+        ],
+        "title": "BuildNext"
+      },
       "BuildPosition": {
         "properties": {
           "source": {
@@ -7643,6 +9368,35 @@
         ],
         "title": "BuildReading"
       },
+      "BuildRule": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "answer": {
+            "type": "string",
+            "enum": [
+              "go",
+              "ask",
+              "never"
+            ],
+            "title": "Answer"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "answer"
+        ],
+        "title": "BuildRule"
+      },
       "BuildStage": {
         "properties": {
           "title": {
@@ -7756,6 +9510,91 @@
           "sources"
         ],
         "title": "BuildStep"
+      },
+      "BuildView": {
+        "properties": {
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/PartRow"
+            },
+            "type": "array",
+            "title": "Parts"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "none",
+              "make",
+              "join",
+              "try",
+              "turn_on",
+              "on"
+            ],
+            "title": "Phase"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/BuildRule"
+            },
+            "type": "array",
+            "title": "Rules"
+          },
+          "waiting_on": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Waiting On"
+          },
+          "tryouts": {
+            "items": {
+              "$ref": "#/components/schemas/Tryout"
+            },
+            "type": "array",
+            "title": "Tryouts"
+          },
+          "turned_on_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turned On At"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BuildNext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "brain_enabled": {
+            "type": "boolean",
+            "title": "Brain Enabled"
+          },
+          "suggest_cost": {
+            "type": "number",
+            "title": "Suggest Cost"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "parts",
+          "phase",
+          "rules",
+          "waiting_on",
+          "tryouts",
+          "brain_enabled",
+          "suggest_cost"
+        ],
+        "title": "BuildView"
       },
       "CardConnector": {
         "properties": {
@@ -7881,6 +9720,64 @@
           "side_effect"
         ],
         "title": "CardTool"
+      },
+      "ChatChange": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fact",
+              "step",
+              "new_step",
+              "due_date",
+              "instructions",
+              "part"
+            ],
+            "title": "Kind"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "before_text": {
+            "type": "string",
+            "title": "Before Text"
+          },
+          "after_text": {
+            "type": "string",
+            "title": "After Text"
+          },
+          "blocked": {
+            "type": "string",
+            "title": "Blocked",
+            "default": ""
+          },
+          "page": {
+            "type": "string",
+            "title": "Page",
+            "default": ""
+          },
+          "made": {
+            "type": "string",
+            "title": "Made",
+            "default": ""
+          },
+          "error": {
+            "type": "string",
+            "title": "Error",
+            "default": ""
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "kind",
+          "label",
+          "before_text",
+          "after_text"
+        ],
+        "title": "ChatChange",
+        "description": "One change proposed in the chat, exactly as it would be made."
       },
       "CheckCost": {
         "properties": {
@@ -8509,6 +10406,35 @@
         ],
         "title": "FindingIn"
       },
+      "FinishIn": {
+        "properties": {
+          "how": {
+            "type": "string",
+            "enum": [
+              "done",
+              "skipped"
+            ],
+            "title": "How"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Due On",
+            "description": "The day it was due, as shown. Stops a double click from finishing two turns."
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "how",
+          "due_on"
+        ],
+        "title": "FinishIn"
+      },
       "Gate": {
         "properties": {
           "key": {
@@ -8835,6 +10761,41 @@
         ],
         "title": "Inbox"
       },
+      "ItemIn": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "who": {
+            "type": "string",
+            "title": "Who",
+            "default": ""
+          },
+          "every": {
+            "type": "string",
+            "enum": [
+              "once",
+              "day",
+              "week",
+              "month"
+            ],
+            "title": "Every"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Due On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "every",
+          "due_on"
+        ],
+        "title": "ItemIn"
+      },
       "JobCard": {
         "properties": {
           "job": {
@@ -9112,6 +11073,166 @@
         "title": "ModelsSource",
         "description": "live: the provider's own list for this account. Otherwise the list built into this version of the app."
       },
+      "MoneyIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "in",
+              "out"
+            ],
+            "title": "Kind"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "on_date": {
+            "type": "string",
+            "format": "date",
+            "title": "On Date"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "amount",
+          "on_date"
+        ],
+        "title": "MoneyIn"
+      },
+      "MoneyMonth": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "income": {
+            "type": "number",
+            "title": "Income"
+          },
+          "spent": {
+            "type": "number",
+            "title": "Spent"
+          },
+          "kept": {
+            "type": "number",
+            "title": "Kept"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "month",
+          "income",
+          "spent",
+          "kept"
+        ],
+        "title": "MoneyMonth"
+      },
+      "MoneyRow": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "on_date": {
+            "type": "string",
+            "title": "On Date"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "in",
+              "out"
+            ],
+            "title": "Kind"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "on_date",
+          "kind",
+          "amount",
+          "note"
+        ],
+        "title": "MoneyRow"
+      },
+      "MoneyTrend": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "none",
+              "early",
+              "up",
+              "down",
+              "flat"
+            ],
+            "title": "Kind"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "MoneyTrend"
+      },
+      "MoneyView": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MoneyMonth"
+            },
+            "type": "array",
+            "title": "Months"
+          },
+          "trend": {
+            "$ref": "#/components/schemas/MoneyTrend"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/MoneyRow"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "currency",
+          "months",
+          "trend",
+          "entries"
+        ],
+        "title": "MoneyView"
+      },
       "NextMove": {
         "properties": {
           "kind": {
@@ -9195,6 +11316,22 @@
           "drifting"
         ],
         "title": "OpenStep"
+      },
+      "OrderIn": {
+        "properties": {
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keys"
+          }
+        },
+        "type": "object",
+        "required": [
+          "keys"
+        ],
+        "title": "OrderIn"
       },
       "OutboundIn": {
         "properties": {
@@ -9302,6 +11439,9 @@
             ],
             "title": "Last Turn"
           },
+          "stages": {
+            "$ref": "#/components/schemas/Stages"
+          },
           "next_move": {
             "$ref": "#/components/schemas/NextMove"
           },
@@ -9328,6 +11468,7 @@
           "findings",
           "actions",
           "assets",
+          "stages",
           "next_move",
           "also",
           "also_more"
@@ -9462,6 +11603,672 @@
           "packs"
         ],
         "title": "PacksIn"
+      },
+      "PartIdea": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "maker": {
+            "type": "string",
+            "title": "Maker"
+          },
+          "needs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Needs"
+          },
+          "tests": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tests"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "name",
+          "purpose",
+          "maker",
+          "needs",
+          "tests"
+        ],
+        "title": "PartIdea"
+      },
+      "PartIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "maker": {
+            "type": "string",
+            "title": "Maker",
+            "default": ""
+          },
+          "needs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Needs",
+            "description": "Keys, or names of parts added in the same call."
+          },
+          "tests": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tests"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "purpose"
+        ],
+        "title": "PartIn"
+      },
+      "PartPatch": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purpose"
+          },
+          "maker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maker"
+          },
+          "needs": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs"
+          },
+          "tests": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tests"
+          }
+        },
+        "type": "object",
+        "title": "PartPatch"
+      },
+      "PartRef": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "PartRef"
+      },
+      "PartRow": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "maker": {
+            "type": "string",
+            "title": "Maker"
+          },
+          "needs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Needs"
+          },
+          "tests": {
+            "items": {
+              "$ref": "#/components/schemas/PartTest"
+            },
+            "type": "array",
+            "title": "Tests"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "to_make",
+              "needs_tests",
+              "failed",
+              "testing",
+              "look",
+              "works"
+            ],
+            "title": "Status"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "passed": {
+            "type": "integer",
+            "title": "Passed"
+          },
+          "joined": {
+            "type": "boolean",
+            "title": "Joined"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "purpose",
+          "maker",
+          "needs",
+          "tests",
+          "status",
+          "version",
+          "passed",
+          "joined"
+        ],
+        "title": "PartRow"
+      },
+      "PartTest": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "",
+              "passed",
+              "failed"
+            ],
+            "title": "Result"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "",
+              "you",
+              "claude"
+            ],
+            "title": "By"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "result",
+          "note",
+          "by"
+        ],
+        "title": "PartTest"
+      },
+      "PartUse": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "works": {
+            "type": "boolean",
+            "title": "Works"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "works"
+        ],
+        "title": "PartUse"
+      },
+      "PartView": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "maker": {
+            "type": "string",
+            "title": "Maker"
+          },
+          "needs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Needs"
+          },
+          "tests": {
+            "items": {
+              "$ref": "#/components/schemas/PartTest"
+            },
+            "type": "array",
+            "title": "Tests"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "to_make",
+              "needs_tests",
+              "failed",
+              "testing",
+              "look",
+              "works"
+            ],
+            "title": "Status"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "passed": {
+            "type": "integer",
+            "title": "Passed"
+          },
+          "joined": {
+            "type": "boolean",
+            "title": "Joined"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "work": {
+            "items": {
+              "$ref": "#/components/schemas/PartWork"
+            },
+            "type": "array",
+            "title": "Work"
+          },
+          "fix": {
+            "type": "string",
+            "title": "Fix"
+          },
+          "waiting_on": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Waiting On"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "uses": {
+            "items": {
+              "$ref": "#/components/schemas/PartUse"
+            },
+            "type": "array",
+            "title": "Uses"
+          },
+          "used_by": {
+            "items": {
+              "$ref": "#/components/schemas/PartRef"
+            },
+            "type": "array",
+            "title": "Used By"
+          },
+          "others": {
+            "items": {
+              "$ref": "#/components/schemas/PartRef"
+            },
+            "type": "array",
+            "title": "Others"
+          },
+          "brain_enabled": {
+            "type": "boolean",
+            "title": "Brain Enabled"
+          },
+          "llm_remaining": {
+            "type": "number",
+            "title": "Llm Remaining"
+          },
+          "check_cost": {
+            "$ref": "#/components/schemas/CheckCost"
+          },
+          "max_report": {
+            "type": "integer",
+            "title": "Max Report"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "purpose",
+          "maker",
+          "needs",
+          "tests",
+          "status",
+          "version",
+          "passed",
+          "joined",
+          "work",
+          "fix",
+          "waiting_on",
+          "text",
+          "uses",
+          "used_by",
+          "others",
+          "brain_enabled",
+          "llm_remaining",
+          "check_cost",
+          "max_report"
+        ],
+        "title": "PartView"
+      },
+      "PartWork": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "restored_from": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restored From"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "version",
+          "at",
+          "text"
+        ],
+        "title": "PartWork"
+      },
+      "PartsIn": {
+        "properties": {
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/PartIn"
+            },
+            "type": "array",
+            "title": "Parts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parts"
+        ],
+        "title": "PartsIn"
+      },
+      "PartsStage": {
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "none",
+              "make",
+              "join",
+              "try",
+              "turn_on",
+              "on"
+            ],
+            "title": "Phase"
+          },
+          "parts": {
+            "type": "integer",
+            "title": "Parts"
+          },
+          "working": {
+            "type": "integer",
+            "title": "Working"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "phase",
+          "parts",
+          "working"
+        ],
+        "title": "PartsStage"
+      },
+      "Piece": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PieceResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accepted": {
+            "type": "boolean",
+            "title": "Accepted"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "text",
+          "at",
+          "accepted"
+        ],
+        "title": "Piece"
+      },
+      "PieceIn": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "PieceIn"
+      },
+      "PieceProblem": {
+        "properties": {
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "rule",
+          "note",
+          "quote"
+        ],
+        "title": "PieceProblem"
+      },
+      "PieceResult": {
+        "properties": {
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/PieceProblem"
+            },
+            "type": "array",
+            "title": "Problems"
+          },
+          "unsure": {
+            "items": {
+              "$ref": "#/components/schemas/PieceProblem"
+            },
+            "type": "array",
+            "title": "Unsure"
+          },
+          "fix": {
+            "type": "string",
+            "title": "Fix"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "problems",
+          "unsure",
+          "fix"
+        ],
+        "title": "PieceResult"
       },
       "PlanBuild": {
         "properties": {
@@ -9958,6 +12765,58 @@
         ],
         "title": "ProjectIn"
       },
+      "Proposal": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "changed",
+              "declined",
+              "undone",
+              "blocked"
+            ],
+            "title": "Status"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/ChatChange"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "left_out": {
+            "type": "integer",
+            "title": "Left Out",
+            "default": 0
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "status",
+          "changes"
+        ],
+        "title": "Proposal"
+      },
+      "ProposalAnswer": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "undo"
+            ],
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer"
+        ],
+        "title": "ProposalAnswer"
+      },
       "Reopen": {
         "properties": {
           "reason": {
@@ -10044,6 +12903,252 @@
         ],
         "title": "RoleIn"
       },
+      "RoutineAdvice": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "text",
+          "title",
+          "at"
+        ],
+        "title": "RoutineAdvice"
+      },
+      "RoutineDone": {
+        "properties": {
+          "due_on": {
+            "type": "string",
+            "title": "Due On"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          },
+          "how": {
+            "type": "string",
+            "enum": [
+              "done",
+              "skipped"
+            ],
+            "title": "How"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "due_on",
+          "at",
+          "how",
+          "note"
+        ],
+        "title": "RoutineDone"
+      },
+      "RoutineIdea": {
+        "properties": {
+          "finished": {
+            "type": "string",
+            "title": "Finished"
+          },
+          "measure": {
+            "type": "string",
+            "title": "Measure"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RoutineIdeaItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "finished",
+          "measure",
+          "items"
+        ],
+        "title": "RoutineIdea"
+      },
+      "RoutineIdeaItem": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "who": {
+            "type": "string",
+            "title": "Who"
+          },
+          "every": {
+            "type": "string",
+            "enum": [
+              "once",
+              "day",
+              "week",
+              "month"
+            ],
+            "title": "Every"
+          },
+          "due_on": {
+            "type": "string",
+            "title": "Due On"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "title",
+          "who",
+          "every",
+          "due_on"
+        ],
+        "title": "RoutineIdeaItem"
+      },
+      "RoutineRow": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "who": {
+            "type": "string",
+            "title": "Who"
+          },
+          "every": {
+            "type": "string",
+            "enum": [
+              "once",
+              "day",
+              "week",
+              "month"
+            ],
+            "title": "Every"
+          },
+          "due_on": {
+            "type": "string",
+            "title": "Due On"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "fix",
+              "late",
+              "due",
+              "later"
+            ],
+            "title": "State"
+          },
+          "log": {
+            "items": {
+              "$ref": "#/components/schemas/RoutineDone"
+            },
+            "type": "array",
+            "title": "Log"
+          },
+          "piece": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Piece"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "who",
+          "every",
+          "due_on",
+          "state",
+          "log"
+        ],
+        "title": "RoutineRow"
+      },
+      "RoutineStartIn": {
+        "properties": {
+          "finished": {
+            "type": "string",
+            "title": "Finished"
+          },
+          "measure": {
+            "type": "string",
+            "title": "Measure"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemIn"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "finished",
+          "measure"
+        ],
+        "title": "RoutineStartIn"
+      },
+      "RuleIn": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "default": ""
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "answer": {
+            "type": "string",
+            "enum": [
+              "go",
+              "ask",
+              "never"
+            ],
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "answer"
+        ],
+        "title": "RuleIn"
+      },
       "RuleResult": {
         "properties": {
           "rule": {
@@ -10086,6 +13191,155 @@
           "status"
         ],
         "title": "RuleResult"
+      },
+      "RulesIn": {
+        "properties": {
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RuleIn"
+            },
+            "type": "array",
+            "title": "Rules"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rules"
+        ],
+        "title": "RulesIn"
+      },
+      "RunningStage": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "none",
+              "running",
+              "closed"
+            ],
+            "title": "Status"
+          },
+          "items": {
+            "type": "integer",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "status",
+          "items"
+        ],
+        "title": "RunningStage"
+      },
+      "RunningView": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "none",
+              "running",
+              "closed"
+            ],
+            "title": "Status"
+          },
+          "not_ready": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Ready"
+          },
+          "finished": {
+            "type": "string",
+            "title": "Finished"
+          },
+          "measure": {
+            "type": "string",
+            "title": "Measure"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "suggested": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RoutineIdea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RoutineRow"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "log": {
+            "items": {
+              "$ref": "#/components/schemas/RoutineDone"
+            },
+            "type": "array",
+            "title": "Log"
+          },
+          "money": {
+            "$ref": "#/components/schemas/MoneyView"
+          },
+          "advice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RoutineAdvice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "brain_enabled": {
+            "type": "boolean",
+            "title": "Brain Enabled"
+          },
+          "ask_cost": {
+            "type": "number",
+            "title": "Ask Cost"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "status",
+          "not_ready",
+          "finished",
+          "measure",
+          "items",
+          "log",
+          "money",
+          "brain_enabled",
+          "ask_cost"
+        ],
+        "title": "RunningView"
       },
       "SettingsIn": {
         "properties": {
@@ -10136,6 +13390,23 @@
         },
         "type": "object",
         "title": "SettingsIn"
+      },
+      "Stages": {
+        "properties": {
+          "build": {
+            "$ref": "#/components/schemas/PartsStage"
+          },
+          "running": {
+            "$ref": "#/components/schemas/RunningStage"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "build",
+          "running"
+        ],
+        "title": "Stages"
       },
       "StartIn": {
         "properties": {
@@ -10280,6 +13551,40 @@
         ],
         "title": "StepRef"
       },
+      "SuggestIn": {
+        "properties": {
+          "use_claude": {
+            "type": "boolean",
+            "title": "Use Claude",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "SuggestIn"
+      },
+      "TestIn": {
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "",
+              "passed",
+              "failed"
+            ],
+            "title": "Result"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "result"
+        ],
+        "title": "TestIn"
+      },
       "Tick": {
         "properties": {
           "checked": {
@@ -10341,6 +13646,78 @@
           "to"
         ],
         "title": "TransitionIn"
+      },
+      "Tryout": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "title": "At"
+          },
+          "what": {
+            "type": "string",
+            "title": "What"
+          },
+          "worked": {
+            "type": "boolean",
+            "title": "Worked"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "at",
+          "what",
+          "worked",
+          "note",
+          "current"
+        ],
+        "title": "Tryout"
+      },
+      "TryoutIn": {
+        "properties": {
+          "what": {
+            "type": "string",
+            "title": "What"
+          },
+          "worked": {
+            "type": "boolean",
+            "title": "Worked"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          },
+          "parts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parts",
+            "description": "The parts that were tried. Leave out for all of them."
+          }
+        },
+        "type": "object",
+        "required": [
+          "what",
+          "worked"
+        ],
+        "title": "TryoutIn"
       },
       "Turn": {
         "properties": {
@@ -10405,6 +13782,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/BrainContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Proposal"
               },
               {
                 "type": "null"
@@ -10691,6 +14078,29 @@
         ],
         "title": "ValidationError"
       },
+      "WorkIn": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "default": ""
+          },
+          "restore": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restore",
+            "description": "Go back to this version instead: its text becomes the newest version."
+          }
+        },
+        "type": "object",
+        "title": "WorkIn"
+      },
       "app__api__actions__Confirm": {
         "properties": {
           "confirmation": {
@@ -10740,6 +14150,19 @@
           "reason"
         ],
         "title": "Reason"
+      },
+      "app__api__build__Confirm": {
+        "properties": {
+          "confirmation": {
+            "type": "string",
+            "title": "Confirmation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "confirmation"
+        ],
+        "title": "Confirm"
       },
       "app__api__jobs__Confirm": {
         "properties": {
