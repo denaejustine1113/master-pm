@@ -129,6 +129,13 @@ def provider() -> str:
     return "openrouter" if os.environ.get("PM_LLM_PROVIDER", "anthropic").lower() == "openrouter" else "anthropic"
 
 
+def connected() -> bool:
+    """Whether this server has a key (or another sign-in) for its provider. Says nothing about whether the key works."""
+    names = ("OPENROUTER_API_KEY",) if provider() == "openrouter" else (
+        "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE", "ANTHROPIC_FEDERATION_RULE_ID")
+    return any(os.environ.get(n, "").strip() for n in names)
+
+
 def _use(value: dict[str, Any] | None) -> None:
     global _live
     _live = None

@@ -8817,6 +8817,16 @@
             "type": "boolean",
             "title": "Enabled"
           },
+          "connected": {
+            "type": "boolean",
+            "title": "Connected",
+            "default": true
+          },
+          "key_command": {
+            "type": "string",
+            "title": "Key Command",
+            "default": ""
+          },
           "model": {
             "anyOf": [
               {

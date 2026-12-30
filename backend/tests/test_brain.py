@@ -214,7 +214,7 @@ def test_openrouter_client_meters_the_charged_cost(monkeypatch):
         c2.text("s", "u")
         raise AssertionError("should fail")
     except RuntimeError as exc:
-        assert "402" in str(exc) and "Insufficient credits" in str(exc)
+        assert "enough credit" in str(exc) and "Nothing was charged" in str(exc)
 
     monkeypatch.setenv("PM_LLM_PROVIDER", "openrouter")
     assert isinstance(make_client("claude-haiku-5-5"), OpenRouterClient)

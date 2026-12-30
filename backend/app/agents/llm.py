@@ -59,6 +59,14 @@ class LLMRefusal(LLMError):
     pass
 
 
+class LLMUnavailable(RuntimeError):
+    """No call can work until the director fixes the account: no key, a rejected key or no credit. Nothing was charged."""
+
+
+NOT_CONNECTED = "Co-PM isn't connected to Claude: this computer has no API key for it. Nothing was sent or charged."
+KEY_REJECTED = "{} didn't accept the API key. Nothing was charged. Add a working key, then continue."
+
+
 def estimate_cost(model: str, input_chars: int, max_output_tokens: int) -> float:
     """Upper-bound pre-call estimate (~4 chars per token; full output budget)."""
     # Dense text can run at 3 characters per token, so switch to a model's long-prompt price early rather than late.
@@ -87,12 +95,20 @@ class ClaudeClient:
     def __init__(self, model: str = DEFAULT_MODEL):
         import anthropic
         self.model = model
-        self.client = anthropic.Anthropic()
+        if not catalog.connected():
+            raise LLMUnavailable(NOT_CONNECTED)
+        self.client, self._rejected = anthropic.Anthropic(), anthropic.AuthenticationError
+
+    def _send(self, call: Any, **kw: Any) -> Any:
+        try:
+            return call(**kw)
+        except self._rejected as exc:
+            raise LLMUnavailable(KEY_REJECTED.format("Anthropic")) from exc
 
     def json(self, system: str, user: str, schema: type[T], effort: str = "high",
              max_tokens: int = 16000) -> tuple[T, Usage]:
         require_outbound(f"LLM call ({self.model})")
-        resp = self.client.beta.messages.parse(
+        resp = self._send(self.client.beta.messages.parse,
             model=self.model, max_tokens=max_tokens, system=system,
             messages=[{"role": "user", "content": user}], output_format=schema,
             output_config={"effort": effort}, betas=[FALLBACK_BETA], fallbacks="default")
@@ -105,7 +121,7 @@ class ClaudeClient:
 
     def text(self, system: str, user: str, effort: str = "medium", max_tokens: int = 4000) -> tuple[str, Usage]:
         require_outbound(f"LLM call ({self.model})")
-        resp = self.client.beta.messages.create(
+        resp = self._send(self.client.beta.messages.create,
             model=self.model, max_tokens=max_tokens, system=system,
             messages=[{"role": "user", "content": user}], output_config={"effort": effort},
             betas=[FALLBACK_BETA], fallbacks="default")
@@ -150,7 +166,7 @@ class OpenRouterClient:
         self.model, self.timeout = model, timeout
         key = os.environ.get("OPENROUTER_API_KEY", "")
         if not key:
-            raise RuntimeError("OPENROUTER_API_KEY is not set (a placeholder is enough when an egress proxy injects it).")
+            raise LLMUnavailable(NOT_CONNECTED)          # a placeholder is enough when an egress proxy injects the key
         self.http = httpx.Client(timeout=timeout, transport=transport,
                                  headers={"Authorization": f"Bearer {key}", "X-Title": "Co-PM"})
 
@@ -162,6 +178,11 @@ class OpenRouterClient:
             body["response_format"] = response_format
         # The reply arrives only once it is complete, so a long one needs longer than the default to come back.
         r = self.http.post(OPENROUTER_URL, json=body, timeout=max(self.timeout, max_tokens / 40))
+        if r.status_code == 401:
+            raise LLMUnavailable(KEY_REJECTED.format("OpenRouter"))
+        if r.status_code == 402:
+            raise LLMUnavailable("Your OpenRouter account doesn't have enough credit for this. Nothing was charged. "
+                                 "Add credit at openrouter.ai, then continue.")
         if r.status_code >= 400:
             try:
                 msg = r.json().get("error", {}).get("message", r.text)

@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowUpCircle, CheckCircle2, ChevronDown, ChevronRight, 
 import { useBrain, useProjectMutations } from "../api/hooks";
 import type { BrainModel, BrainStatus } from "../api/types";
 import { llmUsd } from "../lib/format";
+import { ConnectClaude } from "./ConnectClaude";
 import { Chip, ErrorCallout, StatusChip } from "./ui";
 import { YesField } from "./YesField";
 
@@ -123,7 +124,8 @@ export function BrainPanel({ projectId }: { projectId: string }) {
   return (
     <section className="panel stack" aria-labelledby="brain-h">
       <div className="row"><h2 id="brain-h" style={{ fontSize: 21 }}>Turn it on or off</h2>
-        <StatusChip domain="brain" value={b.enabled ? "on" : "off"} label={b.enabled ? `on · ${b.model}` : "off"} mono={b.enabled} /></div>
+        <StatusChip domain="brain" value={b.enabled ? "on" : "off"} label={b.connected === false ? "not connected" : b.enabled ? `on · ${b.model}` : "off"} mono={b.enabled} /></div>
+      <ConnectClaude projectId={projectId} />
       <ul className="brain-points">
         <li><ShieldCheck size={15} aria-hidden style={{ color: "var(--green)" }} /> <span>It only gives advice. It can’t approve anything, run anything or use your outside tools.</span></li>
         <li><CircleDollarSign size={15} aria-hidden style={{ color: "var(--green)" }} /> <span>It can’t go over the limit you set. You pay only for what it uses.</span></li>
@@ -162,7 +164,7 @@ export function BrainPanel({ projectId }: { projectId: string }) {
               <label className="field"><span>Claude’s limit (USD)</span>
                 <input className="input mono" inputMode="decimal" style={{ width: 140 }} value={budget} onChange={(e) => setBudget(e.target.value)} /></label>
               <div style={{ flex: 1, minWidth: 260 }}>
-                <YesField label="Type YES to turn it on" button="Turn on" blocked={!budgetOk} icon={<Sparkles size={16} aria-hidden />}
+                <YesField label="Type YES to turn it on" button="Turn on" blocked={!budgetOk || b.connected === false} icon={<Sparkles size={16} aria-hidden />}
                   onConfirm={(typed) => m.brain.mutateAsync({ enabled: true, confirmation: typed, llm_budget: budgetN, model: chosen })} />
               </div>
             </div>
