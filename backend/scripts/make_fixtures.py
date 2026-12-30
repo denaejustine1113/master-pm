@@ -37,6 +37,8 @@ def main() -> None:
 
     with tempfile.TemporaryDirectory() as d:
         app = create_app(load_settings(d))
+        from app.agents import catalog
+        catalog.connected = lambda: True                      # the screens as they look once a key is set
         from app.domain import auth
         with app.state.db.write() as s:                       # the single owner, signed in like the browser
             auth.create_owner(s, "owner", "fixture-only password", "Owner")

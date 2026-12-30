@@ -5,11 +5,12 @@ import re
 import threading
 import time
 
+import httpx
 import pytest
 from conftest import signed_in, upload
 
 from app.agents import planner as ai
-from app.agents.llm import LLMError, Usage
+from app.agents.llm import LLMError, OpenRouterClient, Usage, make_client
 from app.db.tables import Job
 from app.domain import planner as svc
 
@@ -344,3 +345,29 @@ def test_the_chosen_directions_way_of_earning_reaches_the_plan_prompt():
     d = {"title": "T", "summary": "S", "first_moves": []}
     assert "How it makes money: Sponsors" in ai.draft_prompt("P", "2026-12-27", {}, [], "", d | {"earns": "Sponsors"})
     assert "How it makes money: not worked out" in ai.draft_prompt("P", "2026-12-27", {}, [], "", d)
+# ------------------------------------------------------------------ no key, or a key that doesn't work
+def test_without_a_key_the_build_says_so_and_carries_on_once_there_is_one(client, project, brain):
+    upload(client, project, DOCS)
+    brain_on(client, project)
+    good = client.app.state.llm_factory
+    client.app.state.llm_factory = make_client                                        # the real one, with no key set
+    c = begin(client, project, answers={"goal": "x"})
+    assert c["status"] == "interrupted" and "isn't connected to Claude" in c["error"] and c["spent"] == 0
+    assert c["reading"]["failed"] == [] and c["brain"]["connected"] is False          # the documents aren't blamed
+    client.app.state.llm_factory = good
+    client.post(P(project, f"/plan-builds/{c['id']}/start"), json={"confirmation": "YES", "llm_cap": 5})
+    c = settle(client, project)
+    assert c["status"] == "draft_ready" and len(brain.of(ai.SectionNotes)) == 2
+
+
+@pytest.mark.parametrize("code,says", [(401, "didn't accept the API key"), (402, "enough credit")])
+def test_a_refused_key_or_empty_account_stops_the_build(client, project, monkeypatch, code, says):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "placeholder")
+    monkeypatch.setenv("PM_LLM_PROVIDER", "openrouter")
+    reply = httpx.MockTransport(lambda r: httpx.Response(code, json={"error": {"message": "no"}}))
+    client.app.state.llm_factory = lambda model: OpenRouterClient(model, transport=reply)
+    upload(client, project, DOCS)
+    brain_on(client, project)
+    c = begin(client, project, answers={"goal": "x"})
+    assert c["status"] == "interrupted" and says in c["error"] and c["reading"]["failed"] == []
+    assert c["brain"]["connected"] is True

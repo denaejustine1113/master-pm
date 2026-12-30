@@ -3,11 +3,12 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Loader2, Lock, RotateCcw, ShieldCheck, Square } from "lucide-react";
 import { useBrain, useDocuments, usePlan, usePlanBuild, useProjectMutations } from "../api/hooks";
 import type { PlanBuild as Build } from "../api/types";
+import { ConnectClaude } from "../components/ConnectClaude";
 import { AppShell } from "../components/Shell";
 import { Chip, ErrorCallout, Loading, PageHead, StatusChip, Warn } from "../components/ui";
 import { YesField } from "../components/YesField";
 import { docName, llmUsd, plural } from "../lib/format";
-import { buildingText, isBuilding, isOpen, MODES, ORIGIN, QUESTIONS, suggestedCap, unreadSummary, type BuildMode } from "../lib/planBuild";
+import { buildingText, failedWithoutKey, isBuilding, isOpen, mediaFiles, MODES, ORIGIN, QUESTIONS, suggestedCap, unreadSummary, type BuildMode } from "../lib/planBuild";
 
 type Names = Record<string, string>;
 const Sources = ({ ids, names }: { ids: string[]; names: Names }) => <>{ids.map((d) => <Chip key={d} mono>{docName(names, d)}</Chip>)}</>;
@@ -67,7 +68,7 @@ function Setup({ projectId, onCancel }: { projectId: string; onCancel?: () => vo
                 onChange={(e) => setSkipped(e.target.checked ? skipped.filter((x) => x !== d.id) : [...skipped, d.id])} />
                 <span className="pick-name">{d.filename}</span> <span className="faint">{plural(d.word_count, "word")}</span></label>
             ))}</fieldset>}
-        {hidden > 0 && <p className="faint" style={{ fontSize: 14 }}>{plural(hidden, "file")} can’t be read as text, such as images or video. The plan will list {hidden === 1 ? "it" : "them"} as not read.</p>}
+        {hidden > 0 && <p className="faint" style={{ fontSize: 14 }}>{plural(hidden, "file")} with no text to read, such as pictures, audio or video, {hidden === 1 ? "isn’t" : "aren’t"} shown here.</p>}
       </div>
 
       <div className="stack tight">
@@ -100,7 +101,7 @@ function GoAhead({ projectId, b, question, children, button }: { projectId: stri
       {!ok && <p className="faint">Set a cap above {b.spent ? `the $${llmUsd(b.spent)} already spent` : "0"}.</p>}
       {b.warnings.map((w) => <Warn key={w}>{w} <Link to={`/p/${projectId}/brain`}>Change it in Settings</Link>.</Warn>)}
       {!b.brain.enabled && <Warn>This uses Claude. <Link to={`/p/${projectId}/brain`}>Turn it on</Link> with a budget first.</Warn>}
-      <YesField label="Type YES to go ahead" button={button} blocked={!ok || !b.brain.enabled}
+      <YesField label="Type YES to go ahead" button={button} blocked={!ok || !b.brain.enabled || b.brain.connected === false}
         onConfirm={(typed) => m.startBuild.mutateAsync({ bid: b.id, confirmation: typed, llm_cap: Number(cap) })} />
       <ErrorCallout error={m.startBuild.error} />
     </div>
@@ -110,14 +111,24 @@ function GoAhead({ projectId, b, question, children, button }: { projectId: stri
 function Unread({ projectId, b }: { projectId: string; b: Build }) {
   const m = useProjectMutations(projectId);
   const go = (retry: boolean) => m.buildUnread.mutate({ bid: b.id, retry });
+  if (failedWithoutKey(b)) return (
+    <div className="decision stack tight">
+      <p className="q">Claude is connected now. Read your files?</p>
+      <p className="muted">It wasn’t connected when you tried before, so nothing was read. Your files are fine.</p>
+      <div><button className="btn primary" disabled={m.buildUnread.isPending} onClick={() => go(true)}><ArrowRight size={16} aria-hidden /> Read my files</button></div>
+      <p className="faint" style={{ fontSize: 14 }}>This stays within the ${llmUsd(b.llm_cap)} cap you set.</p>
+      <ErrorCallout error={m.buildUnread.error} />
+    </div>
+  );
+  const nothing = b.reading.done === 0 && b.mode !== "existing_plan";
   return (
     <div className="decision stack tight">
       <p className="q">{plural(b.reading.failed.length, "section")} couldn’t be read. What next?</p>
       <ul>{b.reading.failed.slice(0, 12).map((f) => <li key={f.label}>{f.label}: <span className="muted">{f.error}</span></li>)}
         {b.reading.failed.length > 12 && <li>and {b.reading.failed.length - 12} more</li>}</ul>
       <div className="row"><button className="btn primary" disabled={m.buildUnread.isPending} onClick={() => go(true)}><RotateCcw size={15} aria-hidden /> Try those again</button>
-        <button className="btn" disabled={m.buildUnread.isPending} onClick={() => go(false)}>Go on without them</button></div>
-      <p className="faint" style={{ fontSize: 14 }}>Both stay within your ${llmUsd(b.llm_cap)} cap. The plan will list what wasn’t read.</p>
+        {!nothing && <button className="btn" disabled={m.buildUnread.isPending} onClick={() => go(false)}>Go on without them</button>}</div>
+      <p className="faint" style={{ fontSize: 14 }}>This stays within your ${llmUsd(b.llm_cap)} cap. The plan will list what wasn’t read.</p>
       <ErrorCallout error={m.buildUnread.error} />
     </div>
   );
@@ -216,12 +227,15 @@ function Coverage({ b }: { b: Build }) {
   const planned = b.status === "proposed";
   const gaps = unreadSummary(planned ? b.coverage.filter((c) => c.state === "unreadable") : b.coverage);
   const readable = b.coverage.filter((c) => c.state !== "unreadable").length;
+  const media = mediaFiles(b.coverage);
   const full = b.coverage.filter((c) => c.state === "full").length;
   return (
     <section className="panel stack tight" aria-labelledby="cov-h">
       <h2 id="cov-h" style={{ fontSize: 18 }}>{planned ? "What Co-PM will read" : "What Co-PM read"}</h2>
-      <p>{planned ? `${plural(readable, "file")}, every part of each one.` : `${full} of ${plural(b.coverage.length, "file")} read in full.`}</p>
+      <p>{planned ? `${plural(readable, "file")}, every part of each one.` : `${full} of ${plural(readable, "file")} read in full.`}</p>
       {!isBuilding(b) && gaps.map((g) => <Warn key={g}>{g}</Warn>)}
+      {media.length > 0 && <details><summary>{plural(media.length, "file")} with no text to read, such as pictures, audio or video. That’s fine.</summary>
+        <p className="faint">{media.join(", ")}</p></details>}
       {b.not_picked.length > 0 && <p className="faint">You left out: {b.not_picked.join(", ")}</p>}
     </section>
   );
@@ -233,9 +247,11 @@ function Status({ projectId, b, names }: { projectId: string; b: Build; names: N
   const pct = b.reading.total ? Math.round((b.reading.done / b.reading.total) * 100) : 0;
   const stop = <button className="btn danger" disabled={m.cancelBuild.isPending || b.cancel_requested} onClick={() => m.cancelBuild.mutate(b.id)}>
     <Square size={14} aria-hidden /> {building ? "Stop" : "Discard and start over"}</button>;
+  const waiting = b.brain.connected === false && !building && b.status !== "proposed";   // nothing can go on until there is a key
   return (
     <>
-      {b.status !== "draft_ready" && b.status !== "directions_ready" && <section className="panel stack">
+      {!building && <ConnectClaude projectId={projectId} tried={b.reading.failed.length > 0 || b.status === "interrupted"} />}
+      {b.status !== "draft_ready" && b.status !== "directions_ready" && !waiting && <section className="panel stack">
         {building && <div className="stack tight" role="status">
           <p className="row"><Loader2 size={16} className="spin" aria-hidden /> <strong>{buildingText(b)}</strong></p>
           {b.stage === "read" && <div className="bar" aria-hidden><span style={{ width: `${pct}%`, background: "var(--violet)" }} /></div>}
@@ -251,7 +267,7 @@ function Status({ projectId, b, names }: { projectId: string; b: Build; names: N
       {b.status === "directions_ready" && <Directions projectId={projectId} b={b} names={names} />}
       {b.status === "draft_ready" && <Proposal key={b.spent} projectId={projectId} b={b} names={names} />}
       <Coverage b={b} />
-      {(b.status === "directions_ready" || b.status === "draft_ready") && <div className="row">{stop}
+      {(waiting || b.status === "directions_ready" || b.status === "draft_ready") && <div className="row">{stop}
         <span className="faint mono" style={{ fontSize: 14 }}>${llmUsd(b.spent)} of ${llmUsd(b.llm_cap)} cap spent</span></div>}
     </>
   );
@@ -271,7 +287,7 @@ export function PlanBuild() {
       <div><Link className="btn ghost sm" to={`/p/${id}/plan`}><ArrowLeft size={15} aria-hidden /> Back to the plan</Link></div>
       {locked ? <Warn>This project’s plan is locked. Change its steps there, or start a new project for a new plan.</Warn>
         : build.isLoading || plan.isLoading ? <Loading /> : build.error ? <ErrorCallout error={build.error} />
-          : isOpen(build.data) ? <Status projectId={id} b={build.data!} names={names} /> : <Setup projectId={id} />}
+          : isOpen(build.data) ? <Status projectId={id} b={build.data!} names={names} /> : <><ConnectClaude projectId={id} /><Setup projectId={id} /></>}
       <p className="row faint" style={{ fontSize: 14, flexWrap: "nowrap", alignItems: "flex-start" }}><ShieldCheck size={15} aria-hidden style={{ flex: "none", marginTop: 2 }} />
         <span>Co-PM only reads and proposes here. It can’t start work, contact other tools or lock the plan.</span></p>
     </AppShell>

@@ -2364,6 +2364,16 @@ export interface components {
         BrainStatus: {
             /** Enabled */
             enabled: boolean;
+            /**
+             * Connected
+             * @default true
+             */
+            connected: boolean;
+            /**
+             * Key Command
+             * @default
+             */
+            key_command: string;
             /** Model */
             model?: string | null;
             /** Llm Budget */

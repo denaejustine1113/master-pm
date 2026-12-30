@@ -364,6 +364,8 @@ class ModelsSource(Open):
 
 class BrainStatus(Open):
     enabled: bool
+    connected: bool = True                   # false: the server has no API key, so no call to Claude can work
+    key_command: str = ""                    # the command that adds one on this install, when there is one
     model: Optional[str] = None
     llm_budget: float
     llm_spent: float

@@ -10,7 +10,7 @@ from sqlmodel import Session, func, select
 from .. import outbound
 from ..agents import brain as tasks
 from ..agents import catalog
-from ..agents.llm import DEFAULT_MODEL, LLMClient, LLMRefusal, Usage, estimate_cost
+from ..agents.llm import DEFAULT_MODEL, LLMClient, LLMRefusal, LLMUnavailable, Usage, estimate_cost
 from ..db.tables import BudgetEntry, Document, Finding, Project
 from . import audit
 from .errors import ConfirmationRequired, Conflict, Invalid
@@ -33,7 +33,8 @@ def status(s: Session, project: Project) -> dict[str, Any]:
     used = spent(s, project.id)
     model, models, start_on = st.get("brain_model") or DEFAULT_MODEL, catalog.usable(), catalog.default_model()
     newer = catalog.upgrade_for(model)
-    return {"enabled": bool(st.get("brain_enabled")), "model": model,
+    return {"enabled": bool(st.get("brain_enabled")), "model": model, "connected": catalog.connected(),
+            "key_command": os.environ.get("PM_KEY_COMMAND", ""),
             "llm_budget": budget, "llm_spent": used, "llm_remaining": round(budget - used, 10), "calls": calls,
             "fallbacks": "server-side refusal fallback enabled (fallbacks=default)",
             "models": [_model_out(m, start_on) for m in models.values()], "models_source": catalog.source(),
@@ -94,8 +95,8 @@ def _call(s: Session, project: Project, factory: LLMFactory, purpose: str, kind:
     if est > st["llm_remaining"]:
         raise Conflict(f"This call could cost up to ${est:.4f}; only ${st['llm_remaining']:.4f} of the LLM budget "
                        "remains. Raise llm_budget to continue.")
-    client = factory(st["model"])
     try:
+        client = factory(st["model"])
         if kind == "json":
             out, usage = client.json(system, user, schema, effort=effort, max_tokens=max_tokens)
         else:
@@ -109,7 +110,7 @@ def _call(s: Session, project: Project, factory: LLMFactory, purpose: str, kind:
         _meter(s, project, purpose, getattr(exc, "usage", None))
         audit.record(s, project.id, "pm_agent", "llm.failed", {"purpose": purpose, "error": str(exc)[:300]})
         s.commit()
-        raise Conflict(f"LLM call failed: {str(exc)[:300]}") from exc
+        raise Conflict(str(exc) if isinstance(exc, LLMUnavailable) else f"LLM call failed: {str(exc)[:300]}") from exc
     _meter(s, project, purpose, usage)
     audit.record(s, project.id, "pm_agent", "llm.call",
                  {"purpose": purpose, "model": usage.model, "input_tokens": usage.input_tokens,

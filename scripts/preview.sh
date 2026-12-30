@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Private preview of Co-PM: real backend + web UI, SQLite, no API keys, no Docker.
+# Private preview of Co-PM: real backend + web UI, SQLite, no Docker. scripts/add-key.sh connects it to Claude.
 # Works in GitHub Codespaces and on any Linux machine with Python 3.11+ and Node 20+.
 #
 #   bash scripts/preview.sh                 # install if needed, create the owner on first run, start the app
@@ -15,7 +15,8 @@ mkdir -p "$data"
 
 [ -x "$py" ] || python3 -m venv "$data/venv"
 "$py" -m pip install -q --disable-pip-version-check -r backend/requirements.txt
-[ -d frontend/node_modules ] || (cd frontend && npm ci --no-audit --no-fund)
+# Again whenever an update changed the package list.
+[ frontend/node_modules/.package-lock.json -nt frontend/package-lock.json ] || (cd frontend && npm ci --no-audit --no-fund)
 (cd frontend && npx vite build --outDir "$data/web" --emptyOutDir --logLevel warn)
 [ "${1:-}" = "--install-only" ] && exit 0
 
@@ -23,6 +24,12 @@ mkdir -p "$data"
 unset PM_DB_URL POSTGRES_HOST PM_PUBLIC_URL PM_TRUST_PROXY PM_COOKIE_SECURE
 export PM_HOME=$data/workspaces
 export PM_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+# Claude: the key saved by scripts/add-key.sh, if there is one. The app shows this command while there is none.
+export PM_KEY_COMMAND="bash $root/scripts/add-key.sh"
+if [ -s "$data/openrouter.key" ]; then
+  OPENROUTER_API_KEY=$(<"$data/openrouter.key")
+  export OPENROUTER_API_KEY PM_LLM_PROVIDER=openrouter
+fi
 url=http://localhost:5173
 if [ -n "${CODESPACE_NAME:-}" ]; then
   # The browser is on the forwarded address, so its origin and host differ from localhost.

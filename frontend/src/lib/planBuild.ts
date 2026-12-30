@@ -44,6 +44,18 @@ export function unreadSummary(coverage: PlanBuild["coverage"]): string[] {
   const out: string[] = [];
   if (names("part").length) out.push(`Read only in part: ${list(names("part"))}`);
   if (names("not_read").length) out.push(`Not read: ${list(names("not_read"))}`);
-  if (names("unreadable").length) out.push(`Co-PM can’t read these file types or found no text in them: ${list(names("unreadable"))}`);
+  const noText = names("unreadable").filter(isDocument);
+  if (noText.length) out.push(`Co-PM found no text in: ${list(noText)}`);
   return out;
 }
+
+/** Files that normally hold text. One that turned up empty (a scanned PDF, say) is worth a warning; a photo isn't. */
+const isDocument = (name: string) => /\.(pdf|docx?|odt|rtf|md|markdown|mdx|txt|rst|html?|csv|tsv|json|jsonl|ya?ml|xml|pptx?|xlsx?)$/i.test(name);
+
+/** Pictures, audio, video, fonts and the like: there is no text in them to read, and that is fine. */
+export const mediaFiles = (coverage: PlanBuild["coverage"]) =>
+  coverage.filter((c) => c.state === "unreadable" && !isDocument(c.name)).map((c) => c.name);
+
+/** Every failure happened because there was no key, so nothing is wrong with the files. */
+export const failedWithoutKey = (b: PlanBuild) => b.reading.failed.length > 0
+  && b.reading.failed.every((f) => /resolve authentication method|API_KEY is not set/.test(f.error));
