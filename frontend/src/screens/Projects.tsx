@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { FolderInput, Plus } from "lucide-react";
 import { useCreateProject, usePacks, useProjects } from "../api/hooks";
 import { dateUtc } from "../lib/format";
 import { Chip, Empty, ErrorCallout, Loading, PageHead } from "../components/ui";
@@ -25,7 +25,7 @@ export function Projects() {
       </div>
       <main className="main" style={{ maxWidth: 1100, margin: "0 auto", width: "100%" }}>
         <PageHead eyebrow="Projects" title="Your projects" sub="A co-manager per project: kickoff, plan, gates and approvals."
-          right={<div className="row"><OutboundToggle /><SignOut /><button className="btn primary" onClick={() => setOpen(!open)}><Plus size={16} aria-hidden /> New project</button></div>} />
+          right={<div className="row"><OutboundToggle /><SignOut /><Link className="btn" to="/import"><FolderInput size={16} aria-hidden /> Import a project</Link><button className="btn primary" onClick={() => setOpen(!open)}><Plus size={16} aria-hidden /> New project</button></div>} />
         {open && (
           <form className="panel stack" onSubmit={async (e) => { e.preventDefault(); const p = await create.mutateAsync({ name, description: desc, packs: chosen }); nav(`/p/${p.id}`); }}>
             <h2>Create a project</h2>
@@ -47,8 +47,8 @@ export function Projects() {
         {projects.isLoading && <Loading what="Loading projects" />}
         <ErrorCallout error={projects.error} />
         {projects.data && projects.data.length === 0 && (
-          <div className="panel"><Empty title="Create your first project"><p className="muted">Upload its documents next; the co-manager runs the kickoff from there.</p>
-            <button className="btn primary" onClick={() => setOpen(true)}><Plus size={16} aria-hidden /> New project</button></Empty></div>
+          <div className="panel"><Empty title="Create your first project"><p className="muted">Start new, or import one you already have in another AI.</p>
+            <button className="btn primary" onClick={() => setOpen(true)}><Plus size={16} aria-hidden /> New project</button> <Link className="btn" to="/import"><FolderInput size={16} aria-hidden /> Import a project</Link></Empty></div>
         )}
         <div className="grid3">
           {projects.data?.map((p) => <ProjectCard key={p.id} p={p} />)}

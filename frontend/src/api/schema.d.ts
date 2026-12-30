@@ -505,6 +505,100 @@ export interface paths {
         patch: operations["update_finding_api_projects__project_id__findings__finding_id__patch"];
         trace?: never;
     };
+    "/api/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Import */
+        post: operations["start_import_api_imports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/imports/{import_id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Files
+         * @description Add files. `paths` gives each file's place in its folder, in the same order. A big folder comes in several calls.
+         */
+        post: operations["add_files_api_imports__import_id__files_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/imports/{import_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Import
+         * @description What the upload holds, grouped into projects. Free: no AI is used and nothing leaves the server.
+         */
+        post: operations["read_import_api_imports__import_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/imports/{import_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Discard Import */
+        delete: operations["discard_import_api_imports__import_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bring In
+         * @description Add picked items to a project as documents, up to 50 at a time.
+         */
+        post: operations["bring_in_api_projects__project_id__import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/plan": {
         parameters: {
             query?: never;
@@ -2106,6 +2200,13 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** Body_add_files_api_imports__import_id__files_post */
+        Body_add_files_api_imports__import_id__files_post: {
+            /** Files */
+            files: string[];
+            /** Paths */
+            paths: string[];
+        };
         /** Body_read_file_api_projects__project_id__assignments_read_file_post */
         Body_read_file_api_projects__project_id__assignments_read_file_post: {
             /**
@@ -2213,6 +2314,13 @@ export interface components {
             upgrade?: components["schemas"]["BrainModel"] | null;
         } & {
             [key: string]: unknown;
+        };
+        /** BringInIn */
+        BringInIn: {
+            /** Import Id */
+            import_id: string;
+            /** Items */
+            items: string[];
         };
         /** Budget */
         Budget: {
@@ -2826,6 +2934,98 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** ImportContents */
+        ImportContents: {
+            /** Import Id */
+            import_id: string;
+            /** Groups */
+            groups: components["schemas"]["ImportGroup"][];
+            /** Items */
+            items: components["schemas"]["ImportItem"][];
+            /** Skipped */
+            skipped: components["schemas"]["ImportSkipped"][];
+            /** Skipped Total */
+            skipped_total: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** ImportGroup */
+        ImportGroup: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Source */
+            source: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+        } & {
+            [key: string]: unknown;
+        };
+        /** ImportItem */
+        ImportItem: {
+            /** Id */
+            id: string;
+            /** Group */
+            group: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "instructions" | "memory" | "file" | "chat";
+            /** Name */
+            name: string;
+            /** Source */
+            source: string;
+            /**
+             * Date
+             * @default
+             */
+            date: string;
+            /** Size */
+            size: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** ImportResult */
+        ImportResult: {
+            /** Added */
+            added: number;
+            /** Already There */
+            already_there: number;
+            /** Not Readable */
+            not_readable: string[];
+        } & {
+            [key: string]: unknown;
+        };
+        /** ImportSkipped */
+        ImportSkipped: {
+            /** Path */
+            path: string;
+            /** Reason */
+            reason: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** ImportStarted */
+        ImportStarted: {
+            /** Import Id */
+            import_id: string;
+        } & {
+            [key: string]: unknown;
         };
         /** Inbox */
         Inbox: {
@@ -4663,6 +4863,154 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_import_api_imports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportStarted"];
+                };
+            };
+        };
+    };
+    add_files_api_imports__import_id__files_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_files_api_imports__import_id__files_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_import_api_imports__import_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportContents"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discard_import_api_imports__import_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bring_in_api_projects__project_id__import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BringInIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResult"];
                 };
             };
             /** @description Validation Error */

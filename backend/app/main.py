@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import actions, approvals, assignments, asset_files, auth as auth_api, documents, gates, jobs, plan, planner, projects, state, system
+from .api import actions, approvals, assignments, asset_files, auth as auth_api, documents, gates, imports, jobs, plan, planner, projects, state, system
 from .config import Settings, load_settings
 from .agents import catalog
 from .db.session import WRITE_LOCK, Database
@@ -120,7 +120,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return JSONResponse(status_code=exc.status_code,
                             content={"error": exc.__class__.__name__, "message": exc.message, "detail": exc.detail})
 
-    for r in (auth_api.router, system.router, projects.router, documents.router, plan.router, planner.router, gates.router, state.router,
+    for r in (auth_api.router, system.router, projects.router, documents.router, imports.router, plan.router, planner.router, gates.router, state.router,
               actions.router, approvals.router, asset_files.router, jobs.router, assignments.router):
         app.include_router(r)
     return app

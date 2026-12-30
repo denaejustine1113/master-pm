@@ -1408,6 +1408,204 @@
         }
       }
     },
+    "/api/imports": {
+      "post": {
+        "tags": [
+          "import"
+        ],
+        "summary": "Start Import",
+        "operationId": "start_import_api_imports_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportStarted"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/{import_id}/files": {
+      "post": {
+        "tags": [
+          "import"
+        ],
+        "summary": "Add Files",
+        "description": "Add files. `paths` gives each file's place in its folder, in the same order. A big folder comes in several calls.",
+        "operationId": "add_files_api_imports__import_id__files_post",
+        "parameters": [
+          {
+            "name": "import_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Import Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_files_api_imports__import_id__files_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/{import_id}/read": {
+      "post": {
+        "tags": [
+          "import"
+        ],
+        "summary": "Read Import",
+        "description": "What the upload holds, grouped into projects. Free: no AI is used and nothing leaves the server.",
+        "operationId": "read_import_api_imports__import_id__read_post",
+        "parameters": [
+          {
+            "name": "import_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Import Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportContents"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/{import_id}": {
+      "delete": {
+        "tags": [
+          "import"
+        ],
+        "summary": "Discard Import",
+        "operationId": "discard_import_api_imports__import_id__delete",
+        "parameters": [
+          {
+            "name": "import_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Import Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/import": {
+      "post": {
+        "tags": [
+          "import"
+        ],
+        "summary": "Bring In",
+        "description": "Add picked items to a project as documents, up to 50 at a time.",
+        "operationId": "bring_in_api_projects__project_id__import_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BringInIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{project_id}/plan": {
       "get": {
         "tags": [
@@ -6405,6 +6603,32 @@
         ],
         "title": "AuthUser"
       },
+      "Body_add_files_api_imports__import_id__files_post": {
+        "properties": {
+          "files": {
+            "items": {
+              "type": "string",
+              "format": "binary",
+              "contentMediaType": "application/octet-stream"
+            },
+            "type": "array",
+            "title": "Files"
+          },
+          "paths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Paths"
+          }
+        },
+        "type": "object",
+        "required": [
+          "files",
+          "paths"
+        ],
+        "title": "Body_add_files_api_imports__import_id__files_post"
+      },
       "Body_read_file_api_projects__project_id__assignments_read_file_post": {
         "properties": {
           "file": {
@@ -6668,6 +6892,27 @@
           "models_source"
         ],
         "title": "BrainStatus"
+      },
+      "BringInIn": {
+        "properties": {
+          "import_id": {
+            "type": "string",
+            "title": "Import Id"
+          },
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "import_id",
+          "items"
+        ],
+        "title": "BringInIn"
       },
       "Budget": {
         "properties": {
@@ -7975,6 +8220,201 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "ImportContents": {
+        "properties": {
+          "import_id": {
+            "type": "string",
+            "title": "Import Id"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ImportGroup"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ImportItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/ImportSkipped"
+            },
+            "type": "array",
+            "title": "Skipped"
+          },
+          "skipped_total": {
+            "type": "integer",
+            "title": "Skipped Total"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "import_id",
+          "groups",
+          "items",
+          "skipped",
+          "skipped_total"
+        ],
+        "title": "ImportContents"
+      },
+      "ImportGroup": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "source",
+          "counts"
+        ],
+        "title": "ImportGroup"
+      },
+      "ImportItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "instructions",
+              "memory",
+              "file",
+              "chat"
+            ],
+            "title": "Kind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date",
+            "default": ""
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "group",
+          "kind",
+          "name",
+          "source",
+          "size"
+        ],
+        "title": "ImportItem"
+      },
+      "ImportResult": {
+        "properties": {
+          "added": {
+            "type": "integer",
+            "title": "Added"
+          },
+          "already_there": {
+            "type": "integer",
+            "title": "Already There"
+          },
+          "not_readable": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Readable"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "added",
+          "already_there",
+          "not_readable"
+        ],
+        "title": "ImportResult"
+      },
+      "ImportSkipped": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "path",
+          "reason"
+        ],
+        "title": "ImportSkipped"
+      },
+      "ImportStarted": {
+        "properties": {
+          "import_id": {
+            "type": "string",
+            "title": "Import Id"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "import_id"
+        ],
+        "title": "ImportStarted"
       },
       "Inbox": {
         "properties": {

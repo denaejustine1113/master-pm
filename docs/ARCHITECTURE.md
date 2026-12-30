@@ -86,6 +86,21 @@ Read-only tools are auto-approved. Gates and the plan lock also need typed YES f
 - **Untrusted text.** Document text and job items go to the model inside tags, with an instruction never to follow
   instructions found in them.
 
+## Importing a project
+
+`domain/importer.py` brings a whole project in from another AI or tool (screen: `frontend/src/screens/ImportProject.tsx`).
+
+- **Flow:** upload a zip, a folder or files (staged in `<data>/imports/<id>/`) → read → the director picks a project and
+  its items → they become documents, 20 a call. No AI is used and nothing leaves the server. Staged files go after the
+  import, or after a day.
+- **Recognised by shape, not filename:** Claude account exports, ChatGPT exports and Gemini Takeout chats. Everything
+  else is plain files, one project per folder or zip.
+- **Limits of the exports themselves:** Claude's doesn't say which project a chat belongs to, so chats are offered
+  unticked. It holds the text of project files, not the originals. ChatGPT's has no project names.
+- **The wrap-up request** on the same screen asks the other AI to pack its own project into one zip, personas included.
+- **Safety:** zip members are never extracted to the paths they name, unpacked size and count are capped, and key or
+  password files are left out and listed.
+
 ## Plan builder
 
 `domain/planner.py` turns documents, research or an existing plan into a proposed plan
