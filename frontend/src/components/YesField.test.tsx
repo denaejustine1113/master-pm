@@ -9,7 +9,7 @@ describe("YesField (spec §6.1)", () => {
     const input = screen.getByLabelText(/Type YES/);
     const btn = screen.getByRole("button", { name: /Approve/ });
     expect(btn).toBeDisabled();
-    expect(screen.getByText("Unlocks only when the field reads exactly YES.")).toBeInTheDocument();
+    expect(screen.getByText("In capitals. Nothing happens until you type it.")).toBeInTheDocument();
     await userEvent.type(input, "yes");
     expect(btn).toBeDisabled();
     expect(screen.getByText("Case matters: type YES in capitals.")).toBeInTheDocument();
@@ -18,10 +18,10 @@ describe("YesField (spec §6.1)", () => {
     expect(btn).toBeDisabled();
     await userEvent.clear(input);
     await userEvent.type(input, "YE");
-    expect(screen.getByText("Keep typing…")).toBeInTheDocument();
+    expect(screen.getByText("Type YES to go ahead.")).toBeInTheDocument();
     await userEvent.type(input, "S");
     expect(btn).toBeEnabled();
-    expect(screen.getByText("Ready. One YES approves this one action, once.")).toBeInTheDocument();
+    expect(screen.getByText("Ready. This covers this one thing, once.")).toBeInTheDocument();
     await userEvent.click(btn);
     expect(onConfirm).toHaveBeenCalledWith("YES");
     expect(input).toHaveValue("");

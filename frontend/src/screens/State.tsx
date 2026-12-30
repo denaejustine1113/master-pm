@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { AlertTriangle, Lock, Plus, X } from "lucide-react";
 import { ApiError } from "../api/client";
 import { useProjectMutations, useState_, useStateHistory } from "../api/hooks";
 import type { StateDoc } from "../api/types";
 import { AppShell } from "../components/Shell";
 import { Chip, ErrorCallout, Label, Loading, PageHead } from "../components/ui";
-import { hhmmUtc } from "../lib/format";
+import { clock, words } from "../lib/format";
+
+/** "summary: '' should be non-empty" -> "Fill this in." The raw text stays for anything else. */
+const plainError = (e: string) => (/should be non-empty|is too short|required property/.test(e) ? "Fill this in." : e.replace(/^[^:]*: /, ""));
+const fieldOf = (e: string) => words(/^\(root\)/.test(e) ? e.match(/'([^']+)'/)?.[1] ?? "more details" : e.split(":")[0]);
 
 type Props = Record<string, { type?: string; items?: { type?: string } }>;
 
@@ -17,20 +21,20 @@ function SchemaForm({ schema, value, onChange, readOnly, errors }: { schema: any
     <div className="stack">
       {Object.entries(props).map(([k, p]) => {
         const err = errors.filter((e) => e.startsWith(`${k}:`) || (e.startsWith("(root):") && e.includes(`'${k}'`)));
-        const label = <span>{k}{required.includes(k) && " *"}</span>;
+        const label = <span>{words(k)}{required.includes(k) && " *"}</span>;
         if (p.type === "array") {
           const arr: string[] = Array.isArray(value[k]) ? value[k] : [];
           return (
             <fieldset key={k} className="field" style={{ border: 0, padding: 0, margin: 0 }}>
-              <legend className="muted" style={{ fontSize: 12, marginBottom: 6 }}>{label}</legend>
+              <legend className="muted" style={{ fontSize: 14, marginBottom: 6 }}>{label}</legend>
               {arr.map((x, i) => (
                 <div key={i} className="row">
-                  <input className="input" style={{ flex: 1 }} aria-label={`${k} ${i + 1}`} value={x} disabled={readOnly} onChange={(e) => onChange({ ...value, [k]: arr.map((y, j) => j === i ? e.target.value : y) })} />
+                  <input className="input" style={{ flex: 1 }} aria-label={`${words(k)} ${i + 1}`} value={x} disabled={readOnly} onChange={(e) => onChange({ ...value, [k]: arr.map((y, j) => j === i ? e.target.value : y) })} />
                   {!readOnly && <button className="btn ghost sm" aria-label={`Remove ${k} ${i + 1}`} onClick={() => onChange({ ...value, [k]: arr.filter((_, j) => j !== i) })}><X size={14} /></button>}
                 </div>
               ))}
               {!readOnly && <div><button className="btn sm" onClick={() => onChange({ ...value, [k]: [...arr, ""] })}><Plus size={14} aria-hidden /> Add</button></div>}
-              {err.map((e) => <span key={e} style={{ color: "var(--red)", fontSize: 12 }}>{e}</span>)}
+              {err.map((e) => <span key={e} style={{ color: "var(--red)", fontSize: 14 }}>{plainError(e)}</span>)}
             </fieldset>
           );
         }
@@ -38,7 +42,7 @@ function SchemaForm({ schema, value, onChange, readOnly, errors }: { schema: any
           <label key={k} className="field">{label}
             <textarea className="textarea" rows={k === "objective" || k === "summary" ? 3 : 1} value={value[k] ?? ""} disabled={readOnly}
               onChange={(e) => onChange({ ...value, [k]: e.target.value })} />
-            {err.map((e) => <span key={e} style={{ color: "var(--red)", fontSize: 12 }}>{e}</span>)}
+            {err.map((e) => <span key={e} style={{ color: "var(--red)", fontSize: 14 }}>{plainError(e)}</span>)}
           </label>
         );
       })}
@@ -68,37 +72,37 @@ function StateEditor({ projectId, doc }: { projectId: string; doc: StateDoc }) {
   return (
     <section className="panel stack" aria-labelledby={`s-${doc.name}`}>
       <div className="row between">
-        <div className="row"><h2 id={`s-${doc.name}`}>{doc.title}</h2><span className="mono faint">{doc.name} · v{doc.version}</span>
-          <Chip tone={doc.valid ? "green" : "amber"}>{doc.valid ? "valid" : "incomplete"}</Chip>
-          {doc.locked_by && <Chip tone="green" icon={Lock}>frozen by {doc.locked_by}</Chip>}</div>
-        <div className="tabs" role="tablist"><button role="tab" className="tab" aria-selected={tab === "form"} onClick={() => setTab("form")}>Form</button>
-          <button role="tab" className="tab" aria-selected={tab === "raw"} onClick={() => { setRaw(JSON.stringify(draft, null, 2)); setTab("raw"); }}>Raw JSON</button></div>
+        <div className="row"><h2 id={`s-${doc.name}`}>{doc.title}</h2><span className="faint">version {doc.version}</span>
+          <Chip tone={doc.valid ? "green" : "amber"}>{doc.valid ? "complete" : "not complete yet"}</Chip>
+          {doc.locked_by && <Chip tone="green" icon={Lock}>locked by a checkpoint</Chip>}</div>
+        <div className="tabs" role="tablist"><button role="tab" className="tab" aria-selected={tab === "form"} onClick={() => setTab("form")}>Easy view</button>
+          <button role="tab" className="tab" aria-selected={tab === "raw"} onClick={() => { setRaw(JSON.stringify(draft, null, 2)); setTab("raw"); }}>Raw data</button></div>
       </div>
-      {readOnly && <p className="muted"><Lock size={13} aria-hidden /> Read-only: reopen {doc.locked_by} to change it.</p>}
+      {readOnly && <p className="muted"><Lock size={13} aria-hidden /> To change this, <Link to={`/p/${projectId}/gates#${doc.locked_by}`}>reopen its checkpoint</Link> first.</p>}
       {conflict && (
         <div className="callout amber" role="alert">
-          <div className="title"><AlertTriangle size={16} aria-hidden /> This document changed while you were editing. Your draft is kept.</div>
+          <div className="title"><AlertTriangle size={16} aria-hidden /> This changed while you were editing. What you typed is kept.</div>
           <div className="row" style={{ marginTop: 8 }}>
-            <button className="btn sm" onClick={() => { setBase(doc.version); setDraft({ ...doc.data, ...draft }); setConflict(false); }}>Reload and merge</button>
-            <button className="btn sm" onClick={() => setShowDiff(!showDiff)}>Show diff</button></div>
+            <button className="btn sm" onClick={() => { setBase(doc.version); setDraft({ ...doc.data, ...draft }); setConflict(false); }}>Put both together</button>
+            <button className="btn sm" onClick={() => setShowDiff(!showDiff)}>Show what’s different</button></div>
         </div>
       )}
       {showDiff && hist.data && (
-        <div className="grid2"><div><Label>Server v{hist.data[0]?.version}</Label><pre className="json">{JSON.stringify(hist.data[0]?.data, null, 2)}</pre></div>
-          <div><Label>Your draft</Label><pre className="json">{JSON.stringify(draft, null, 2)}</pre></div></div>
+        <div className="grid2"><div><Label>Saved now (version {hist.data[0]?.version})</Label><pre className="json">{JSON.stringify(hist.data[0]?.data, null, 2)}</pre></div>
+          <div><Label>What you typed</Label><pre className="json">{JSON.stringify(draft, null, 2)}</pre></div></div>
       )}
       {tab === "form" ? <SchemaForm schema={doc.schema} value={draft} onChange={setDraft} readOnly={readOnly} errors={doc.errors} />
         : <textarea className="textarea mono" rows={12} value={raw} disabled={readOnly} onChange={(e) => setRaw(e.target.value)} aria-label="Raw JSON" />}
       {!readOnly && (
         <div className="row" style={{ alignItems: "flex-end" }}>
-          <label className="field" style={{ flex: 1 }}><span>Reason (optional)</span><input className="input" value={reason} onChange={(e) => setReason(e.target.value)} /></label>
-          <button className="btn primary" onClick={() => void save()} disabled={m.putState.isPending}>Save v{doc.version + 1}</button>
+          <label className="field" style={{ flex: 1 }}><span>Why are you changing it? (optional)</span><input className="input" value={reason} onChange={(e) => setReason(e.target.value)} /></label>
+          <button className="btn primary" onClick={() => void save()} disabled={m.putState.isPending}>Save</button>
         </div>
       )}
-      {doc.errors.length > 0 && !doc.valid && <p className="faint" style={{ fontSize: 12 }}>Missing for gate checks: {doc.errors.join("; ")}</p>}
+      {doc.errors.length > 0 && !doc.valid && <p className="faint" style={{ fontSize: 14 }}>The next checkpoint still needs: {[...new Set(doc.errors.map(fieldOf))].join(", ")}</p>}
       <ErrorCallout error={err} />
-      <details><summary className="muted" style={{ cursor: "pointer" }} onClick={() => setShowDiff(true)}>Version history</summary>
-        {(hist.data ?? []).map((h) => <div key={h.id} className="row" style={{ fontSize: 13 }}><span className="mono">v{h.version}</span><span className="faint">{hhmmUtc(h.created_at)} · {h.changed_by}{h.reason ? ` · ${h.reason}` : ""}</span></div>)}
+      <details><summary className="muted" style={{ cursor: "pointer" }} onClick={() => setShowDiff(true)}>Older versions</summary>
+        {(hist.data ?? []).map((h) => <div key={h.id} className="row" style={{ fontSize: 15 }}><span>Version {h.version}</span><span className="faint">{clock(h.created_at)}{h.reason ? ` · ${h.reason}` : ""}</span></div>)}
       </details>
     </section>
   );
@@ -109,7 +113,7 @@ export function StateScreen() {
   const st = useState_(id);
   return (
     <AppShell>
-      <PageHead eyebrow="State" title="Living state documents" sub="Versioned, schema-checked, frozen by passed gates. Saves are rejected if someone else saved first." />
+      <PageHead title="What Co-PM goes by" sub="The facts every step and every AI is held to. Older versions are kept." />
       {st.isLoading && <Loading />}
       <ErrorCallout error={st.error} />
       {(st.data ?? []).map((d) => <StateEditor key={d.name} projectId={id} doc={d} />)}

@@ -15,7 +15,7 @@ export function FromClaude() {
 export function BrainReply({ reply }: { reply: string }) {
   return (
     <div className="brain-reply" aria-label="Claude reply (advisory)">
-      <div className="row"><Chip tone="violet" icon={Sparkles}>Claude</Chip><span className="faint" style={{ fontSize: 12 }}>reply · advisory</span></div>
+      <div className="row"><Chip tone="violet" icon={Sparkles}>Claude</Chip><span className="faint">advice only</span></div>
       <p style={{ marginTop: 8, whiteSpace: "pre-wrap" }}>{reply}</p>
     </div>
   );
@@ -34,16 +34,16 @@ export function WhyToggle({ reasoning, context }: { reasoning: string; context?:
     <div style={{ marginTop: 10 }}>
       <button className="btn sm" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? <ChevronDown size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />} Why
-        {context && <span className="faint" style={{ fontSize: 11.5 }}>· {n} excerpt{n === 1 ? "" : "s"}</span>}
+        {context && <span className="faint" style={{ fontSize: 13 }}>· read {n} passage{n === 1 ? "" : "s"} from your files</span>}
       </button>
       {open && <div className="stack tight" style={{ marginTop: 8 }}>
         {reasoning && <p className="why-text" style={{ marginTop: 0 }}>{reasoning}</p>}
         {context && (
           <div className="seen" aria-label="What Claude saw">
             <div className="row between"><span className="label">What Claude saw</span>
-              <span className="faint mono" style={{ fontSize: 11.5 }}>{context.chars.toLocaleString()} / {context.cap.toLocaleString()} characters · up to {context.k} excerpts</span></div>
+              <span className="faint mono" style={{ fontSize: 13 }}>{context.chars.toLocaleString()} / {context.cap.toLocaleString()} characters · up to {context.k} passages</span></div>
             {n === 0
-              ? <p className="faint" style={{ fontSize: 12.5 }}>No document excerpt matched this message, so Claude saw only the project's state.</p>
+              ? <p className="faint" style={{ fontSize: 14 }}>Nothing in your files matched this message, so Claude saw only where the project stands.</p>
               : context.excerpts.map((e) => (
                 <figure key={e.chunk_id} className="excerpt">
                   <figcaption><FileText size={13} aria-hidden /> <span className="mono">{e.filename || e.document_id}</span>
@@ -62,20 +62,20 @@ export function WhyToggle({ reasoning, context }: { reasoning: string; context?:
 export function BrainErrorNotice({ message }: { message: string }) {
   return (
     <div className="callout amber" role="status">
-      <div className="title"><AlertTriangle size={16} aria-hidden /> <span>The brain couldn’t answer this turn</span></div>
+      <div className="title"><AlertTriangle size={16} aria-hidden /> <span>Claude couldn’t answer this time</span></div>
       <p style={{ marginTop: 4 }}><span className="mono">{message}</span></p>
-      <p className="faint" style={{ marginTop: 4, fontSize: 12 }}>The 4-part card is complete without it.</p>
+      <p className="faint" style={{ marginTop: 4, fontSize: 14 }}>The rest of this answer is complete without it.</p>
     </div>
   );
 }
 
-/** Its own line under the production budget meter. Never mixed with production spend. */
+/** Its own line under the project money. Never mixed with it. */
 export function LlmLine({ b }: { b: BrainStatus }) {
   const pct = b.llm_budget ? Math.min(100, (b.llm_spent / b.llm_budget) * 100) : 0;
   return (
-    <div className="llm-line" aria-label="LLM budget">
-      <div className="row between"><span className="row" style={{ gap: 4 }}><Sparkles size={12} aria-hidden style={{ color: "var(--violet)" }} /> LLM</span>
-        <span className="figs">USD {llmUsd(b.llm_spent)} / {llmUsd(b.llm_budget)}</span></div>
+    <div className="llm-line" aria-label="Claude’s money">
+      <div className="row between"><span>Claude’s money</span></div>
+      <strong className="figs">${llmUsd(b.llm_remaining)} of ${llmUsd(b.llm_budget)} left</strong>
       <div className="bar" aria-hidden><span style={{ width: `${pct}%`, background: "var(--violet)" }} /></div>
     </div>
   );
@@ -90,7 +90,7 @@ function UpgradeOffer({ from, to, children }: { from: string; to: BrainModel; ch
   return (
     <div className="callout" role="status" aria-label="Newer model available">
       <div className="title"><ArrowUpCircle size={16} aria-hidden /> <span><span className="mono">{to.id}</span> is available</span></div>
-      <p style={{ margin: "4px 0 8px", fontSize: 13 }}>This project uses <span className="mono">{from}</span>. The newer version costs {perMTok(to)} per MTok in / out.</p>
+      <p style={{ margin: "4px 0 8px", fontSize: 15 }}>This project uses <span className="mono">{from}</span>. The newer version costs {perMTok(to)} per million tokens in / out.</p>
       {children}
     </div>
   );
@@ -100,7 +100,7 @@ function ModelsSourceLine({ b }: { b: BrainStatus }) {
   const s = b.models_source;
   const who = s.provider === "openrouter" ? "OpenRouter" : "Anthropic";
   return (
-    <p className="faint" style={{ fontSize: 12 }}>
+    <p className="faint" style={{ fontSize: 14 }}>
       {s.live && s.checked_at
         ? `Models your ${who} account can use, checked ${new Date(s.checked_at).toLocaleString()}.`
         : `Built-in list. It updates from ${who} once the server has an API key and can reach it.`}
@@ -122,32 +122,32 @@ export function BrainPanel({ projectId }: { projectId: string }) {
 
   return (
     <section className="panel stack" aria-labelledby="brain-h">
-      <div className="row"><h2 id="brain-h" style={{ fontSize: 19 }}>Claude as co-manager</h2>
+      <div className="row"><h2 id="brain-h" style={{ fontSize: 21 }}>Turn it on or off</h2>
         <StatusChip domain="brain" value={b.enabled ? "on" : "off"} label={b.enabled ? `on · ${b.model}` : "off"} mono={b.enabled} /></div>
       <ul className="brain-points">
-        <li><ShieldCheck size={15} aria-hidden style={{ color: "var(--green)" }} /> <span>Advisory only. It can’t approve, execute, or call connector tools.</span></li>
-        <li><CircleDollarSign size={15} aria-hidden style={{ color: "var(--green)" }} /> <span>Every call is pre-checked against the remaining LLM budget, then metered from actual token use.</span></li>
-        <li><FileText size={15} aria-hidden style={{ color: "var(--green)" }} /> <span>Documents reach it as untrusted data. Every call is audited (<span className="mono">llm.call</span>, <span className="mono">llm.refused</span>, <span className="mono">llm.failed</span>).</span></li>
-        <li><CheckCircle2 size={15} aria-hidden style={{ color: "var(--green)" }} /> <span>The deterministic kickoff always runs first; the 4-part card and its decision stay authoritative.</span></li>
+        <li><ShieldCheck size={15} aria-hidden style={{ color: "var(--green)" }} /> <span>It only gives advice. It can’t approve anything, run anything or use your outside tools.</span></li>
+        <li><CircleDollarSign size={15} aria-hidden style={{ color: "var(--green)" }} /> <span>It can’t go over the limit you set. You pay only for what it uses.</span></li>
+        <li><FileText size={15} aria-hidden style={{ color: "var(--green)" }} /> <span>Your files can’t give it orders. Every time it’s used is written down in the full history.</span></li>
+        <li><CheckCircle2 size={15} aria-hidden style={{ color: "var(--green)" }} /> <span>Co-PM’s own checks always run first, and the decisions stay yours.</span></li>
       </ul>
 
       {b.model && !b.model_available && (
         <div className="callout amber" role="status">
           <div className="title"><AlertTriangle size={16} aria-hidden /> <span><span className="mono">{b.model}</span> is no longer available to your account</span></div>
-          <p style={{ marginTop: 4, fontSize: 13 }}>{b.enabled ? "Turn the brain off, then pick another model." : "Pick another model below."}</p>
+          <p style={{ marginTop: 4, fontSize: 15 }}>{b.enabled ? "Turn Claude off, then pick another model." : "Pick another model below."}</p>
         </div>
       )}
 
       {!b.enabled ? (
         <>
           <fieldset className="model-grid">
-            <legend className="muted" style={{ fontSize: 13, marginBottom: 8 }}>Model</legend>
+            <legend className="muted" style={{ fontSize: 15, marginBottom: 8 }}>Model</legend>
             {(b.models ?? []).map((x) => (
               <label key={x.id} className={`model-opt${chosen === x.id ? " on" : ""}`}>
                 <input type="radio" name="brain-model" className="sr-only" checked={chosen === x.id} onChange={() => setModel(x.id)} />
-                <span className="mono" style={{ fontSize: 13.5, color: "var(--text)" }}>{x.id}</span>
-                <span className="faint" style={{ fontSize: 11.5 }}>{perMTok(x)} per MTok in / out</span>
-                {x.long_prompt && <span className="faint" style={{ fontSize: 11.5 }}>{perMTok(x.long_prompt)} from {x.long_prompt.from_tokens / 1000}K prompt tokens</span>}
+                <span className="mono" style={{ fontSize: 15, color: "var(--text)" }}>{x.id}</span>
+                <span className="faint" style={{ fontSize: 13 }}>{perMTok(x)} per million tokens in / out</span>
+                {x.long_prompt && <span className="faint" style={{ fontSize: 13 }}>{perMTok(x.long_prompt)} for requests over {x.long_prompt.from_tokens / 1000}K</span>}
               </label>
             ))}
           </fieldset>
@@ -159,25 +159,25 @@ export function BrainPanel({ projectId }: { projectId: string }) {
           )}
           <div className="card brain-on stack tight">
             <div className="row" style={{ alignItems: "flex-start", gap: 12 }}>
-              <label className="field"><span>LLM budget (USD)</span>
+              <label className="field"><span>Claude’s limit (USD)</span>
                 <input className="input mono" inputMode="decimal" style={{ width: 140 }} value={budget} onChange={(e) => setBudget(e.target.value)} /></label>
               <div style={{ flex: 1, minWidth: 260 }}>
                 <YesField label="Type YES to turn it on" button="Turn on" blocked={!budgetOk} icon={<Sparkles size={16} aria-hidden />}
                   onConfirm={(typed) => m.brain.mutateAsync({ enabled: true, confirmation: typed, llm_budget: budgetN, model: chosen })} />
               </div>
             </div>
-            <p className="faint" style={{ fontSize: 12 }}>Needs an LLM budget above 0 and an exact YES. This budget is separate from the production budget ceiling.</p>
+            <p className="faint" style={{ fontSize: 14 }}>Needs a limit above 0 and a typed YES. This is separate from the project’s money.</p>
           </div>
         </>
       ) : (
         <div className="card stack tight">
           <div className="grid3">
-            <div><div className="muted" style={{ fontSize: 12 }}>Remaining</div><div className="mono" style={{ fontSize: 18 }}>USD {llmUsd(b.llm_remaining)}</div></div>
-            <div><div className="muted" style={{ fontSize: 12 }}>Spent</div><div className="mono" style={{ fontSize: 18 }}>USD {llmUsd(b.llm_spent)} / {llmUsd(b.llm_budget)}</div></div>
-            <div><div className="muted" style={{ fontSize: 12 }}>Calls</div><div className="mono" style={{ fontSize: 18 }}>{b.calls}</div></div>
+            <div><div className="muted" style={{ fontSize: 14 }}>Remaining</div><div className="mono" style={{ fontSize: 20 }}>${llmUsd(b.llm_remaining)}</div></div>
+            <div><div className="muted" style={{ fontSize: 14 }}>Spent</div><div className="mono" style={{ fontSize: 20 }}>${llmUsd(b.llm_spent)} / {llmUsd(b.llm_budget)}</div></div>
+            <div><div className="muted" style={{ fontSize: 14 }}>Calls</div><div className="mono" style={{ fontSize: 20 }}>{b.calls}</div></div>
           </div>
           <div className="bar" aria-hidden style={{ height: 6 }}><span style={{ width: `${pct}%`, background: "var(--violet)" }} /></div>
-          <p className="faint" style={{ fontSize: 12 }}>{b.fallbacks}</p>
+          <p className="faint" style={{ fontSize: 14 }}>{b.fallbacks}</p>
           {b.upgrade && b.model && (
             <UpgradeOffer from={b.model} to={b.upgrade}>
               <YesField label="Type YES to switch" button="Switch" icon={<ArrowUpCircle size={16} aria-hidden />}
@@ -185,7 +185,7 @@ export function BrainPanel({ projectId }: { projectId: string }) {
             </UpgradeOffer>
           )}
           <div><button className="btn" onClick={() => void m.brain.mutateAsync({ enabled: false }).catch(() => undefined)}><Power size={15} aria-hidden /> Turn off</button>
-            <span className="faint" style={{ fontSize: 12, marginLeft: 8 }}>Turning it off needs no YES.</span></div>
+            <span className="faint" style={{ fontSize: 14, marginLeft: 8 }}>Turning it off needs no YES.</span></div>
         </div>
       )}
       <ErrorCallout error={m.brain.error} />

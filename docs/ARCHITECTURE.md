@@ -130,10 +130,18 @@ Read-only tools are auto-approved. Gates and the plan lock also need typed YES f
 - **Storage:** the existing job tables (kind `plan_build`, hidden from the Jobs screen), so restart recovery is shared.
   Per-step sources sit in `plan.source.steps`.
 
+## The menu
+
+The app has five places: Home, Plan, Files, Needs your OK and Settings (`frontend/src/lib/nav.ts` says which page is where).
+Page addresses never changed, so links from the server (`/gates#G2`, `/assignments/M3.1`) keep working. "Needs your OK" counts
+everything that waits for a typed YES: approval cards, jobs and the checkpoint that is ready (`lib/needsOk.ts`). The screens
+use plain words (checkpoint, instructions, off track, your files); the API and the audit log keep gate, assignment, drift and
+document. Technical parts sit behind "Show every detail".
+
 ## Assignments and check-ins
 
 `domain/assignments.py` keeps AI agents that work elsewhere on one step of the locked plan (screens:
-`frontend/src/screens/Assignments.tsx` and `AssignmentStep.tsx`, prompt: `agents/checkin.py`, tables: `assignment`,
+`frontend/src/screens/Plan.tsx` and `AssignmentStep.tsx`, prompt: `agents/checkin.py`, tables: `assignment`,
 `checkin`).
 
 - **Assignment:** one per plan step, filled in from the step for free, locked with YES. Later changes need a reason and
@@ -153,8 +161,8 @@ Read-only tools are auto-approved. Gates and the plan lock also need typed YES f
 
 ## The one next move
 
-`domain/next_move.py` works out what the director should do next from live state. The Cockpit (overview), the chat (turns)
-and the Assignments page all call it, so they can't disagree. Order: drift, late steps, decisions waiting on the director
+`domain/next_move.py` works out what the director should do next from live state. Home (overview), the chat (turns)
+and the Plan page all call it, so they can't disagree. Order: drift, late steps, decisions waiting on the director
 (actions, jobs, a ready gate, findings, reports to look at), then the next step in the plan. A turn stores the move it was
 written with, and the screens stop offering its decision once the live move is different.
 
@@ -165,7 +173,7 @@ everything before them as done.
 ## The #1 goal: making money
 
 `agents/brain.py` holds the director's standing goal for every project: make money, with income clearly trending up within 3
-to 6 months. It is part of the kickoff, directions, plan and chat prompts, and the Cockpit shows it. Directions and plans
+to 6 months. It is part of the kickoff, directions, plan and chat prompts, and Home shows it. Directions and plans
 say how they earn (`earns`), and a plan that can't say gets a warning. The goal never overrides the director's limits, an
 approval or a locked plan, and check-ins still judge a report only against its assignment. Co-PM doesn't record income.
 

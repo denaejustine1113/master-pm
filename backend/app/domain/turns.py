@@ -80,16 +80,17 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
         effort.update(keyword=f"ultracode: {nxt.title} - first slice only (slice test)", slice_test_first=True,
                       recommendations=list(effort_policy.SAFETY))
     pending_cost = round(sum(a.estimated_cost for a in awaiting if a.side_effect == "paid"), 2)
-    cost = (f"Budget {budget['currency']} {budget['ceiling']:.2f}; spent {budget['spent']:.2f}, committed "
-            f"{budget['committed']:.2f}, remaining {budget['remaining']:.2f}."
-            + (f" Awaiting approval: {pending_cost:.2f}." if pending_cost else " No spend in this step.")
-            if budget["ceiling"] else "No budget ceiling set: every paid action stays blocked.")
+    money = {k: next_move.cash(budget["currency"], budget[k] or 0) for k in ("ceiling", "spent", "committed", "remaining")}
+    cost = (f"Your limit is {money['ceiling']}. {money['spent']} is spent, {money['committed']} is set aside and "
+            f"{money['remaining']} is left."
+            + (f" {next_move.cash(budget['currency'], pending_cost)} is waiting for your OK." if pending_cost else "")
+            if budget["ceiling"] else "No spending limit is set, so nothing that costs money can run.")
 
     response = {
         "state": {"milestone": milestone.title if milestone else (current_gate or {}).get("title", "Kickoff"),
-                  "summary": (f"Plan {'v' + str(plan.version) + ' ' + plan.status if plan else 'not drafted'}; "
-                              f"{len(passed)}/{len(gates)} gates passed; "
-                              f"{sum(kinds.values())} findings need a decision."),
+                  "summary": ((f"The plan is {'locked' if plan.status == 'locked' else 'still a draft'}. " if plan else "There is no plan yet. ") +
+                              f"{len(passed)} of {len(gates)} checkpoints passed. "
+                              f"{sum(kinds.values())} questions from your files need your answer."),
                   "locked": locked, "pending": pending},
         "action": {"title": move.title, "deliverable": ", ".join(nxt.deliverables) if nxt else "", "body": body,
                    "step_key": nxt.key if nxt else ""},
@@ -105,7 +106,7 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
             prose = brain.turn_prose(s, project, llm_factory, response, message)
             response["reply"], response["action"]["reasoning"] = prose["reply"], prose["reasoning"]
             response["brain_context"] = prose["context"]          # exactly what the brain was shown
-            response["checks"]["cost"] += f" This reply cost ${prose['cost_usd']:.4f} of the LLM budget."
+            response["checks"]["cost"] += f" This reply cost ${prose['cost_usd']:.4f} of Claude's limit."
         except DomainError as exc:
             response["brain_error"] = exc.message
     t = Turn(project_id=project.id, user_message=message, response=response)

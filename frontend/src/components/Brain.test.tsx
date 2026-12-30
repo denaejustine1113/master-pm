@@ -22,9 +22,9 @@ describe("BrainReply in the turn card (spec §4)", () => {
     for (const e of (turn03 as any).brain_context.excerpts) expect(seen).toHaveTextContent(e.filename);
   });
 
-  it("shows brain_error as an amber notice and keeps the 4-part card complete", () => {
+  it("shows brain_error as an amber notice and keeps the rest of the answer", () => {
     wrap(<TurnCard projectId="p" turn={{ ...(turn03 as any), reply: null, brain_error: "LLM budget exhausted" }} />);
-    expect(screen.getByText("The brain couldn’t answer this turn")).toBeInTheDocument();
+    expect(screen.getByText("Claude couldn’t answer this time")).toBeInTheDocument();
     expect(screen.getByText("LLM budget exhausted")).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "The one decision" })).toBeInTheDocument();
   });

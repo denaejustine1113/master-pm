@@ -1,4 +1,4 @@
-"""The one next move, worked out from live state. The Cockpit, the chat and the Assignments page all show this answer.
+"""The one next move, worked out from live state. Home, the chat and the Plan page all show this answer.
 
 Order: drift first, then late steps, then what is waiting on the director, then the next step in the plan.
 """
@@ -13,6 +13,10 @@ from ..db.tables import Action, Assignment, CheckIn, Document, Finding, Job, Pla
 from . import assignments, context, gates as gates_svc
 from .jobs import PLAN_BUILD
 from .packs import PackSpec
+
+def cash(currency: str, amount: float) -> str:
+    return f"${amount:,.2f}" if currency == "USD" else f"{currency} {amount:,.2f}"
+
 
 OPEN = {"kind": "open", "options": []}
 
@@ -44,8 +48,8 @@ def _page(st: PlanStep) -> str:
 def _drift(st: PlanStep, a: Assignment, checks: list[CheckIn], c: CheckIn) -> Move:
     summary = c.result.get("summary", "")
     if checks[0].id != c.id and not checks[0].verdict and checks[0].assignment_version == a.version:
-        return Move("drift", f"Check the new report on {_q(st)}", f"The report before it was drifting: {summary}", _page(st), st.key)
-    return Move("drift", f"Fix the drift on {_q(st)}", summary, _page(st), st.key)
+        return Move("drift", f"Check the new report on {_q(st)}", f"The report before it was off track: {summary}", _page(st), st.key)
+    return Move("drift", f"Get {_q(st)} back on track", summary, _page(st), st.key)
 
 
 def _report(st: PlanStep, a: Assignment, checks: list[CheckIn]) -> Move | None:
@@ -67,24 +71,24 @@ def _step(p: assignments._Plan, st: PlanStep, a: Assignment | None, checks: list
         g = next((g for g in gates if g["key"] == st.key), None)
         left = [r["name"] for r in g["rule_results"] if r["status"] == "fail" and r["severity"] == "block"] if g else []
         left += [c["item"] for c in g["checklist"] if not c["checked"]] if g else []
-        return Move("step", f"Finish checkpoint {st.key}, {st.title}", f"Still open: {'; '.join(left)}." if left else "", _page(st), st.key)
-    who = a.platform if a and a.platform else "your agent"
+        return Move("step", f"Finish the checkpoint “{st.title}”", f"Still open: {'; '.join(left)}." if left else "", _page(st), st.key)
+    who = a.platform if a and a.platform else "your AI"
     if a is None or p.plan.status != "locked":
-        title = f"Write the assignment for {_q(st)}" if st.owner == "tool" else f"Start {_q(st)}"
+        title = f"Write the instructions for {_q(st)}" if st.owner == "tool" else f"Start {_q(st)}"
         return Move("step", title, "It's the next step in your plan.", _page(st), st.key)
     if a.status == "draft":
-        return Move("step", f"Lock the assignment for {_q(st)}", "It's written. The agent can start once you lock it.", _page(st), st.key)
+        return Move("step", f"Lock the instructions for {_q(st)}", "They're written. The AI can start once you lock them.", _page(st), st.key)
     if (move := _report(st, a, checks)):
         return move
     if checks and checks[0].verdict == "on_track" and checks[0].assignment_version == a.version:
         return Move("step", f"Let {who} finish {_q(st)}, then check in again", checks[0].result.get("summary", ""), _page(st), st.key)
-    return Move("step", f"Give {_q(st)} to {who}, then bring back its report", "The assignment is locked and ready to copy.", _page(st), st.key)
+    return Move("step", f"Give {_q(st)} to {who}, then bring back its report", "The instructions are locked and ready to copy.", _page(st), st.key)
 
 
 def _kickoff_again() -> Move:
-    return Move("decision", "Run the kickoff again", "Files changed since the last kickoff, so some findings are out of date.",
-                "/kickoff", decision={"question": "Run the kickoff again on the current files?", "kind": "choice",
-                                      "options": ["Run kickoff", "Not yet"]})
+    return Move("decision", "Have Co-PM read your files again", "Files changed since it last read them, so some questions are out of date.",
+                "/kickoff", decision={"question": "Read your files again?", "kind": "choice",
+                                      "options": ["Read them again", "Not yet"]})
 
 
 def _before_a_plan(s: Session, project: Project, settle: list[Finding]) -> Move:
@@ -93,28 +97,26 @@ def _before_a_plan(s: Session, project: Project, settle: list[Finding]) -> Move:
     ko = project.settings.get("kickoff") or {}
     many = "s" if docs != 1 else ""
     if not docs:
-        return Move("decision", "Upload the project documents",
-                    "Upload the brief, specs and tool notes; the kickoff inventories and reconciles them before any plan.", "/kickoff",
-                    decision={"question": "Upload the project documents to start the kickoff?", "kind": "choice",
-                              "options": ["Upload documents", "Not yet"]})
+        return Move("decision", "Add your files",
+                    "Anything you have: a brief, research, notes. Co-PM reads them and asks about whatever doesn't match, before any plan.", "/kickoff",
+                    decision={"question": "Add your files to get started?", "kind": "choice",
+                              "options": ["Add files", "Not yet"]})
     if ko.get("files_changed"):
         return _kickoff_again()
     if not ko or int(ko.get("documents", 0)) < docs:
-        return Move("decision", "Run the kickoff",
-                    f"{docs} document{many} uploaded{' since the last kickoff' if ko else ''}. Run the kickoff (inventory, map, "
-                    "reconcile), then draft the plan.", "/kickoff",
-                    decision={"question": f"Run the kickoff on the {docs} uploaded document{many}?", "kind": "choice",
-                              "options": ["Run kickoff", "Upload more first"]})
+        return Move("decision", "Have Co-PM read your files",
+                    f"You added {docs} file{many}{' since it last read them' if ko else ''}. It goes through them for goals, rules, "
+                    "tools and anything that clashes, then you write the plan together.", "/kickoff",
+                    decision={"question": f"Read the {docs} file{many} you added?", "kind": "choice",
+                              "options": ["Read my files", "Add more first"]})
     if settle:
-        n = sum(f.kind == "contradiction" for f in settle)
-        return Move("decision", "Settle the kickoff findings",
-                    f"The kickoff left {n} contradiction(s) and {len(settle) - n} missing input(s) open. G1 needs each one resolved "
-                    "or dismissed; then draft the plan.", "/kickoff/findings",
+        n = len(settle)
+        return Move("decision", f"Answer {n} question{'s' if n != 1 else ''} from your files",
+                    "Your files clash or leave something out. The plan needs your answers first.", "/kickoff/findings",
                     decision={"question": f"How should we settle: {settle[0].text}?", "kind": "input", "ref": settle[0].id})
-    return Move("decision", "Draft the Master Execution Plan",
-                "The kickoff is reconciled with nothing open. Draft the plan, then co-author and lock it with YES.", "/plan",
-                decision={"question": "Draft the Master Execution Plan now?", "kind": "choice",
-                          "options": ["Draft plan", "Upload more first"]})
+    return Move("decision", "Make your plan",
+                "Your files are read and nothing is left to settle. Next is a plan you can change, then lock with YES.", "/plan",
+                decision={"question": "Make your plan now?", "kind": "choice", "options": ["Make the plan", "Add more files first"]})
 
 
 def _waiting(s: Session, project: Project, gates: list[dict[str, Any]]) -> list[Move]:
@@ -122,27 +124,26 @@ def _waiting(s: Session, project: Project, gates: list[dict[str, Any]]) -> list[
     out, currency = [], project.settings.get("currency", "USD")
     for a in s.exec(select(Action).where(Action.project_id == project.id, Action.status == "pending_approval")
                     .order_by(Action.created_at)):
-        out.append(Move("decision", f"Approve or reject {a.tool} on {a.connector_name}",
-                        f"It is waiting on your YES. Estimated cost: {currency} {a.estimated_cost:.2f}.", f"/approvals?card={a.id}",
-                        decision={"question": f"Approve '{a.tool}' on {a.connector_name} for an estimated {currency} "
-                                              f"{a.estimated_cost:.2f}? Type YES to approve.",
+        out.append(Move("decision", f"Say yes or no to “{a.tool.replace('_', ' ')}”",
+                        f"It costs about {cash(currency, a.estimated_cost)} and waits for your YES.", f"/approvals?card={a.id}",
+                        decision={"question": f"Run “{a.tool.replace('_', ' ')}” on {a.connector_name} for about "
+                                              f"{cash(currency, a.estimated_cost)}? Type YES to approve.",
                                   "kind": "approve_action", "options": ["YES", "Reject"], "ref": a.id}))
     for j in s.exec(select(Job).where(Job.project_id == project.id, Job.kind != PLAN_BUILD,
                                       Job.status.in_(("slice_review", "proposed", "interrupted"))).order_by(Job.created_at)):
         title, q = {
-            "slice_review": (f"Review the test batch of “{j.title}”",
-                             f"The slice test of job '{j.title}' is done. Review its outputs, then type YES to run the remaining "
-                             "items (text-only, no tools)."),
+            "slice_review": (f"Look at the test batch of “{j.title}”",
+                             f"The test batch of “{j.title}” is done. Read its results, then type YES to run the remaining items."),
             "proposed": (f"Start or cancel the job “{j.title}”",
-                         f"Job '{j.title}' is proposed ({j.effort.get('keyword') or j.kind}). Type YES to run its slice test only."),
-            "interrupted": (f"Resume or cancel the job “{j.title}”", f"Job '{j.title}' was interrupted. Type YES to resume it."),
+                         f"“{j.title}” is ready to start. Type YES to run its small test batch only."),
+            "interrupted": (f"Resume or cancel the job “{j.title}”", f"“{j.title}” was interrupted. Type YES to resume it."),
         }[j.status]
-        out.append(Move("decision", title, "The job is waiting on you.", f"/jobs?job={j.id}",
+        out.append(Move("decision", title, "The job is waiting for you.", f"/jobs?job={j.id}",
                         decision={"question": q, "kind": "approve_job", "options": ["YES", "Cancel job"], "ref": j.id}))
     g = next((g for g in gates if g["status"] != "PASSED"), None)
     if g and g["status"] == "READY" and not g["open_steps"]:      # with steps still open, finishing those comes first
-        out.append(Move("decision", f"Pass checkpoint {g['key']}, {g['title']}", "Everything it needs is done.", f"/gates#{g['key']}",
-                        decision={"question": f"{g['key']} ({g['title']}) is ready. Type YES to pass it.",
+        out.append(Move("decision", f"Pass the checkpoint “{g['title']}”", "Everything it needs is done.", f"/gates#{g['key']}",
+                        decision={"question": f"The checkpoint “{g['title']}” is ready. Type YES to pass it.",
                                   "kind": "approval_gate", "options": ["YES", "Not yet"], "ref": g["key"]}))
     return out
 
@@ -177,8 +178,7 @@ def moves(s: Session, project: Project, spec: PackSpec, gates: list[dict[str, An
         decisions.append(_before_a_plan(s, project, settle))
     elif not p.locked:
         decisions.append(Move("decision", "Finish and lock the plan", "Nothing is held to it until you lock it with YES.", "/plan",
-                              decision={"question": "What should I adjust, cut or prioritize in the draft plan before we lock "
-                                                    "Milestone 1 (type YES to lock as-is)?", "kind": "choice",
+                              decision={"question": "Is there anything to change in the draft plan before you lock it?", "kind": "choice",
                                         "options": ["Lock with YES", "Edit the plan"], "ref": p.plan.id}))
     elif any(f.detail.get("outdated") for f in settle):
         decisions.append(_kickoff_again())

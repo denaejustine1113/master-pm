@@ -56,9 +56,9 @@ function Setup({ projectId, onCancel }: { projectId: string; onCancel?: () => vo
       </div>}
 
       <div className="stack tight">
-        <h3>{existing ? "Other documents to use (optional)" : "Documents to read"}</h3>
+        <h3>{existing ? "Other files to use (optional)" : "Files to read"}</h3>
         {docs.isLoading ? <Loading /> : !readable.length
-          ? <p className="faint">No readable documents yet. <Link to={`/p/${projectId}/kickoff`}>Upload them in Kickoff</Link> and come back.</p>
+          ? <p className="faint">No files Co-PM can read yet. <Link to={`/p/${projectId}/kickoff`}>Add them</Link> and come back.</p>
           : <fieldset className="pick-list"><legend className="sr-only">Documents</legend>
             <label className="row"><input type="checkbox" checked={picked.length === offered.length}
               onChange={(e) => setSkipped(e.target.checked ? [] : offered.map((d) => d.id))} /> <strong>All {offered.length}</strong></label>
@@ -67,12 +67,12 @@ function Setup({ projectId, onCancel }: { projectId: string; onCancel?: () => vo
                 onChange={(e) => setSkipped(e.target.checked ? skipped.filter((x) => x !== d.id) : [...skipped, d.id])} />
                 <span className="pick-name">{d.filename}</span> <span className="faint">{plural(d.word_count, "word")}</span></label>
             ))}</fieldset>}
-        {hidden > 0 && <p className="faint" style={{ fontSize: 12.5 }}>{plural(hidden, "file")} can’t be read as text, such as images or video. The plan will list {hidden === 1 ? "it" : "them"} as not read.</p>}
+        {hidden > 0 && <p className="faint" style={{ fontSize: 14 }}>{plural(hidden, "file")} can’t be read as text, such as images or video. The plan will list {hidden === 1 ? "it" : "them"} as not read.</p>}
       </div>
 
       <div className="stack tight">
         <h3>A few answers that help</h3>
-        <p className="faint" style={{ fontSize: 12.5 }}>All optional. Leave out anything you haven’t decided, and Co-PM will say what it assumed.</p>
+        <p className="faint" style={{ fontSize: 14 }}>All optional. Leave out anything you haven’t decided, and Co-PM will say what it assumed.</p>
         <div className="grid2">{QUESTIONS.map((q) => (
           <label key={q.id} className="field"><span>{q.label}</span>
             <textarea className="textarea" style={{ minHeight: 60 }} maxLength={2000} placeholder={q.hint} value={answers[q.id] ?? ""}
@@ -80,7 +80,7 @@ function Setup({ projectId, onCancel }: { projectId: string; onCancel?: () => vo
         ))}</div>
       </div>
       <div className="row"><button className="btn primary" disabled={missing || m.proposeBuild.isPending}><ArrowRight size={16} aria-hidden /> See the cost</button>
-        <span className="faint" style={{ fontSize: 12.5 }}>{missing ? existing ? "Paste your plan or pick its document." : "Pick at least one document." : "Free. Nothing is sent to Claude yet."}</span></div>
+        <span className="faint" style={{ fontSize: 14 }}>{missing ? existing ? "Paste your plan or pick its file." : "Pick at least one file." : "Free. Nothing is sent to Claude yet."}</span></div>
       <ErrorCallout error={m.proposeBuild.error} />
     </form>
   );
@@ -97,9 +97,9 @@ function GoAhead({ projectId, b, question, children, button }: { projectId: stri
       <p className="muted">{children}</p>
       <label className="field" style={{ maxWidth: 260 }}><span>Spending cap for the whole build (USD)</span>
         <input className="input mono" inputMode="decimal" value={cap} onChange={(e) => setCap(e.target.value)} /></label>
-      {!ok && <p className="faint">Set a cap above {b.spent ? `the USD ${llmUsd(b.spent)} already spent` : "0"}.</p>}
-      {b.warnings.map((w) => <Warn key={w}>{w} <Link to={`/p/${projectId}/brain`}>Change it on the Brain page</Link>.</Warn>)}
-      {!b.brain.enabled && <Warn>This uses the Brain. <Link to={`/p/${projectId}/brain`}>Turn it on</Link> with a budget first.</Warn>}
+      {!ok && <p className="faint">Set a cap above {b.spent ? `the $${llmUsd(b.spent)} already spent` : "0"}.</p>}
+      {b.warnings.map((w) => <Warn key={w}>{w} <Link to={`/p/${projectId}/brain`}>Change it in Settings</Link>.</Warn>)}
+      {!b.brain.enabled && <Warn>This uses Claude. <Link to={`/p/${projectId}/brain`}>Turn it on</Link> with a budget first.</Warn>}
       <YesField label="Type YES to go ahead" button={button} blocked={!ok || !b.brain.enabled}
         onConfirm={(typed) => m.startBuild.mutateAsync({ bid: b.id, confirmation: typed, llm_cap: Number(cap) })} />
       <ErrorCallout error={m.startBuild.error} />
@@ -117,7 +117,7 @@ function Unread({ projectId, b }: { projectId: string; b: Build }) {
         {b.reading.failed.length > 12 && <li>and {b.reading.failed.length - 12} more</li>}</ul>
       <div className="row"><button className="btn primary" disabled={m.buildUnread.isPending} onClick={() => go(true)}><RotateCcw size={15} aria-hidden /> Try those again</button>
         <button className="btn" disabled={m.buildUnread.isPending} onClick={() => go(false)}>Go on without them</button></div>
-      <p className="faint" style={{ fontSize: 12.5 }}>Both stay within your USD {llmUsd(b.llm_cap)} cap. The plan will list what wasn’t read.</p>
+      <p className="faint" style={{ fontSize: 14 }}>Both stay within your ${llmUsd(b.llm_cap)} cap. The plan will list what wasn’t read.</p>
       <ErrorCallout error={m.buildUnread.error} />
     </div>
   );
@@ -132,7 +132,7 @@ function Directions({ projectId, b, names }: { projectId: string; b: Build; name
   return (
     <section className="panel stack" aria-labelledby="dir-h">
       <h2 id="dir-h">Pick a direction</h2>
-      {b.fell_back && <p>Your documents don’t say what you want, so Co-PM worked out where they point instead of guessing.</p>}
+      {b.fell_back && <p>Your files don’t say what you want, so Co-PM worked out where they point instead of guessing.</p>}
       <p className="muted"><strong>Recommended: {d.directions[d.recommended].title}.</strong> {d.why_recommended}</p>
       <fieldset className="stack" style={{ border: 0, margin: 0, padding: 0 }}><legend className="sr-only">Direction</legend>
         {d.directions.map((x, i) => (
@@ -144,7 +144,7 @@ function Directions({ projectId, b, names }: { projectId: string; b: Build; name
               {x.earns && <span><strong>How it makes money:</strong> <span className="muted">{x.earns}</span></span>}
               <span><strong>Downside:</strong> <span className="muted">{x.tradeoffs}</span></span>
               {x.first_moves.length > 0 && <span><strong>First moves:</strong> <span className="muted">{x.first_moves.join("; ")}</span></span>}
-              <span className="row">{x.sources.length ? <Sources ids={x.sources} names={names} /> : <span className="faint">No document cited</span>}</span>
+              <span className="row">{x.sources.length ? <Sources ids={x.sources} names={names} /> : <span className="faint">No file cited</span>}</span>
             </span></label>
         ))}
         <label className={`side-opt${own ? " on" : ""}`}><input type="radio" name="direction" checked={own} onChange={() => setPick(-1)} />
@@ -152,15 +152,15 @@ function Directions({ projectId, b, names }: { projectId: string; b: Build; name
       </fieldset>
       <label className="field"><span>{own ? "What do you want instead?" : "Anything to change or add? (optional)"}</span>
         <textarea className="textarea" maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} /></label>
-      {d.disagreements.length > 0 && <details open><summary>Where your documents disagree ({d.disagreements.length})</summary>
+      {d.disagreements.length > 0 && <details open><summary>Where your files disagree ({d.disagreements.length})</summary>
         <ul>{d.disagreements.map((x) => <li key={x.topic}><strong>{x.topic}:</strong> {x.positions.map((p) => `${docName(names, p.source)} says ${p.says}`).join("; ")}</li>)}</ul></details>}
       {d.dated.length > 0 && <details open><summary>What looks out of date ({d.dated.length})</summary>
         <ul>{d.dated.map((x) => <li key={x.text}>{x.text} <Sources ids={x.sources} names={names} /></li>)}</ul></details>}
       {d.assumptions.length > 0 && <details><summary>What Co-PM assumed ({d.assumptions.length})</summary><ul>{d.assumptions.map((x) => <li key={x}>{x}</li>)}</ul></details>}
-      <p className="faint" style={{ fontSize: 12.5 }}>This comes only from the documents you uploaded. Co-PM didn’t look anything up.</p>
+      <p className="faint" style={{ fontSize: 14 }}>This comes only from the files you added. Co-PM didn’t look anything up.</p>
       <div className="row"><button className="btn primary" disabled={pick === null || (own && !note.trim()) || m.chooseDirection.isPending}
         onClick={() => m.chooseDirection.mutate({ bid: b.id, index: own ? null : pick, comment: note })}><ArrowRight size={16} aria-hidden /> Plan this direction</button>
-        <span className="faint" style={{ fontSize: 12.5 }}>Costs at most about USD {llmUsd(b.estimate)}, within your USD {llmUsd(b.llm_cap)} cap.</span></div>
+        <span className="faint" style={{ fontSize: 14 }}>Costs at most about ${llmUsd(b.estimate)}, within your ${llmUsd(b.llm_cap)} cap.</span></div>
       <ErrorCallout error={m.chooseDirection.error} />
     </section>
   );
@@ -188,18 +188,18 @@ function Proposal({ projectId, b, names }: { projectId: string; b: Build; names:
         {b.has_draft_plan && <label className="row" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} style={{ marginTop: 4 }} />
           <span>Replace my current draft plan and any edits in it</span></label>}
         <div className="row"><button className="btn primary" disabled={(b.has_draft_plan && !replace) || m.applyBuild.isPending} onClick={() => void use()}><Check size={16} aria-hidden /> Use this as my draft plan</button>
-          <span className="faint" style={{ fontSize: 12.5 }}>Nothing is locked yet. You can edit every step first.</span></div>
+          <span className="faint" style={{ fontSize: 14 }}>Nothing is locked yet. You can edit every step first.</span></div>
         <ErrorCallout error={m.applyBuild.error} />
       </section>
       {p.stages.map((st, i) => (
         <section key={i} className="panel stack tight" aria-labelledby={`st-${i}`}>
-          <h2 id={`st-${i}`} style={{ fontSize: 17 }}><span className="faint mono">{i + 1}</span> {st.title}</h2>
+          <h2 id={`st-${i}`} style={{ fontSize: 19 }}><span className="faint mono">{i + 1}</span> {st.title}</h2>
           {st.description && <p className="muted">{st.description}</p>}
           <ol className="pieces">{st.steps.map((x, n) => (
             <li key={n} className="piece build-step stack tight">
               <span className="row"><strong>{x.title}</strong><StatusChip domain="owner" value={x.owner} />
                 {x.generates && <Chip tone="orange">waits for earlier steps</Chip>}
-                <span className="faint" style={{ fontSize: 12 }}>{ORIGIN[x.origin]}</span><Sources ids={x.sources} names={names} /></span>
+                <span className="faint" style={{ fontSize: 14 }}>{ORIGIN[x.origin]}</span><Sources ids={x.sources} names={names} /></span>
               {x.description && <span className="muted">{x.description}</span>}
               {x.done_when && <span><strong>Done when:</strong> <span className="muted">{x.done_when}</span></span>}
             </li>
@@ -219,7 +219,7 @@ function Coverage({ b }: { b: Build }) {
   const full = b.coverage.filter((c) => c.state === "full").length;
   return (
     <section className="panel stack tight" aria-labelledby="cov-h">
-      <h2 id="cov-h" style={{ fontSize: 16 }}>{planned ? "What Co-PM will read" : "What Co-PM read"}</h2>
+      <h2 id="cov-h" style={{ fontSize: 18 }}>{planned ? "What Co-PM will read" : "What Co-PM read"}</h2>
       <p>{planned ? `${plural(readable, "file")}, every part of each one.` : `${full} of ${plural(b.coverage.length, "file")} read in full.`}</p>
       {!isBuilding(b) && gaps.map((g) => <Warn key={g}>{g}</Warn>)}
       {b.not_picked.length > 0 && <p className="faint">You left out: {b.not_picked.join(", ")}</p>}
@@ -241,18 +241,18 @@ function Status({ projectId, b, names }: { projectId: string; b: Build; names: N
           {b.stage === "read" && <div className="bar" aria-hidden><span style={{ width: `${pct}%`, background: "var(--violet)" }} /></div>}
           <p className="muted">You can leave this page. A large set can take several minutes.</p></div>}
         {b.status === "proposed" && <GoAhead projectId={projectId} b={b} question="Build the plan?" button="Build the plan">
-          Co-PM will read {b.reading.total ? plural(b.reading.total, "section") : "your plan"} and write a plan. This costs at most about USD {llmUsd(b.estimate)}, usually much less.</GoAhead>}
+          Co-PM will read {b.reading.total ? plural(b.reading.total, "section") : "your plan"} and write a plan. This costs at most about ${llmUsd(b.estimate)}, usually much less.</GoAhead>}
         {b.status === "read_review" && <Unread projectId={projectId} b={b} />}
         {(b.status === "interrupted" || b.status === "budget_stopped") && <GoAhead key={b.status} projectId={projectId} b={b} question="Continue building the plan?" button="Continue">
-          {b.error || "The build was interrupted."} What’s already read is kept. The rest costs at most about USD {llmUsd(b.estimate)}.</GoAhead>}
-        <div className="row">{stop}{b.spent > 0 && <span className="faint mono" style={{ fontSize: 12.5 }}>USD {llmUsd(b.spent)} of {llmUsd(b.llm_cap)} cap spent</span>}</div>
+          {b.error || "The build was interrupted."} What’s already read is kept. The rest costs at most about ${llmUsd(b.estimate)}.</GoAhead>}
+        <div className="row">{stop}{b.spent > 0 && <span className="faint mono" style={{ fontSize: 14 }}>${llmUsd(b.spent)} of ${llmUsd(b.llm_cap)} cap spent</span>}</div>
         <ErrorCallout error={m.cancelBuild.error} />
       </section>}
       {b.status === "directions_ready" && <Directions projectId={projectId} b={b} names={names} />}
       {b.status === "draft_ready" && <Proposal key={b.spent} projectId={projectId} b={b} names={names} />}
       <Coverage b={b} />
       {(b.status === "directions_ready" || b.status === "draft_ready") && <div className="row">{stop}
-        <span className="faint mono" style={{ fontSize: 12.5 }}>USD {llmUsd(b.spent)} of {llmUsd(b.llm_cap)} cap spent</span></div>}
+        <span className="faint mono" style={{ fontSize: 14 }}>${llmUsd(b.spent)} of ${llmUsd(b.llm_cap)} cap spent</span></div>}
     </>
   );
 }
@@ -267,12 +267,12 @@ export function PlanBuild() {
   const locked = plan.data?.plan.status === "locked";
   return (
     <AppShell>
-      <PageHead eyebrow="Plan" title="Build a plan from what you have" sub="Bring documents, research or a plan you already wrote. Co-PM proposes the steps, and you edit and lock them." />
-      <div><Link className="btn ghost sm" to={`/p/${id}/plan`}><ArrowLeft size={15} aria-hidden /> Plan</Link></div>
-      {locked ? <Warn>This project’s plan is locked. Change its steps on the Plan page, or start a new project for a new plan.</Warn>
+      <PageHead title="Build a plan from what you have" sub="Bring files, research or a plan you already wrote. Co-PM writes the steps, and you change and lock them." />
+      <div><Link className="btn ghost sm" to={`/p/${id}/plan`}><ArrowLeft size={15} aria-hidden /> Back to the plan</Link></div>
+      {locked ? <Warn>This project’s plan is locked. Change its steps there, or start a new project for a new plan.</Warn>
         : build.isLoading || plan.isLoading ? <Loading /> : build.error ? <ErrorCallout error={build.error} />
           : isOpen(build.data) ? <Status projectId={id} b={build.data!} names={names} /> : <Setup projectId={id} />}
-      <p className="row faint" style={{ fontSize: 12.5, flexWrap: "nowrap", alignItems: "flex-start" }}><ShieldCheck size={15} aria-hidden style={{ flex: "none", marginTop: 2 }} />
+      <p className="row faint" style={{ fontSize: 14, flexWrap: "nowrap", alignItems: "flex-start" }}><ShieldCheck size={15} aria-hidden style={{ flex: "none", marginTop: 2 }} />
         <span>Co-PM only reads and proposes here. It can’t start work, contact other tools or lock the plan.</span></p>
     </AppShell>
   );

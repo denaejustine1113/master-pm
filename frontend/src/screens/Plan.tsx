@@ -1,13 +1,15 @@
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { GripVertical, Lock, Pencil, Plus, Scissors, Sparkles } from "lucide-react";
+import { Fragment, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Check, GripVertical, Lock, Pencil, Plus, Scissors, Shield, Sparkles } from "lucide-react";
 import { ApiError } from "../api/client";
-import { useDocuments, usePlan, useProjectMutations } from "../api/hooks";
-import type { PlanStep, PlanView } from "../api/types";
+import { useAssignments, useDocuments, useGates, usePlan, useProjectMutations } from "../api/hooks";
+import type { AssignmentRow, PlanStep, PlanView } from "../api/types";
+import { NextMovePanel } from "../components/NextMove";
 import { AppShell } from "../components/Shell";
-import { Chip, Empty, ErrorCallout, Label, Loading, PageHead, StatusChip, Warn } from "../components/ui";
+import { Advisory, StepRow } from "../components/StepRow";
+import { Chip, Empty, ErrorCallout, Loading, PageHead, StatusChip, Warn } from "../components/ui";
 import { YesField } from "../components/YesField";
-import { dayText, docName, hhmmUtc } from "../lib/format";
+import { clock, dayText, docName, words } from "../lib/format";
 import { ORIGIN, unreadSummary } from "../lib/planBuild";
 
 type Pending = { key: string; changes?: Record<string, unknown>; cut?: boolean } | null;
@@ -19,10 +21,10 @@ function AmendDialog({ pending, onCancel, onConfirm }: { pending: Pending; onCan
     <>
       <div className="drawer-backdrop" onClick={onCancel} />
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="amend-title">
-        <h2 id="amend-title">Amend the locked plan</h2>
-        <p className="muted">The plan is locked (Milestone 1). This change to <span className="mono">{pending.key}</span> is recorded as an amendment and bumps the version.</p>
-        <label className="field"><span>Reason (required)</span><input className="input" autoFocus value={reason} onChange={(e) => setReason(e.target.value)} /></label>
-        <div className="row"><button className="btn primary" disabled={!reason.trim()} onClick={() => onConfirm(reason)}>Record amendment</button><button className="btn ghost" onClick={onCancel}>Cancel</button></div>
+        <h2 id="amend-title">Change the locked plan</h2>
+        <p className="muted">Your plan is locked, so Co-PM keeps a note of what changed and why.</p>
+        <label className="field"><span>Why? (required)</span><input className="input" autoFocus value={reason} onChange={(e) => setReason(e.target.value)} /></label>
+        <div className="row"><button className="btn primary" disabled={!reason.trim()} onClick={() => onConfirm(reason)}>Save the change</button><button className="btn ghost" onClick={onCancel}>Cancel</button></div>
       </div>
     </>
   );
@@ -40,7 +42,7 @@ function EditDialog({ step, locked, onCancel, onSave }: { step: PlanStep; locked
       <div className="drawer-backdrop" onClick={onCancel} />
       <form className="dialog" role="dialog" aria-modal="true" aria-labelledby="edit-title" onKeyDown={(e) => { if (e.key === "Escape") onCancel(); }}
         onSubmit={(e) => { e.preventDefault(); onSave({ title: title.trim(), description: description.trim(), deliverables: deliver.split("\n").map((x) => x.trim()).filter(Boolean) }); }}>
-        <h2 id="edit-title">Edit <span className="mono">{step.key}</span></h2>
+        <h2 id="edit-title">Edit this step</h2>
         <label className="field"><span>Step</span><input className="input" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} /></label>
         <label className="field"><span>What to do, and when it’s done</span><textarea className="textarea" style={{ minHeight: 140 }} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
         <label className="field"><span>What it delivers (one per line)</span><textarea className="textarea" value={deliver} onChange={(e) => setDeliver(e.target.value)} /></label>
@@ -59,10 +61,10 @@ function PlanTable({ milestone, steps, locked, onEdit, onOpen, onCut, onDrop, er
   const [over, setOver] = useState<string | null>(null);
   return (
     <section className="panel" aria-labelledby={`m-${milestone.key}`}>
-      <div className="panel-head"><h2 id={`m-${milestone.key}`}><span className="mono faint">{milestone.key}</span> {milestone.title}</h2><StatusChip domain="step" value={milestone.status} /></div>
+      <div className="panel-head"><h2 id={`m-${milestone.key}`}>{milestone.title}</h2><StatusChip domain="step" value={milestone.status} /></div>
       <div className="table-wrap"><table className="t plan">
         <colgroup><col className="c-drag" /><col className="c-key" /><col /><col className="c-owner" /><col className="c-prio" /><col className="c-status" /><col className="c-act" /></colgroup>
-        <thead><tr><th aria-label="Drag" /><th>Key</th><th>Step</th><th>Owner</th><th>Priority</th><th>Status</th><th aria-label="Actions" /></tr></thead>
+        <thead><tr><th aria-label="Drag" /><th>No.</th><th>Step</th><th>Who does it</th><th>How urgent</th><th>Status</th><th aria-label="Actions" /></tr></thead>
         <tbody>
           {steps.map((s) => {
             const isGate = s.kind === "gate";
@@ -75,24 +77,24 @@ function PlanTable({ milestone, steps, locked, onEdit, onOpen, onCut, onDrop, er
                 <td>{!isGate && !locked && <GripVertical size={14} aria-hidden className="faint" />}{isGate && <Lock size={13} aria-hidden className="faint" />}</td>
                 <td className="mono">{s.key}</td>
                 <td><span className="title" style={{ fontWeight: isGate ? 600 : 500 }}>{s.title}</span>
-                  {s.mandatory && !isGate && <Lock size={12} aria-label="mandatory" style={{ marginLeft: 6 }} className="faint" />}
-                  {s.approval && !isGate && <> <Chip tone="blue" mono>{s.approval}</Chip></>}
-                  {s.effort !== "standard_high" && <> <StatusChip domain="effort" value={s.effort} mono /></>}
-                  {fromKickoff && <> <Chip tone="amber">from kickoff</Chip></>}
+                  {s.mandatory && !isGate && <Lock size={12} aria-label="can’t be cut" style={{ marginLeft: 6 }} className="faint" />}
+                  {s.approval && !isGate && <> <Chip tone="blue">{words(s.approval)}</Chip></>}
+                  {s.effort !== "standard_high" && <> <StatusChip domain="effort" value={s.effort} /></>}
+                  {fromKickoff && <> <Chip tone="amber">from your files</Chip></>}
                   {about[s.key]?.generates && <> <Chip tone="orange">waits for earlier steps</Chip></>}
-                  {about[s.key] && <span className="faint" style={{ fontSize: 12 }}> · {ORIGIN[about[s.key].origin]}{about[s.key].sources.length > 0 && `: ${about[s.key].sources.map((d) => docName(names, d)).join(", ")}`}</span>}
-                  {about[s.key] && s.description && <details style={{ fontSize: 13 }}><summary>Details</summary><p className="muted" style={{ whiteSpace: "pre-wrap" }}>{s.description}</p></details>}
-                  {s.due_on && <div className="faint" style={{ fontSize: 12 }}>Due {dayText(s.due_on)}</div>}
-                  {s.deliverables.length > 0 && <div className="faint" style={{ fontSize: 12 }}>{s.deliverables.join(" · ")}</div>}</td>
+                  {about[s.key] && <span className="faint" style={{ fontSize: 14 }}> · {ORIGIN[about[s.key].origin]}{about[s.key].sources.length > 0 && `: ${about[s.key].sources.map((d) => docName(names, d)).join(", ")}`}</span>}
+                  {about[s.key] && s.description && <details style={{ fontSize: 15 }}><summary>Details</summary><p className="muted" style={{ whiteSpace: "pre-wrap" }}>{s.description}</p></details>}
+                  {s.due_on && <div className="faint" style={{ fontSize: 14 }}>Due {dayText(s.due_on)}</div>}
+                  {s.deliverables.length > 0 && <div className="faint" style={{ fontSize: 14 }}>{s.deliverables.join(" · ")}</div>}</td>
                 <td>{isGate ? <StatusChip domain="owner" value="me" /> : (
                   <select className="select" aria-label={`Owner of ${s.key}`} value={s.owner} onChange={(e) => onEdit(s.key, { owner: e.target.value })}>
-                    <option value="me">Me</option><option value="pm_agent">PM Agent</option><option value="tool">Tool</option></select>)}</td>
+                    <option value="me">You</option><option value="pm_agent">Co-PM</option><option value="tool">An outside AI</option></select>)}</td>
                 <td>{isGate ? "—" : (
                   <select className="select" aria-label={`Priority of ${s.key}`} value={s.priority} onChange={(e) => onEdit(s.key, { priority: e.target.value })}>
                     <option value="high">high</option><option value="normal">normal</option><option value="low">low</option></select>)}</td>
                 <td><StatusChip domain="step" value={s.status} /></td>
                 <td className="acts">{!isGate && s.status !== "cut" && <button className="btn ghost sm" title="Edit" onClick={() => onOpen(s)}><Pencil size={14} aria-hidden /><span className="sr-only">Edit {s.key}</span></button>}
-                  {!isGate && <button className="btn ghost sm" disabled={s.mandatory || s.status === "cut"} title={s.mandatory ? "Mandatory steps can’t be cut" : "Cut"} onClick={() => onCut(s.key)}><Scissors size={14} aria-hidden /><span className="sr-only">Cut {s.key}</span></button>}</td>
+                  {!isGate && <button className="btn ghost sm" disabled={s.mandatory || s.status === "cut"} title={s.mandatory ? "This step can’t be cut" : "Cut"} onClick={() => onCut(s.key)}><Scissors size={14} aria-hidden /><span className="sr-only">Cut {s.key}</span></button>}</td>
               </tr>
             );
           })}
@@ -103,8 +105,50 @@ function PlanTable({ milestone, steps, locked, onEdit, onOpen, onCut, onDrop, er
   );
 }
 
+/** The locked plan to work through: stages in order, the steps in each, and the checkpoint that ends it. */
+function Stages({ projectId, view }: { projectId: string; view: PlanView }) {
+  const q = useAssignments(projectId);
+  const gates = useGates(projectId);
+  const v = q.data;
+  if (!v) return q.isLoading ? <Loading what="Opening your plan" /> : <ErrorCallout error={q.error} />;
+  const over = (r: AssignmentRow) => r.status === "done" || r.status === "skipped";
+  const stages = view.steps.filter((s) => s.kind === "milestone" && s.status !== "cut");
+  const rowsOf = (key: string) => v.steps.filter((r) => r.milestone === key);
+  const gateOf = (key: string) => {
+    const step = view.steps.find((s) => s.kind === "gate" && s.parent_key === key);
+    return step && (gates.data ?? []).find((g) => g.key === step.key);
+  };
+  const finished = (key: string) => rowsOf(key).every(over) && (gateOf(key)?.status ?? "PASSED") === "PASSED";
+  const here = stages.find((s) => !finished(s.key))?.key;
+  return (
+    <>
+      <NextMovePanel projectId={projectId} v={v} />
+      {stages.map((ms, i) => {
+        const rows = rowsOf(ms.key);
+        const open = rows.filter((r) => !over(r));
+        const done = rows.filter(over);
+        const gate = gateOf(ms.key);
+        const list = (xs: AssignmentRow[]) => <ul className="pieces">{xs.map((r) => <StepRow key={r.key} projectId={projectId} r={r} next={r.key === v.next_move.step_key} />)}</ul>;
+        return (
+          <Fragment key={ms.key}>
+            <section className={`panel stack tight stage${ms.key === here ? " current" : ""}`} aria-labelledby={`st-${ms.key}`}>
+              <div className="row"><span className="stage-num" aria-hidden>{i + 1}</span><h2 id={`st-${ms.key}`} style={{ flex: 1 }}>{ms.title}</h2>
+                {finished(ms.key) ? <Chip tone="green" icon={Check}>Done</Chip> : ms.key === here ? <Chip tone="amber">You’re here</Chip> : <Chip>Later</Chip>}</div>
+              {open.length > 0 && list(open)}
+              {done.length > 0 && <details><summary>Done or skipped ({done.length})</summary>{list(done)}</details>}
+            </section>
+            {gate && <div className="stage-gate"><Shield size={18} aria-hidden style={{ flex: "none" }} /><Link to={`/p/${projectId}/gates#${gate.key}`}>Checkpoint: {gate.title}</Link><StatusChip domain="gate" value={gate.status} /></div>}
+          </Fragment>
+        );
+      })}
+      <Advisory />
+    </>
+  );
+}
+
 export function Plan() {
   const { id = "" } = useParams();
+  const [sp] = useSearchParams();
   const plan = usePlan(id);
   const m = useProjectMutations(id);
   const [pending, setPending] = useState<Pending>(null);
@@ -117,13 +161,13 @@ export function Plan() {
   const names = Object.fromEntries((docs.data ?? []).map((d) => [d.id, d.filename]));
   const notFound = plan.error instanceof ApiError && plan.error.status === 404;
 
-  if (plan.isLoading) return <AppShell><Loading what="Loading plan" /></AppShell>;
+  if (plan.isLoading) return <AppShell><Loading what="Opening your plan" /></AppShell>;
   if (notFound || !plan.data) {
     return (
-      <AppShell><PageHead eyebrow="Plan" title="Master Execution Plan" />
-        <div className="panel"><Empty title="No plan yet"><p className="muted">Build one from your documents, your research or a plan you already wrote. Or start from the general template, which is the same for every project.</p>
+      <AppShell><PageHead title="Your plan" />
+        <div className="panel"><Empty title="No plan yet"><p className="muted">Build one from your files, your research or a plan you already wrote. Or start from the general one, which is the same for every project.</p>
           <div className="row"><Link className="btn primary" to={`/p/${id}/plan/build`}><Sparkles size={15} aria-hidden /> Build a plan from what I have</Link>
-            <button className="btn" onClick={() => void m.draftPlan.mutateAsync()}>Use the general template</button></div></Empty>
+            <button className="btn" onClick={() => void m.draftPlan.mutateAsync()}>Use the general plan</button></div></Empty>
           <ErrorCallout error={m.draftPlan.error || (!notFound && plan.error)} /></div>
       </AppShell>
     );
@@ -156,17 +200,20 @@ export function Plan() {
       .then(() => { setOrder(null); setErr(mk(overKey), null); }, (e) => { setOrder(null); setErr(mk(overKey), e); });
   };
 
+  const changing = !locked || sp.has("edit");                        // a draft is all about changing it; a locked plan is for working through
+
   return (
     <AppShell>
-      <PageHead eyebrow="Plan" title="Master Execution Plan"
-        sub={<>v{view.plan.version} · {locked ? <>locked {hhmmUtc(view.plan.locked_at)}</> : "draft · co-authoring"} · {view.steps.filter((s) => s.kind !== "milestone").length} rows</>}
-        right={!locked ? <div className="row"><Link className="btn" to={`/p/${id}/plan/build`}><Sparkles size={15} aria-hidden /> Build from what I have</Link>
-          {!built && <button className="btn" onClick={() => void m.draftPlan.mutateAsync()}>Re-draft from findings</button>}</div> : undefined} />
-      <div className="stack">
+      <PageHead title="Your plan"
+        sub={built?.earns ? <><strong>How it earns:</strong> {built.earns}</> : locked ? "Work through it one step at a time." : "This is a draft. Change anything, then lock it."}
+        right={locked ? <Link className="btn" to={changing ? `/p/${id}/plan` : `/p/${id}/plan?edit`}>{changing ? "Done changing" : <><Pencil size={16} aria-hidden /> Change the plan</>}</Link>
+          : <div className="row"><Link className="btn" to={`/p/${id}/plan/build`}><Sparkles size={16} aria-hidden /> Build from what I have</Link>
+            {!built && <button className="btn" onClick={() => void m.draftPlan.mutateAsync()}>Start the draft over</button>}</div>} />
+      <div className="stack" style={{ gap: 20 }}>
+        {!changing ? <Stages projectId={id} view={view} /> : <>
         {built && <section className="panel stack tight">
           {built.direction && <p><strong>Direction:</strong> {built.direction}</p>}
           <p>{built.summary}</p>
-          {built.earns && <p><strong>How it makes money:</strong> {built.earns}</p>}
           {unread.map((x) => <Warn key={x}>{x}</Warn>)}
           {built.not_placed.length > 0 && <Warn>Didn’t fit from your plan: {built.not_placed.join("; ")}</Warn>}
           {built.assumptions.length > 0 && <details><summary>What Co-PM assumed ({built.assumptions.length})</summary><ul>{built.assumptions.map((x) => <li key={x}>{x}</li>)}</ul></details>}
@@ -183,27 +230,27 @@ export function Plan() {
                   <input id={`add-${ms.key}`} className="input" style={{ flex: 1 }} autoFocus value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="New step title" />
                   <button className="btn primary" disabled={!newTitle.trim()}>Add</button><button type="button" className="btn ghost" onClick={() => setAdding(null)}>Cancel</button>
                 </form>
-              ) : <div><button className="btn ghost sm" onClick={() => setAdding(ms.key)}><Plus size={14} aria-hidden /> Add step to {ms.key}</button></div>}
+              ) : <div><button className="btn ghost sm" onClick={() => setAdding(ms.key)}><Plus size={14} aria-hidden /> Add a step here</button></div>}
             </div>
           ))}
           {!locked ? (
             <section className="panel lockbar">
-              <div><h2>Lock Milestone 1</h2><p className="muted">After locking, every change is an amendment with a reason.</p></div>
-              <YesField button="Lock plan" label="Type YES to lock the plan (exact, case-sensitive)" onConfirm={(typed) => m.lockPlan.mutateAsync(typed)} />
+              <div><h2>Happy with it?</h2><p className="muted">Lock it and the work can start. You can still change it later, with a reason.</p></div>
+              <YesField button="Lock plan" label="Type YES to lock the plan" onConfirm={(typed) => m.lockPlan.mutateAsync(typed)} />
               <ErrorCallout error={m.lockPlan.error} />
             </section>
           ) : (
-            <div className="callout green"><div className="title"><Lock size={16} aria-hidden /> Plan v{view.plan.version} is locked. Edits open an amendment dialog.</div></div>
+            <div className="callout green"><div className="title"><Lock size={16} aria-hidden /> Your plan is locked. Each change asks you for a reason.</div></div>
           )}
         </div>
-        <aside className="panel stack tight">
-          <Label>Versions & amendments</Label>
-          <p>v{view.plan.version} · {view.plan.status}</p>
-          {view.plan.amendments.length === 0 && <p className="faint">No amendments.</p>}
-          {view.plan.amendments.map((a, i) => (
-            <div key={i} className="card" style={{ fontSize: 13 }}><div className="mono faint">{hhmmUtc(String(a.at))} · {String(a.by)}</div><div>{String(a.change)}</div><div className="muted">Reason: {String(a.reason)}</div></div>
-          ))}
-        </aside>
+        </>}
+        <details className="panel"><summary>Past changes ({view.plan.amendments.length})</summary>
+          <div className="stack" style={{ marginTop: 14 }}>
+            <p className="muted">This is version {view.plan.version}{locked && `, locked ${clock(view.plan.locked_at)}`}.</p>
+            {view.plan.amendments.map((a, i) => (
+              <div key={i} className="card"><div>{String(a.change)}</div><div className="muted">Why: {String(a.reason)}</div><div className="faint">{clock(String(a.at))}</div></div>
+            ))}
+          </div></details>
       </div>
       {editing && <EditDialog step={editing} locked={locked} onCancel={() => setEditing(null)} onSave={(changes) => { edit(editing.key, changes); setEditing(null); }} />}
       <AmendDialog pending={pending} onCancel={() => setPending(null)} onConfirm={(reason) => {

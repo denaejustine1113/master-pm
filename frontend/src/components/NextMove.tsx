@@ -5,18 +5,18 @@ import type { Tone } from "../lib/status";
 import { Chip } from "./ui";
 
 const KIND: Record<NextMove["kind"], { label: string; tone: Tone }> = {
-  drift: { label: "drifting", tone: "red" }, late: { label: "late", tone: "amber" }, decision: { label: "waiting on you", tone: "blue" },
+  drift: { label: "off track", tone: "red" }, late: { label: "late", tone: "amber" }, decision: { label: "waiting for you", tone: "amber" },
   step: { label: "next step", tone: "neutral" }, done: { label: "done", tone: "green" },
 };
 
 /** Same thing to do? The reason can be reworded, and an old turn may have no move saved. */
 export const sameMove = (a?: NextMove | null, b?: NextMove | null) => !!a && !!b && a.kind === b.kind && a.page === b.page && a.title === b.title;
 
-/** Nothing to manage yet, so the Cockpit asks for documents. A plan can exist without a kickoff: the plan builder makes one. */
+/** Nothing to manage yet, so Home asks for files. A plan can exist before the files were checked: the plan builder makes one. */
 export const notStarted = (o: Pick<Overview, "plan" | "project" | "findings">) =>
   !o.plan.exists && !(o.project as { settings?: { kickoff?: unknown } }).settings?.kickoff && !o.findings.total;
 
-/** The one next move, live from the server. The Cockpit, the chat and the Assignments page all show this. */
+/** The one next move, live from the server. Home and the Plan page both show this. */
 export function NextMovePanel({ projectId, v }: { projectId: string; v: { next_move: NextMove; also: NextMove[]; also_more: number } }) {
   const m = v.next_move;
   return (

@@ -2,20 +2,19 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { Login, RequireAuth } from "./auth/Auth";
 import { Approvals } from "./screens/Approvals";
 import { AssignmentStep } from "./screens/AssignmentStep";
-import { Assignments } from "./screens/Assignments";
 import { Assets } from "./screens/Assets";
 import { Audit } from "./screens/Audit";
-import { Cockpit } from "./screens/Cockpit";
 import { Connectors } from "./screens/Connectors";
 import { Brain } from "./screens/Brain";
-import { CoPM } from "./screens/CoPM";
 import { Gates } from "./screens/Gates";
+import { Home } from "./screens/Home";
 import { ImportProject } from "./screens/ImportProject";
 import { Jobs } from "./screens/Jobs";
 import { Kickoff } from "./screens/Kickoff";
 import { Plan } from "./screens/Plan";
 import { PlanBuild } from "./screens/PlanBuild";
 import { Projects } from "./screens/Projects";
+import { Settings } from "./screens/Settings";
 import { StateScreen } from "./screens/State";
 
 export function App() {
@@ -32,19 +31,20 @@ function Protected() {
     <Routes>
       <Route path="/" element={<Projects />} />
       <Route path="/import" element={<ImportProject />} />
-      <Route path="/p/:id" element={<Cockpit />} />
-      <Route path="/p/:id/copm" element={<CoPM />} />
+      <Route path="/p/:id" element={<Home />} />
+      <Route path="/p/:id/copm" element={<Home allMessages />} />
       <Route path="/p/:id/kickoff" element={<Kickoff tab="documents" />} />
       <Route path="/p/:id/kickoff/findings" element={<Kickoff tab="findings" />} />
       <Route path="/p/:id/kickoff/search" element={<Kickoff tab="search" />} />
       <Route path="/p/:id/plan" element={<Plan />} />
       <Route path="/p/:id/plan/build" element={<PlanBuild />} />
-      <Route path="/p/:id/assignments" element={<Assignments />} />
+      <Route path="/p/:id/assignments" element={<Plan />} />
       <Route path="/p/:id/assignments/:key" element={<AssignmentStep />} />
       <Route path="/p/:id/gates" element={<Gates />} />
       <Route path="/p/:id/approvals" element={<Approvals />} />
       <Route path="/p/:id/assets" element={<Assets />} />
       <Route path="/p/:id/state" element={<StateScreen />} />
+      <Route path="/p/:id/settings" element={<Settings />} />
       <Route path="/p/:id/connectors" element={<Connectors />} />
       <Route path="/p/:id/brain" element={<Brain />} />
       <Route path="/p/:id/jobs" element={<Jobs />} />

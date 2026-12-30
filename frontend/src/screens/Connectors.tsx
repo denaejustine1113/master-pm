@@ -5,7 +5,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../api/client";
 import { K, fetchWorkerHealthFresh, useConnectors, useProjectMutations, useWorkerHealth } from "../api/hooks";
 import type { Connector, ToolSpec, WorkerHealth } from "../api/types";
-import type { Tone } from "../lib/status";
+import { plural } from "../lib/format";
+import { statusDef, type Tone } from "../lib/status";
 import { AppShell } from "../components/Shell";
 import { Chip, ErrorCallout, Loading, PageHead, StatusChip, Warn } from "../components/ui";
 import { YesField } from "../components/YesField";
@@ -15,26 +16,26 @@ type Sel = { cid: string; tool: string } | null;
 type Discovery = { connector: Connector; added: string[]; drifted: string[]; removed: string[] };
 
 export function kindLabel(c: Pick<Connector, "kind" | "config">): string {
-  if (c.kind === "dryrun") return "dry-run";
-  if (c.kind === "http") return "HTTP (REST)";
-  if (c.kind === "gpu_worker") return "GPU worker · Tailscale";
-  return c.config?.transport === "stdio" ? "MCP · stdio" : "MCP · http";
+  if (c.kind === "dryrun") return "practice mode";
+  if (c.kind === "http") return "web service";
+  if (c.kind === "gpu_worker") return "your graphics computer";
+  return c.config?.transport === "stdio" ? "program on this server" : "online tool set";
 }
 
 function costLabel(t: ToolSpec) {
-  if (t.cost?.type === "per_unit") return `USD ${t.cost.amount} per ${t.cost.unit_param}`;
-  if (t.cost?.type === "fixed") return t.cost.amount ? `USD ${t.cost.amount} fixed` : "free";
-  return "manual estimate";
+  if (t.cost?.type === "per_unit") return `$${t.cost.amount} per ${t.cost.unit_param}`;
+  if (t.cost?.type === "fixed") return t.cost.amount ? `$${t.cost.amount} fixed` : "free";
+  return "you estimate";
 }
 
 export const WORKER_STATE: Record<WorkerHealth["state"], { tone: Tone; label: string }> = {
-  online: { tone: "green", label: "online · accepting jobs" },
-  busy: { tone: "blue", label: "busy · new jobs queue" },
-  paused: { tone: "amber", label: "not accepting jobs" },
-  offline: { tone: "grey", label: "offline" },
-  unauthorized: { tone: "red", label: "token or address refused" },
-  misconfigured: { tone: "red", label: "token not set on the server" },
-  outbound_blocked: { tone: "red", label: "outbound blocked · not contacted" },
+  online: { tone: "green", label: "on and ready" },
+  busy: { tone: "blue", label: "busy, new work waits its turn" },
+  paused: { tone: "amber", label: "paused" },
+  offline: { tone: "grey", label: "off" },
+  unauthorized: { tone: "red", label: "key or address refused" },
+  misconfigured: { tone: "red", label: "its key isn’t set on the server" },
+  outbound_blocked: { tone: "red", label: "everything is stopped, so not contacted" },
 };
 
 /** Live availability of a remote GPU worker. The rest of Co-PM never waits on it. */
@@ -48,14 +49,14 @@ function WorkerHealthLine({ projectId, c }: { projectId: string; c: Connector })
   const st = h ? WORKER_STATE[h.state] : null;
   return (
     <div className="stack tight">
-      <div className="conn-line"><span className="label">Worker</span>
+      <div className="conn-line"><span className="label">Right now</span>
         {st ? <Chip tone={st.tone} icon={Cpu}>{st.label}</Chip> : <Chip icon={Clock}>checking…</Chip>}
-        {h?.gpu && <span className="mono faint" style={{ fontSize: 12 }}>{h.gpu.name} · {Math.round(h.gpu.memory_used_mb / 1024 * 10) / 10}/{Math.round(h.gpu.memory_total_mb / 1024)} GB · {h.gpu.utilization_pct}%</span>}
-        {h?.queue && <span className="faint" style={{ fontSize: 12 }}>{h.queue.running} running · {h.queue.pending} waiting</span>}
+        {h?.gpu && <span className="mono faint" style={{ fontSize: 14 }}>{h.gpu.name} · {Math.round(h.gpu.memory_used_mb / 1024 * 10) / 10}/{Math.round(h.gpu.memory_total_mb / 1024)} GB · {h.gpu.utilization_pct}%</span>}
+        {h?.queue && <span className="faint" style={{ fontSize: 14 }}>{h.queue.running} running · {h.queue.pending} waiting</span>}
         <button className="btn sm ghost" disabled={checking} onClick={check}><RefreshCw size={13} aria-hidden /> {checking ? "Checking…" : "Check now"}</button>
       </div>
-      {h && !h.available && h.detail && <p className="faint" style={{ fontSize: 12 }}>{h.detail}</p>}
-      <p className="faint" style={{ fontSize: 12 }}>Optional: everything else works while it is off. Every GPU job still needs your YES, and an approved job waits (approval kept) until the worker is back.</p>
+      {h && !h.available && h.detail && <p className="faint" style={{ fontSize: 14 }}>{h.detail}</p>}
+      <p className="faint" style={{ fontSize: 14 }}>Everything else works while it’s off. Each job on it needs your YES, and one you approved waits until it’s back.</p>
     </div>
   );
 }
@@ -65,20 +66,20 @@ function CredentialChips({ c }: { c: Connector }) {
     ...(c.kind === "gpu_worker" ? { token: c.config?.auth_env || "PM_GPU_WORKER_TOKEN" } : {}) }) as Array<[string, string]>;
   if (!pairs.length) return null;
   return (
-    <div className="conn-line"><span className="label">Credentials</span>
+    <div className="conn-line"><span className="label">Its keys</span>
       {pairs.map(([k, env]) => <Chip key={k} icon={Lock} mono>{k} ← ${env}</Chip>)}
-      <span className="faint" style={{ fontSize: 12 }}>from the environment · secrets never stored here</span>
+      <span className="faint" style={{ fontSize: 14 }}>read from the server, never stored here</span>
     </div>
   );
 }
 
 function SideCell({ t }: { t: ToolSpec }) {
-  if (t.available === false) return <><Chip tone="amber" icon={AlertTriangle}>unavailable · re-blocked</Chip></>;
+  if (t.available === false) return <><Chip tone="amber" icon={AlertTriangle}>not available · blocked</Chip></>;
   if (t.side_effect !== "unclassified") return <StatusChip domain="side" value={t.side_effect} />;
   return (
     <div className="stack" style={{ gap: 3 }}>
       <span><StatusChip domain="side" value="unclassified" /></span>
-      <span className="faint" style={{ fontSize: 11.5 }}>{t.suggested_side_effect ? <>server suggests <span className="mono">{t.suggested_side_effect}</span></> : "no suggestion"}</span>
+      <span className="faint" style={{ fontSize: 13 }}>{t.suggested_side_effect ? <>it says it {statusDef("side", t.suggested_side_effect).label}</> : "no suggestion"}</span>
     </div>
   );
 }
@@ -99,45 +100,45 @@ function ConnectorCard({ projectId, c, selected, onClassify, onDiscovered }: {
         <div className="row">
           <h2 id={`c-${c.id}`}>{c.name}</h2>
           <Chip mono tone={c.kind === "dryrun" ? "violet" : c.kind === "http" ? "teal" : c.kind === "gpu_worker" ? "indigo" : "blue"}>{kindLabel(c)}</Chip>
-          <Chip>purpose · {c.purpose}</Chip>
-          {need > 0 && <Chip tone="amber" icon={AlertTriangle}>{need} tool{need === 1 ? "" : "s"} need classifying</Chip>}
+          <Chip>for {c.purpose}</Chip>
+          {need > 0 && <Chip tone="amber" icon={AlertTriangle}>{need} tool{need === 1 ? "" : "s"} to sort</Chip>}
         </div>
         <div className="row">
-          <Chip tone={c.approval_policy === "manual" ? "blue" : "teal"} icon={Shield}>approval · {c.approval_policy}</Chip>
+          <Chip tone={c.approval_policy === "manual" ? "blue" : "teal"} icon={Shield}>{c.approval_policy === "manual" ? "asks you first" : "reads without asking"}</Chip>
           {c.kind === "mcp" && <button className={`btn sm${off ? " primary" : ""}`} disabled={m.discover.isPending} onClick={discover}>
-            <Sparkles size={14} aria-hidden /> {m.discover.isPending ? "Discovering…" : "Discover"}</button>}
+            <Sparkles size={14} aria-hidden /> {m.discover.isPending ? "Looking…" : "Find its tools"}</button>}
           <button role="switch" aria-checked={!off} className="pill-switch" aria-label={`${c.name}: ${off ? "disconnected, connect it" : "connected, disconnect it"}`}
             onClick={() => { setErr(null); m.connectorStatus.mutateAsync({ cid: c.id, status: off ? "connected" : "disconnected" }).catch(setErr); }}>
             <StatusChip domain="connector" value={c.status} />
           </button>
         </div>
       </div>
-      {c.kind === "dryrun" && <p className="muted">Simulates every tool. Nothing leaves the machine; spend is recorded as simulated.</p>}
+      {c.kind === "dryrun" && <p className="muted">Practice mode. It pretends to use each tool, so nothing is sent and nothing is spent.</p>}
       {url && <div className="conn-line"><span className="label">URL</span><span className="mono">{url}</span></div>}
       {c.config?.transport === "stdio" && (
         <div className="conn-line"><span className="label">Command</span>
-          <span className="mono code-box">{[c.config.command, ...(c.config.args ?? [])].join(" ")}</span><span className="faint" style={{ fontSize: 12 }}>runs on this machine</span></div>
+          <span className="mono code-box">{[c.config.command, ...(c.config.args ?? [])].join(" ")}</span><span className="faint" style={{ fontSize: 14 }}>runs on this machine</span></div>
       )}
       <CredentialChips c={c} />
       {c.kind === "gpu_worker" && !off && <WorkerHealthLine projectId={projectId} c={c} />}
       <ErrorCallout error={err} />
       {tools.length === 0 ? (
         <div className="callout amber dashed"><div className="title"><AlertTriangle size={16} aria-hidden />
-          <span style={{ color: "var(--muted)", fontWeight: 400 }}>No tools known yet. Connect, then Discover to list them. Actions against a disconnected connector are blocked.</span></div></div>
+          <span style={{ color: "var(--muted)", fontWeight: 400 }}>No tools known yet. Turn it on, then find its tools.</span></div></div>
       ) : (
         <div className="table-wrap"><table className="t conn-tools">
-          <thead><tr><th>Tool</th><th>Side effect</th><th>Cost model</th><th>{c.kind === "http" ? "Endpoint" : "What it does"}</th><th><span className="sr-only">Classify</span></th></tr></thead>
+          <thead><tr><th>Tool</th><th>What it may do</th><th>Cost</th><th>{c.kind === "http" ? "Address" : "About"}</th><th><span className="sr-only">Sort</span></th></tr></thead>
           <tbody>{tools.map((t) => {
             const sel = selected?.cid === c.id && selected.tool === t.name;
             return (
               <tr key={t.name} className={sel ? "sel" : undefined}>
                 <td className="mono">{t.name}</td>
                 <td><SideCell t={t} /></td>
-                <td className="mono" style={{ fontSize: 12 }}>{costLabel(t)}</td>
-                <td>{c.kind === "http" && (t as any).http ? <span className="mono" style={{ fontSize: 12 }}>{(t as any).http.method} {(t as any).http.path}</span> : <span className="muted">{t.description}</span>}</td>
+                <td className="mono" style={{ fontSize: 14 }}>{costLabel(t)}</td>
+                <td>{c.kind === "http" && (t as any).http ? <span className="mono" style={{ fontSize: 14 }}>{(t as any).http.method} {(t as any).http.path}</span> : <span className="muted">{t.description}</span>}</td>
                 <td style={{ textAlign: "right" }}>{c.kind !== "dryrun" && (
                   <button className={`btn sm${t.side_effect === "unclassified" || t.available === false ? " primary" : ""}`} aria-pressed={sel}
-                    onClick={() => onClassify(sel ? null : { cid: c.id, tool: t.name })}>Classify</button>)}</td>
+                    onClick={() => onClassify(sel ? null : { cid: c.id, tool: t.name })}>Sort it</button>)}</td>
               </tr>
             );
           })}</tbody>
@@ -161,29 +162,29 @@ function ClassifyToolForm({ projectId, c, t, onDone }: { projectId: string; c: C
     .then((r: any) => { setRes(r); if (!r?.invalidated_actions?.length) onDone(); }).catch(() => undefined);
   return (
     <section className="panel stack classify" aria-labelledby="classify-h">
-      <div className="row"><h2 id="classify-h">Classify tool</h2><span className="mono">{t.name}</span><span className="muted">{t.description}</span></div>
-      <p className="muted" style={{ fontSize: 12.5 }}>{hints.length ? <>Server hints: <span className="mono">{hints.map(([k, v]) => `${k}: ${String(v)}`).join(", ")}</span>. </> : "No server hints. "}
-        {t.suggested_side_effect ? "The suggestion is pre-selected, never applied for you." : "Nothing is pre-selected."}</p>
-      <fieldset className="side-grid"><legend className="muted" style={{ fontSize: 13 }}>Side effect</legend>
+      <div className="row"><h2 id="classify-h">Sort this tool</h2><strong>{t.name}</strong><span className="muted">{t.description}</span></div>
+      <p className="muted" style={{ fontSize: 14 }}>{hints.length ? <>The tool says: <span className="mono">{hints.map(([k, v]) => `${k}: ${String(v)}`).join(", ")}</span>. </> : ""}
+        {t.suggested_side_effect ? "Its own suggestion is picked below. Nothing changes until you save." : "Pick what it does."}</p>
+      <fieldset className="side-grid"><legend className="muted" style={{ fontSize: 15 }}>What does it do?</legend>
         {SIDE.map((s) => (
           <label key={s} className={`side-opt${side === s ? " on" : ""}`}>
             <input type="radio" name={`side-${c.id}-${t.name}`} checked={side === s} onChange={() => setSide(s)} />
             <span className="stack" style={{ gap: 2 }}><StatusChip domain="side" value={s} />
-              {t.suggested_side_effect === s && <span style={{ fontSize: 11, color: "var(--blue)" }}>server suggests</span>}</span>
+              {t.suggested_side_effect === s && <span style={{ fontSize: 13, color: "var(--blue)" }}>what it says</span>}</span>
           </label>
         ))}
       </fieldset>
       <div className="grid2" style={{ gap: 10 }}>
-        <label className="field"><span>Cost model</span><select className="select" value={type} onChange={(e) => setType(e.target.value)}>
-          <option value="manual">manual</option><option value="fixed">fixed</option><option value="per_unit">per_unit</option></select></label>
+        <label className="field"><span>How it costs</span><select className="select" value={type} onChange={(e) => setType(e.target.value)}>
+          <option value="manual">I’ll estimate each time</option><option value="fixed">The same each time</option><option value="per_unit">By how much it makes</option></select></label>
         <label className="field"><span>Amount (USD)</span><input className="input mono" inputMode="decimal" placeholder="0.00" value={amount} disabled={type === "manual"} onChange={(e) => setAmount(e.target.value)} /></label>
       </div>
-      <label className="field"><span>Unit param</span><input className="input mono" placeholder="e.g. seconds" value={unit} disabled={type !== "per_unit"} onChange={(e) => setUnit(e.target.value)} /></label>
-      <label className="field"><span>Cost result path (optional)</span><input className="input mono" placeholder="e.g. usage.cost_usd" value={path} onChange={(e) => setPath(e.target.value)} /></label>
-      <div className="row"><button className="btn primary" disabled={!side || m.classify.isPending} onClick={() => void save()}><Check size={15} aria-hidden /> Save classification</button>
+      <label className="field"><span>Counted by (the tool’s own setting name)</span><input className="input mono" placeholder="e.g. seconds" value={unit} disabled={type !== "per_unit"} onChange={(e) => setUnit(e.target.value)} /></label>
+      <label className="field"><span>Where the tool reports the real cost (optional)</span><input className="input mono" placeholder="e.g. usage.cost_usd" value={path} onChange={(e) => setPath(e.target.value)} /></label>
+      <div className="row"><button className="btn primary" disabled={!side || m.classify.isPending} onClick={() => void save()}><Check size={15} aria-hidden /> Save</button>
         <button className="btn ghost" onClick={onDone}>Cancel</button></div>
       {res?.invalidated_actions && res.invalidated_actions.length > 0 &&
-        <Warn>{res.invalidated_actions.length} pending approval{res.invalidated_actions.length === 1 ? " was" : "s were"} voided for this tool ({res.invalidated_actions.join(", ")}). Re-propose to get a new YES.</Warn>}
+        <Warn>{res.invalidated_actions.length} waiting {res.invalidated_actions.length === 1 ? "card was" : "cards were"} cancelled, because this tool changed. Ask for {res.invalidated_actions.length === 1 ? "it" : "them"} again to get a new YES.</Warn>}
       <ErrorCallout error={m.classify.error} />
     </section>
   );
@@ -194,21 +195,21 @@ function DiscoverResult({ d, onClose }: { d: Discovery; onClose: () => void }) {
     <div className="card stack tight">
       <div className="row between"><span className="label">{title}</span><span className="mono">{list.length}</span></div>
       {list.length ? <div className="row">{list.map((x) => <Chip key={x} tone={tone} mono>{x}</Chip>)}</div> : <span className="muted">none</span>}
-      <span className="faint" style={{ fontSize: 12 }}>{note}</span>
+      <span className="faint" style={{ fontSize: 14 }}>{note}</span>
     </div>
   );
   return (
     <section className="panel stack" aria-labelledby="disc-h">
-      <div className="row between"><div className="row"><h2 id="disc-h">Discover result</h2><span className="mono faint">{d.connector?.name}</span></div>
+      <div className="row between"><div className="row"><h2 id="disc-h">What it found</h2><span className="mono faint">{d.connector?.name}</span></div>
         <button className="btn ghost sm" onClick={onClose}>Close</button></div>
       <div className="grid2" style={{ gap: 10 }}>
-        {box("Added", d.added, "New tools start unclassified and blocked.", "blue")}
-        {box("Drifted", d.drifted, "Changed definition · re-blocked.", "amber")}
-        {box("Removed", d.removed, "Gone from the server.", "grey")}
+        {box("New", d.added, "Blocked until you sort them.", "blue")}
+        {box("Changed", d.drifted, "Blocked again until you sort them.", "amber")}
+        {box("Gone", d.removed, "The tool set no longer has these.", "grey")}
       </div>
       {d.drifted.length > 0
-        ? <Warn>Drifted tools ({d.drifted.join(", ")}) were re-blocked and their pending actions blocked. Re-classify them to use them again.</Warn>
-        : <div className="callout amber"><div className="title"><AlertTriangle size={16} aria-hidden /><span style={{ fontWeight: 400 }}><strong>When a tool drifts</strong> (the server changed its definition), it is re-blocked and its pending actions are blocked too. Re-classify it to use it again.</span></div></div>}
+        ? <Warn>These tools changed, so they’re blocked again: {d.drifted.join(", ")}. Sort them to use them.</Warn>
+        : <div className="callout amber"><div className="title"><AlertTriangle size={16} aria-hidden /><span style={{ fontWeight: 400 }}>If a tool changes later, Co-PM blocks it again until you sort it.</span></div></div>}
     </section>
   );
 }
@@ -248,7 +249,7 @@ function RegisterConnectorForm({ projectId }: { projectId: string }) {
   const build = (): Record<string, unknown> | null => {
     const { map, bad } = tab === "gpu" ? { map: {}, bad: [] as string[] } : parseEnvLines(env);
     if (bad.length) { setLocal(`Use environment-variable names only, one per line like “Authorization ← $API_TOKEN”. Not understood: ${bad.join("; ")}`); return null; }
-    if (!name.trim()) { setLocal("Give the connector a name."); return null; }
+    if (!name.trim()) { setLocal("Give it a name."); return null; }
     const base = { name: name.trim(), purpose: purpose.trim() || "other" };
     if (tab === "stdio") {
       if (!command.trim()) { setLocal("Name the command to run."); return null; }
@@ -269,7 +270,7 @@ function RegisterConnectorForm({ projectId }: { projectId: string }) {
     const body = build(); if (!body) return;
     try {
       await m.registerConnector.mutateAsync({ ...body, confirmation: confirmation ?? "" });
-      setNeedsYes(null); setDone(`${body.name} registered. ${tab === "rest" ? "" : tab === "gpu" ? "Its one tool, submit_workflow, always needs your YES." : "Run Discover to list its tools; new tools start blocked."}`);
+      setNeedsYes(null); setDone(`${body.name} was added. ${tab === "rest" ? "" : tab === "gpu" ? "Its one tool, submit_workflow, always needs your YES." : "Now find its tools. New ones stay blocked until you sort them."}`);
     } catch (e) {
       if (e instanceof ApiError && e.status === 428) { setNeedsYes(e.message); return; }
       throw e;
@@ -279,20 +280,20 @@ function RegisterConnectorForm({ projectId }: { projectId: string }) {
   const apiErr = m.registerConnector.error;
   return (
     <section className="panel stack" id="register" aria-labelledby="reg-h">
-      <h2 id="reg-h">Register a connector</h2>
-      <div role="tablist" className="seg" aria-label="Connector type">
-        {([["stdio", "MCP · stdio"], ["http", "MCP · http"], ["rest", "HTTP (REST)"], ["gpu", "GPU worker"]] as const).map(([k, l]) => (
+      <h2 id="reg-h">Add a tool set</h2>
+      <div role="tablist" className="seg" aria-label="How it connects">
+        {([["stdio", "Program on this server"], ["http", "Online tool set (MCP)"], ["rest", "Web service (REST)"], ["gpu", "My graphics computer"]] as const).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { setTab(k); setNeedsYes(null); setLocal(null); }}>{l}</button>
         ))}
       </div>
       <div className="grid2" style={{ gap: 10, gridTemplateColumns: "minmax(0,1.6fr) minmax(0,1fr)" }}>
         <label className="field"><span>Name</span><input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Local tools (stdio MCP)" /></label>
-        <label className="field"><span>Purpose</span><input className="input" value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="knowledge" /></label>
+        <label className="field"><span>What it’s for</span><input className="input" value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="knowledge" /></label>
       </div>
       {tab === "stdio" ? (
         <div className="grid2" style={{ gap: 10, gridTemplateColumns: "minmax(0,1fr) minmax(0,1.6fr)" }}>
           <label className="field"><span>Command</span><input className="input mono" value={command} onChange={(e) => { setCommand(e.target.value); setNeedsYes(null); }} placeholder="python" /></label>
-          <label className="field"><span>Args</span><input className="input mono" value={args} onChange={(e) => { setArgs(e.target.value); setNeedsYes(null); }} placeholder="/path/to/server.py" /></label>
+          <label className="field"><span>Its options</span><input className="input mono" value={args} onChange={(e) => { setArgs(e.target.value); setNeedsYes(null); }} placeholder="/path/to/server.py" /></label>
         </div>
       ) : (
         <label className="field"><span>{tab === "http" ? "MCP server URL" : tab === "gpu" ? "Worker URL (Tailscale)" : "Base URL"}</span><input className="input mono" value={url} onChange={(e) => setUrl(e.target.value)} placeholder={tab === "http" ? "https://mcp.example.com/tracker" : tab === "gpu" ? "http://100.101.102.103:8765" : "https://api.example.com/v1"} /></label>
@@ -306,16 +307,16 @@ function RegisterConnectorForm({ projectId }: { projectId: string }) {
       )}
       {tab === "rest" && <label className="field"><span>Tools (REST has no discovery: declare each endpoint)</span>
         <textarea className="textarea mono" rows={7} value={tools} onChange={(e) => setTools(e.target.value)} /></label>}
-      <p className="faint" style={{ fontSize: 12 }}><Lock size={12} aria-hidden style={{ verticalAlign: "-1px", color: "var(--amber)" }} /> Secrets never go in this form. Name the environment variable; the server reads it at call time.</p>
+      <p className="faint" style={{ fontSize: 14 }}><Lock size={12} aria-hidden style={{ verticalAlign: "-1px", color: "var(--amber)" }} /> Never type a password or key here. Give only the name it’s saved under on the server.</p>
       {local && <ErrorCallout error={new Error(local)} />}
       {needsYes ? (
         <div className="callout amber stack tight">
-          <div className="title"><AlertTriangle size={16} aria-hidden /><span>This runs a program on this machine (server answered 428)</span></div>
+          <div className="title"><AlertTriangle size={16} aria-hidden /><span>This runs a program on Co-PM’s own computer</span></div>
           <div className="mono code-box">{cmdLine}</div>
-          <p className="muted" style={{ fontSize: 12.5 }}>{needsYes}</p>
-          <YesField button="Register" label="Type YES to register it" onConfirm={(typed) => submit(typed)} />
+          <p className="muted" style={{ fontSize: 14 }}>{needsYes}</p>
+          <YesField button="Add it" label="Type YES to add it" onConfirm={(typed) => submit(typed)} />
         </div>
-      ) : <div><button className="btn primary" disabled={m.registerConnector.isPending} onClick={() => void submit().catch(() => undefined)}><Plus size={15} aria-hidden /> Register</button></div>}
+      ) : <div><button className="btn primary" disabled={m.registerConnector.isPending} onClick={() => void submit().catch(() => undefined)}><Plus size={16} aria-hidden /> Add it</button></div>}
       {done && <p style={{ color: "var(--green)" }}><Check size={14} aria-hidden /> {done}</p>}
       <ErrorCallout error={apiErr && !(apiErr instanceof ApiError && apiErr.status === 428) ? apiErr : null} />
     </section>
@@ -334,18 +335,18 @@ export function Connectors() {
   const selTool = selConn && selConn.manifest.tools.find((t) => t.name === sel!.tool);
   return (
     <AppShell>
-      <PageHead eyebrow="Operations" title="Connectors" sub="Every tool Co-PM can call, what it costs, and what it can touch. Unclassified tools stay blocked."
-        right={<a className="btn primary" href="#register" onClick={(e) => { e.preventDefault(); document.getElementById("register")?.scrollIntoView({ behavior: "smooth" }); }}>Register connector</a>} />
+      <PageHead title="Connected tools" sub="Every outside tool Co-PM can use, what each one may do and what it costs. New tools stay blocked until you sort them."
+        right={<a className="btn primary" href="#register" onClick={(e) => { e.preventDefault(); document.getElementById("register")?.scrollIntoView({ behavior: "smooth" }); }}>Add a tool set</a>} />
       {q.isLoading && <Loading />}
       <ErrorCallout error={q.error} />
       {q.data && (
         <div className="row">
-          <Chip icon={Plug}>{list.length} connector{list.length === 1 ? "" : "s"}</Chip>
-          {toClassify > 0 && <Chip tone="amber" icon={AlertTriangle}>{toClassify} tool{toClassify === 1 ? "" : "s"} need classifying · blocked until done</Chip>}
-          {disconnected > 0 && <Chip icon={Minus}>{disconnected} disconnected</Chip>}
+          <Chip icon={Plug}>{plural(list.length, "tool set")}</Chip>
+          {toClassify > 0 && <Chip tone="amber" icon={AlertTriangle}>{toClassify} tool{toClassify === 1 ? "" : "s"} to sort · blocked until then</Chip>}
+          {disconnected > 0 && <Chip icon={Minus}>{disconnected} turned off</Chip>}
           {q.data.overlap_warnings.length
-            ? <Chip tone="amber" icon={AlertTriangle}>overlap check · {q.data.overlap_warnings.length} warning{q.data.overlap_warnings.length === 1 ? "" : "s"}</Chip>
-            : <Chip tone="green" icon={Check}>overlap check · no overlapping purposes</Chip>}
+            ? <Chip tone="amber" icon={AlertTriangle}>some tools do the same job</Chip>
+            : <Chip tone="green" icon={Check}>no two do the same job</Chip>}
         </div>
       )}
       {q.data?.overlap_warnings.map((w) => <Warn key={w}>{w}</Warn>)}
@@ -356,14 +357,7 @@ export function Connectors() {
           {disc ? <DiscoverResult d={disc} onClose={() => setDisc(null)} /> : <div />}
         </div>
       )}
-      <div className="reg-grid">
-        <RegisterConnectorForm projectId={id} />
-        <div className="panel stack tight" style={{ borderStyle: "dashed", alignSelf: "start" }}>
-          <div className="label">Coming later</div><h3>Live MCP health</h3>
-          <p className="muted">Slot for a later milestone: per-connector latency and last error.</p>
-          <div className="row"><Chip icon={Minus}>health · —</Chip><Chip icon={Clock}>last call · —</Chip></div>
-        </div>
-      </div>
+      <RegisterConnectorForm projectId={id} />
     </AppShell>
   );
 }
