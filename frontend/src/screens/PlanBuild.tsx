@@ -183,8 +183,27 @@ function Proposal({ projectId, b, names }: { projectId: string; b: Build; names:
   const p = b.proposal!;
   const [replace, setReplace] = useState(false);
   const use = () => m.applyBuild.mutateAsync({ bid: b.id, replace }).then(() => nav(`/p/${projectId}/plan`)).catch(() => undefined);
+  const asked = [...p.questions, ...p.stages.flatMap((st) => st.steps).filter((x) => x.asks)];
+  const picks = asked.every((x) => x.options?.length) ? "Each one has suggested answers to pick from." : "Claude can suggest answers to pick from.";
+  const useIt = <>
+    {b.has_draft_plan && <label className="row" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} style={{ marginTop: 4 }} />
+      <span>Replace my current draft plan and any edits in it</span></label>}
+    <div className="row"><button className="btn primary" disabled={(b.has_draft_plan && !replace) || m.applyBuild.isPending} onClick={() => void use()}><Check size={16} aria-hidden /> Use this as my draft plan</button>
+      <span className="faint" style={{ fontSize: 14 }}>Nothing is locked yet. You can edit every step first.</span></div>
+    <ErrorCallout error={m.applyBuild.error} />
+  </>;
   return (
     <>
+      <section className="panel stack next-move" aria-labelledby="todo-h">
+        <h2 id="todo-h">Your plan is ready. What to do next</h2>
+        <p>There’s nothing to fill in on this page. Read the plan below, and if it looks right:</p>
+        <ol className="stack tight" style={{ margin: 0, paddingLeft: 22 }}>
+          <li>Press <strong>Use this as my draft plan</strong>.</li>
+          <li>{asked.length ? `Answer ${plural(asked.length, "question")} on the next page. ${picks}` : "Decide what’s yours to decide on the next page. Claude can suggest answers to pick from."}</li>
+          <li>Change any step you want, then lock the plan so the work can start.</li>
+        </ol>
+        {useIt}
+      </section>
       <section className="panel stack" aria-labelledby="prop-h">
         <h2 id="prop-h">Proposed plan</h2>
         <p>{p.summary}</p>
@@ -192,15 +211,10 @@ function Proposal({ projectId, b, names }: { projectId: string; b: Build; names:
           : <Warn>This plan doesn’t say how it makes money. Settle that before you lock it.</Warn>}
         {p.questions.length > 0 && <div className="callout amber stack tight"><strong>{plural(p.questions.length, "question")} only you can answer</strong>
           <ul>{p.questions.map((q) => <li key={q.question}>{q.question} <span className="muted">{q.why}</span></li>)}</ul>
-          <span className="faint">Each one becomes a step for you in the first stage.</span></div>}
+          <span className="faint">You’ll answer these on the next page.</span></div>}
         {p.not_placed.length > 0 && <Warn>Didn’t fit from your plan: {p.not_placed.join("; ")}</Warn>}
         {p.moved.length > 0 && <Warn>Held until after the first checkpoint, because {p.moved.length === 1 ? "it makes" : "they make"} the final work, spend{p.moved.length === 1 ? "s" : ""} money or can’t be undone: {p.moved.join("; ")}</Warn>}
         {p.assumptions.length > 0 && <details><summary>What Co-PM assumed ({p.assumptions.length})</summary><ul>{p.assumptions.map((x) => <li key={x}>{x}</li>)}</ul></details>}
-        {b.has_draft_plan && <label className="row" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} style={{ marginTop: 4 }} />
-          <span>Replace my current draft plan and any edits in it</span></label>}
-        <div className="row"><button className="btn primary" disabled={(b.has_draft_plan && !replace) || m.applyBuild.isPending} onClick={() => void use()}><Check size={16} aria-hidden /> Use this as my draft plan</button>
-          <span className="faint" style={{ fontSize: 14 }}>Nothing is locked yet. You can edit every step first.</span></div>
-        <ErrorCallout error={m.applyBuild.error} />
       </section>
       {p.stages.map((st, i) => (
         <section key={i} className="panel stack tight" aria-labelledby={`st-${i}`}>
@@ -212,12 +226,14 @@ function Proposal({ projectId, b, names }: { projectId: string; b: Build; names:
                 {x.generates && <Chip tone="orange">waits for earlier steps</Chip>}
                 <span className="faint" style={{ fontSize: 14 }}>{ORIGIN[x.origin]}</span><Sources ids={x.sources} names={names} /></span>
               {x.description && <span className="muted">{x.description}</span>}
+              {x.asks && <span><strong>You’ll decide:</strong> <span className="muted">{x.asks}</span></span>}
               {x.done_when && <span><strong>Done when:</strong> <span className="muted">{x.done_when}</span></span>}
             </li>
           ))}</ol>
           {st.gate && <p className="row"><Lock size={14} aria-hidden /> <strong>Checkpoint {st.gate}:</strong> {st.gate_title}</p>}
         </section>
       ))}
+      <section className="panel stack tight" aria-label="Use this plan">{useIt}</section>
       {b.directions && <details className="panel"><summary>Try another direction instead</summary><div style={{ marginTop: 12 }}><Directions projectId={projectId} b={b} names={names} /></div></details>}
     </>
   );

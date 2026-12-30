@@ -101,6 +101,8 @@ function initial() {
     gates,
     plan: clone(planAfterG1 as any),
     build: null as any,
+    questions: [] as any[],
+    maybe: [] as string[],
     stages: initialStages(),
     documents: clone(documentsList as any[]).map((d) => ({ ...d, editable: /^\.(md|txt|json|csv)$/.test(d.ext) })) as any[],
     texts: {} as Record<string, string>,
@@ -142,6 +144,17 @@ function runPhase(c: any, phase: "slice" | "full") {
   });
   c.job.status = phase === "slice" && c.items.some((i: any) => i.phase === "full") ? "slice_review" : "completed";
 }
+const OPTIONS = [{ answer: "YouTube first, then cut each episode down for short video.", why: "Your research says long episodes earn first." },
+  { answer: "Short video first, then collect the best into a weekly episode.", why: "Quicker to make, slower to earn." }];
+/** A new draft plan brings one question with suggestions, one without, and one step nobody has looked at yet. */
+function askAbout() {
+  const row = { kind: "step", why: "", options: [], recommended: null, answer: "", answered: false };
+  db.questions = [{ ...row, id: "step:M1.4", step_key: "M1.4", question: "Which platform comes first?", why: "Your reports recommend different video lengths for each one.", options: OPTIONS, recommended: 0 },
+    { ...row, id: "finding:fnd_mock", kind: "missing_input", step_key: "M1.P1", question: "Success criteria in the project brief" }];
+  db.maybe = ["step:M3.2"];
+}
+const questionsView = () => HttpResponse.json({ questions: db.questions, maybe: db.maybe, max_items: 20, suggest_cost: { base: 0.08, per_question: 0.02 },
+  brain_enabled: db.brain.enabled, llm_remaining: db.brain.llm_remaining });
 const findJob = (jid: unknown) => db.jobs.find((c: any) => c.job.id === jid);
 
 /** Assignments: rows come from the mock plan, the rest is a small copy of the server's rules. */
@@ -365,7 +378,20 @@ export const handlers = [
   http.get(`${B}/search`, () => HttpResponse.json(searchFx)),
   http.post(`${B}/kickoff`, () => HttpResponse.json(kickoffFx)),
   http.get(`${B}/plan`, () => HttpResponse.json(db.plan)),
-  http.post(`${B}/plan/draft`, () => { db.plan = clone(planDraft as any); return HttpResponse.json(db.plan, { status: 201 }); }),
+  http.get(`${B}/questions`, () => questionsView()),
+  http.put(`${B}/questions/answer`, async ({ request }) => {
+    const b = (await request.json()) as { id: string; answer: string };
+    db.questions = db.questions.map((q) => (q.id === b.id ? { ...q, answer: b.answer, answered: !!b.answer } : q));
+    return questionsView();
+  }),
+  http.post(`${B}/questions/suggest`, async ({ request }) => {
+    const { ids } = (await request.json()) as { ids: string[] };
+    if (!db.brain.enabled) return err(409, "The brain is off for this project.");
+    db.questions = db.questions.map((q) => (ids.includes(q.id) ? { ...q, options: OPTIONS, recommended: 1 } : q));
+    db.maybe = db.maybe.filter((x) => !ids.includes(x));
+    return questionsView();
+  }),
+  http.post(`${B}/plan/draft`, () => { askAbout(); db.plan = clone(planDraft as any); return HttpResponse.json(db.plan, { status: 201 }); }),
   http.get(`${B}/plan-builds/latest`, () => HttpResponse.json(db.build)),
   http.post(`${B}/plan-builds`, async ({ request }) => {
     const b = (await request.json()) as any;
@@ -387,6 +413,7 @@ export const handlers = [
     if (params.step === "apply") {
       if (!b.replace) return err(409, "This replaces your current draft plan and any edits in it. Confirm that first.");
       db.build = { ...db.build, status: "completed" };
+      askAbout();
       db.plan = clone(planDraft as any);
       return HttpResponse.json(db.plan);
     }

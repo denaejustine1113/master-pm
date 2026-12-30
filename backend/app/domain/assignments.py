@@ -27,10 +27,10 @@ from .auth import who
 from .context import latest_plan
 from .errors import ConfirmationRequired, Conflict, DomainError, Invalid, NotFound
 from .ingestion import extract_text
-from .plan import SETTLED, derived_statuses, steps_of
+from .plan import SETTLED, decisions, derived_statuses, steps_of
 
 CONFIRM = "YES"
-MAX_REPORT, MAX_FIELD, MAX_LINES, CHECK_MAX = 60_000, 4_000, 20, 5_000       # characters, characters, lines, output tokens
+MAX_REPORT, MAX_FIELD, MAX_GOAL, MAX_LINES, CHECK_MAX = 60_000, 4_000, 12_000, 20, 5_000       # characters x3, lines, output tokens
 FIELDS = ("platform", "goal", "deliverables", "off_limits", "done_when", "generates")
 ALWAYS_OFF = ["Don't start any other step, even if it seems like the obvious next one.",
               "Don't change a decision that's already made. If you disagree with one, tell me."]
@@ -105,11 +105,14 @@ def _limits(s: Session, p: _Plan) -> list[str]:
     return [x.strip(" -*\t") for x in text.splitlines() if x.strip(" -*\t")]
 
 
-def suggest(s: Session, p: _Plan, st: PlanStep) -> dict[str, Any]:
+def suggest(s: Session, project: Project, p: _Plan, st: PlanStep) -> dict[str, Any]:
     """A first version taken straight from the plan step. Costs nothing."""
     about, _, done = st.description.partition("Done when:")
-    makes = p.must_generate(st)
-    return {"platform": "", "goal": "\n".join(x for x in (st.title, about.strip()) if x), "done_when": done.strip(),
+    makes, goal = p.must_generate(st), "\n".join(x for x in (st.title, about.strip()) if x)
+    decided = decisions(s, project, p.plan)
+    if decided:                                          # whoever does the step has to know what is settled
+        goal += "\n\nAlready decided:\n" + "\n".join(f"- {x}" for x in decided)
+    return {"platform": "", "goal": goal[:MAX_GOAL], "done_when": done.strip(),
             "deliverables": list(st.deliverables), "generates": makes,
             "off_limits": _limits(s, p) + ALWAYS_OFF + (ONLY_THIS if makes else NOT_YET)}
 
@@ -118,8 +121,9 @@ def _clean_fields(data: dict[str, Any]) -> dict[str, Any]:
     out = {k: data[k] for k in FIELDS}
     for k in ("platform", "goal", "done_when"):
         out[k] = str(out[k]).strip()
-        if len(out[k]) > MAX_FIELD:
-            raise Invalid(f"Keep each part under {MAX_FIELD:,} characters.")
+        limit = MAX_GOAL if k == "goal" else MAX_FIELD
+        if len(out[k]) > limit:
+            raise Invalid(f"Keep each part under {limit:,} characters.")
     for k in ("deliverables", "off_limits"):
         out[k] = [str(x).strip() for x in out[k] if str(x).strip()]
         if len(out[k]) > MAX_LINES or any(len(x) > MAX_FIELD for x in out[k]):
@@ -405,7 +409,7 @@ def detail(s: Session, project: Project, key: str) -> dict[str, Any]:
         return estimate_cost(st_brain["model"], base + chars, CHECK_MAX)
 
     return {**row, "plan": p.plan.status, "fixed_generates": p.must_generate(st),
-            "fields": {k: getattr(a, k) for k in FIELDS} if a else suggest(s, p, st),
+            "fields": {k: getattr(a, k) for k in FIELDS} if a else suggest(s, project, p, st),
             "locked_at": a.locked_at.isoformat() if a and a.locked_at else None, "changes": a.changes if a else [],
             "accepted": a.accepted if a else [],
             "step_changed": bool(a and a.status == "locked" and a.step_text != _step_text(st)),

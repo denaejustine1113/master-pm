@@ -2,8 +2,9 @@ import { Fragment, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Check, GripVertical, Lock, Pencil, Plus, Scissors, Shield, Sparkles } from "lucide-react";
 import { ApiError } from "../api/client";
-import { useAssignments, useDocuments, useGates, useOverview, usePlan, useProjectMutations } from "../api/hooks";
+import { useAssignments, useDocuments, useGates, useOverview, usePlan, useProjectMutations, useQuestions } from "../api/hooks";
 import type { AssignmentRow, PlanStep, PlanView } from "../api/types";
+import { QuestionsPanel } from "../components/Questions";
 import { NextMovePanel } from "../components/NextMove";
 import { AppShell } from "../components/Shell";
 import { Advisory, StepRow } from "../components/StepRow";
@@ -126,6 +127,7 @@ function Stages({ projectId, view }: { projectId: string; view: PlanView }) {
   return (
     <>
       <NextMovePanel projectId={projectId} v={v} />
+      <QuestionsPanel projectId={projectId} locked />
       {stages.map((ms, i) => {
         const rows = rowsOf(ms.key);
         const open = rows.filter((r) => !over(r));
@@ -164,6 +166,7 @@ export function Plan() {
   const { id = "" } = useParams();
   const [sp] = useSearchParams();
   const plan = usePlan(id);
+  const asked = useQuestions(id).data?.questions.filter((q) => !q.answered && q.kind !== "question").length ?? 0;
   const m = useProjectMutations(id);
   const [pending, setPending] = useState<Pending>(null);
   const [errs, setErrs] = useState<Record<string, unknown>>({});
@@ -232,6 +235,7 @@ export function Plan() {
           {built.not_placed.length > 0 && <Warn>Didn’t fit from your plan: {built.not_placed.join("; ")}</Warn>}
           {built.assumptions.length > 0 && <details><summary>What Co-PM assumed ({built.assumptions.length})</summary><ul>{built.assumptions.map((x) => <li key={x}>{x}</li>)}</ul></details>}
         </section>}
+        <QuestionsPanel projectId={id} locked={locked} />
         <div className="stack">
           {milestones.map((ms) => (
             <div key={ms.key} className="stack tight">
@@ -249,7 +253,8 @@ export function Plan() {
           ))}
           {!locked ? (
             <section className="panel lockbar">
-              <div><h2>Happy with it?</h2><p className="muted">Lock it and the work can start. You can still change it later, with a reason.</p></div>
+              <div><h2>Happy with it?</h2><p className="muted">Lock it and the work can start. You can still change it later, with a reason.</p>
+                {asked > 0 && <p>{asked === 1 ? "1 question at the top still needs" : `${asked} questions at the top still need`} your answer. Your answers shape the work, so give them first if you can.</p>}</div>
               <YesField button="Lock plan" label="Type YES to lock the plan" onConfirm={(typed) => m.lockPlan.mutateAsync(typed)} />
               <ErrorCallout error={m.lockPlan.error} />
             </section>

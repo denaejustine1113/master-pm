@@ -273,7 +273,7 @@ def test_turn_is_four_part_and_tracks_progress(client, project):
     client.post(P(project, "/kickoff"))
     client.post(P(project, "/plan/draft"))
     t = client.post(P(project, "/turn"), json={}).json()
-    assert "lock" in t["next_decision"]["question"].lower() and "No spending limit" in t["checks"]["cost"]
+    assert t["next_decision"]["question"] == "Answer 2 questions about your plan" and "No spending limit" in t["checks"]["cost"]
 
 
 def test_custom_pack_is_data_not_code(client, project):

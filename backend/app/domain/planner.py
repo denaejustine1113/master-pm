@@ -20,6 +20,7 @@ from sqlmodel import Session, select
 
 from .. import outbound
 from ..agents import planner as ai
+from ..agents.brain import tidy_options
 from ..agents.llm import LLMUnavailable, estimate_cost
 from ..db.tables import BudgetEntry, Document, Finding, Job, JobItem, Plan, PlanStep, Project, utcnow
 from . import audit, brain as brain_svc, projects as psvc
@@ -28,13 +29,13 @@ from .errors import ConfirmationRequired, Conflict, Invalid, NotFound
 from .ingestion import document_text
 from .jobs import CONFIRM, PLAN_BUILD
 from .packs import PackSpec
-from .plan import finding_steps, replace_draft
+from .plan import decisions, finding_steps, replace_draft
 
 MODES = ("documents", "research", "existing_plan")
 RUNNING = "full_running"                                # shared with jobs, so a restart marks it `interrupted`
 WAITING = ("proposed", "read_review", "directions_ready", "draft_ready", "interrupted", "budget_stopped")
 SECTION_CHARS, MAX_SECTIONS, MAX_PLAN_CHARS = 40_000, 400, 120_000
-NOTES_MAX, MERGE_MAX, DIRECTIONS_MAX, DRAFT_MAX = 4_000, 8_000, 10_000, 16_000      # output tokens
+NOTES_MAX, MERGE_MAX, DIRECTIONS_MAX, DRAFT_MAX = 4_000, 8_000, 10_000, 20_000      # output tokens
 NOTES_FIT, MERGE_GROUP = 240_000, 120_000               # characters of notes one prompt takes, and one merge takes
 PARALLEL, MAX_ANSWER = 4, 2_000
 
@@ -343,6 +344,8 @@ def assemble(spec: PackSpec, out: ai.PlanProposal, ids: dict[str, str]) -> dict[
                    "priority": x.priority, "effort": "standard_high", "approval": "", "mandatory": False,
                    "completes_on": "", "generates": x.generates, "fixed": False, "sources": sources(x.documents),
                    "origin": "plan" if "PLAN" in x.documents else "documents" if sources(x.documents) else "suggestion"}
+            if x.owner == "me" and x.asks.strip() and not x.generates:
+                row |= {"asks": x.asks.strip()[:500], **tidy_options(x.options, x.recommended)}
             if not row["title"]:
                 continue
             if x.generates and at == 0 and gates:
@@ -376,7 +379,8 @@ def assemble(spec: PackSpec, out: ai.PlanProposal, ids: dict[str, str]) -> dict[
         stages += mine
     stages += [st for n, st in staged if n >= len(gates)]
     return {"summary": out.summary, "earns": out.earns.strip(), "stages": [{"gate": None, "gate_title": "", **st} for st in stages],
-            "questions": [{"question": q.question.strip(), "why": q.why, "sources": sources(q.documents)}
+            "questions": [{"question": q.question.strip(), "why": q.why, "sources": sources(q.documents),
+                           **tidy_options(q.options, q.recommended)}
                           for q in out.questions if q.question.strip()][:10],
             "assumptions": out.assumptions, "not_placed": out.not_placed, "moved": moved}
 
@@ -393,7 +397,10 @@ def apply(s: Session, project: Project, spec: PackSpec, job_id: str, replace: bo
     plan = Plan(project_id=project.id, version=replace_draft(s, project), source={})
     s.add(plan)
     s.flush()
-    order, prev_gate, about = 0, None, {}
+    order, prev_gate, about, asked = 0, None, {}, {}
+
+    def ask(key: str, question: str, why: str, x: dict[str, Any]) -> None:
+        asked[key] = {"question": question, "why": why, "options": x.get("options") or [], "recommended": x.get("recommended")}
 
     def add(**kw: Any) -> None:
         nonlocal order
@@ -416,6 +423,7 @@ def apply(s: Session, project: Project, spec: PackSpec, job_id: str, replace: bo
                                  "description": q["why"], "owner": "me", "priority": "high",
                                  "deliverables": ["Your answer, written into the plan"]})
                     about[f"{mk}.Q{n}"] = {"origin": "question", "sources": q["sources"], "generates": False}
+                    ask(f"{mk}.Q{n}", q["question"], q["why"], q)
                 for row in rows:
                     add(**row, gate_key=gate_key)
                     keys.append(row["key"])
@@ -428,13 +436,15 @@ def apply(s: Session, project: Project, spec: PackSpec, job_id: str, replace: bo
             prev = k
             keys.append(k)
             about[k] = {"origin": x["origin"], "sources": x["sources"], "generates": x["generates"]}
+            if x.get("asks"):
+                ask(k, x["asks"], "", x)
         if st["gate"]:
             add(key=st["gate"], parent_key=mk, kind="gate", title=st["gate_title"], owner="me", approval="gate",
                 mandatory=True, gate_key=st["gate"], depends_on=keys)
             prev_gate = st["gate"]
     e = j.effort
     chosen = e["directions"]["directions"][e["chosen"]] if (e["chosen"] or 0) >= 0 and e["chosen"] is not None else None
-    plan.source = {"packs": project.packs, "steps": about,
+    plan.source = {"packs": project.packs, "steps": about, "questions": asked,
                    "built_from": {"job_id": j.id, "mode": e["mode"], "summary": prop["summary"], "earns": prop.get("earns", ""),
                                   "direction": chosen["title"] if chosen else "", "comment": e["comment"],
                                   "assumptions": prop["assumptions"], "not_placed": prop["not_placed"],
@@ -634,12 +644,13 @@ class _Runner:
             known = [f.text for f in s.exec(select(Finding).where(
                 Finding.project_id == self.pid, Finding.status == "open",
                 Finding.kind.in_(("contradiction", "missing_input")))) if not f.detail.get("outdated")]
+            decided = decisions(s, project, latest_plan(s, self.pid))
             name, today = project.name, utcnow().date().isoformat()
             ids = {r["alias"]: r["id"] for r in src["docs"]}
             if src.get("plan_doc_id"):
                 ids["PLAN"] = src["plan_doc_id"]
         if _may_need_directions(job) and (e["mode"] == "research" or not wants):
-            out = self.one("directions", ai.DIRECTIONS_SYSTEM, ai.directions_prompt(name, today, e["answers"], notes),
+            out = self.one("directions", ai.DIRECTIONS_SYSTEM, ai.directions_prompt(name, today, e["answers"], notes, decided),
                            ai.Directions, DIRECTIONS_MAX)
             if not out.directions:
                 raise _Stop("interrupted", "Claude suggested no directions. Try again, or say what you want.")
@@ -658,7 +669,7 @@ class _Runner:
         pick = e["directions"]["directions"][e["chosen"]] if e["chosen"] is not None and e["chosen"] >= 0 else None
         out = self.one("draft", ai.DRAFT_SYSTEM,
                        ai.draft_prompt(name, today, e["answers"], _checkpoints(spec), notes, pick, e["comment"],
-                                       src.get("plan_text", ""), known), ai.PlanProposal, DRAFT_MAX)
+                                       src.get("plan_text", ""), known, decided), ai.PlanProposal, DRAFT_MAX)
         if not any(st.steps for st in out.stages):
             raise _Stop("interrupted", "Claude returned a plan with no steps. Try again.")
         self._stage("write", proposal=assemble(spec, out, ids))

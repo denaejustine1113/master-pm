@@ -10,7 +10,7 @@ from typing import Any
 from sqlmodel import Session, func, select
 
 from ..db.tables import Action, Assignment, CheckIn, Document, Finding, Job, PlanStep, Project
-from . import assignments, build, context, gates as gates_svc, running
+from . import assignments, build, context, gates as gates_svc, questions, running
 from .jobs import PLAN_BUILD
 from .packs import PackSpec
 
@@ -202,6 +202,9 @@ def moves(s: Session, project: Project, spec: PackSpec, gates: list[dict[str, An
     decisions = _waiting(s, project, gates)
     if p.plan is None:
         decisions.append(_before_a_plan(s, project, settle))
+    elif not p.locked and (n := questions.waiting(s, project, p)):
+        decisions.append(Move("decision", f"Answer {n} question{'s' if n != 1 else ''} about your plan",
+                              "Pick an answer or write your own. Your answers shape the work, so they come before you lock the plan.", "/plan"))
     elif not p.locked:
         decisions.append(Move("decision", "Finish and lock the plan", "Nothing is held to it until you lock it with YES.", "/plan",
                               decision={"question": "Is there anything to change in the draft plan before you lock it?", "kind": "choice",
