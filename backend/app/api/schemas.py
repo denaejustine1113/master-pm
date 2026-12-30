@@ -474,6 +474,11 @@ class BuildDirections(Open):
     assumptions: list[str]
 
 
+class SuggestedAnswer(Open):
+    answer: str
+    why: str
+
+
 class BuildStep(Open):
     title: str
     description: str
@@ -484,6 +489,8 @@ class BuildStep(Open):
     fixed: bool                              # added by Co-PM because a checkpoint needs it
     origin: Literal["documents", "plan", "suggestion", "copm"]
     sources: list[str]
+    asks: str = ""                           # the question the director answers to finish this step
+    options: list[SuggestedAnswer] = []
 
 
 class BuildStage(Open):
@@ -498,6 +505,7 @@ class BuildQuestion(Open):
     question: str
     why: str
     sources: list[str]
+    options: list[SuggestedAnswer] = []
 
 
 class BuildProposal(Open):
@@ -535,6 +543,33 @@ class PlanBuild(Open):
     has_draft_plan: bool
     brain: BrainStatus
     confirm_phrase: str
+
+
+# ---------------------------------------------------------------- questions only the director can answer
+class Question(Open):
+    id: str                                  # step:<key> or finding:<id>
+    kind: Literal["step", "missing_input", "contradiction", "question"]
+    step_key: str                            # the plan step it finishes, if there is one
+    question: str
+    why: str
+    options: list[SuggestedAnswer]
+    recommended: Optional[int] = None        # position in `options`
+    answer: str
+    answered: bool
+
+
+class SuggestCost(Open):
+    base: float
+    per_question: float
+
+
+class QuestionsView(Open):
+    questions: list[Question]
+    maybe: list[str]                         # the director's own steps that may turn out to be questions
+    max_items: int                           # most one call for suggestions covers
+    suggest_cost: SuggestCost                # upper bound
+    brain_enabled: bool
+    llm_remaining: float
 
 
 class AuthStatus(Open):

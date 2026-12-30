@@ -284,12 +284,30 @@ test("plan builder: research to directions to a draft plan, with one exact YES a
   await expect(page.getByRole("button", { name: "Plan this direction" })).toBeDisabled();
   await page.getByLabel(/A story series/).check();
   await page.getByRole("button", { name: "Plan this direction" }).click();
-  const use = page.getByRole("button", { name: "Use this as my draft plan" });
+  const use = page.getByRole("button", { name: "Use this as my draft plan" }).first();      // offered above the plan and again below it
+  await expect(page.getByText(/Answer 2 questions on the next page. Each one has suggested answers/)).toBeVisible();
   await expect(use).toBeDisabled();
   await expect(page.getByText("Viewers buy a paid guide")).toBeVisible();
-  await page.getByLabel(/Replace my current draft plan/).check();
+  await page.getByLabel(/Replace my current draft plan/).first().check();
   await use.click();
   await expect(page).toHaveURL(/\/plan$/);
+
+  const asks = page.getByRole("region", { name: "Questions only you can answer" });
+  await expect(asks.getByText("2 to answer")).toBeVisible();
+  const answer = asks.getByRole("button", { name: "Use this answer" });
+  await expect(answer).toBeDisabled();                                       // nothing is answered for you
+  await asks.getByLabel(/YouTube first/).check();
+  const box = asks.getByRole("textbox", { name: /Your answer/ });
+  await box.fill(`${await box.inputValue()} Weekly.`);                       // a suggestion is only a start
+  await answer.click();
+  await expect(asks.getByText("1 to answer")).toBeVisible();
+  await expect(asks.getByText(/Costs at most about \$0.12/)).toBeVisible();   // the cost comes before the click
+  await asks.getByRole("button", { name: "Suggest answers" }).click();
+  await asks.getByLabel(/Short video first/).check();
+  await asks.getByRole("button", { name: "Use this answer" }).click();
+  await expect(asks.getByText("all answered")).toBeVisible();
+  await asks.getByText("Answered (2)").click();
+  await expect(asks.getByText("YouTube first, then cut each episode down for short video. Weekly.")).toBeVisible();
 });
 
 /** Open a step, say an outside AI is doing it, and lock its assignment. */

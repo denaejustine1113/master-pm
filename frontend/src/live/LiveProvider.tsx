@@ -40,6 +40,8 @@ export function invalidationFor(event: string, id: string): readonly unknown[][]
   // Anything that can change the one next move, wherever it is shown.
   if (/^(actions?|job|plan|gate|finding|kickoff|document|assignment|checkin|step|state)\./.test(event)) add(K.assignments(id), K.overview(id));
   if (/^(plan|assignment|checkin|step|state|finding)\./.test(event)) add(K.gates(id), K.plan(id));
+  if (/^(question|plan|finding|kickoff|step|gate|document|chat)\./.test(event)) add(K.questions(id));
+  if (event.startsWith("question.")) add(K.plan(id), K.findings(id), K.assignments(id), K.gates(id), K.overview(id));
   if (event.startsWith("plan.build_")) add(K.brain(id));
   if (event.startsWith("finding.") || event.startsWith("kickoff.")) add(K.findings(id), K.overview(id));
   if (event.startsWith("document.")) add(K.documents(id), K.overview(id), K.findings(id), K.project(id));

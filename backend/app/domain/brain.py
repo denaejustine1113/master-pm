@@ -152,7 +152,7 @@ def kickoff_pass(s: Session, project: Project, factory: LLMFactory) -> dict[str,
     for q in out.open_questions:
         add("question", q, [])
     for m in out.missing_inputs:
-        add("missing_input", m.label, [], {"why": m.why})
+        add("missing_input", m.label, [], {"why": m.why, **tasks.tidy_options(m.options, m.recommended)})
     for c in out.contradictions:
         vals = [v for v in c.values if v.doc_id in ids]
         if len({v.doc_id for v in vals}) >= 2 and len({v.value.strip().lower() for v in vals}) >= 2:

@@ -15,7 +15,7 @@ from .connectors import overlap_warnings
 from .context import latest_plan
 from .jobs import PLAN_BUILD
 from .packs import PackSpec
-from .plan import SETTLED, derived_statuses, steps_of
+from .plan import SETTLED, decisions, derived_statuses, steps_of
 
 
 def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm_factory=None) -> dict[str, Any]:
@@ -104,7 +104,7 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
         from .errors import DomainError
         try:
             can = changes.changeable(s, project, spec)
-            prose = brain.turn_prose(s, project, llm_factory, response, message, can)
+            prose = brain.turn_prose(s, project, llm_factory, {**response, "decided": decisions(s, project, plan)}, message, can)
             response["reply"], response["action"]["reasoning"] = prose["reply"], prose["reasoning"]
             response["brain_context"] = prose["context"]          # exactly what the brain was shown
             if prose["changes"] and (prop := changes.propose(s, project, spec, prose["changes"])):

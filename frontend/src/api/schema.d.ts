@@ -940,6 +940,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Questions */
+        get: operations["questions_api_projects__project_id__questions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/questions/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Answer
+         * @description Save the director's answer. It finishes the step or settles the finding it belongs to.
+         */
+        put: operations["answer_api_projects__project_id__questions_answer_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/questions/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suggest
+         * @description Suggest answers from the project's own files (one metered Brain call). Nothing is answered for the director.
+         */
+        post: operations["suggest_api_projects__project_id__questions_suggest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/gates": {
         parameters: {
             query?: never;
@@ -2402,6 +2459,16 @@ export interface components {
             /** Take */
             take: boolean;
         };
+        /** AnswerIn */
+        AnswerIn: {
+            /** Id */
+            id: string;
+            /**
+             * Answer
+             * @description Empty opens the question again.
+             */
+            answer: string;
+        };
         /** AnswersIn */
         AnswersIn: {
             /** Finished */
@@ -3108,6 +3175,11 @@ export interface components {
             why: string;
             /** Sources */
             sources: string[];
+            /**
+             * Options
+             * @default []
+             */
+            options: components["schemas"]["SuggestedAnswer"][];
         } & {
             [key: string]: unknown;
         };
@@ -3179,6 +3251,16 @@ export interface components {
             origin: "documents" | "plan" | "suggestion" | "copm";
             /** Sources */
             sources: string[];
+            /**
+             * Asks
+             * @default
+             */
+            asks: string;
+            /**
+             * Options
+             * @default []
+             */
+            options: components["schemas"]["SuggestedAnswer"][];
         } & {
             [key: string]: unknown;
         };
@@ -4623,6 +4705,48 @@ export interface components {
              */
             answer: "yes" | "no" | "undo";
         };
+        /** Question */
+        Question: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "step" | "missing_input" | "contradiction" | "question";
+            /** Step Key */
+            step_key: string;
+            /** Question */
+            question: string;
+            /** Why */
+            why: string;
+            /** Options */
+            options: components["schemas"]["SuggestedAnswer"][];
+            /** Recommended */
+            recommended?: number | null;
+            /** Answer */
+            answer: string;
+            /** Answered */
+            answered: boolean;
+        } & {
+            [key: string]: unknown;
+        };
+        /** QuestionsView */
+        QuestionsView: {
+            /** Questions */
+            questions: components["schemas"]["Question"][];
+            /** Maybe */
+            maybe: string[];
+            /** Max Items */
+            max_items: number;
+            suggest_cost: components["schemas"]["SuggestCost"];
+            /** Brain Enabled */
+            brain_enabled: boolean;
+            /** Llm Remaining */
+            llm_remaining: number;
+        } & {
+            [key: string]: unknown;
+        };
         /** Reopen */
         Reopen: {
             /** Reason */
@@ -4923,13 +5047,23 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
-        /** SuggestIn */
-        SuggestIn: {
-            /**
-             * Use Claude
-             * @default false
-             */
-            use_claude: boolean;
+        /** SuggestCost */
+        SuggestCost: {
+            /** Base */
+            base: number;
+            /** Per Question */
+            per_question: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /** SuggestedAnswer */
+        SuggestedAnswer: {
+            /** Answer */
+            answer: string;
+            /** Why */
+            why: string;
+        } & {
+            [key: string]: unknown;
         };
         /** TestIn */
         TestIn: {
@@ -5194,6 +5328,14 @@ export interface components {
             /** Confirmation */
             confirmation: string;
         };
+        /** SuggestIn */
+        app__api__build__SuggestIn: {
+            /**
+             * Use Claude
+             * @default false
+             */
+            use_claude: boolean;
+        };
         /** Confirm */
         app__api__jobs__Confirm: {
             /** Confirmation */
@@ -5213,6 +5355,14 @@ export interface components {
         app__api__plan__Reason: {
             /** Reason */
             reason?: string | null;
+        };
+        /** SuggestIn */
+        app__api__questions__SuggestIn: {
+            /**
+             * Ids
+             * @description Which ones; leave out for all that have no suggestions yet.
+             */
+            ids?: string[] | null;
         };
     };
     responses: never;
@@ -7061,6 +7211,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    questions_api_projects__project_id__questions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_api_projects__project_id__questions_answer_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_api_projects__project_id__questions_suggest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__api__questions__SuggestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionsView"];
                 };
             };
             /** @description Validation Error */
@@ -8957,7 +9208,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SuggestIn"];
+                "application/json": components["schemas"]["app__api__build__SuggestIn"];
             };
         };
         responses: {

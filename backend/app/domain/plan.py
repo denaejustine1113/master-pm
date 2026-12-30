@@ -62,6 +62,17 @@ def finding_steps(findings: list[Finding], parent: str) -> list[dict[str, Any]]:
     return out
 
 
+def decisions(s: Session, project: Project, plan: Plan | None) -> list[str]:
+    """What the director has decided, as "question: answer": their answers in the plan and on what their files left open."""
+    found = s.exec(select(Finding).where(Finding.project_id == project.id, Finding.status == "resolved",
+                                         Finding.kind.in_(("missing_input", "contradiction", "question"))).order_by(Finding.created_at)).all()
+    out = [(f.text, f.resolution) for f in found]
+    asked = (plan.source.get("questions") or {}) if plan else {}
+    out += [(asked[x.key]["question"], asked[x.key]["answer"]) for x in (steps_of(s, plan) if asked else [])
+            if x.status != "cut" and (asked.get(x.key) or {}).get("answer")]
+    return [f"{q} {' '.join(a.split())}" if q.endswith("?") else f"{q}: {' '.join(a.split())}" for q, a in out if a.strip()]
+
+
 def draft(s: Session, project: Project, spec: PackSpec, actor: str = "pm_agent") -> Plan:
     if not spec.plan_template:
         raise Invalid("The active packs define no plan template.")

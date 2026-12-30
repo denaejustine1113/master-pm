@@ -130,6 +130,22 @@ Read-only tools are auto-approved. Gates and the plan lock also need typed YES f
 - **Storage:** the existing job tables (kind `plan_build`, hidden from the Jobs screen), so restart recovery is shared.
   Per-step sources sit in `plan.source.steps`.
 
+## Questions and suggested answers
+
+`domain/questions.py` lists what only the director can answer and offers answers to pick from (screens: the Plan page, a
+step's own page and Questions from your files, component: `components/Questions.tsx`, prompt: `agents/questions.py`).
+
+- **Where they come from:** the plan (`plan.source.questions`, by step key) and open findings (`finding.detail.options`). The
+  plan builder and the reading of the files ask for suggestions in the calls they already make. A contradiction offers the
+  values in the files, for free.
+- **Anything without suggestions** gets them from one metered Brain call, up to 20 questions, with its cost shown first. That
+  call also looks at the director's own steps and writes the question for each one that is really a decision.
+- **An answer** is always the director's: nothing is filled in until they pick or write it. It finishes its step or settles its
+  finding, before or after the lock, and isn't an amendment.
+- **Where an answer goes:** `plan.decisions` adds it to new instructions for outside AIs, the facts used in Build it and Keep it
+  running, the chat, and any plan built later. Instructions already saved don't change.
+- **Next move:** a draft plan with unanswered questions says to answer them before locking. Locking anyway is allowed.
+
 ## The menu
 
 The app has five places: Home, Plan, Files, Needs your OK and Settings (`frontend/src/lib/nav.ts` says which page is where).

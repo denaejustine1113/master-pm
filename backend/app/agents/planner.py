@@ -10,7 +10,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from .brain import MONEY_FIRST, UNTRUSTED
+from .brain import MONEY_FIRST, OPTION_RULES, UNTRUSTED, SuggestedAnswer
 
 
 # ------------------------------------------------------------------ replies
@@ -86,6 +86,11 @@ class ProposedStep(BaseModel):
                                                "drafting and reviewing.")
     documents: list[str] = Field(default_factory=list, description="Ids of the documents this step comes from. Empty "
                                                                    "if it is your own suggestion.")
+    asks: str = Field("", description="Only for a step with owner=me that is finished by the director deciding something, and "
+                                      "that can be decided before the work starts: the one question to answer, in plain words. "
+                                      "Otherwise empty.")
+    options: list[SuggestedAnswer] = Field(default_factory=list, description="Suggested answers to `asks`. Empty without it.")
+    recommended: int = Field(0, description="Position of the option you recommend, counting from 0.")
 
 
 class ProposedStage(BaseModel):
@@ -99,6 +104,8 @@ class ProposedStage(BaseModel):
 class OpenQuestion(BaseModel):
     question: str
     why: str = Field(description="What depends on the answer.")
+    options: list[SuggestedAnswer] = Field(default_factory=list, description="Two to four suggested answers.")
+    recommended: int = Field(0, description="Position of the option you recommend, counting from 0.")
     documents: list[str] = Field(default_factory=list)
 
 
@@ -160,6 +167,8 @@ Rules:
 - Co-PM adds the fixed steps listed under each checkpoint itself. Don't repeat them.
 - List the document ids each step comes from. Leave them out for steps you suggest yourself.
 - Where documents disagree or something is missing, ask a question instead of picking an answer.
+- Every question, and every step with asks, comes with suggested answers. Don't ask the same thing in both places.
+{OPTION_RULES}
 - You can't look anything up or act. Plain words, no jargon."""
 
 KEEP_PLAN = """The director already has a plan, given in <existing_plan>. Break it into stages and steps.
@@ -211,13 +220,19 @@ def answers_block(answers: dict[str, str]) -> str:
             + (f"\nNot answered: {'; '.join(blank)}. Say what you assume." if blank else ""))
 
 
-def directions_prompt(project: str, today: str, answers: dict[str, str], notes: str) -> str:
-    return f"Project: {project}\nToday: {today}\n\n{answers_block(answers)}\n\n{notes}"
+def decided_block(decided: list[str] | None) -> str:
+    """What the director already answered, so it isn't asked again."""
+    return ("The director has already settled these. Go by their answers and don't ask again:\n<data>\n"
+            + _clean("\n".join(f"- {d}" for d in decided)) + "\n</data>\n\n") if decided else ""
+
+
+def directions_prompt(project: str, today: str, answers: dict[str, str], notes: str, decided: list[str] | None = None) -> str:
+    return f"Project: {project}\nToday: {today}\n\n{answers_block(answers)}\n\n{decided_block(decided)}{notes}"
 
 
 def draft_prompt(project: str, today: str, answers: dict[str, str], checkpoints: list[dict[str, Any]], notes: str,
                  direction: dict[str, Any] | None = None, comment: str = "", existing_plan: str = "",
-                 known: list[str] | None = None) -> str:
+                 known: list[str] | None = None, decided: list[str] | None = None) -> str:
     cps = "\n".join(f"- {c['key']}: {c['title']}. {c['description']}"
                     + (f" Fixed steps: {'; '.join(c['fixed'])}." if c["fixed"] else "") for c in checkpoints) or "- none"
     parts = [f"Project: {project}\nToday: {today}", answers_block(answers), f"Checkpoints, in order:\n{cps}"]
@@ -233,5 +248,5 @@ def draft_prompt(project: str, today: str, answers: dict[str, str], checkpoints:
                      + _clean("\n".join(f"- {k}" for k in known)) + "\n</data>")
     if existing_plan:
         parts.append(f"{KEEP_PLAN}\n<document id=\"PLAN\">\n<existing_plan>\n{_clean(existing_plan)}\n</existing_plan>\n</document>")
-    parts.append(notes)
+    parts.append(decided_block(decided) + notes)
     return "\n\n".join(parts)

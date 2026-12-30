@@ -26,6 +26,24 @@ their approvals or the order of the locked plan. Never promise income or invent 
 evidence supports and what still has to be tested."""
 
 
+class SuggestedAnswer(BaseModel):
+    answer: str = Field(description="A complete answer in the director's own voice, ready to use as it stands. At most 40 words.")
+    why: str = Field("", description="One short plain sentence: when this is the right pick, or what it gives up.")
+
+
+OPTION_RULES = """- Suggest two to four answers that really differ, and recommend one. The director can pick one, change it or write their own.
+- Take them from the project's documents and the director's own answers. Never suggest something that breaks a limit they gave.
+- Never present an invented price, figure, name or buyer as known. If the answer is an amount nobody gave, suggest ways to set it."""
+
+
+def tidy_options(options: list[SuggestedAnswer], recommended: int) -> dict[str, Any]:
+    """What is stored: at most four different answers, and a recommendation only if it points at one of them."""
+    pick = options[recommended].answer.strip() if 0 <= recommended < len(options) else ""
+    rows = {o.answer.strip(): o.why.strip()[:300] for o in options if o.answer.strip()}
+    out = [{"answer": a[:600], "why": w} for a, w in list(rows.items())[:4]]
+    return {"options": out, "recommended": next((i for i, o in enumerate(out) if pick and o["answer"] == pick[:600]), None)}
+
+
 class BFinding(BaseModel):
     text: str = Field(description="One sentence, plain words.")
     source_doc_ids: list[str] = Field(default_factory=list)
@@ -46,6 +64,8 @@ class BContradiction(BaseModel):
 class BMissing(BaseModel):
     label: str
     why: str
+    options: list[SuggestedAnswer] = Field(default_factory=list, description="Two to four suggested answers.")
+    recommended: int = Field(0, description="Position of the option you recommend, counting from 0.")
 
 
 class KickoffSynthesis(BaseModel):
@@ -83,6 +103,8 @@ Rules:
 - Report a contradiction only when two or more documents state different values for the same thing; quote each.
 - Missing inputs are things the project needs that no document provides.
 - If no document says how the project makes money, report that as a missing input.
+- For every missing input, suggest answers:
+{OPTION_RULES}
 - Do not invent facts, tools, prices or dates. Prefer fewer, accurate findings over many weak ones.
 - Do not repeat findings already listed under <already_found>."""
 

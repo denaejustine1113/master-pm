@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, CalendarDays, Check, FileUp, Loader2, Lock, Pencil, RotateCcw, Scissors } from "lucide-react";
-import { useAssignment, useProjectMutations } from "../api/hooks";
+import { useAssignment, useProjectMutations, useQuestions } from "../api/hooks";
 import type { AssignmentView, CheckInRow } from "../api/types";
 import { CopyButton } from "../components/CopyButton";
+import { QuestionCard, SuggestAnswers } from "../components/Questions";
 import { AppShell } from "../components/Shell";
 import { Chip, ErrorCallout, Loading, PageHead, StatusChip, Warn } from "../components/ui";
 import { YesField } from "../components/YesField";
@@ -225,6 +226,9 @@ export function AssignmentStep() {
   const { id = "", key = "" } = useParams();
   const q = useAssignment(id, key);
   const v = q.data;
+  const questions = useQuestions(id).data;
+  const ask = questions?.questions.find((x) => x.step_key === key);
+  const maybe = (questions?.maybe ?? []).filter((x) => x === `step:${key}`);
   const [give, setGive] = useState(false);
   const open = !!v && v.status !== "done" && v.status !== "skipped";
   const mine = !!v && v.assignment === "none" && v.owner !== "tool" && !give;
@@ -238,14 +242,16 @@ export function AssignmentStep() {
           {open && v.waiting_on.length > 0 && !(v.held && v.assignment === "locked") && <Warn>{plural(v.waiting_on.length, "earlier step")} still open: {waitingText(v.waiting_on)}.</Warn>}
           {v.status === "skipped" && <Warn>You passed the checkpoint after this step without it. Reopen the checkpoint if you need it after all, or mark the step done.</Warn>}
           {v.drifting && <DriftHold projectId={id} v={v} />}
-          {mine ? open && <section className="panel stack tight"><h2>This step is {v.owner === "me" ? "yours" : "for Co-PM and you"}</h2>
+          {ask && <section className={`panel stack tight${ask.answered ? "" : " next-move"}`} aria-labelledby="ask-h"><h2 id="ask-h">{ask.question}</h2><QuestionCard key={ask.id} projectId={id} q={ask} /></section>}
+          {mine ? open && (ask ? <div><button className="btn ghost sm" onClick={() => setGive(true)}>Give it to an outside AI instead</button></div> : <section className="panel stack tight"><h2>This step is {v.owner === "me" ? "yours" : "for Co-PM and you"}</h2>
             <p className="muted">It needs no written instructions unless an outside AI is doing it.</p>
-            <div><button className="btn sm" onClick={() => setGive(true)}>Give it to an outside AI</button></div></section>
+            {questions && <SuggestAnswers projectId={id} v={questions} ids={maybe}>If this step needs a decision from you, Claude can suggest answers from your files.</SuggestAnswers>}
+            <div><button className="btn sm" onClick={() => setGive(true)}>Give it to an outside AI</button></div></section>)
             : (open || v.assignment !== "none") && <AssignmentPanel projectId={id} v={v} />}
           {v.assignment === "locked" && open && <NewReport projectId={id} v={v} />}
           {v.history.length > 0 && <section className="stack" aria-label="Check-ins">{v.history.map((c, i) => <CheckIn key={c.id} projectId={id} v={v} c={c} open={i === 0} />)}</section>}
           {open && <DueDate key={v.due_on} projectId={id} v={v} />}
-          <Finish projectId={id} v={v} />
+          {!(ask && open && mine) && <Finish projectId={id} v={v} />}
         </>}
       <Advisory />
     </AppShell>

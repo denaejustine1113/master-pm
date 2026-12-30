@@ -166,7 +166,19 @@
             "effort": "standard_high",
             "approval": "",
             "mandatory": false,
-            "completes_on": ""
+            "completes_on": "",
+            "asks": "Who is the series for?",
+            "options": [
+              {
+                "answer": "People new to the topic who want a simple start.",
+                "why": "The largest group in your files."
+              },
+              {
+                "answer": "People who already follow it and want more depth.",
+                "why": "Smaller, and more likely to pay."
+              }
+            ],
+            "recommended": 0
           },
           {
             "title": "Write the series guide",
@@ -473,7 +485,18 @@
         "sources": [
           "doc_c1024819cd5d",
           "doc_d5464ffe9b25"
-        ]
+        ],
+        "options": [
+          {
+            "answer": "YouTube first, then cut each episode down for short video.",
+            "why": "Your research says long episodes earn first."
+          },
+          {
+            "answer": "Short video first, then collect the best into a weekly episode.",
+            "why": "Quicker to make, slower to earn."
+          }
+        ],
+        "recommended": 0
       }
     ],
     "assumptions": [

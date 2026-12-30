@@ -222,7 +222,7 @@ def test_builder_facts_shape_the_first_version(client, pid):
         s.add(plan)
         s.commit()
     v = client.get(A(pid, f"/{key}")).json()
-    assert v["fields"]["done_when"] == "Three letters are sent" and v["fields"]["goal"].endswith("Send three letters.")
+    assert v["fields"]["done_when"] == "Three letters are sent" and "\nSend three letters.\n\nAlready decided:\n- " in v["fields"]["goal"]
     assert v["generates"] and v["fixed_generates"] and not any("later step" in x for x in v["fields"]["off_limits"])
     assert any("doesn't ask for" in x for x in v["fields"]["off_limits"])   # publishing may be this step's own job
 

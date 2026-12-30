@@ -87,6 +87,7 @@ def run(s: Session, project: Project, spec: PackSpec, actor: str = "pm_agent", l
             fresh.append(Finding(project_id=project.id, kind="missing_input", text=ri.label, detail={"key": ri.key}))
 
     existing = s.exec(select(Finding).where(Finding.project_id == project.id)).all()
+    offered = {(f.kind, f.text): {k: f.detail[k] for k in ("options", "recommended") if k in f.detail} for f in existing}
     settled = {(f.kind, f.text) for f in existing if f.status != "open"}
     for f in existing:
         if f.status == "open":
@@ -94,6 +95,7 @@ def run(s: Session, project: Project, spec: PackSpec, actor: str = "pm_agent", l
     s.flush()
     kept = [f for f in fresh if (f.kind, f.text) not in settled]
     for f in kept:
+        f.detail = {**f.detail, **offered.get((f.kind, f.text), {})}      # suggested answers already paid for
         s.add(f)
 
     mode = next((m for m in spec.modes if evaluate(m.when, ctx)), None)

@@ -2717,6 +2717,154 @@
         }
       }
     },
+    "/api/projects/{project_id}/questions": {
+      "get": {
+        "tags": [
+          "questions"
+        ],
+        "summary": "Questions",
+        "operationId": "questions_api_projects__project_id__questions_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionsView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/questions/answer": {
+      "put": {
+        "tags": [
+          "questions"
+        ],
+        "summary": "Answer",
+        "description": "Save the director's answer. It finishes the step or settles the finding it belongs to.",
+        "operationId": "answer_api_projects__project_id__questions_answer_put",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionsView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/questions/suggest": {
+      "post": {
+        "tags": [
+          "questions"
+        ],
+        "summary": "Suggest",
+        "description": "Suggest answers from the project's own files (one metered Brain call). Nothing is answered for the director.",
+        "operationId": "suggest_api_projects__project_id__questions_suggest_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__questions__SuggestIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionsView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects/{project_id}/gates": {
       "get": {
         "tags": [
@@ -5802,7 +5950,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SuggestIn"
+                "$ref": "#/components/schemas/app__api__build__SuggestIn"
               }
             }
           }
@@ -7715,6 +7863,25 @@
         ],
         "title": "AdviceIn"
       },
+      "AnswerIn": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer",
+            "description": "Empty opens the question again."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "answer"
+        ],
+        "title": "AnswerIn"
+      },
       "AnswersIn": {
         "properties": {
           "finished": {
@@ -9327,6 +9494,14 @@
             },
             "type": "array",
             "title": "Sources"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestedAnswer"
+            },
+            "type": "array",
+            "title": "Options",
+            "default": []
           }
         },
         "additionalProperties": true,
@@ -9494,6 +9669,19 @@
             },
             "type": "array",
             "title": "Sources"
+          },
+          "asks": {
+            "type": "string",
+            "title": "Asks",
+            "default": ""
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestedAnswer"
+            },
+            "type": "array",
+            "title": "Options",
+            "default": []
           }
         },
         "additionalProperties": true,
@@ -12817,6 +13005,119 @@
         ],
         "title": "ProposalAnswer"
       },
+      "Question": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "step",
+              "missing_input",
+              "contradiction",
+              "question"
+            ],
+            "title": "Kind"
+          },
+          "step_key": {
+            "type": "string",
+            "title": "Step Key"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestedAnswer"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "recommended": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "answered": {
+            "type": "boolean",
+            "title": "Answered"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "step_key",
+          "question",
+          "why",
+          "options",
+          "answer",
+          "answered"
+        ],
+        "title": "Question"
+      },
+      "QuestionsView": {
+        "properties": {
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "type": "array",
+            "title": "Questions"
+          },
+          "maybe": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Maybe"
+          },
+          "max_items": {
+            "type": "integer",
+            "title": "Max Items"
+          },
+          "suggest_cost": {
+            "$ref": "#/components/schemas/SuggestCost"
+          },
+          "brain_enabled": {
+            "type": "boolean",
+            "title": "Brain Enabled"
+          },
+          "llm_remaining": {
+            "type": "number",
+            "title": "Llm Remaining"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "questions",
+          "maybe",
+          "max_items",
+          "suggest_cost",
+          "brain_enabled",
+          "llm_remaining"
+        ],
+        "title": "QuestionsView"
+      },
       "Reopen": {
         "properties": {
           "reason": {
@@ -13551,16 +13852,43 @@
         ],
         "title": "StepRef"
       },
-      "SuggestIn": {
+      "SuggestCost": {
         "properties": {
-          "use_claude": {
-            "type": "boolean",
-            "title": "Use Claude",
-            "default": false
+          "base": {
+            "type": "number",
+            "title": "Base"
+          },
+          "per_question": {
+            "type": "number",
+            "title": "Per Question"
           }
         },
+        "additionalProperties": true,
         "type": "object",
-        "title": "SuggestIn"
+        "required": [
+          "base",
+          "per_question"
+        ],
+        "title": "SuggestCost"
+      },
+      "SuggestedAnswer": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "answer",
+          "why"
+        ],
+        "title": "SuggestedAnswer"
       },
       "TestIn": {
         "properties": {
@@ -14164,6 +14492,17 @@
         ],
         "title": "Confirm"
       },
+      "app__api__build__SuggestIn": {
+        "properties": {
+          "use_claude": {
+            "type": "boolean",
+            "title": "Use Claude",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "SuggestIn"
+      },
       "app__api__jobs__Confirm": {
         "properties": {
           "confirmation": {
@@ -14211,6 +14550,27 @@
         },
         "type": "object",
         "title": "Reason"
+      },
+      "app__api__questions__SuggestIn": {
+        "properties": {
+          "ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ids",
+            "description": "Which ones; leave out for all that have no suggestions yet."
+          }
+        },
+        "type": "object",
+        "title": "SuggestIn"
       }
     }
   }

@@ -1,12 +1,13 @@
 import { Fragment, useRef, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AlertTriangle, Check, Search as SearchIcon, Sparkles, Upload } from "lucide-react";
-import { useDocuments, useFindings, useProject, useProjectMutations, usePacks, useSearch } from "../api/hooks";
+import { useDocuments, useFindings, useProject, useProjectMutations, usePacks, useQuestions, useSearch } from "../api/hooks";
 import type { DocumentRow, Finding, Kickoff as KickoffT, UploadResult } from "../api/types";
 import { FromClaude } from "../components/Brain";
 import { docName, llmUsd } from "../lib/format";
 import { FileActions, NewNote } from "../components/DocumentFiles";
 import { uploadBatches } from "../lib/upload";
+import { AnswerField, SuggestAnswers } from "../components/Questions";
 import { AppShell } from "../components/Shell";
 import { Chip, Details, Empty, ErrorCallout, Label, Loading, PageHead, StatusChip, Warn } from "../components/ui";
 
@@ -155,7 +156,7 @@ function DecisionCard({ id, f, names, children }: { id: string; f: Finding; name
       {!settled && children?.(setNote)}
       {settled ? <p className="muted"><Check size={13} aria-hidden /> {f.status === "dismissed" ? "Set aside" : "Settled"}: {f.resolution}</p> : (
         <>
-          <label className="field"><span>Your answer (required)</span><input className="input" value={note} onChange={(e) => setNote(e.target.value)} /></label>
+          <AnswerField name={f.id} options={f.kind === "contradiction" ? [] : f.detail?.options ?? []} recommended={f.detail?.recommended} value={note} onChange={setNote} />
           <div className="row"><button className="btn primary sm" disabled={!note.trim()} onClick={() => void act("resolved")}>That settles it</button>
             <button className="btn sm" disabled={!note.trim()} onClick={() => void act("dismissed")}>It doesn’t matter</button></div>
         </>
@@ -187,9 +188,12 @@ function FindingsTab({ id }: { id: string }) {
   const docs = useDocuments(id);
   const names = Object.fromEntries((docs.data ?? []).map((d) => [d.id, d.filename]));
   const all = findings.data ?? [];
-  const decision = all.filter((f) => ["contradiction", "missing_input", "deprecated"].includes(f.kind));
-  const info = all.filter((f) => !["contradiction", "missing_input", "deprecated"].includes(f.kind));
-  const openCount = decision.filter((f) => f.status === "open" && f.kind !== "deprecated").length;
+  const q = useQuestions(id).data;
+  const settles = ["contradiction", "missing_input", "question", "deprecated"];
+  const decision = settles.flatMap((kind) => all.filter((f) => f.kind === kind));
+  const info = all.filter((f) => !settles.includes(f.kind));
+  const openCount = decision.filter((f) => f.status === "open" && ["contradiction", "missing_input"].includes(f.kind)).length;
+  const bare = decision.filter((f) => f.status === "open" && ["missing_input", "question"].includes(f.kind) && !f.detail?.options?.length).map((f) => `finding:${f.id}`);
   return (
     <>
       {findings.isLoading && <Loading />}
@@ -199,6 +203,7 @@ function FindingsTab({ id }: { id: string }) {
       </div>
       <section className="stack"><Label>For you to settle</Label>
         {decision.length === 0 && <p className="muted">Nothing in your files clashes or is missing.</p>}
+        {q && bare.length > 0 && <div className="panel"><SuggestAnswers projectId={id} v={q} ids={bare}>{`Not sure what to say? Claude can suggest answers from your files for ${bare.length === 1 ? "1 question" : `${bare.length} questions`}.`}</SuggestAnswers></div>}
         {decision.map((f) => (
           <DecisionCard key={f.id} id={id} f={f} names={names}>
             {f.kind === "contradiction" ? (setNote) => <ContradictionValues f={f} names={names} setNote={setNote} /> :

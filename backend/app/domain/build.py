@@ -19,7 +19,9 @@ from ..agents.llm import estimate_cost
 from ..db.tables import Approval, Build, BuildPart, Finding, Gate, Project, StateDoc, new_id, utcnow
 from . import assignments, audit, brain as brain_svc
 from .auth import approval_fields
+from .context import latest_plan
 from .errors import ConfirmationRequired, Conflict, Invalid, NotFound
+from .plan import decisions
 
 CONFIRM = "YES"
 ANSWERS = ("go", "ask", "never")
@@ -75,7 +77,7 @@ def facts(s: Session, project: Project) -> dict[str, Any]:
     docs = {d.name: d.data for d in s.exec(select(StateDoc).where(StateDoc.project_id == project.id))}
     found = s.exec(select(Finding).where(Finding.project_id == project.id, Finding.kind == "constraint",
                                          Finding.status != "dismissed").order_by(Finding.created_at)).all()
-    return {**docs, "rules_from_files": [f.text for f in found[:30]]}
+    return {**docs, "decisions": decisions(s, project, latest_plan(s, project.id)), "rules_from_files": [f.text for f in found[:30]]}
 
 
 def waiting_gates(s: Session, project: Project) -> list[str]:
