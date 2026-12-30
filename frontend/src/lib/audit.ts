@@ -4,6 +4,7 @@ import { dayText, llmUsd } from "./format";
 
 type D = Record<string, any>;
 
+const LLM_FOR: Record<string, string> = { turn: "an answer in the chat", parts: "ideas for the parts", part_check: "checking a part", routine: "ideas for the routine", piece_check: "checking a piece of work", advice: "one idea" };
 const RULES: Record<string, (d: D) => string> = {
   "outbound.blocked": () => `You stopped everything. No Claude and no outside tools until you turn it back on.`,
   "outbound.allowed": () => `You turned everything back on.`,
@@ -87,7 +88,7 @@ const RULES: Record<string, (d: D) => string> = {
   "action.interrupted": (d) => `${short(d.action_id)} was interrupted and wasn’t tried again.`,
   "brain.enabled": (d) => `Claude turned on (${d.model}, limit $${num(d.llm_budget)}).`,
   "brain.disabled": () => "Claude turned off.",
-  "llm.call": (d) => `Claude was used for ${d.purpose}: $${llmUsd(d.cost_usd)}.`,
+  "llm.call": (d) => `Claude was used for ${LLM_FOR[d.purpose] ?? d.purpose}: $${llmUsd(d.cost_usd)}.`,
   "llm.refused": (d) => `Claude declined (${d.purpose}).`,
   "llm.failed": (d) => `Claude couldn’t answer (${d.purpose}).`,
   "job.proposed": (d) => `Job created: ${d.items} pieces, test batch of ${d.slice}.`,

@@ -147,7 +147,7 @@ function Chat({ projectId, o, all }: { projectId: string; o: Overview; all: bool
         : <CollapsedTurn key={t.turn_id} turn={t} onOpen={() => setOpened(new Set([...opened, t.turn_id]))} />)}
       {last ? <TurnCard projectId={projectId} turn={last} stale={stale(last)} covered /> : <p className="muted">Ask Co-PM anything about this project.</p>}
       {last && stale(last) && <div><button className="btn sm" disabled={m.turn.isPending} onClick={() => m.turn.mutate("")}>Get an up-to-date answer</button></div>}
-      <div ref={endRef} />
+      <div ref={endRef} style={{ scrollMarginBottom: 110 }} />
     </section>
   );
 }

@@ -332,7 +332,7 @@ def fix_text(p: BuildPart) -> str:
     bad = [t for t in p.tests if t["result"] == "failed"]
     if not bad:
         return ""
-    lines = "\n".join(f"- {t['text']}" + (f" What happened: {t['note']}" if t["note"] else "") for t in bad)
+    lines = "\n".join(f"- {t['text']}" + (f"\n  What happened: {t['note']}" if t["note"] else "") for t in bad)
     return (f"{p.key} {p.name} didn't pass {'this test' if len(bad) == 1 else 'these tests'}:\n{lines}\n\n"
             "Fix only that. Keep everything that already works. Then report back the same way as before.")
 

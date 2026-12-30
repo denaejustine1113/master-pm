@@ -43,7 +43,7 @@ function SetUp({ projectId, v, m }: { projectId: string; v: RunningView; m: M })
   const start = (e: FormEvent) => { e.preventDefault(); if (!waits && filled.length) m.start.mutate({ finished, measure, items: filled }); };
   return (
     <form className="stack" aria-label="Set up the routine" onSubmit={start}>
-      {waits && <Warn>This starts when the project is finished. Still open: {v.not_ready.join(", ")}.</Warn>}
+      {waits && <Warn>This starts when the project is finished. {v.not_ready.join(" ")}</Warn>}
       <div className="row">{v.brain_enabled ? <><button type="button" className="btn" disabled={m.suggest.isPending} onClick={() => void ask()}><Sparkles size={15} aria-hidden /> {m.suggest.isPending ? "Filling it in" : "Have Claude fill this in"}</button>
         <span className="faint" style={small}>Costs at most about ${llmUsd(v.ask_cost)}. You can change everything.</span></>
         : <span className="faint" style={small}>Filled in from your plan where it could be. <Link to={`/p/${projectId}/brain`}>Turn Claude on</Link> for more ideas.</span>}</div>
