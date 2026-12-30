@@ -65,8 +65,9 @@ def compose(s: Session, project: Project, spec: PackSpec, message: str = "", llm
     body = " ".join(x for x in (move.why, nxt.description if nxt and move.kind == "step" else "") if x)
 
     gate_fails = [r for r in (current_gate or {}).get("rule_results", []) if r["status"] == "fail"]
-    risks = [f"Contradiction: {f.text}" for f in findings if f.kind == "contradiction"][:5]
-    risks += [f"Deprecated API mentioned: {f.text[:120]}" for f in findings if f.kind == "deprecated"][:3]
+    current = [f for f in findings if not f.detail.get("outdated")]         # not from a file that changed since
+    risks = [f"Contradiction: {f.text}" for f in current if f.kind == "contradiction"][:5]
+    risks += [f"Deprecated API mentioned: {f.text[:120]}" for f in current if f.kind == "deprecated"][:3]
     risks += [f"Blocked action {a.tool}: {'; '.join(a.blocked_reasons)[:160]}" for a in blocked][:3]
     risks += overlap_warnings(s.exec(select(Connector).where(Connector.project_id == project.id)).all())
     effort = {"mode": nxt.effort if nxt else "standard_high",

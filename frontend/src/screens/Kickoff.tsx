@@ -4,7 +4,8 @@ import { AlertTriangle, Check, Search as SearchIcon, Sparkles, Upload } from "lu
 import { useDocuments, useFindings, useProject, useProjectMutations, usePacks, useSearch } from "../api/hooks";
 import type { DocumentRow, Finding, Kickoff as KickoffT, UploadResult } from "../api/types";
 import { FromClaude } from "../components/Brain";
-import { llmUsd } from "../lib/format";
+import { docName, llmUsd } from "../lib/format";
+import { FileActions, NewNote } from "../components/DocumentFiles";
 import { uploadBatches } from "../lib/upload";
 import { AppShell } from "../components/Shell";
 import { Chip, Empty, ErrorCallout, Label, Loading, PageHead, StatusChip, Warn } from "../components/ui";
@@ -90,7 +91,9 @@ function DocumentsTab({ id }: { id: string }) {
   const project = useProject(id);
   const m = useProjectMutations(id);
   const [suggest, setSuggest] = useState(false);
-  const k = (m.kickoff.data ?? project.data?.settings.kickoff) as KickoffT | undefined;
+  const [note, setNote] = useState("");
+  const saved = project.data?.settings.kickoff as KickoffT | undefined;
+  const k = m.kickoff.data ? { ...m.kickoff.data, files_changed: saved?.at === m.kickoff.data.at && saved.files_changed } : saved;
   return (
     <>
       <div className="grid2" style={{ alignItems: "start" }}>
@@ -105,16 +108,18 @@ function DocumentsTab({ id }: { id: string }) {
       </div>
       {suggest && k && <ParallelReconcileSuggestion k={k} onDismiss={() => setSuggest(false)} />}
       {k && <KickoffSummary k={k} />}
-      <section className="panel"><h2>Documents · {docs.data?.length ?? 0}</h2>
+      <section className="panel stack"><div className="row between"><h2>Documents · {docs.data?.length ?? 0}</h2><NewNote projectId={id} /></div>
+        {note && <p role="status" className="muted"><Check size={14} aria-hidden /> {note}</p>}
+        {k?.files_changed && <Warn>Files changed since the last kickoff, so some findings are out of date. Run the kickoff again to refresh them.</Warn>}
         {docs.isLoading && <Loading />}
-        {docs.data && docs.data.length === 0 && <Empty title="No documents yet">Upload research, specs, briefs, tool stacks and budgets.</Empty>}
-        {docs.data && docs.data.length > 0 && <DocumentsTable id={id} docs={docs.data} />}
+        {docs.data && docs.data.length === 0 && <Empty title="No documents yet">Upload research, specs, briefs, tool stacks and budgets, or write a note.</Empty>}
+        {docs.data && docs.data.length > 0 && <DocumentsTable id={id} docs={docs.data} onNote={setNote} />}
       </section>
     </>
   );
 }
 
-function DocumentsTable({ id, docs }: { id: string; docs: DocumentRow[] }) {
+function DocumentsTable({ id, docs, onNote }: { id: string; docs: DocumentRow[]; onNote: (s: string) => void }) {
   const m = useProjectMutations(id);
   const packs = usePacks();
   void packs;
@@ -125,6 +130,7 @@ function DocumentsTable({ id, docs }: { id: string; docs: DocumentRow[] }) {
         <tr key={d.id}>
           <td><span className="mono">{d.filename}</span>
             {d.meta?.wav && <div className="faint" style={{ fontSize: 12 }}>WAV · {d.meta.wav.sample_rate} Hz · {d.meta.wav.bit_depth}-bit · {d.meta.wav.channels} ch{d.meta.wav.duration_s ? ` · ${d.meta.wav.duration_s}s` : ""}</div>}
+            <FileActions projectId={id} doc={d} onNote={onNote} />
             {d.error && <div style={{ color: "var(--red)", fontSize: 12 }}>{d.error}</div>}</td>
           <td><label className="sr-only" htmlFor={`role-${d.id}`}>Role of {d.filename}</label>
             <select id={`role-${d.id}`} className="select" value={d.role} onChange={(e) => void m.setRole.mutateAsync({ docId: d.id, role: e.target.value })}>
@@ -142,7 +148,7 @@ function DocumentsTable({ id, docs }: { id: string; docs: DocumentRow[] }) {
 }
 
 function SourceChips({ f, names }: { f: Finding; names: Record<string, string> }) {
-  return <>{f.source_doc_ids.map((d) => <Chip key={d} mono>{names[d] ?? d}</Chip>)}</>;
+  return <>{f.detail?.outdated && <Chip tone="amber">file changed since</Chip>}{f.source_doc_ids.map((d) => <Chip key={d} mono>{docName(names, d)}</Chip>)}</>;
 }
 
 function DecisionCard({ id, f, names, children }: { id: string; f: Finding; names: Record<string, string>; children?: (setNote: (s: string) => void) => ReactNode }) {
@@ -176,10 +182,10 @@ function ContradictionValues({ f, names, setNote }: { f: Finding; names: Record<
     <div className="grid2">
       {Object.entries(values).map(([doc, vals]) => (
         <div key={doc} className="card stack tight">
-          <span className="mono faint" style={{ fontSize: 12 }}>{names[doc] ?? doc}</span>
+          <span className="mono faint" style={{ fontSize: 12 }}>{docName(names, doc)}</span>
           <span className="big-money" style={{ fontSize: 18 }}>{vals.join(", ")}</span>
           {f.detail?.quotes?.[doc] && <span className="faint" style={{ fontSize: 12 }}>“{f.detail.quotes[doc]}”</span>}
-          <div><button className="btn sm" onClick={() => setNote(`Use ${vals.join(", ")} from ${names[doc] ?? doc}. `)}>Use this value</button></div>
+          <div><button className="btn sm" onClick={() => setNote(`Use ${vals.join(", ")} from ${docName(names, doc)}. `)}>Use this value</button></div>
         </div>
       ))}
     </div>

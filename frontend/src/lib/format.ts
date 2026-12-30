@@ -23,6 +23,9 @@ export function dateUtc(iso?: string | null): string {
   return parseUtc(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
+/** A file's name from its id. Findings and plan steps can outlive a file they came from. */
+export const docName = (names: Record<string, string>, id: string) => names[id] ?? (id.startsWith("doc_") ? "a deleted file" : id);
+
 /** A plain calendar day such as "2027-03-09", with no time zone in it. */
 export const dayText = (day: string) => dateUtc(`${day}T00:00:00Z`);
 

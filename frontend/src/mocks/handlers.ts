@@ -100,6 +100,8 @@ function initial() {
     gates,
     plan: clone(planAfterG1 as any),
     build: null as any,
+    documents: clone(documentsList as any[]).map((d) => ({ ...d, editable: /^\.(md|txt|json|csv)$/.test(d.ext) })) as any[],
+    texts: {} as Record<string, string>,
     assignments: {} as Record<string, any>,
     state: clone(stateAfterG1 as any[]),
     assets: clone(assetsFx as any[]),
@@ -324,7 +326,35 @@ export const handlers = [
     const stream = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode("event: ready\ndata: {}\n\n")); } });
     return new HttpResponse(stream, { headers: { "Content-Type": "text/event-stream" } });
   }),
-  http.get(`${B}/documents`, () => HttpResponse.json(documentsList)),
+  http.get(`${B}/documents`, () => HttpResponse.json(db.documents)),
+  http.post(`${B}/documents/notes`, async ({ request }) => {
+    const b = (await request.json()) as any, filename = `${b.title}.md`;
+    if (db.documents.some((d) => d.filename === filename)) return err(409, `There is already a file called ${filename}. Edit that one, or use another title.`);
+    const d = { ...clone(db.documents[0]), id: `doc_note${++db.seq}`, filename, role: "Other", role_confidence: 0, word_count: b.text.split(/\s+/).length, size_bytes: b.text.length, sha256: `sha${db.seq}` };
+    db.documents.push(d);
+    db.texts[d.id] = `# ${b.title}\n\n${b.text}\n`;
+    return HttpResponse.json(d, { status: 201 });
+  }),
+  http.get(`${B}/documents/:docId/content`, ({ params }) => {
+    const d = db.documents.find((x) => x.id === params.docId);
+    return d ? HttpResponse.json({ document_id: d.id, filename: d.filename, sha256: d.sha256, text: db.texts[d.id] ?? "# Brief\n\nThe first version.\n" }) : err(404, "That file is no longer in this project.");
+  }),
+  http.put(`${B}/documents/:docId/content`, async ({ params, request }) => {
+    const b = (await request.json()) as any, d = db.documents.find((x) => x.id === params.docId);
+    if (b.base_sha256 !== d.sha256) return err(409, "This file changed after you opened it. Copy your text, then open the file again.");
+    Object.assign(d, { filename: b.filename, sha256: `sha${++db.seq}`, size_bytes: b.text.length, word_count: b.text.split(/\s+/).length });
+    db.texts[d.id] = b.text;
+    return HttpResponse.json({ document: d, stopped: [] });
+  }),
+  http.put(`${B}/documents/:docId/file`, async ({ params, request }) => {
+    const f = (await request.formData()).get("file") as File, d = db.documents.find((x) => x.id === params.docId);
+    Object.assign(d, { filename: f.name, sha256: `sha${++db.seq}`, size_bytes: f.size });
+    return HttpResponse.json({ document: d, stopped: [] });
+  }),
+  http.delete(`${B}/documents/:docId`, ({ params }) => {
+    db.documents = db.documents.filter((d) => d.id !== params.docId);
+    return HttpResponse.json({ deleted: params.docId, stopped: [] });
+  }),
   http.get(`${B}/findings`, () => HttpResponse.json(db.findings)),
   http.get(`${B}/search`, () => HttpResponse.json(searchFx)),
   http.post(`${B}/kickoff`, () => HttpResponse.json(kickoffFx)),

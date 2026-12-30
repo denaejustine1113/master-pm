@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { api, P } from "./client";
 import type {
-  ActionCard, AssignmentsView, AssignmentView, Asset, AuditEvent, BrainStatus, ChainStatus, ConnectorList, DocumentRow, Finding, Gate, Inbox, JobCard,
+  ActionCard, AssignmentsView, AssignmentView, Asset, AuditEvent, BrainStatus, ChainStatus, ConnectorList, DocumentChanged, DocumentContent, DocumentRow, Finding, Gate, Inbox, JobCard,
   Kickoff, Lifecycle, Overview, Pack, PlanBuild, PlanView, Project, ReportText, SearchHit, StateDoc, StateVersion, Turn, UploadResult, ActionRow,
   WorkerHealth,
 } from "./types";
@@ -13,6 +13,7 @@ export const K = {
   overview: (id: string) => ["overview", id] as const,
   turns: (id: string) => ["turns", id] as const,
   documents: (id: string) => ["documents", id] as const,
+  documentContent: (id: string, docId: string) => ["document-content", id, docId] as const,
   findings: (id: string) => ["findings", id] as const,
   search: (id: string, q: string) => ["search", id, q] as const,
   plan: (id: string) => ["plan", id] as const,
@@ -53,6 +54,9 @@ export const useProject = (id: string) => useQuery({ queryKey: K.project(id), qu
 export const useOverview = (id: string) => useQuery({ queryKey: K.overview(id), queryFn: () => api<Overview>(P(id, "/overview")) });
 export const useTurns = (id: string) => useQuery({ queryKey: K.turns(id), queryFn: () => api<Turn[]>(P(id, "/turns?limit=30")) });
 export const useDocuments = (id: string) => useQuery({ queryKey: K.documents(id), queryFn: () => api<DocumentRow[]>(P(id, "/documents")) });
+/** Always read fresh, so an edit starts from the version on the server. */
+export const useDocumentContent = (id: string, docId: string) => useQuery({ queryKey: K.documentContent(id, docId), gcTime: 0, staleTime: Infinity,
+  refetchOnWindowFocus: false, refetchOnReconnect: false, queryFn: () => api<DocumentContent>(P(id, `/documents/${docId}/content`)) });
 export const useFindings = (id: string) => useQuery({ queryKey: K.findings(id), queryFn: () => api<Finding[]>(P(id, "/findings")) });
 export const useSearch = (id: string, q: string) =>
   useQuery({ queryKey: K.search(id, q), queryFn: () => api<SearchHit[]>(P(id, `/search?q=${encodeURIComponent(q)}`)), enabled: q.trim().length > 1 });
@@ -100,6 +104,8 @@ export const useCreateProject = () =>
 
 export function useProjectMutations(id: string) {
   const o = K.overview(id);
+  // A changed file also dates findings, can cancel work that was only set up, and can change the next move.
+  const fileChanged = () => [K.documents(id), o, K.project(id), K.findings(id), K.planBuild(id), K.jobs(id), K.assignments(id)];
   return {
     turn: useMut((message: string) => api<Turn>(P(id, "/turn"), { body: { message } }), () => [K.turns(id), o], "turn"),
     settings: useMut((b: Record<string, unknown>) => api<Project>(P(id, "/settings"), { method: "PATCH", body: b }),
@@ -108,6 +114,12 @@ export function useProjectMutations(id: string) {
       return api<UploadResult>(P(id, "/documents"), { form: f }); }, () => [K.documents(id), o], "document."),
     setRole: useMut((v: { docId: string; role: string }) => api<DocumentRow>(P(id, `/documents/${v.docId}`), { method: "PATCH", body: { role: v.role } }),
       () => [K.documents(id)], "document."),
+    addNote: useMut((v: { title: string; text: string }) => api<DocumentRow>(P(id, "/documents/notes"), { body: v }), () => [K.documents(id), o], "document."),
+    editDocument: useMut(({ docId, ...body }: { docId: string; text: string; filename: string; base_sha256: string }) =>
+      api<DocumentChanged>(P(id, `/documents/${docId}/content`), { method: "PUT", body }), fileChanged, "document."),
+    replaceDocument: useMut((v: { docId: string; file: File }) => { const f = new FormData(); f.append("file", v.file);
+      return api<DocumentChanged>(P(id, `/documents/${v.docId}/file`), { method: "PUT", form: f }); }, fileChanged, "document."),
+    deleteDocument: useMut((docId: string) => api<{ deleted: string; stopped: string[] }>(P(id, `/documents/${docId}`), { method: "DELETE" }), fileChanged, "document."),
     kickoff: useMut(() => api<Kickoff>(P(id, "/kickoff"), { method: "POST" }), () => [K.findings(id), o, K.project(id)], "kickoff."),
     resolveFinding: useMut((v: { fid: string; status: string; resolution: string }) =>
       api<Finding>(P(id, `/findings/${v.fid}`), { method: "PATCH", body: { status: v.status, resolution: v.resolution } }),
