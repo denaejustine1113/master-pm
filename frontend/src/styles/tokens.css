@@ -1,33 +1,37 @@
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
-@import "@fontsource/inter/700.css";
+@import "@fontsource/figtree/400.css";
+@import "@fontsource/figtree/500.css";
+@import "@fontsource/figtree/600.css";
+@import "@fontsource/figtree/700.css";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/500.css";
 
 :root {
+  color-scheme: dark;
   /* surfaces */
-  --bg: #0B0E13;
-  --s1: #12161D;
-  --s2: #181D26;
-  --s3: #1F2530;
-  --border: #262D39;
-  --track-empty: #3A4250;
-  /* text (all >= 4.5:1 on --s1) */
-  --text: #E7EAF0;
-  --muted: #A0A9B8;
-  --faint: #8892A2;
-  --link: #8DBBFF;
+  --bg: #0E1619;
+  --s1: #172227;
+  --s2: #1D2A30;
+  --s3: #26343A;
+  --border: #2B3A41;
+  --field-border: #5E737C;      /* 3:1 on every surface, so inputs and buttons have a visible edge */
+  --track-empty: #3A4A52;
+  /* text (all >= 4.5:1 on --s2) */
+  --text: #E8EFF2;
+  --muted: #B4C3CA;
+  --faint: #9BADB5;
+  --link: #7FD0E4;
   /* action */
-  --accent: #6EA8FF;
-  --on-accent: #0B1220;
+  --accent: #7FD0E4;
+  --accent-soft: #173640;
+  --on-accent: #05242D;
   /* semantic */
-  --green: #5FD08A; --amber: #F0B44C; --blue: #6EA8FF; --grey: #A0A9B8;
-  --red: #F27C7C; --teal: #4FD1C5; --indigo: #9AA6FF; --violet: #B89BFF;
-  --orange: #F59A5E; --magenta: #EC85D0;
-  --neutral: #A0A9B8;
+  --green: #86DDAE; --amber: #F7C873; --blue: #8FCBF2; --grey: #BCCAD0;
+  --red: #FFAE9C; --teal: #7FD0E4; --indigo: #AEB8FF; --violet: #C6B6FF;
+  --orange: #F9B27F; --magenta: #F2A5DD;
+  --neutral: #BCCAD0;
+  --needs-you: #E0A93B;         /* the edge of anything waiting on the person */
 
-  --font: "Inter", system-ui, sans-serif;
+  --font: "Figtree", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
-  --r-chip: 6px; --r-ctl: 8px; --r-card: 10px; --r-panel: 12px;
+  --r-chip: 999px; --r-ctl: 10px; --r-card: 12px; --r-panel: 14px;
 }

@@ -88,7 +88,7 @@ export function LiveProvider({ projectId, children }: { projectId: string; child
             {t.sticky ? <XCircle size={16} className="ico" aria-hidden style={{ color: "var(--red)" }} />
               : OK_EVENTS.test(t.event) ? <Check size={16} className="ico" aria-hidden style={{ color: "var(--green)" }} />
                 : <Info size={16} className="ico" aria-hidden style={{ color: "var(--blue)" }} />}
-            <div><div className="ev">{t.event} #{t.seq}</div><div>{t.text}</div></div>
+            <div title={`${t.event} #${t.seq}`}>{t.text}</div>
             <button className="btn ghost sm" aria-label="Dismiss" onClick={() => dismiss(t.id)}><X size={14} /></button>
           </div>
         ))}
@@ -99,5 +99,5 @@ export function LiveProvider({ projectId, children }: { projectId: string; child
 
 export function LiveIndicator() {
   const { state } = useLive();
-  return <span className={`live${state === "live" ? "" : " off"}`}>{state === "live" ? "Live" : "Reconnecting…"}</span>;
+  return <span className={`live${state === "live" ? "" : " off"}`}>{state === "live" ? "Up to date" : "Reconnecting…"}</span>;
 }

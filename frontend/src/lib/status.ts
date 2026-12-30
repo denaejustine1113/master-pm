@@ -11,50 +11,50 @@ const d = (tone: Tone, label: string, icon?: LucideIcon, extra: Partial<StatusDe
 
 export const STATUS = {
   gate: {
-    PASSED: d("green", "Passed", Check), READY: d("blue", "Ready", ArrowRight),
-    NOT_READY: d("amber", "Not ready", Clock), BLOCKED: d("grey", "Blocked", Lock),
+    PASSED: d("green", "Passed", Check), READY: d("amber", "Ready for your OK", ArrowRight),
+    NOT_READY: d("blue", "Not ready yet", Clock), BLOCKED: d("grey", "Later", Lock),
   },
   action: {
-    pending_approval: d("blue", "pending approval", Clock), auto_approved: d("teal", "auto-approved", Check),
-    approved: d("indigo", "approved", Check), executing: d("blue", "executing", Loader2, { spin: true }),
-    succeeded: d("green", "succeeded", Check), blocked: d("red", "blocked", XCircle), failed: d("red", "failed", XCircle),
-    rejected: d("grey", "rejected", X), expired: d("grey", "expired", Clock), superseded: d("grey", "superseded", Link2),
+    pending_approval: d("amber", "waiting for your OK", Clock), auto_approved: d("teal", "no OK needed", Check),
+    approved: d("indigo", "approved", Check), executing: d("blue", "running", Loader2, { spin: true }),
+    succeeded: d("green", "done", Check), blocked: d("red", "can’t run yet", XCircle), failed: d("red", "failed", XCircle),
+    rejected: d("grey", "you said no", X), expired: d("grey", "ran out of time", Clock), superseded: d("grey", "replaced", Link2),
   },
   side: {
-    read_only: d("grey", "read only"), llm: d("violet", "llm"), paid: d("amber", "paid", CircleDollarSign),
-    dispatch: d("orange", "dispatch"), destructive: d("red", "destructive"), unclassified: d("red", "unclassified · blocked", Lock),
+    read_only: d("grey", "only reads"), llm: d("violet", "uses an AI model"), paid: d("amber", "spends money", CircleDollarSign),
+    dispatch: d("orange", "sends work out"), destructive: d("red", "can’t be undone"), unclassified: d("red", "not sorted yet · blocked", Lock),
   },
   step: {
-    todo: d("neutral", "todo"), in_progress: d("blue", "in progress"), blocked: d("red", "blocked"),
+    todo: d("neutral", "to do"), in_progress: d("blue", "in progress"), blocked: d("red", "stuck"),
     done: d("green", "done", Check), cut: d("grey", "cut", undefined, { strike: true }), skipped: d("amber", "skipped"),
   },
   finding: {
-    contradiction: d("red", "contradiction"), missing_input: d("amber", "missing input"), deprecated: d("orange", "deprecated"),
-    goal: d("grey", "goal"), constraint: d("grey", "constraint"), tool: d("grey", "tool"),
+    contradiction: d("red", "your files disagree"), missing_input: d("amber", "something’s missing"), deprecated: d("orange", "shut-down tool"),
+    goal: d("grey", "goal"), constraint: d("grey", "rule"), tool: d("grey", "tool"),
     risk: d("amber", "risk", AlertTriangle), question: d("blue", "question", MessageSquare),
   },
   effort: {
-    standard_high: d("grey", "standard_high", Sparkles), ultrathink: d("violet", "ultrathink", Sparkles),
-    ultracode_single_task: d("magenta", "ultracode_single_task", Sparkles),
+    standard_high: d("grey", "normal effort", Sparkles), ultrathink: d("violet", "extra thinking", Sparkles),
+    ultracode_single_task: d("magenta", "big reading job", Sparkles),
   },
   brain: { off: d("grey", "off", Minus), on: d("violet", "on", Sparkles) },
   connector: { connected: d("green", "Connected", Circle), disconnected: d("grey", "Disconnected", Minus), disabled: d("grey", "Disabled", Minus) },
-  rule: { pass: d("green", "pass", Check), fail: d("red", "fail", XCircle), "n/a": d("grey", "n/a", Minus) },
+  rule: { pass: d("green", "done", Check), fail: d("red", "not yet", XCircle), "n/a": d("grey", "not needed", Minus) },
   asset: {
-    planned: d("grey", "planned", Minus), in_progress: d("blue", "in progress"), review: d("violet", "review"),
-    rework: d("amber", "rework"), approved: d("green", "approved", Check), rejected: d("red", "rejected", X),
+    planned: d("grey", "planned", Minus), in_progress: d("blue", "in progress"), review: d("amber", "look at this"),
+    rework: d("red", "needs a fix"), approved: d("green", "approved", Check), rejected: d("red", "rejected", X),
   },
-  owner: { me: d("blue", "Me"), pm_agent: d("violet", "PM Agent"), tool: d("orange", "Tool") },
-  actor: { director: d("blue", "director"), pm_agent: d("violet", "pm_agent"), subagent: d("magenta", "subagent"),
-           system: d("grey", "system"), background: d("grey", "background") },
+  owner: { me: d("blue", "You"), pm_agent: d("violet", "Co-PM"), tool: d("orange", "An outside AI") },
+  actor: { director: d("blue", "you"), pm_agent: d("violet", "Co-PM"), subagent: d("magenta", "a helper"),
+           system: d("grey", "Co-PM"), background: d("grey", "Co-PM") },
   piece: {
     pending: d("grey", "not started", Clock), succeeded: d("green", "done", Check), failed: d("red", "failed", XCircle),
     skipped: d("grey", "not started", Clock),
   },
   job: {
-    proposed: d("blue", "waiting for your YES", Clock), slice_running: d("blue", "running test batch", Loader2, { spin: true }),
+    proposed: d("amber", "waiting for your OK", Clock), slice_running: d("blue", "running test batch", Loader2, { spin: true }),
     slice_review: d("amber", "test batch ready", Clock), full_running: d("blue", "running the rest", Loader2, { spin: true }),
-    completed: d("green", "completed", Check), failed: d("red", "failed", XCircle), budget_stopped: d("amber", "budget stopped", Clock),
+    completed: d("green", "completed", Check), failed: d("red", "failed", XCircle), budget_stopped: d("amber", "stopped at its limit", Clock),
     cancelled: d("grey", "stopped", X), interrupted: d("amber", "interrupted", Clock),
   },
 } as const;
@@ -72,4 +72,4 @@ export const TONE_VAR: Record<Tone, string> = {
   magenta: "var(--magenta)", neutral: "var(--neutral)",
 };
 
-export const PILOT = d("magenta", "pilot", Sparkles);
+export const PILOT = d("magenta", "first test", Sparkles);

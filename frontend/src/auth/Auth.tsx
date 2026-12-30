@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { LogIn, LogOut, ShieldCheck } from "lucide-react";
+import { LogIn, LogOut } from "lucide-react";
 import { api, ApiError, UNAUTHORIZED_EVENT } from "../api/client";
 import { ErrorCallout, Loading } from "../components/ui";
 
@@ -35,7 +35,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-export function SignOut({ compact }: { compact?: boolean }) {
+export function SignOut() {
   const me = useMe();
   const qc = useQueryClient();
   const nav = useNavigate();
@@ -44,20 +44,9 @@ export function SignOut({ compact }: { compact?: boolean }) {
     onSettled: () => { qc.clear(); nav("/login", { replace: true }); },
   });
   if (!me.data) return null;
-  if (compact) {
-    return (
-      <button className="btn ghost sm" onClick={() => out.mutate()} disabled={out.isPending}
-        aria-label={`Sign out (signed in as ${me.data.display_name})`} title={`Signed in as ${me.data.display_name} · Sign out`}>
-        <LogOut size={15} aria-hidden />
-      </button>
-    );
-  }
   return (
-    <div className="row" style={{ gap: 6 }}>
-      <span className="faint" style={{ fontSize: 12 }} title={`Signed in as ${me.data.username} (owner)`}>
-        <ShieldCheck size={13} aria-hidden style={{ verticalAlign: "-2px" }} /> {me.data.display_name}</span>
-      <button className="btn ghost sm" onClick={() => out.mutate()} disabled={out.isPending}><LogOut size={14} aria-hidden /> Sign out</button>
-    </div>
+    <button className="btn" onClick={() => out.mutate()} disabled={out.isPending} title={`Signed in as ${me.data.display_name}`}
+      aria-label={`Sign out (signed in as ${me.data.display_name})`}><LogOut size={16} aria-hidden /> Sign out</button>
   );
 }
 
@@ -77,11 +66,11 @@ export function Login() {
   return (
     <main className="login-wrap">
       <form className="panel stack login" onSubmit={(e) => { e.preventDefault(); if (username && password) login.mutate(); }} aria-labelledby="login-h">
-        <div className="row"><span className="logo" aria-hidden>CP</span><div><div className="eyebrow">Co-PM</div><h1 id="login-h" style={{ fontSize: 20 }}>Sign in</h1></div></div>
-        <p className="muted" style={{ fontSize: 13 }}>One owner account. Every YES, rejection, gate pass and budget change is recorded under it with the time.</p>
+        <div className="row"><span className="logo" aria-hidden>CP</span><h1 id="login-h">Sign in</h1></div>
+        <p className="muted" style={{ fontSize: 15 }}>Only you have an account. Everything you say yes or no to is saved with the time.</p>
         {status.data && !status.data.owner_exists && (
           <div className="callout amber"><div className="title"><span>No owner account yet</span></div>
-            <p style={{ marginTop: 4, fontSize: 13 }}>Create it on the server, then sign in here:</p>
+            <p style={{ marginTop: 4, fontSize: 15 }}>Create it on the server, then sign in here:</p>
             <pre className="json" style={{ marginTop: 6 }}>python -m app.cli create-owner --username &lt;name&gt;</pre></div>
         )}
         <label className="field"><span>Username</span>

@@ -7,7 +7,7 @@ import { Check } from "lucide-react";
  * - Enter submits only when exact. Sends exactly what was typed; the server is the final authority.
  * - Clears after success; the caller moves focus to the next control via onDone.
  */
-export function YesField({ onConfirm, disabled, blocked, label = "Type YES to approve (exact, case-sensitive)", button = "Approve",
+export function YesField({ onConfirm, disabled, blocked, label = "Type YES to approve", button = "Approve",
   extra, onDone, autoFocus, icon }: {
   onConfirm: (typed: string) => Promise<unknown> | void; disabled?: boolean; label?: string; button?: string;
   /** Another precondition is unmet (e.g. no budget): the field stays typeable, the button and Enter stay off. */
@@ -20,10 +20,10 @@ export function YesField({ onConfirm, disabled, blocked, label = "Type YES to ap
   const hintId = `${id}-hint`;
   const ref = useRef<HTMLInputElement>(null);
   const exact = value === "YES";
-  const hint = value === "" ? "Unlocks only when the field reads exactly YES."
-    : exact ? "Ready. One YES approves this one action, once."
+  const hint = value === "" ? "In capitals. Nothing happens until you type it."
+    : exact ? "Ready. This covers this one thing, once."
       : value.trim().toUpperCase() === "YES" ? (value.trim() === "YES" ? "Remove the extra spaces: exactly YES." : "Case matters: type YES in capitals.")
-        : "Keep typing…";
+        : "Type YES to go ahead.";
   const hintClass = exact ? "hint ok" : value && value.trim().toUpperCase() === "YES" ? "hint warn" : "hint";
 
   async function submit() {
@@ -42,7 +42,7 @@ export function YesField({ onConfirm, disabled, blocked, label = "Type YES to ap
 
   return (
     <div className="yes">
-      <label htmlFor={id} className="muted" style={{ fontSize: 13 }}>{label}</label>
+      <label htmlFor={id} className="muted" style={{ fontSize: 15 }}>{label}</label>
       <div className="yes-row">
         <input id={id} ref={ref} className="input" value={value} autoComplete="off" spellCheck={false} placeholder="YES"
           aria-describedby={hintId} disabled={disabled} autoFocus={autoFocus}

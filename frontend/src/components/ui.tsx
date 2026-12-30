@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { AlertTriangle, Check, Loader2, Minus, XCircle } from "lucide-react";
 import { ApiError } from "../api/client";
 import type { RuleResult } from "../api/types";
-import { money, paramValue } from "../lib/format";
+import { money, paramValue, words } from "../lib/format";
+import { sectionOf, TABS, tabOf } from "../lib/nav";
 import { statusDef, TONE_VAR, type Domain, type StatusDef, type Tone } from "../lib/status";
 
 export function Chip({ tone = "grey", icon: Icon, children, mono, strike, spin, title }: {
@@ -25,17 +27,31 @@ export function Label({ children }: { children: ReactNode }) {
   return <div className="label">{children}</div>;
 }
 
-export function PageHead({ eyebrow, title, sub, right }: { eyebrow: string; title: ReactNode; sub?: ReactNode; right?: ReactNode }) {
+/** The heading of a page, with the section's other pages as tabs under it, or the way back to Settings. */
+export function PageHead({ title, sub, right }: { title: ReactNode; sub?: ReactNode; right?: ReactNode }) {
+  const { id } = useParams();
+  const { pathname } = useLocation();
+  const section = id ? sectionOf(pathname) : undefined;
+  const tabs = section && TABS[section];
   return (
-    <div className="page-head">
-      <div>
-        <div className="eyebrow">{eyebrow}</div>
-        <h1 style={{ marginTop: 6 }}>{title}</h1>
-        {sub && <p className="sub">{sub}</p>}
+    <div className="stack">
+      {section === "settings" && !pathname.endsWith("/settings") && <div><Link to={`/p/${id}/settings`}>Back to Settings</Link></div>}
+      <div className="page-head">
+        <div style={{ minWidth: 0 }}>
+          <h1>{title}</h1>
+          {sub && <p className="sub">{sub}</p>}
+        </div>
+        {right}
       </div>
-      {right}
+      {tabs && <nav className="tabs" aria-label="In this section">{tabs.map((t) => (
+        <Link key={t.path} className="tab" to={`/p/${id}/${t.path}`} aria-current={tabOf(pathname) === t.path ? "page" : undefined}>{t.label}</Link>))}</nav>}
     </div>
   );
+}
+
+/** Technical parts of a card: always there, never in the way. */
+export function Details({ children, label = "Show every detail" }: { children: ReactNode; label?: string }) {
+  return <details className="every-detail"><summary>{label}</summary><div className="stack">{children}</div></details>;
 }
 
 export function Loading({ what = "Loading" }: { what?: string }) {
@@ -70,20 +86,20 @@ export function ErrorCallout({ error, title }: { error: unknown; title?: string 
 
 export function RuleList({ rules, onlyFailing }: { rules: RuleResult[]; onlyFailing?: boolean }) {
   const list = onlyFailing ? rules.filter((r) => r.status === "fail") : rules;
-  if (!list.length) return <p className="faint">{onlyFailing ? "No failing rules." : "No rules apply."}</p>;
+  if (!list.length) return <p className="faint">{onlyFailing ? "Nothing is in the way." : "Nothing to check."}</p>;
   return (
     <div className="rules">
       {list.map((r) => {
         const Icon = r.status === "pass" ? Check : r.status === "fail" ? XCircle : Minus;
         const tone = statusDef("rule", r.status).tone;
         return (
-          <div key={r.rule}>
+          <div key={r.rule} title={r.rule}>
             <Icon aria-hidden style={{ color: TONE_VAR[tone] }} />
             <div>
-              <span>{r.name}</span><span className="rid">{r.rule}</span>
+              <span>{r.name}</span>
               {r.status === "fail" && r.message && <div className="msg">{r.message}</div>}
             </div>
-            <span className="mono" style={{ color: TONE_VAR[tone], fontSize: 12 }}>{r.status}</span>
+            <span style={{ color: TONE_VAR[tone] }}>{statusDef("rule", r.status).label}</span>
           </div>
         );
       })}
@@ -93,14 +109,14 @@ export function RuleList({ rules, onlyFailing }: { rules: RuleResult[]; onlyFail
 
 export function ParamsTable({ params, changed }: { params: Record<string, unknown>; changed?: Record<string, unknown> }) {
   const keys = Object.keys(params);
-  if (!keys.length) return <p className="faint">No parameters.</p>;
+  if (!keys.length) return <p className="faint">Nothing extra is sent.</p>;
   return (
-    <table className="t boxed mono" style={{ fontSize: 12.5 }}>
-      <thead><tr><th>Parameter</th><th>Exactly what will be sent</th></tr></thead>
+    <table className="t boxed">
+      <thead><tr><th>Setting</th><th>Exactly what will be sent</th></tr></thead>
       <tbody>
         {keys.map((k) => (
           <tr key={k}>
-            <td>{k}</td>
+            <td title={k}>{words(k)}</td>
             <td>
               {changed && k in changed && JSON.stringify(changed[k]) !== JSON.stringify(params[k])
                 ? <><span className="faint" style={{ textDecoration: "line-through" }}>{paramValue(changed[k])}</span> → {paramValue(params[k])}</>
@@ -117,14 +133,13 @@ export function CostBlock({ cost }: { cost: { estimate: number; basis: string; c
   return (
     <div className="grid2">
       <div className="card">
-        <div className="muted" style={{ fontSize: 12 }}>Estimate</div>
+        <div className="muted">Cost</div>
         <div className="big-money">{money(cost.estimate, cost.currency)}</div>
-        <div className="mono faint" style={{ fontSize: 11.5 }}>{cost.basis}</div>
       </div>
       <div className="card">
-        <div className="muted" style={{ fontSize: 12 }}>Budget remaining</div>
-        <div className="mono" style={{ fontSize: 17 }}>{money(cost.budget_remaining_before, "")} → {money(cost.budget_remaining_after, "")}</div>
-        <div className="faint" style={{ fontSize: 12 }}>before → after this action</div>
+        <div className="muted">Project money left after</div>
+        <div className="big-money">{money(cost.budget_remaining_after, cost.currency)}</div>
+        <div className="faint">now {money(cost.budget_remaining_before, cost.currency)}</div>
       </div>
     </div>
   );

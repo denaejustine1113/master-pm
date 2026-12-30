@@ -18,12 +18,12 @@ export function ImportProject() {
   return (
     <div className="shell">
       <div className="top-stack">
-        <header className="topbar"><div className="brand"><span className="logo" aria-hidden>CP</span><div className="brand-name"><small>Co-PM</small><strong>Import</strong></div></div></header>
+        <header className="topbar"><div className="brand"><span className="logo" aria-hidden>CP</span> Co-PM</div><SignOut /></header>
         <OutboundBanner />
       </div>
       <main className="main" style={{ maxWidth: 900, margin: "0 auto", width: "100%" }}>
-        <PageHead eyebrow="Projects" title="Import a project" sub="Bring a whole project in from Claude, ChatGPT, Gemini or a folder. It’s free and stays on your server."
-          right={<div className="row"><Link className="btn ghost" to="/">All projects</Link><SignOut /></div>} />
+        <PageHead title="Bring in a project" sub="Bring a whole project in from Claude, ChatGPT, Gemini or a folder. It’s free and stays on your server."
+          right={<Link className="btn ghost" to="/">All projects</Link>} />
         {found ? <Choose found={found} onBack={() => { void api(`/api/imports/${found.import_id}`, { method: "DELETE" }).catch(() => {}); setFound(null); }} />
           : <><UploadStep onFound={setFound} /><WrapUp /></>}
       </main>
@@ -103,7 +103,7 @@ function ItemList({ items, on, toggle }: { items: ImportItem[]; on: Set<string>;
         <label key={i.id} className="row between" style={{ flexWrap: "nowrap" }}>
           <span className="row" style={{ flexWrap: "nowrap", minWidth: 0 }}><input type="checkbox" checked={on.has(i.id)} onChange={(e) => toggle([i.id], e.target.checked)} />
             <span style={{ overflowWrap: "anywhere" }}>{i.name}</span></span>
-          <span className="faint" style={{ fontSize: 12, whiteSpace: "nowrap" }}>{kb(i.size)}</span>
+          <span className="faint" style={{ fontSize: 14, whiteSpace: "nowrap" }}>{kb(i.size)}</span>
         </label>
       ))}
     </div>
@@ -221,7 +221,7 @@ function Found({ name, source, note, children }: { name: string; source: string;
     <span className="stack tight">
       <span className="row"><strong>{name}</strong><Chip>{source}</Chip></span>
       <span className="muted">{children}</span>
-      {note && <span className="faint" style={{ fontSize: 12 }}>{note}</span>}
+      {note && <span className="faint" style={{ fontSize: 14 }}>{note}</span>}
     </span>
   );
 }

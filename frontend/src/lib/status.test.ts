@@ -14,7 +14,7 @@ describe("status vocabulary", () => {
 
 describe("audit summarizer + SSE invalidation", () => {
   it("writes plain words", () => {
-    expect(summarize({ event: "gate.passed", data: { gate: "G1", note: "ok" } })).toBe("G1 passed with YES — “ok”.");
+    expect(summarize({ event: "gate.passed", data: { gate: "G1", note: "ok" } })).toBe("Checkpoint G1 passed with YES: “ok”.");
     expect(summarize({ event: "something.new", data: {} })).toBe("something new");
   });
   it("invalidates by event prefix and always audit", () => {

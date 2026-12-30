@@ -141,13 +141,13 @@ def test_findings_from_the_old_text_are_held_back_until_the_kickoff_runs_again(c
     assert open_() and all(f["detail"]["outdated"] for f in open_())             # still there, so the gate stays closed
     enable(client, project)
     t = client.post(P(project, "/turn"), json={"message": "hello"}).json()
-    assert t["next_move"]["title"] == "Run the kickoff again"
+    assert t["next_move"]["title"] == "Have Co-PM read your files again"
     assert not any("Contradiction" in x for x in t["checks"]["risks"])
     assert "documents disagree" not in fake["calls"][-1].calls[0]["user"]
     client.put(P(project, "/brain"), json={"enabled": False})
     client.post(P(project, "/kickoff"))
     assert not any("budget" in f["text"].lower() for f in open_())
-    assert client.post(P(project, "/turn"), json={"message": ""}).json()["next_move"]["title"] != "Run the kickoff again"
+    assert client.post(P(project, "/turn"), json={"message": ""}).json()["next_move"]["title"] != "Have Co-PM read your files again"
 
 
 def test_started_work_holds_its_files_and_unstarted_work_steps_aside(client, project, box):  # noqa: F811

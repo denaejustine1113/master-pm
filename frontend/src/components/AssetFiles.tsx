@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Upload } from "lucide-react";
 import { api, ApiError, P, UNAUTHORIZED_EVENT } from "../api/client";
-import { hhmmUtc } from "../lib/format";
+import { clock } from "../lib/format";
 import { ErrorCallout, Label } from "./ui";
 
 export interface AssetFile {
@@ -65,7 +65,7 @@ export function AssetFiles({ projectId, assetKey }: { projectId: string; assetKe
 
   return (
     <div className="stack tight" aria-label="Asset files">
-      <div className="row between"><Label>Files</Label>{max > 0 && <span className="faint" style={{ fontSize: 12 }}>up to {max} MB each</span>}</div>
+      <div className="row between"><Label>Files</Label>{max > 0 && <span className="faint" style={{ fontSize: 14 }}>up to {max} MB each</span>}</div>
       <div className="row">
         <input ref={input} type="file" className="sr-only" id={`file-${assetKey}`} onChange={(e) => void onPick(e.target.files?.[0])} />
         <label htmlFor={`file-${assetKey}`} className={`btn sm${progress !== null ? " disabled" : ""}`} aria-disabled={progress !== null}>
@@ -74,13 +74,13 @@ export function AssetFiles({ projectId, assetKey }: { projectId: string; assetKe
           <span style={{ width: `${progress * 100}%`, background: "var(--accent)" }} /></div>}
       </div>
       <ErrorCallout error={err ?? q.error} />
-      {q.data && q.data.files.length === 0 && <p className="faint" style={{ fontSize: 12.5 }}>No files yet. Each upload becomes a new version; nothing is overwritten.</p>}
+      {q.data && q.data.files.length === 0 && <p className="faint" style={{ fontSize: 14 }}>No files yet. Each upload becomes a new version; nothing is overwritten.</p>}
       {(q.data?.files ?? []).map((f) => (
         <div key={f.id} className="file-row">
           <span className="mono faint">v{f.version}</span>
           <div style={{ minWidth: 0 }}>
             <div className="mono" style={{ overflowWrap: "anywhere" }}>{f.filename}</div>
-            <div className="faint" style={{ fontSize: 11.5 }}>{fmtBytes(f.size_bytes)} · sha256 {f.sha256.slice(0, 12)}… · {f.uploaded_by} · {hhmmUtc(f.created_at)}</div>
+            <div className="faint" style={{ fontSize: 13 }}>{fmtBytes(f.size_bytes)} · sha256 {f.sha256.slice(0, 12)}… · {f.uploaded_by} · {clock(f.created_at)}</div>
           </div>
           <a className="btn ghost sm" href={P(projectId, `/assets/${encodeURIComponent(assetKey)}/files/${f.id}`)} download aria-label={`Download ${f.filename}`}><Download size={14} aria-hidden /></a>
         </div>

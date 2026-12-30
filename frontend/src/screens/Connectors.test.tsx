@@ -1,8 +1,8 @@
 import { kindLabel, WORKER_STATE } from "./Connectors";
 
 describe("GPU worker connector", () => {
-  it("is labelled as a Tailscale worker", () => {
-    expect(kindLabel({ kind: "gpu_worker", config: { url: "http://100.101.102.103:8765" } })).toBe("GPU worker · Tailscale");
+  it("is named in plain words", () => {
+    expect(kindLabel({ kind: "gpu_worker", config: { url: "http://100.101.102.103:8765" } })).toBe("your graphics computer");
   });
   it("words every availability state, and only online/busy look ready", () => {
     for (const s of ["online", "busy", "paused", "offline", "unauthorized", "misconfigured", "outbound_blocked"] as const) {

@@ -22,7 +22,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("newer Claude versions on the Brain page", () => {
   it("offers a newer version with its price and selects it only on click", async () => {
     show({ upgrade: newer });
-    expect(await screen.findByLabelText("Newer model available")).toHaveTextContent("costs $6 / 30 per MTok");
+    expect(await screen.findByLabelText("Newer model available")).toHaveTextContent("costs $6 / 30 per million tokens");
     expect(screen.getByRole("radio", { name: /claude-opus-5-5/ })).toBeChecked();
     await userEvent.click(screen.getByRole("button", { name: "Select claude-opus-5-7" }));
     expect(screen.getByRole("radio", { name: /claude-opus-5-7/ })).toBeChecked();

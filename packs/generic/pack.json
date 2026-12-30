@@ -2,7 +2,7 @@
   "id": "generic",
   "name": "Generic Project",
   "version": "2",
-  "description": "Domain-agnostic default: kickoff, co-authored plan, four milestone gates, budgeted and approval-gated execution. Domain packs (for example a music-video pack) layer on top.",
+  "description": "Works for any project: read your files, agree the plan, pass four checkpoints, and say YES before money is spent.",
   "document_roles": [
     {
       "role": "Research Report",

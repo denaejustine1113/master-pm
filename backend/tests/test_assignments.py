@@ -85,7 +85,7 @@ def report(client, pid, key, text="I wrote the bible."):
 def test_nothing_can_be_assigned_until_the_plan_is_locked(client, kicked_off):
     pid = kicked_off
     v = client.get(A(pid)).json()
-    assert v["plan"] == "none" and v["steps"] == [] and v["next_move"]["title"] == "Settle the kickoff findings"
+    assert v["plan"] == "none" and v["steps"] == [] and v["next_move"]["title"].startswith("Answer ")
     client.post(f"/api/projects/{pid}/plan/draft")
     v = client.get(A(pid)).json()
     assert v["plan"] == "draft" and v["steps"]

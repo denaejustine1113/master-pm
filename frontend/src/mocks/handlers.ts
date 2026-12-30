@@ -156,17 +156,17 @@ function driftOf(x: any): boolean {
   const c = a?.history.find((h: any) => h.verdict === "on_track" || h.verdict === "drifting");
   return !settled(x) && c?.verdict === "drifting" && !(a.accepted ?? []).some((y: any) => y.check_in_id === c.id);
 }
-function approveMove(c: any) { return { kind: "decision", title: `Approve or reject ${c.action.tool} on ${c.action.connector_name}`,
-  why: `It is waiting on your YES. Estimated cost: USD ${c.action.estimated_cost.toFixed(2)}.`, page: `/approvals?card=${c.action.id}`, step_key: "" }; }
+function approveMove(c: any) { return { kind: "decision", title: `Say yes or no to “${c.action.tool.replaceAll("_", " ")}”`,
+  why: `It costs about $${c.action.estimated_cost.toFixed(2)} and waits for your YES.`, page: `/approvals?card=${c.action.id}`, step_key: "" }; }
 /** The server's order, in small: drift, late, waiting on you, next step. */
 function nextMove() {
   const steps = (db.plan.steps as any[]).filter((x) => x.kind !== "milestone" && !settled(x));
   const at = (x: any) => (x.kind === "gate" ? `/gates#${x.key}` : `/assignments/${x.key}`);
   const all = [
-    ...steps.filter(driftOf).map((x) => ({ kind: "drift", title: `Fix the drift on “${x.title}”`, why: DRIFT.summary, page: at(x), step_key: x.key })),
+    ...steps.filter(driftOf).map((x) => ({ kind: "drift", title: `Get “${x.title}” back on track`, why: DRIFT.summary, page: at(x), step_key: x.key })),
     ...steps.filter(isLate).map((x) => ({ kind: "late", title: `Start “${x.title}”`, why: `It was due on ${x.due_on}.`, page: at(x), step_key: x.key })),
     ...Object.values(db.cards).filter((c: any) => c.action.status === "pending_approval").map(approveMove),
-    ...steps.slice(0, 1).map((x) => ({ kind: "step", title: x.kind === "gate" ? `Finish checkpoint ${x.key}, ${x.title}` : `Start “${x.title}”`, why: "It's the next step in your plan.", page: at(x), step_key: x.key })),
+    ...steps.slice(0, 1).map((x) => ({ kind: "step", title: x.kind === "gate" ? `Finish the checkpoint “${x.title}”` : `Start “${x.title}”`, why: "It's the next step in your plan.", page: at(x), step_key: x.key })),
     { kind: "done", title: "Everything in the plan is complete", why: "No step is open.", page: "/plan", step_key: "" },
   ].filter((m, i, xs) => xs.findIndex((y) => y.page === m.page) === i);
   return { next_move: all[0], also: all.slice(1).filter((m) => m.kind !== "step" && m.kind !== "done"), also_more: 0 };
